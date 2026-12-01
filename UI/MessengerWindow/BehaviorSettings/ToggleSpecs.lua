@@ -63,9 +63,8 @@ function ToggleSpecs.Build(config, onChange)
       tooltipLines = {
         text("Deselect chat input after sending"),
         text(
-          "After you send a message, the cursor leaves the text box so your keys control the game again. While the messenger is open, Enter puts the cursor back."
+          "After you send a message, the cursor leaves the text box so your keys control the game again. Enter puts the cursor back while the mouse is over the messenger."
         ),
-        text("In combat, only while the mouse is over the window."),
       },
     },
     {

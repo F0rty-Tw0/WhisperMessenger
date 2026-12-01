@@ -14,7 +14,7 @@ local PREVIEW_REPLY_KEYS = {
 }
 local DESELECT_ON_SEND_KEYS = {
   "Deselect chat input after sending",
-  "After you send a message, the cursor leaves the text box so your keys control the game again. While the messenger is open, Enter puts the cursor back.",
+  "After you send a message, the cursor leaves the text box so your keys control the game again. Enter puts the cursor back while the mouse is over the messenger.",
 }
 local WIDGET_SHAPE_KEYS = {
   "Widget shape",
