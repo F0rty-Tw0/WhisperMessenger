@@ -55,6 +55,18 @@ return function()
     assert(#env.bound == 1, "a full interval later the check runs")
   end
 
+  -- test_check_waits_a_full_interval_after_each_run
+  do
+    local env = newEnv()
+    env.window.mouseOver = true
+    env.tick(INTERVAL)
+    env.window.mouseOver = false
+    env.tick(INTERVAL / 2)
+    assert(#env.bound == 1, "the check must not run again before a full interval")
+    env.tick(INTERVAL / 2)
+    assert(#env.bound == 0, "a full interval later the key is released")
+  end
+
   -- test_combat_tick_makes_no_binding_calls
   do
     local env = newEnv({ mouseOver = true })
