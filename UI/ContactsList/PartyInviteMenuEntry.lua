@@ -48,8 +48,26 @@ local function label(kind)
   return KINDS[kind].fallback
 end
 
-local function inGroupWith(name)
+-- By GUID first, as the game does: a bare name misses cross-realm members.
+local function inGroupWith(name, guid)
+  local partyInfo = _G.C_PartyInfo
+  if guid ~= nil and type(partyInfo) == "table" and safely(partyInfo.IsGUIDInGroup, guid) == true then
+    return true
+  end
   return safely(_G.UnitInParty, name) == true or safely(_G.UnitInRaid, name) ~= nil
+end
+
+-- Like the game: a suggestion to a full group prints "group full" instead.
+local function groupFullForSuggest(kind)
+  local partyInfo = _G.C_PartyInfo
+  if kind ~= "SUGGEST_INVITE" or type(partyInfo) ~= "table" or safely(partyInfo.IsPartyFull) ~= true then
+    return false
+  end
+  local chatUtil, message = _G.ChatFrameUtil, _G["ERR_GROUP_FULL"]
+  if type(chatUtil) == "table" and type(message) == "string" then
+    safely(chatUtil.DisplaySystemMessageInPrimary, message)
+  end
+  return true
 end
 
 local function addButton(root, kind, onClick, enabled)
@@ -78,8 +96,10 @@ local function addCharacter(root, item)
   end
   local target = GuildInviteMenuEntry.InviteName(name)
   addButton(root, kind, function()
-    invite(target)
-  end, not inGroupWith(target))
+    if not groupFullForSuggest(kind) then
+      invite(target)
+    end
+  end, not inGroupWith(target, item.guid))
 end
 
 -- The friend's logged-in character, or nil when they are not in game.
@@ -110,9 +130,11 @@ local function addBnetFriend(root, item)
     return
   end
   local canGroup = type(_G.CanGroupWithAccount) ~= "function" or safely(_G.CanGroupWithAccount, item.bnetAccountID) == true
-  local grouped = game.characterName ~= nil and inGroupWith(game.characterName)
+  local grouped = game.characterName ~= nil and inGroupWith(game.characterName, game.playerGuid)
   addButton(root, kind, function()
-    invite(game.gameAccountID)
+    if not groupFullForSuggest(kind) then
+      invite(game.gameAccountID)
+    end
   end, canGroup and not grouped)
 end
 

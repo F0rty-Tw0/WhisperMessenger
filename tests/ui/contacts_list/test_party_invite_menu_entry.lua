@@ -1,4 +1,5 @@
 local PartyInviteMenuEntry = require("WhisperMessenger.UI.ContactsList.PartyInviteMenuEntry")
+local FlavorCompat = require("WhisperMessenger.Core.FlavorCompat")
 
 -- The Invite / Suggest Invite / Request Invite row of WM's own contact menu
 -- (WoW: Forever with the gamepad UI on), which stands in for the game's
@@ -95,6 +96,49 @@ return function()
       error(name .. ": " .. tostring(err), 0)
     end
   end
+
+  run("test_label_is_the_game_text", function()
+    setup("INVITE")
+    _G.PARTY_INVITE = "Einladen"
+    local root = newRoot()
+    PartyInviteMenuEntry.Add(root, wowItem())
+    assert(onlyButton(root).text == "Einladen", "the game's translated label, got " .. tostring(root.buttons[1].text))
+  end)
+
+  run("test_forever_invites_without_realm", function()
+    local calls = setup("INVITE")
+    local wasForever = FlavorCompat.isForever
+    FlavorCompat.isForever = true
+    local ok, err = pcall(function()
+      local root = newRoot()
+      PartyInviteMenuEntry.Add(root, { channel = "WOW", displayName = "Arthas-Area52", guid = "Player-1-A" })
+      onlyButton(root).callback()
+    end)
+    FlavorCompat.isForever = wasForever
+    assert(ok, err)
+    assert(calls[1] == "InviteUnit:Arthas", "Forever invites the bare name, got " .. tostring(calls[1]))
+  end)
+
+  run("test_greyed_out_when_grouped_by_guid", function()
+    setup()
+    _G.C_PartyInfo.IsGUIDInGroup = function(guid)
+      return guid == "Player-1-A"
+    end
+    local root = newRoot()
+    PartyInviteMenuEntry.Add(root, wowItem())
+    assert(onlyButton(root).enabled == false, "a cross-realm member matches by GUID")
+  end)
+
+  run("test_suggest_to_full_group_sends_nothing", function()
+    local calls = setup("SUGGEST_INVITE")
+    _G.C_PartyInfo.IsPartyFull = function()
+      return true
+    end
+    local root = newRoot()
+    PartyInviteMenuEntry.Add(root, wowItem())
+    onlyButton(root).callback()
+    assert(#calls == 0, "full group: no suggestion sent, got " .. tostring(calls[1]))
+  end)
 
   run("test_invite_row_invites_the_character", function()
     local calls = setup("INVITE")
