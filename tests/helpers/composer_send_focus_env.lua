@@ -23,7 +23,9 @@ end
 -- the cursor; no other frame in the chain reports it. env.factory builds more
 -- frames for a test. env.button is the key's button once one exists,
 -- env.events the frame that takes the game's events, and env.focusCount
--- counts the times the key put the cursor in the composer.
+-- counts the times the key put the cursor in the composer. overrides.mouseOver
+-- puts the cursor over the window before the first sync; env.tick(seconds)
+-- runs the events frame's OnUpdate, which re-checks the cursor.
 function ComposerSendFocusEnv.NewEnv(overrides)
   local factory = FakeUI.NewFactory()
   local env = {
@@ -45,6 +47,7 @@ function ComposerSendFocusEnv.NewEnv(overrides)
   _G.UIParent:Show()
   env.window = factory.CreateFrame("Frame", nil, _G.UIParent)
   env.window:Show()
+  env.window.mouseOver = env.mouseOver == true
   local contentArea = factory.CreateFrame("Frame", nil, env.window)
   contentArea:Show()
   local contentPane = factory.CreateFrame("Frame", nil, contentArea)
@@ -104,6 +107,9 @@ function ComposerSendFocusEnv.NewEnv(overrides)
   })
   function env.fire(event)
     env.events:GetScript("OnEvent")(env.events, event)
+  end
+  function env.tick(seconds)
+    env.events:GetScript("OnUpdate")(env.events, seconds)
   end
   function env.startCombat()
     env.fire("PLAYER_REGEN_DISABLED")

@@ -104,6 +104,7 @@ return function()
     end
 
     local composer, _, parent = build({ getDeselectOnSend = on })
+    parent.mouseOver = true -- the key is held only while the mouse is over the window
     parent:Show()
     composer.frame:Show()
     composer.setEnabled(false)

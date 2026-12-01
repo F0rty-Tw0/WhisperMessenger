@@ -8,9 +8,11 @@ local ComposerEnterButton = ns.ComposerEnterButton or require("WhisperMessenger.
 local ComposerWindowPointer = ns.ComposerWindowPointer or require("WhisperMessenger.UI.Composer.ComposerWindowPointer")
 
 -- "Deselect chat input after sending": a send takes the cursor out of the
--- composer, and while the composer is on screen the game's open-chat key puts
--- it back. The key is an override binding on a button (ComposerEnterButton),
--- so it never touches Blizzard's chat box. Bindings are only set outside
+-- composer, and while the composer is on screen and the mouse is over the
+-- window the game's open-chat key puts it back. With the mouse elsewhere the
+-- key stays the game's, so Enter opens its chat; a check every 0.1 s takes or
+-- releases the key as the mouse moves. The key is an override binding on a
+-- button (ComposerEnterButton), so it never touches Blizzard's chat box. Bindings are only set outside
 -- combat, so the button is made at the first one, never in combat.
 --
 -- Bindings can't change in combat. PLAYER_REGEN_DISABLED fires just before the
@@ -32,6 +34,7 @@ local ComposerWindowPointer = ns.ComposerWindowPointer or require("WhisperMessen
 local ComposerSendFocus = {}
 
 local OPEN_CHAT_ACTION = "OPENCHAT"
+local HOVER_CHECK_SECONDS = 0.1
 local EVENTS = { "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "UPDATE_BINDINGS", "PLAYER_ENTERING_WORLD" }
 
 local function defaultInCombat()
@@ -96,11 +99,17 @@ function ComposerSendFocus.Create(pane, input, options, deps)
     boundKeys = table.concat(keys, " ")
   end
 
+  -- Out of combat the key is WM's only while the mouse is over the window;
+  -- anywhere else Enter opens the game's chat.
+  local function shouldHold()
+    return isEligible() and mouseIsOver(pane)
+  end
+
   local function sync()
     if inCombat() then
       return
     end
-    if isEligible() then
+    if shouldHold() then
       bind()
     else
       unbind()
@@ -183,6 +192,16 @@ function ComposerSendFocus.Create(pane, input, options, deps)
       else
         reapply()
       end
+    end)
+    -- The frame is the pane's child, so the check stops while the pane is hidden.
+    local sinceCheck = 0
+    events:SetScript("OnUpdate", function(_self, elapsed)
+      sinceCheck = sinceCheck + (elapsed or 0)
+      if sinceCheck < HOVER_CHECK_SECONDS then
+        return
+      end
+      sinceCheck = 0
+      sync()
     end)
   end
   if type(pane.HookScript) == "function" then
