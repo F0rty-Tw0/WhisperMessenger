@@ -40,6 +40,11 @@ local function handleAvailabilityResponse(state, payload)
   -- WrongFaction, and over Offline for WHISPER_PROOF_SECONDS after the
   -- whisper. A guild/community roster showing them offline always wins.
   local existing = state.availabilityByGUID[payload.guid]
+  -- Offline agrees with the game's "not playing": keep when it was said, so
+  -- an older /who answer still cannot show them online.
+  if avail.status == "Offline" and existing and existing.notPlayingAt then
+    avail.notPlayingAt = existing.notPlayingAt
+  end
   local now = state.now and state.now() or 0
   if
     existing

@@ -8,6 +8,7 @@ local OutgoingDelivery = ns.OutgoingDelivery or require("WhisperMessenger.Model.
 local Store = ns.ConversationStore or require("WhisperMessenger.Model.ConversationStore")
 local RosterLookup = ns.RosterLookup or require("WhisperMessenger.Model.RosterLookup")
 local BNetResolver = ns.BNetResolver or require("WhisperMessenger.Transport.BNetResolver")
+local Availability = ns.Availability or require("WhisperMessenger.Transport.Availability")
 
 -- A character whisper to someone offline or nonexistent gets no echo; the
 -- game only prints "No player named '%s' is currently playing.". That line,
@@ -31,6 +32,23 @@ local function applyRosterIdentity(state, record)
     record.classTag = playerInfo.classTag
     record.raceName = playerInfo.raceName
     record.raceTag = playerInfo.raceTag
+  end
+end
+
+-- The game just said they are not playing: that beats an earlier whisper's
+-- proof of life, which would otherwise keep them online for minutes.
+local function markOffline(state, guid)
+  if guid == nil then
+    return
+  end
+  state.availabilityByGUID = state.availabilityByGUID or {}
+  local existing = state.availabilityByGUID[guid]
+  local offline = Availability.FromStatus("Offline")
+  -- time() like a /who answer's whoAreaAt: only a newer /who shows them again.
+  offline.notPlayingAt = type(_G.time) == "function" and _G.time() or nil
+  state.availabilityByGUID[guid] = offline
+  if (existing == nil or existing.status ~= "Offline") and type(state.onAvailabilityChanged) == "function" then
+    state.onAvailabilityChanged(guid)
   end
 end
 
@@ -64,6 +82,7 @@ function FailedWhisper.Handle(state, text)
   if conversation then
     conversation.conversationKey = conversationKey
   end
+  markOffline(state, record.guid or (conversation and conversation.guid))
   return conversation
 end
 

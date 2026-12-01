@@ -86,6 +86,30 @@ return function()
     assert(status(item) == "Offline", "a stale /who leaves the game's Offline, got " .. tostring(status(item)))
   end
 
+  -- test_not_playing_after_the_who_answer_keeps_offline
+  do
+    local offline = Availability.FromStatus("Offline")
+    offline.notPlayingAt = NOW - 10
+    local item = answeredAgo(60, { guid = "Player-1-AAA" }, { ["Player-1-AAA"] = offline })
+    assert(status(item) == "Offline", "the game said not playing after the /who, got " .. tostring(status(item)))
+  end
+
+  -- test_not_playing_in_the_same_second_as_the_who_keeps_offline
+  do
+    local offline = Availability.FromStatus("Offline")
+    offline.notPlayingAt = NOW - 10
+    local item = answeredAgo(10, { guid = "Player-1-AAA" }, { ["Player-1-AAA"] = offline })
+    assert(status(item) == "Offline", "a tie goes to the game's not playing, got " .. tostring(status(item)))
+  end
+
+  -- test_who_answer_after_not_playing_shows_online
+  do
+    local offline = Availability.FromStatus("Offline")
+    offline.notPlayingAt = NOW - 60
+    local item = answeredAgo(10, { guid = "Player-1-AAA" }, { ["Player-1-AAA"] = offline })
+    assert(status(item) == "CanWhisper", "a /who after the failed whisper shows them back, got " .. tostring(status(item)))
+  end
+
   -- test_guid_chat_other_cached_statuses_kept_over_who
   for _, kept in ipairs({ "Busy", "Away", "XFaction" }) do
     local item = answeredAgo(0, { guid = "Player-1-AAA" }, { ["Player-1-AAA"] = Availability.FromStatus(kept) })

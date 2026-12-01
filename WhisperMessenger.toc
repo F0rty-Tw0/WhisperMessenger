@@ -281,6 +281,7 @@ UI/ContactsList/ContactPrefsDialog.lua
 UI/ContactsList/MenuEntries.lua
 UI/ContactsList/GuildInviteMenuEntry.lua
 UI/ContactsList/ProtectedMenuEntries.lua
+UI/ContactsList/PartyInviteMenuEntry.lua
 UI/ContactsList/OwnMenu.lua
 UI/ContactsList/ContextMenu.lua
 UI/ContactsList/HoverPointer.lua
@@ -337,6 +338,7 @@ UI/Composer/SendButtonStyle.lua
 UI/Composer/ReplyState.lua
 UI/Composer/ComposerLimit.lua
 UI/MessengerWindow/WindowScripts/Frame/PointerFocus.lua
+UI/Composer/ComposerWindowPointer.lua
 UI/Composer/ComposerEnterButton.lua
 UI/Composer/ComposerSendFocus.lua
 UI/Composer/SlashCommand.lua
