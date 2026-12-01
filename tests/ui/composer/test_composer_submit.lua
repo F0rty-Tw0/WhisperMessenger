@@ -7,7 +7,10 @@ local CONTACT = { conversationKey = "me::WOW::a", displayName = "A", channel = "
 local function build(options)
   options = options or {}
   local calls = { sent = 0, cleared = 0, drafts = {}, afterClear = 0 }
-  local input = { text = options.text or "hello" }
+  local input = { text = options.text or "hello", _hasFocus = options.focused == true }
+  function input:ClearFocus()
+    self._hasFocus = false
+  end
   function input:GetText()
     return self.text
   end
@@ -66,6 +69,27 @@ return function()
     local submit, _, calls = build({ text = "" })
     submit()
     assert(calls.sent == 0, "empty text sends nothing")
+  end
+
+  -- test_empty_enter_clears_focus
+  do
+    local submit, input = build({ text = "", focused = true })
+    submit()
+    assert(input._hasFocus == false, "Enter on an empty box takes the cursor out, like the game's chat")
+  end
+
+  -- test_empty_enter_on_disabled_composer_clears_focus
+  do
+    local submit, input = build({ text = "", focused = true, disabled = true })
+    submit()
+    assert(input._hasFocus == false, "a composer with no conversation lets go too")
+  end
+
+  -- test_sent_text_keeps_focus_here
+  do
+    local submit, input = build({ focused = true })
+    submit()
+    assert(input._hasFocus == true, "a real send leaves focus to the deselect setting")
   end
 
   -- test_accepted_send_clears_and_reports
