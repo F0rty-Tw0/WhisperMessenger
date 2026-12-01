@@ -7,12 +7,13 @@ end
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 local MenuPopup = ns.MenuPopup or require("WhisperMessenger.UI.Shared.MenuPopup")
 local ProtectedMenuEntries = ns.ContactsListProtectedMenuEntries or require("WhisperMessenger.UI.ContactsList.ProtectedMenuEntries")
+local PartyInviteMenuEntry = ns.ContactsListPartyInviteMenuEntry or require("WhisperMessenger.UI.ContactsList.PartyInviteMenuEntry")
 -- stylua: ignore end
 
 -- The contact row's right-click popup on WoW: Forever, drawn by MenuPopup
 -- because the game's player menus taint when addon code opens them. Rows
--- follow the game's FRIEND menu: title, Open chat, Copy name, the WM
--- section, then Report.
+-- follow the game's FRIEND menu: title, Open chat, Copy name, the group
+-- invite, the WM section, then Report.
 local OwnMenu = {}
 
 -- A check that throws counts as no.
@@ -108,6 +109,7 @@ function OwnMenu.Open(item, anchorFrame, name, rowActions, addWmSection, options
   return MenuPopup.Open(anchorFrame, function(root)
     root:CreateTitle(name)
     addChatRows(root, item, rowActions)
+    PartyInviteMenuEntry.Add(root, item)
     if type(addWmSection) == "function" then
       addWmSection(root)
     end

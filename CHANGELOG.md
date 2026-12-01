@@ -6,6 +6,8 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 
 ## [Unreleased]
 
+- Fixed: on WoW: Forever with a controller, a contact's right-click menu was missing Invite, Suggest Invite and Request Invite. The menu now shows the same one the game would.
+
 ## [2.2.0] - 2026-11-27
 
 - On WoW: Forever, you can now use the messenger with a controller: move through your chats and buttons, scroll the chat, and press B to close.
