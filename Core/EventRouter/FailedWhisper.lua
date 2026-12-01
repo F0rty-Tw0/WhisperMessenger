@@ -43,7 +43,10 @@ local function markOffline(state, guid)
   end
   state.availabilityByGUID = state.availabilityByGUID or {}
   local existing = state.availabilityByGUID[guid]
-  state.availabilityByGUID[guid] = Availability.FromStatus("Offline")
+  local offline = Availability.FromStatus("Offline")
+  -- time() like a /who answer's whoAreaAt: only a newer /who shows them again.
+  offline.notPlayingAt = type(_G.time) == "function" and _G.time() or nil
+  state.availabilityByGUID[guid] = offline
   if (existing == nil or existing.status ~= "Offline") and type(state.onAvailabilityChanged) == "function" then
     state.onAvailabilityChanged(guid)
   end

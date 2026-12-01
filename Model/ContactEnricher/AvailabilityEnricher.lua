@@ -63,6 +63,13 @@ local function isFreshWhoAnswer(item)
   return type(answeredAt) == "number" and _G.time() - answeredAt < WhoFreshness.STALE_SECONDS
 end
 
+-- The game said "not playing" after the /who answer: the /who is out of date.
+local function notPlayingSinceWho(item, runtime)
+  local cached = item.guid and runtime.availabilityByGUID[item.guid]
+  local notPlayingAt = cached and cached.notPlayingAt
+  return type(notPlayingAt) == "number" and notPlayingAt >= item.whoAreaAt
+end
+
 function AvailabilityEnricher.EnrichContactsAvailability(contacts, runtime)
   for _, item in ipairs(contacts) do
     if item.guid and runtime.availabilityByGUID[item.guid] then
@@ -84,7 +91,7 @@ function AvailabilityEnricher.EnrichContactsAvailability(contacts, runtime)
     -- beats Offline too: on WoW: Forever a player a /who had just listed
     -- still showed Offline from the whisper check.
     local status = item.availability and item.availability.status
-    if item.channel == "WOW" and (status == nil or status == "Offline") and isFreshWhoAnswer(item) then
+    if item.channel == "WOW" and (status == nil or status == "Offline") and isFreshWhoAnswer(item) and not notPlayingSinceWho(item, runtime) then
       local opposite = isOppositeFaction(item.factionName, runtime.localFaction)
       item.availability = Availability.FromStatus(opposite and "XFaction" or "CanWhisper")
     end

@@ -175,6 +175,34 @@ return function()
     assert(availability.confirmedByWhisper == nil, "the old whisper no longer counts as proof")
   end
 
+  -- test_player_not_found_records_when
+  do
+    local savedTime = rawget(_G, "time")
+    rawset(_G, "time", function()
+      return 5000
+    end)
+    local state = newState()
+    recordSend(state, "hello")
+    Router.HandleEvent(state, "CHAT_MSG_SYSTEM", { text = string.format(TEMPLATE, "Thrall-Nagrand") })
+    rawset(_G, "time", savedTime)
+    local at = state.availabilityByGUID["Player-1"].notPlayingAt
+    assert(at == 5000, "a later /who answer must be able to tell, got " .. tostring(at))
+  end
+
+  -- test_player_not_found_uses_the_conversation_guid
+  do
+    local state = newState()
+    local key = Router.RecordPendingSend(state, { channel = "WOW", target = "Thrall-Nagrand", displayName = "Thrall-Nagrand" }, "first")
+    Store.AppendOutgoing(state.store, key, { direction = "out", kind = "user", text = "earlier", sentAt = 50 })
+    state.store.conversations[key].guid = "Player-7"
+    Router.HandleEvent(state, "CHAT_MSG_SYSTEM", { text = string.format(TEMPLATE, "Thrall-Nagrand") })
+    local availability = state.availabilityByGUID and state.availabilityByGUID["Player-7"]
+    assert(
+      availability and availability.status == "Offline",
+      "the chat's known guid goes offline, got " .. tostring(availability and availability.status)
+    )
+  end
+
   -- test_player_not_found_announces_the_status_change
   do
     local state = newState()
