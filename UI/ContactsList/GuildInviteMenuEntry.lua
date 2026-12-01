@@ -28,7 +28,8 @@ local COMMAND_PROMPT = "Press Ctrl+C to copy the command, then paste it into cha
 -- Same-realm names drop the realm, as the game's own name display does. WoW:
 -- Forever tags names with a realm, yet /ginvite finds the player only by the
 -- bare name there (seen in game), so the realm always goes.
-local function inviteName(name)
+-- The group invite uses the same name.
+function GuildInviteMenuEntry.InviteName(name)
   if FlavorCompat.isForever then
     return string.match(name, "^(.+)%-[^%-]+$") or name
   end
@@ -36,7 +37,7 @@ local function inviteName(name)
 end
 
 local function inviteCommand(name)
-  PopupUI.ShowManualCopyDialog("/ginvite " .. inviteName(name), { prompt = COMMAND_PROMPT })
+  PopupUI.ShowManualCopyDialog("/ginvite " .. GuildInviteMenuEntry.InviteName(name), { prompt = COMMAND_PROMPT })
 end
 
 -- A missing, throwing or secret check answers "no".
