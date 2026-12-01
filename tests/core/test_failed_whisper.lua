@@ -162,6 +162,31 @@ return function()
     assert(conversation.classTag == "HUNTER" and conversation.raceName == "Orc", "class and race stored")
   end
 
+  -- test_player_not_found_shows_them_offline_despite_a_recent_whisper
+  do
+    local state = newState()
+    state.availabilityByGUID = {
+      ["Player-1"] = { status = "CanWhisper", canWhisper = true, confirmedByWhisper = true, confirmedAt = 90 },
+    }
+    recordSend(state, "hello")
+    Router.HandleEvent(state, "CHAT_MSG_SYSTEM", { text = string.format(TEMPLATE, "Thrall-Nagrand") })
+    local availability = state.availabilityByGUID["Player-1"]
+    assert(availability.status == "Offline", "the game said they are not playing, got " .. tostring(availability.status))
+    assert(availability.confirmedByWhisper == nil, "the old whisper no longer counts as proof")
+  end
+
+  -- test_player_not_found_announces_the_status_change
+  do
+    local state = newState()
+    local changed = {}
+    state.onAvailabilityChanged = function(guid)
+      changed[#changed + 1] = guid
+    end
+    recordSend(state, "hello")
+    Router.HandleEvent(state, "CHAT_MSG_SYSTEM", { text = string.format(TEMPLATE, "Thrall-Nagrand") })
+    assert(changed[1] == "Player-1", "contact rows refresh, got " .. tostring(changed[1]))
+  end
+
   -- test_missing_template_is_skipped
   do
     rawset(_G, "ERR_CHAT_PLAYER_NOT_FOUND_S", nil)

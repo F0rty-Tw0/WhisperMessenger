@@ -6,6 +6,8 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 
 ## [Unreleased]
 
+- Fixed: when the game says a player you whispered is not playing, they now show as offline right away, instead of staying online for a few minutes after your last conversation.
+
 ## [2.2.0] - 2026-11-27
 
 - On WoW: Forever, you can now use the messenger with a controller: move through your chats and buttons, scroll the chat, and press B to close.
