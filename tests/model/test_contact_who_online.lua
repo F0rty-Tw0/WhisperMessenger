@@ -94,6 +94,14 @@ return function()
     assert(status(item) == "Offline", "the game said not playing after the /who, got " .. tostring(status(item)))
   end
 
+  -- test_not_playing_in_the_same_second_as_the_who_keeps_offline
+  do
+    local offline = Availability.FromStatus("Offline")
+    offline.notPlayingAt = NOW - 10
+    local item = answeredAgo(10, { guid = "Player-1-AAA" }, { ["Player-1-AAA"] = offline })
+    assert(status(item) == "Offline", "a tie goes to the game's not playing, got " .. tostring(status(item)))
+  end
+
   -- test_who_answer_after_not_playing_shows_online
   do
     local offline = Availability.FromStatus("Offline")

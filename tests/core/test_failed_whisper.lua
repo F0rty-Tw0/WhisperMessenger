@@ -203,6 +203,23 @@ return function()
     )
   end
 
+  -- test_whisper_check_offline_keeps_the_not_playing_time
+  do
+    local savedTime = rawget(_G, "time")
+    rawset(_G, "time", function()
+      return 5000
+    end)
+    local state = newState()
+    state.availabilityByGUID = {}
+    recordSend(state, "hello")
+    Router.HandleEvent(state, "CHAT_MSG_SYSTEM", { text = string.format(TEMPLATE, "Thrall-Nagrand") })
+    local at = state.availabilityByGUID["Player-1"].notPlayingAt
+    Router.HandleEvent(state, "CAN_LOCAL_WHISPER_TARGET_RESPONSE", { guid = "Player-1", status = "Offline", rawStatus = 2 })
+    local kept = state.availabilityByGUID["Player-1"].notPlayingAt
+    rawset(_G, "time", savedTime)
+    assert(at ~= nil and kept == at, "an older /who must still lose, got " .. tostring(kept))
+  end
+
   -- test_player_not_found_announces_the_status_change
   do
     local state = newState()
