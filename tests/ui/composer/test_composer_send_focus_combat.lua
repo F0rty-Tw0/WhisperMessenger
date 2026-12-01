@@ -152,7 +152,9 @@ return function()
 
   -- test_click_out_of_combat_ignores_mouse_position
   do
-    local env = newEnv()
+    -- The key is held while the mouse is over; a press before the next check
+    -- (mouse just left) still focuses the composer.
+    local env = newEnv({ mouseOver = true })
     env.window.mouseOver = false
     env.pressKey()
     assert(env.input._hasFocus == true, "out of combat the mouse position does not matter")
@@ -169,7 +171,7 @@ return function()
 
   -- test_combat_end_rebinds_when_eligible
   do
-    local env = newEnv()
+    local env = newEnv({ mouseOver = true })
     env.window:Hide()
     env.focus.sync() -- the game fires the pane's OnHide; the fake doesn't
     env.startCombat()
@@ -189,7 +191,7 @@ return function()
 
   -- test_keys_changed_in_combat_bind_after
   do
-    local env = newEnv()
+    local env = newEnv({ mouseOver = true })
     env.startCombat()
     env.keys = { "F1" }
     env.fire("UPDATE_BINDINGS")

@@ -28,12 +28,16 @@ function ComposerSubmit.Create(parts)
   end
 
   return function()
-    if parts.isDisabled() then
+    -- Enter on an empty box lets go of the cursor, like the game's own chat.
+    local text = input.GetText and input:GetText() or input.text
+    if text == nil or text == "" then
+      if input.ClearFocus then
+        input:ClearFocus()
+      end
       return
     end
 
-    local text = input.GetText and input:GetText() or input.text
-    if text == nil or text == "" then
+    if parts.isDisabled() then
       return
     end
 

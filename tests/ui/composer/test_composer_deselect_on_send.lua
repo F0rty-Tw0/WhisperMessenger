@@ -63,11 +63,11 @@ return function()
     assert(composer.input:GetText() == "hi", "a rejected send must keep the text")
   end
 
-  -- test_empty_text_keeps_focus
+  -- test_empty_text_clears_focus
   do
     local composer, sends = build({ getDeselectOnSend = on })
     pressEnter(composer, "")
-    assert(composer.input._hasFocus == true, "Enter on empty text must keep focus")
+    assert(composer.input._hasFocus == false, "Enter on empty text takes the cursor out")
     assert(sends.count == 0, "empty text must not send")
   end
 
@@ -104,6 +104,7 @@ return function()
     end
 
     local composer, _, parent = build({ getDeselectOnSend = on })
+    parent.mouseOver = true -- the key is held only while the mouse is over the window
     parent:Show()
     composer.frame:Show()
     composer.setEnabled(false)
