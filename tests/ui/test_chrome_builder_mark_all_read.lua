@@ -74,6 +74,63 @@ return function()
     assert(button:IsShown() == false, case.name .. ": hidden again when nothing is unread")
   end
 
+  -- Delete all: right of mark-all-read in the regular window, left of the gear
+  -- in the compact layout; hidden in compact chat view and behind a cover.
+  for _, case in ipairs({
+    { name = "modern regular", useNativeChrome = false, compactLayout = false },
+    { name = "modern compact", useNativeChrome = false, compactLayout = true },
+    { name = "native regular", useNativeChrome = true, compactLayout = false },
+    { name = "native compact", useNativeChrome = true, compactLayout = true },
+  }) do
+    local factory = FakeUI.NewFactory()
+    local parent = factory.CreateFrame("Frame", "UIParent", nil)
+    local chrome = ChromeBuilder.Build(factory, parent, { width = 920, height = 580 }, {
+      useNativeChrome = case.useNativeChrome,
+      compactLayout = case.compactLayout,
+    })
+    local button = chrome.deleteAllButton
+    assert(button ~= nil, case.name .. ": expected a delete all button")
+
+    -- test_delete_all_anchor_per_layout
+    local point, relativeTo, relativePoint = button:GetPoint()
+    if case.compactLayout then
+      assert(point == "RIGHT" and relativeTo == chrome.optionsButton and relativePoint == "LEFT", case.name .. ": left of the gear")
+    else
+      assert(point == "LEFT" and relativeTo == chrome.markAllReadButton and relativePoint == "RIGHT", case.name .. ": right of mark all read")
+    end
+
+    -- test_delete_all_starts_hidden_and_shows_when_wanted
+    assert(button:IsShown() == false, case.name .. ": hidden at start")
+    chrome.setDeleteAllShown(true)
+    assert(button:IsShown() == true, case.name .. ": shown when wanted")
+
+    -- test_settings_cover_hides_delete_all
+    chrome.setOptionsActive(true)
+    assert(button:IsShown() == false, case.name .. ": hidden behind Settings")
+    chrome.setOptionsActive(false)
+    assert(button:IsShown() == true, case.name .. ": shown again when Settings closes")
+
+    -- test_addon_panel_cover_hides_delete_all
+    chrome.setBackVisible(true)
+    chrome.setDeleteAllShown(true)
+    assert(button:IsShown() == false, case.name .. ": hidden behind an addon panel")
+    chrome.setBackVisible(false)
+    assert(button:IsShown() == true, case.name .. ": shown again when the panel closes")
+
+    -- test_compact_chat_view_hides_delete_all
+    if case.compactLayout then
+      chrome.setCompactChatView(true)
+      chrome.setDeleteAllShown(true)
+      assert(button:IsShown() == false, case.name .. ": hidden in compact chat view")
+      chrome.setCompactChatView(false)
+      assert(button:IsShown() == true, case.name .. ": shown in compact list view")
+    end
+
+    -- test_nothing_deletable_hides_delete_all
+    chrome.setDeleteAllShown(false)
+    assert(button:IsShown() == false, case.name .. ": hidden when nothing is deletable")
+  end
+
   -- test_has_unread_checks_every_contact
   assert(MarkAllReadButton.HasUnread({}) == false, "empty list has nothing unread")
   assert(MarkAllReadButton.HasUnread({ { unreadCount = 0 }, {} }) == false, "zero or missing counts are read")

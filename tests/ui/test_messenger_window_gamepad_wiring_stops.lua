@@ -4,7 +4,7 @@ local GamepadWiring = require("WhisperMessenger.UI.MessengerWindow.MessengerWind
 local Localization = require("WhisperMessenger.Locale.Localization")
 local TabToggle = require("WhisperMessenger.UI.ContactsList.TabToggle")
 
-local TOP_BAR = { "newConversationButton", "patchNotesButton", "markAllReadButton", "backButton", "optionsButton", "closeButton" }
+local TOP_BAR = { "newConversationButton", "patchNotesButton", "markAllReadButton", "deleteAllButton", "backButton", "optionsButton", "closeButton" }
 
 local function fakeNav(active)
   ---@type table<string, any>

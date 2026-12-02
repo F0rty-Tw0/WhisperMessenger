@@ -36,6 +36,21 @@ local function leftRoom(parts)
   return parts.leftClearance or 0
 end
 
+-- Delete all follows mark-all-read; the compact layout has no room next to
+-- the title, so it sits left of the gear there (Back shares that spot, but
+-- the two never show at once).
+local function placeDeleteAll(parts, gap)
+  local button = parts.deleteAllButton
+  if not button then
+    return
+  end
+  if parts.compactLayout then
+    place(button, "RIGHT", parts.optionsButton, "LEFT", -gap, 0)
+  else
+    place(button, "LEFT", parts.markAllReadButton, "RIGHT", gap, 0)
+  end
+end
+
 local function applyModern(parts, L)
   local gap = L.TITLE_BUTTON_GAP
   sizeButtons(parts.buttons, L.TITLE_BUTTON_SIZE, L.TITLE_ICON_SIZE)
@@ -52,6 +67,7 @@ local function applyModern(parts, L)
   place(parts.markAllReadButton, "LEFT", parts.patchNotesButton, "RIGHT", gap, 0)
   place(parts.optionsButton, "RIGHT", parts.closeButton, "LEFT", -gap, 0)
   place(parts.backButton, "RIGHT", parts.optionsButton, "LEFT", -gap, 0)
+  placeDeleteAll(parts, gap)
 end
 
 -- The template owns the close button and title; the gear sits left of the X.
@@ -71,6 +87,7 @@ local function applyHud(parts, L)
   place(parts.patchNotesButton, "LEFT", parts.newConversationButton, "RIGHT", HUD_GAP, 0)
   place(parts.markAllReadButton, "LEFT", parts.patchNotesButton, "RIGHT", HUD_GAP, 0)
   place(parts.backButton, "RIGHT", parts.optionsButton, "LEFT", -HUD_GAP, 0)
+  placeDeleteAll(parts, HUD_GAP)
 end
 
 -- Retail: same arrangement as the other looks, but the left cluster starts
@@ -100,10 +117,12 @@ local function applyRetailHud(parts, L)
   place(parts.patchNotesButton, "LEFT", parts.newConversationButton, "RIGHT", HUD_GAP, 0)
   place(parts.markAllReadButton, "LEFT", parts.patchNotesButton, "RIGHT", HUD_GAP, 0)
   place(parts.backButton, "RIGHT", parts.optionsButton, "LEFT", -HUD_GAP, 0)
+  placeDeleteAll(parts, HUD_GAP)
 end
 
 -- parts: frame, titleBar (custom chrome only), title, closeButton,
--- newConversationButton, patchNotesButton, markAllReadButton, optionsButton, backButton,
+-- newConversationButton, patchNotesButton, markAllReadButton, deleteAllButton
+-- (optional), optionsButton, backButton, compactLayout (bool),
 -- blizzardChrome (bool), retailChrome (bool), leftClearance (px kept free at
 -- the left of the title bar, for the docked floating button's corner spot).
 function TitleBarLayout.Apply(parts, theme)
@@ -125,6 +144,10 @@ function TitleBarLayout.ApplyLook(parts, theme)
       parts.optionsButton,
       parts.backButton,
     }
+    -- Appended, not listed: a nil mid-table would cut ipairs short.
+    if parts.deleteAllButton then
+      table.insert(parts.buttons, parts.deleteAllButton)
+    end
     if not parts.blizzardChrome then
       table.insert(parts.buttons, parts.closeButton)
     end

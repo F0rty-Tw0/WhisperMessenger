@@ -11,18 +11,54 @@ local StartConversationDialog = ns.MessengerWindowWindowScriptsButtonsStartConve
 
 local Buttons = {}
 
--- Wire close, options, reset-window, reset-icon, clear-all-chats, and
--- settings tab buttons.
+local DELETE_TAB_CHATS_DIALOG = "WHISPER_MESSENGER_DELETE_TAB_CHATS"
+-- Tab mode -> the tab strip's label, named in the Delete all popup.
+local TAB_LABEL_KEYS = { whispers = "Whispers", groups = "Groups", channels = "Channels", requests = "Requests" }
+
+-- Title-bar "Delete all": the click asks first, naming the open tab and how
+-- many chats go. The popup carries that tab as its data, so a tab switch while
+-- it is open does not change what goes. Accept deletes that tab's unpinned
+-- chats as they are then, so a whisper that arrived meanwhile goes too.
+-- Returns the function that re-registers the popup after a language switch.
+local function wireDeleteAll(deleteAllButton, options)
+  local function registerPopup()
+    _G.StaticPopupDialogs[DELETE_TAB_CHATS_DIALOG] = {
+      text = Localization.Text("Delete every chat on the %s tab (%d in total)?\n\nPinned chats are kept."),
+      button1 = Localization.Text("Delete"),
+      button2 = Localization.Text("Cancel"),
+      OnAccept = function(_self, tabMode)
+        if options.onDeleteChats then
+          options.onDeleteChats(options.getDeletableChats(tabMode))
+        end
+      end,
+      timeout = 0,
+      whileDead = true,
+      hideOnEscape = true,
+      preferredIndex = 3,
+    }
+  end
+  registerPopup()
+
+  deleteAllButton:SetScript("OnClick", function()
+    local tabMode = options.getTabMode()
+    local labelKey = TAB_LABEL_KEYS[tabMode] or TAB_LABEL_KEYS.whispers
+    _G.StaticPopup_Show(DELETE_TAB_CHATS_DIALOG, Localization.Text(labelKey), #options.getDeletableChats(tabMode), tabMode)
+  end)
+  return registerPopup
+end
+
+-- Wire close, options, reset-window, reset-icon, clear-all-chats, delete-all
+-- and settings tab buttons.
 --
 -- refs:
 --   closeButton, optionsButton, backButton, newConversationButton,
---   resetWindowButton, resetIconButton, clearAllChatsButton, optionsPanel,
---   settingsPanels, settingsTabs
+--   resetWindowButton, resetIconButton, clearAllChatsButton, deleteAllButton,
+--   optionsPanel, settingsPanels, settingsTabs
 --
 -- options:
 --   onClose, onStartConversation, onResetWindowPosition, onWindowMoved,
---   onResetIconPosition, onClearAllChats, setOptionsVisible, isShown,
---   applyState, refreshSelection
+--   onResetIconPosition, onClearAllChats, getDeletableChats, getTabMode,
+--   onDeleteChats, setOptionsVisible, isShown, applyState, refreshSelection
 function Buttons.WireButtons(refs, options)
   local closeButton = refs.closeButton
   local optionsButton = refs.optionsButton
@@ -86,12 +122,18 @@ function Buttons.WireButtons(refs, options)
     onStartConversation = options.onStartConversation,
   }) or {}
 
+  if not _G.StaticPopupDialogs then
+    _G.StaticPopupDialogs = {}
+  end
+
+  local deleteAllPopupSetLanguage = function() end
+  if refs.deleteAllButton and refs.deleteAllButton.SetScript then
+    deleteAllPopupSetLanguage = wireDeleteAll(refs.deleteAllButton, options)
+  end
+
   local clearAllPopupSetLanguage = function() end
   if clearAllChatsButton and clearAllChatsButton.SetScript then
     local dialogName = "WHISPER_MESSENGER_CLEAR_ALL_CHATS"
-    if not _G.StaticPopupDialogs then
-      _G.StaticPopupDialogs = {}
-    end
     -- Build (or rebuild) the dialog table from current Localization. Stored
     -- as a function so a runtime language switch can re-register without a
     -- /reload — the StaticPopupDialogs entry is read literally each Show.
@@ -136,6 +178,7 @@ function Buttons.WireButtons(refs, options)
     selectSettingsTab = tabsResult.selectTab,
     setLanguage = function()
       clearAllPopupSetLanguage()
+      deleteAllPopupSetLanguage()
       if startConversationResult.setLanguage then
         startConversationResult.setLanguage()
       end

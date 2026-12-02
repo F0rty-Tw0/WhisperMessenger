@@ -18,6 +18,7 @@ local PatchNotesButton = ns.MessengerWindowChromeBuilderPatchNotesButton
   or require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder.PatchNotesButton")
 local MarkAllReadButton = ns.MessengerWindowChromeBuilderMarkAllReadButton
   or require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder.MarkAllReadButton")
+local DeleteAllButton = ns.MessengerWindowChromeBuilderDeleteAllButton or require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder.DeleteAllButton")
 local TitleBarLayout = ns.MessengerWindowChromeBuilderTitleBarLayout or require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder.TitleBarLayout")
 local ChromeBuilder = {}
 
@@ -82,9 +83,9 @@ end
 --     and a custom close button.
 --
 -- Returns: { frame, background, title, newConversationButton, markAllReadButton,
---   patchNotesButton, closeButton, optionsButton, backButton, resizeGrip,
---   applyTheme, refreshScale, setOptionsActive, setBackVisible,
---   setPatchNotesGlow, setMarkAllReadShown, iconSlot (the docked button's
+--   deleteAllButton, patchNotesButton, closeButton, optionsButton, backButton,
+--   resizeGrip, applyTheme, refreshScale, setOptionsActive, setBackVisible,
+--   setPatchNotesGlow, setMarkAllReadShown, setDeleteAllShown, iconSlot (the docked button's
 --   spot), setIconSlotOccupied } in every case. Non-chrome
 -- layout (rows, composer margins, content positioning) is shared and
 -- applied universally by callers regardless of which chrome was built.
@@ -149,6 +150,7 @@ function ChromeBuilder.Build(factory, parent, initialState, options)
 
   local newConv = Buttons.CreateNewConversation(factory, frame, Theme)
   local markAllRead = MarkAllReadButton.Create(factory, frame, Theme, options.onMarkAllRead)
+  local deleteAll = DeleteAllButton.Create(factory, frame, Theme)
   local patchNotes = PatchNotesButton.Create(factory, frame, Theme)
   local options_ = Buttons.CreateOptions(factory, frame, Theme)
   local back = Buttons.CreateBack(factory, frame, Theme)
@@ -168,9 +170,11 @@ function ChromeBuilder.Build(factory, parent, initialState, options)
     closeButton = closeButton,
     newConversationButton = newConv.button,
     markAllReadButton = markAllRead.button,
+    deleteAllButton = deleteAll.button,
     patchNotesButton = patchNotes.button,
     optionsButton = options_.button,
     backButton = back.button,
+    compactLayout = compactLayout,
     blizzardChrome = useBlizzardChrome,
     retailChrome = chromeBranch == RetailChrome,
   }
@@ -183,6 +187,7 @@ function ChromeBuilder.Build(factory, parent, initialState, options)
     back.applyTheme(activeTheme)
     newConv.applyTheme(activeTheme)
     markAllRead.applyTheme(activeTheme)
+    deleteAll.applyTheme(activeTheme)
     patchNotes.applyTheme(activeTheme)
     resize.applyTheme(activeTheme)
   end
@@ -206,9 +211,13 @@ function ChromeBuilder.Build(factory, parent, initialState, options)
   local backForCover = false
   local inCompactChat = false
   local markAllReadWanted = false
+  local deleteAllWanted = false
 
+  -- Delete all gives way to a cover and to the compact chat view; in compact,
+  -- Back takes its spot left of the gear.
   local function refreshBack()
     back.button:SetShown(backForCover or inCompactChat)
+    deleteAll.setShown(deleteAllWanted and not inCompactChat and not backForCover)
   end
 
   local function setOptionsActive(active)
@@ -226,6 +235,11 @@ function ChromeBuilder.Build(factory, parent, initialState, options)
   local function setMarkAllReadShown(shown)
     markAllReadWanted = shown == true
     markAllRead.setShown(markAllReadWanted and not inCompactChat)
+  end
+
+  local function setDeleteAllShown(shown)
+    deleteAllWanted = shown == true
+    refreshBack()
   end
 
   -- The list's title-bar buttons give way to back while a chat fills the window.
@@ -251,6 +265,7 @@ function ChromeBuilder.Build(factory, parent, initialState, options)
     title = title,
     newConversationButton = newConv.button,
     markAllReadButton = markAllRead.button,
+    deleteAllButton = deleteAll.button,
     patchNotesButton = patchNotes.button,
     closeButton = closeButton,
     optionsButton = options_.button,
@@ -263,6 +278,7 @@ function ChromeBuilder.Build(factory, parent, initialState, options)
     setBackVisible = setBackVisible,
     setPatchNotesGlow = patchNotes.setGlowing,
     setMarkAllReadShown = setMarkAllReadShown,
+    setDeleteAllShown = setDeleteAllShown,
     setCompactChatView = setCompactChatView,
     setIconSlotOccupied = setIconSlotOccupied,
     iconSlot = iconSlot,

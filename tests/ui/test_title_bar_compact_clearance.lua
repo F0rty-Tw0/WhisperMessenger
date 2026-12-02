@@ -17,6 +17,18 @@ local function rightEdge(button, titleBar)
   return rightEdge(relativeTo, titleBar) + x + button.width
 end
 
+-- x of a button's left edge inside the title bar, following its RIGHT->LEFT chain.
+local function leftEdge(button, titleBar, barWidth)
+  local point, relativeTo, relativePoint, x = button:GetPoint()
+  assert(point == "RIGHT", "right cluster is anchored by RIGHT")
+  if relativeTo == titleBar then
+    assert(relativePoint == "RIGHT", "last button hangs off the bar's right edge")
+    return barWidth + x - button.width
+  end
+  assert(relativePoint == "LEFT", "next button precedes the previous one")
+  return leftEdge(relativeTo, titleBar, barWidth) + x - button.width
+end
+
 return function()
   -- test_compact_docked_title_clears_the_left_buttons
   Hud.Configure("off")
@@ -32,5 +44,13 @@ return function()
   local titleLeft = barWidth / 2 + x - chrome.title:GetStringWidth() / 2
   local clusterRight = rightEdge(chrome.markAllReadButton, chrome.titleBar)
   assert(titleLeft >= clusterRight + L.TITLE_BUTTON_GAP, "title starts at " .. titleLeft .. ", mark-all-read ends at " .. clusterRight)
+
+  -- test_compact_title_clears_delete_all_left_of_the_gear
+  chrome.setDeleteAllShown(true)
+  local _, deleteTo, deleteToPoint = chrome.deleteAllButton:GetPoint()
+  assert(deleteTo == chrome.optionsButton and deleteToPoint == "LEFT", "delete all sits on the gear's left")
+  local titleRight = barWidth / 2 + x + chrome.title:GetStringWidth() / 2
+  local deleteLeft = leftEdge(chrome.deleteAllButton, chrome.titleBar, barWidth)
+  assert(titleRight + L.TITLE_BUTTON_GAP <= deleteLeft, "title ends at " .. titleRight .. ", delete all starts at " .. deleteLeft)
   print("PASS: test_title_bar_compact_clearance")
 end

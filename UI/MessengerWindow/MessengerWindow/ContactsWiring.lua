@@ -8,6 +8,7 @@ local TabSelectionMemory = ns.MessengerWindowTabSelectionMemory or require("Whis
 local ContactsRail = ns.MessengerWindowContactsRail or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.ContactsRail")
 local MarkAllReadButton = ns.MessengerWindowChromeBuilderMarkAllReadButton
   or require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder.MarkAllReadButton")
+local DeleteAllButton = ns.MessengerWindowChromeBuilderDeleteAllButton or require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder.DeleteAllButton")
 
 local ContactsWiring = {}
 
@@ -29,6 +30,14 @@ function ContactsWiring.Create(factory, options)
   -- Declared before Create so getCurrentContacts captures THIS local; Lua
   -- local scope begins after the declaration statement completes.
   local contactsRuntime
+  -- Full contact list from the last refresh (search ignored), so Delete all
+  -- can recompute its chats at click and accept time.
+  local latestAllContacts = {}
+  -- tabMode: the tab to delete from (the popup's); nil means the open tab.
+  local function deletableChats(tabMode)
+    local showGroupChats = (options.settingsConfig or {}).showGroupChats ~= false
+    return DeleteAllButton.DeletableChats(latestAllContacts, tabMode or contactsRuntime.getTabMode(), showGroupChats)
+  end
   local tabSelectionMemory = TabSelectionMemory.Create({
     rememberSelections = windowOptions.compactLayout ~= true,
     clearSelection = windowOptions.compactLayout == true and windowOptions.onSelectConversation and function()
@@ -79,6 +88,8 @@ function ContactsWiring.Create(factory, options)
     onReorder = windowOptions.onReorder,
     onAllContactsRefreshed = function(allContacts)
       chrome.setMarkAllReadShown(MarkAllReadButton.HasUnread(allContacts))
+      latestAllContacts = allContacts or {}
+      chrome.setDeleteAllShown(#deletableChats() > 0)
     end,
     onSearchAvailableChanged = function(available)
       ContactsRail.SetSearchAvailable(layout, available)
@@ -91,6 +102,7 @@ function ContactsWiring.Create(factory, options)
   })
   layout.contactsTabStrip = contactsRuntime.tabToggle and contactsRuntime.tabToggle.frame or nil
   contactsRuntime.bindInputScripts()
+  contactsRuntime.getDeletableChats = deletableChats
   return contactsRuntime
 end
 
