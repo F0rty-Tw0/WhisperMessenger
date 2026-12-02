@@ -92,6 +92,7 @@ return function()
     assert(button ~= nil, case.name .. ": expected a delete all button")
 
     -- test_delete_all_anchor_per_layout
+    chrome.setMarkAllReadShown(true)
     local point, relativeTo, relativePoint = button:GetPoint()
     if case.compactLayout then
       assert(point == "RIGHT" and relativeTo == chrome.optionsButton and relativePoint == "LEFT", case.name .. ": left of the gear")

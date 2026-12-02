@@ -234,7 +234,13 @@ function ChromeBuilder.Build(factory, parent, initialState, options)
 
   local function setMarkAllReadShown(shown)
     markAllReadWanted = shown == true
+    local wasShown = markAllRead.button:IsShown()
     markAllRead.setShown(markAllReadWanted and not inCompactChat)
+    -- Buttons after it close up when it hides; contacts refreshes call this
+    -- often, so re-lay out only on a change.
+    if markAllRead.button:IsShown() ~= wasShown then
+      TitleBarLayout.Apply(titleBarParts, Theme)
+    end
   end
 
   local function setDeleteAllShown(shown)

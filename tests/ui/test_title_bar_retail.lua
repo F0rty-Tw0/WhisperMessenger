@@ -17,14 +17,21 @@ local function assertLeftOf(region, target, label)
   )
 end
 
--- Delete all follows mark-all-read with the same HUD gap mark-all-read keeps from What's New.
+-- Delete all follows mark-all-read with the same HUD gap mark-all-read keeps
+-- from What's New; with mark-all-read hidden it closes up to What's New.
 local function assertFollowsMarkAllRead(chrome, label)
-  local point, relativeTo, relativePoint, x = chrome.deleteAllButton:GetPoint()
   local _, _, _, hudGap = chrome.markAllReadButton:GetPoint()
-  assert(
-    point == "LEFT" and relativeTo == chrome.markAllReadButton and relativePoint == "RIGHT" and x == hudGap,
-    label .. ": delete all anchored right of mark all read, got " .. tostring(point) .. "/" .. tostring(relativePoint) .. " " .. tostring(x)
-  )
+  local function assertAfter(target, what)
+    local point, relativeTo, relativePoint, x = chrome.deleteAllButton:GetPoint()
+    assert(
+      point == "LEFT" and relativeTo == target and relativePoint == "RIGHT" and x == hudGap,
+      label .. ": delete all anchored right of " .. what .. ", got " .. tostring(point) .. "/" .. tostring(relativePoint) .. " " .. tostring(x)
+    )
+  end
+  chrome.setMarkAllReadShown(false)
+  assertAfter(chrome.patchNotesButton, "What's New while mark all read is hidden")
+  chrome.setMarkAllReadShown(true)
+  assertAfter(chrome.markAllReadButton, "mark all read")
 end
 
 return function()

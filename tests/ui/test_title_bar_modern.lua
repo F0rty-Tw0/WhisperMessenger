@@ -75,6 +75,11 @@ return function()
   assertPoint(chrome.patchNotesButton, "LEFT", chrome.newConversationButton, "RIGHT", gap, 0, "what's new")
   assertPoint(chrome.markAllReadButton, "LEFT", chrome.patchNotesButton, "RIGHT", gap, 0, "mark all read")
   assertPoint(chrome.deleteAllButton, "LEFT", chrome.markAllReadButton, "RIGHT", gap, 0, "delete all")
+  -- test_hidden_mark_all_read_leaves_no_gap_before_delete_all
+  chrome.setMarkAllReadShown(false)
+  assertPoint(chrome.deleteAllButton, "LEFT", chrome.patchNotesButton, "RIGHT", gap, 0, "delete all without mark all read")
+  chrome.setMarkAllReadShown(true)
+  assertPoint(chrome.deleteAllButton, "LEFT", chrome.markAllReadButton, "RIGHT", gap, 0, "delete all after mark all read returns")
   -- test_modern_title_centred_on_title_bar
   assertPoint(chrome.title, "CENTER", chrome.titleBar, "CENTER", 0, 0, "title")
 
