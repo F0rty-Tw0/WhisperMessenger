@@ -4,8 +4,9 @@ local DisplayName = require("WhisperMessenger.Util.DisplayName")
 local SeenLevelEvents = require("WhisperMessenger.Core.SeenLevelEvents")
 local WhoLookup = require("WhisperMessenger.Transport.WhoLookup")
 local RestrictionState = require("tests.helpers.restriction_state")
+local Migrations = require("WhisperMessenger.Persistence.Migrations")
 
-local function initialize(settings)
+local function initialize(settings, schemaVersion)
   local factory = FakeUI.NewFactory()
   local savedUIParent = _G.UIParent
   local savedSuspended = RestrictionState.Suspended()
@@ -15,7 +16,7 @@ local function initialize(settings)
 
   local ok, runtime = pcall(Bootstrap.Initialize, factory, {
     accountState = {
-      schemaVersion = 1,
+      schemaVersion = schemaVersion or Migrations.CURRENT_VERSION,
       conversations = {},
       settings = settings,
     },
@@ -41,12 +42,35 @@ return function()
     assert(SeenLevelEvents._frame:IsEventRegistered("PLAYER_TARGET_CHANGED") == true, "target changes are watched")
   end
 
-  -- test_unset_option_leaves_level_recording_off
+  -- test_unset_option_turns_levels_on
 
   do
+    DisplayName.Configure({ showPlayerLevels = false })
     local runtime = initialize({})
-    assert(runtime.seenLevelEvents.IsEnabled() == false, "an unset choice keeps level recording off")
+    assert(DisplayName.ShowPlayerLevels() == true, "an unset choice shows player levels")
+    assert(runtime.seenLevelEvents.IsEnabled() == true, "an unset choice turns level recording on")
+    assert(SeenLevelEvents._frame:IsEventRegistered("PLAYER_TARGET_CHANGED") == true, "target changes are watched")
+  end
+
+  -- test_saved_option_off_leaves_levels_off
+
+  do
+    DisplayName.Configure({ showPlayerLevels = true })
+    local runtime = initialize({ showPlayerLevels = false })
+    assert(DisplayName.ShowPlayerLevels() == false, "a saved off choice hides player levels")
+    assert(runtime.seenLevelEvents.IsEnabled() == false, "a saved off choice keeps level recording off")
     assert(SeenLevelEvents._frame:IsEventRegistered("PLAYER_TARGET_CHANGED") == false, "target changes are not watched")
+  end
+
+  -- test_v6_save_with_levels_off_shows_levels_after_update
+
+  do
+    DisplayName.Configure({ showPlayerLevels = false })
+    local settings = { showPlayerLevels = false }
+    local runtime = initialize(settings, 6)
+    assert(settings.showPlayerLevels == nil, "the old off choice is cleared from the save")
+    assert(DisplayName.ShowPlayerLevels() == true, "levels show after the update")
+    assert(runtime.seenLevelEvents.IsEnabled() == true, "level recording turns on after the update")
   end
 
   -- test_initialize_hooks_send_who

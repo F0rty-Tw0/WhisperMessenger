@@ -92,13 +92,13 @@ local function boot(opts)
     whoLookups = opts.whoLookups,
     autoOpenOutgoing = opts.autoOpenOutgoing ~= false,
   }
-  local accountState = { conversations = {}, schemaVersion = 1, settings = settings }
   local characterState = {
     window = { anchorPoint = "CENTER", relativePoint = "CENTER", x = 0, y = 0, width = 920, height = 580, minimized = false },
     icon = { anchorPoint = "CENTER", relativePoint = "CENTER", x = 0, y = 0 },
   }
   local ns = {}
   loadAddonFromToc("WhisperMessenger", ns)
+  local accountState = { conversations = {}, schemaVersion = ns.Migrations.CURRENT_VERSION, settings = settings }
   _G.UISpecialFrames = {}
   local runtime = ns.Bootstrap.Initialize(factory, { accountState = accountState, characterState = characterState, localProfileId = "current" })
   ns.Bootstrap.runtime = runtime
