@@ -44,6 +44,13 @@ local function install(state, saved)
     IsValidChatLine = function(id)
       return id == 42
     end,
+    -- state.lineSender: who the game says sent line 42 (default: the contact).
+    GetChatLineSenderGUID = function(id)
+      if id ~= 42 then
+        return nil
+      end
+      return state.lineSender or "Player-1-A"
+    end,
   })
   rawset(_G, "C_ReportSystem", {
     CanReportPlayer = function()
@@ -129,6 +136,24 @@ local function runReportCases()
   withReportApis(function(anchor, state)
     local got = openAndReport(anchor, state, guidItem())
     assert(got.info.type == "friend-type", "guid only uses the friend type")
+  end)
+
+  -- test_contact_row_reports_its_newest_incoming_line
+  -- A contact row has no line of its own; a non-friend report needs one.
+  withReportApis(function(anchor, state)
+    local got =
+      openAndReport(anchor, state, { channel = "WOW", displayName = "Arthas", guid = "Player-1-A", conversation = { lastIncomingLineID = 42 } })
+    assert(got.info.type == "chat-type", "contact row uses the chat type")
+    assert(got.loc.from == "line" and got.loc.id == 42, "contact row reports its newest incoming line")
+  end)
+
+  -- test_line_sent_by_someone_else_falls_back_to_guid
+  -- Line IDs restart each session, so a saved one can name another player's line.
+  withReportApis(function(anchor, state)
+    state.lineSender = "Player-1-Z"
+    local got = openAndReport(anchor, state, lineItem())
+    assert(got.info.type == "friend-type", "another sender's line is not reported")
+    assert(got.loc.from == "guid" and got.loc.id == "Player-1-A", "falls back to the contact's guid")
   end)
 
   -- test_report_flags_bn_contact

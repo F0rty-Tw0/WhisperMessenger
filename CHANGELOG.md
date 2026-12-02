@@ -10,6 +10,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 - Fixed: with "Deselect chat input after sending" on, Enter now opens the game's chat out of combat unless your mouse is over the messenger.
 - Pressing Enter in an empty message box now takes the cursor out of it, like the game's own chat.
 - Fixed: on WoW: Forever with a controller, a contact's right-click menu was missing Invite, Suggest Invite and Request Invite. The menu now shows the same one the game would.
+- Fixed: on WoW: Forever with a controller, reporting a player from their contact's right-click menu could fail after you filled in the report with "Report type only valid on chat lines". The report now points at their latest whisper to you, and never at an older message from someone else.
 
 ## [2.2.0] - 2026-11-27
 
