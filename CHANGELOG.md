@@ -15,6 +15,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 - The "Auto-open on outgoing whisper" setting now says it also opens the messenger when you type /w Name in the game's chat.
 - Fixed: shift-clicking a quest in Questie's quest tracker while you're typing in the messenger now links it into the message box, instead of sharing the quest with your group.
 - Player levels now show by default, for everyone. If you'd rather not see them, turn off "Show player levels" in Settings → General.
+- New "Delete all" button in the messenger's title bar: deletes every chat on the tab you're looking at, after asking first. Pinned chats are kept.
 
 ## [2.2.0] - 2026-11-27
 

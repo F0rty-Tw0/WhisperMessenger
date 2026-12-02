@@ -134,7 +134,7 @@ end
 
 -- Left to right on screen in both views: in the compact chat view Back
 -- takes the first left slot while the left group hides.
-local TOP_BAR = { "newConversationButton", "patchNotesButton", "markAllReadButton", "backButton", "optionsButton", "closeButton" }
+local TOP_BAR = { "newConversationButton", "patchNotesButton", "markAllReadButton", "deleteAllButton", "backButton", "optionsButton", "closeButton" }
 
 -- The D-pad walks the top bar and the contact tabs left / right and the
 -- settings tabs (a vertical list) up / down, in on-screen order. Each frame

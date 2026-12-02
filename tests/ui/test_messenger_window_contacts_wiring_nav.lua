@@ -12,7 +12,7 @@ local function makeWiring(onNavTargetsChanged)
   return ContactsWiring.Create(factory, {
     layout = layout,
     frame = frame,
-    chrome = { setMarkAllReadShown = function() end },
+    chrome = { setMarkAllReadShown = function() end, setDeleteAllShown = function() end },
     settingsConfig = {},
     windowGeometry = {
       isCollapsed = function()

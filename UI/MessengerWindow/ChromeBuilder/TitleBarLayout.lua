@@ -36,6 +36,27 @@ local function leftRoom(parts)
   return parts.leftClearance or 0
 end
 
+-- Left cluster after new-whisper: what's new, mark all read, then delete all.
+-- Mark all read hides while nothing is unread; delete all then closes up to
+-- what's new instead of leaving a gap. The compact layout has no room next to
+-- the title, so delete all sits left of the gear there (Back shares that
+-- spot, but the two never show at once).
+local function placeLeftCluster(parts, gap)
+  local markAllRead = parts.markAllReadButton
+  place(parts.patchNotesButton, "LEFT", parts.newConversationButton, "RIGHT", gap, 0)
+  place(markAllRead, "LEFT", parts.patchNotesButton, "RIGHT", gap, 0)
+  local deleteAll = parts.deleteAllButton
+  if not deleteAll then
+    return
+  end
+  if parts.compactLayout then
+    place(deleteAll, "RIGHT", parts.optionsButton, "LEFT", -gap, 0)
+    return
+  end
+  local prev = markAllRead:IsShown() and markAllRead or parts.patchNotesButton
+  place(deleteAll, "LEFT", prev, "RIGHT", gap, 0)
+end
+
 local function applyModern(parts, L)
   local gap = L.TITLE_BUTTON_GAP
   sizeButtons(parts.buttons, L.TITLE_BUTTON_SIZE, L.TITLE_ICON_SIZE)
@@ -48,10 +69,9 @@ local function applyModern(parts, L)
   place(parts.title, "CENTER", parts.titleBar, "CENTER", leftRoom(parts) / 2, 0)
   place(parts.closeButton, "RIGHT", parts.titleBar, "RIGHT", -L.TITLE_BAR_INSET_X, 0)
   place(parts.newConversationButton, "LEFT", parts.titleBar, "LEFT", L.TITLE_BAR_INSET_X + leftRoom(parts), 0)
-  place(parts.patchNotesButton, "LEFT", parts.newConversationButton, "RIGHT", gap, 0)
-  place(parts.markAllReadButton, "LEFT", parts.patchNotesButton, "RIGHT", gap, 0)
   place(parts.optionsButton, "RIGHT", parts.closeButton, "LEFT", -gap, 0)
   place(parts.backButton, "RIGHT", parts.optionsButton, "LEFT", -gap, 0)
+  placeLeftCluster(parts, gap)
 end
 
 -- The template owns the close button and title; the gear sits left of the X.
@@ -68,9 +88,8 @@ end
 local function applyHud(parts, L)
   placeHudGear(parts, L)
   place(parts.newConversationButton, "TOPLEFT", parts.frame, "TOPLEFT", HUD_LEFT_X + leftRoom(parts), HUD_TOP_Y)
-  place(parts.patchNotesButton, "LEFT", parts.newConversationButton, "RIGHT", HUD_GAP, 0)
-  place(parts.markAllReadButton, "LEFT", parts.patchNotesButton, "RIGHT", HUD_GAP, 0)
   place(parts.backButton, "RIGHT", parts.optionsButton, "LEFT", -HUD_GAP, 0)
+  placeLeftCluster(parts, HUD_GAP)
 end
 
 -- Retail: same arrangement as the other looks, but the left cluster starts
@@ -97,13 +116,13 @@ local function applyRetailHud(parts, L)
   else
     place(parts.newConversationButton, "TOPLEFT", parts.frame, "TOPLEFT", RETAIL_LEFT_FALLBACK_X + room, HUD_TOP_Y)
   end
-  place(parts.patchNotesButton, "LEFT", parts.newConversationButton, "RIGHT", HUD_GAP, 0)
-  place(parts.markAllReadButton, "LEFT", parts.patchNotesButton, "RIGHT", HUD_GAP, 0)
   place(parts.backButton, "RIGHT", parts.optionsButton, "LEFT", -HUD_GAP, 0)
+  placeLeftCluster(parts, HUD_GAP)
 end
 
 -- parts: frame, titleBar (custom chrome only), title, closeButton,
--- newConversationButton, patchNotesButton, markAllReadButton, optionsButton, backButton,
+-- newConversationButton, patchNotesButton, markAllReadButton, deleteAllButton
+-- (optional), optionsButton, backButton, compactLayout (bool),
 -- blizzardChrome (bool), retailChrome (bool), leftClearance (px kept free at
 -- the left of the title bar, for the docked floating button's corner spot).
 function TitleBarLayout.Apply(parts, theme)
@@ -125,6 +144,10 @@ function TitleBarLayout.ApplyLook(parts, theme)
       parts.optionsButton,
       parts.backButton,
     }
+    -- Appended, not listed: a nil mid-table would cut ipairs short.
+    if parts.deleteAllButton then
+      table.insert(parts.buttons, parts.deleteAllButton)
+    end
     if not parts.blizzardChrome then
       table.insert(parts.buttons, parts.closeButton)
     end
