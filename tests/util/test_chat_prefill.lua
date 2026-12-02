@@ -26,19 +26,7 @@ return function()
     rawset(_G, "SLASH_GUILD_INVITE1", nil)
     rawset(_G, "SLASH_GUILD_INVITE2", nil)
 
-    -- test_is_protected_command_blocks_guild_roster_commands
-    local rosterAliases = {
-      GUILD_UNINVITE = "/gremove",
-      GUILD_PROMOTE = "/gpromote",
-      GUILD_DEMOTE = "/gdemote",
-      GUILD_LEADER = "/gleader",
-      GUILD_LEAVE = "/gquit",
-    }
-    for key, alias in pairs(rosterAliases) do
-      rawset(_G, "SLASH_" .. key .. "1", alias)
-      assert(ChatPrefill.IsProtectedCommand(alias .. " Kuqii") == true, alias .. " is protected")
-      rawset(_G, "SLASH_" .. key .. "1", nil)
-    end
+    -- test_is_protected_command_leaves_other_guild_commands_alone
     rawset(_G, "SLASH_GUILD_MOTD1", "/gmotd")
     assert(ChatPrefill.IsProtectedCommand("/gmotd Hi") == false, "/gmotd is not in the list")
     rawset(_G, "SLASH_GUILD_MOTD1", nil)

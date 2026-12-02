@@ -12,17 +12,9 @@ local ChatPrefill = {}
 -- Commands the game blocks from addon code that IsSecureCmd does not list,
 -- by the key of their SLASH_<KEY>n alias globals (localized by the game).
 -- GUILD_INVITE: C_GuildInfo.Invite raises ADDON_ACTION_FORBIDDEN (player
--- report, Retail). The other guild roster commands call the same family
--- (C_GuildInfo.Uninvite, Promote, Demote, SetLeader, Leave), so they go to
--- the copy dialog too rather than wait for their own report.
-local BLOCKED_COMMAND_KEYS = {
-  "GUILD_INVITE",
-  "GUILD_UNINVITE",
-  "GUILD_PROMOTE",
-  "GUILD_DEMOTE",
-  "GUILD_LEADER",
-  "GUILD_LEAVE",
-}
+-- report, Retail). The other guild roster commands (remove, promote, demote,
+-- leader, leave, disband) are registered as secure, so IsSecureCmd covers them.
+local BLOCKED_COMMAND_KEYS = { "GUILD_INVITE" }
 
 local function isBlockedAlias(command)
   local upper = string.upper(command)
