@@ -130,6 +130,11 @@ local function insertFromBlizzard(link)
   tryInsertLink(link, { allowVisibleWithoutFocus = false })
 end
 
+-- True while insertFromBlizzard would put a link in a composer.
+local function composerTakesLinks()
+  return not isSuspended() and not blizzardChatBoxActive() and findInputForInsertion(false) ~= nil
+end
+
 local function playerNameFromLink(link)
   if type(link) ~= "string" then
     return nil
@@ -238,7 +243,7 @@ local function registerLinkHooks()
 
   safeHookMethod(_G.ChatFrameUtil, "InsertLink", insertFromBlizzard)
   safeHookGlobal("ChatEdit_InsertLink", insertFromBlizzard)
-  ChatLinkSources.Register(insertFromBlizzard)
+  ChatLinkSources.Register(insertFromBlizzard, composerTakesLinks)
 
   registeredLinkHooks = true
 end

@@ -3,7 +3,8 @@
 -- IsModifiedClick, runs setup(env), registers the module with an insert spy
 -- and runs body(env). Every listed global is put back afterwards.
 --
--- env.chatLink toggles the CHATLINK modifier. env.pendingAddOns[name] holds
+-- env.chatLink toggles the CHATLINK modifier. env.composerTakesLinks is what
+-- the composer predicate passed to Register returns. env.pendingAddOns[name] holds
 -- the callback waiting for a Blizzard addon when setup installs EventUtil via
 -- env.DeferAddOns().
 --
@@ -78,7 +79,7 @@ function ChatLinkSourcesEnv.With(moduleName, globals, setup, body)
   end
   local savedMetatable = getmetatable(_G)
 
-  local env = { chatLink = true, inserts = {}, pendingAddOns = {}, writes = {} }
+  local env = { chatLink = true, composerTakesLinks = true, inserts = {}, pendingAddOns = {}, writes = {} }
   -- Wraps a fake Blizzard table or frame so any field write to it is recorded.
   function env.Watch(label, target)
     return WriteWatch.Wrap(label, target, env.writes)
@@ -89,6 +90,15 @@ function ChatLinkSourcesEnv.With(moduleName, globals, setup, body)
         env.pendingAddOns[name] = callback
       end,
     })
+  end
+  -- Registers the module with the insert spy and a composer predicate that
+  -- reads env.composerTakesLinks; a body may call it again.
+  function env.Register()
+    require(moduleName).Register(function(link)
+      table.insert(env.inserts, link)
+    end, function()
+      return env.composerTakesLinks
+    end)
   end
   rawset(_G, "hooksecurefunc", function(target, method, hook)
     if type(target) == "table" then
@@ -104,9 +114,7 @@ function ChatLinkSourcesEnv.With(moduleName, globals, setup, body)
   watchGlobals(env, keys)
   unloadModule(moduleName)
   local ok, err = pcall(function()
-    require(moduleName).Register(function(link)
-      table.insert(env.inserts, link)
-    end)
+    env.Register()
     body(env)
   end)
   setmetatable(_G, savedMetatable)
