@@ -81,7 +81,9 @@ function ToggleSpecs.Build(config, onChange)
       end,
       tooltipLines = {
         text("Auto-open on outgoing whisper"),
-        text("Opens the messenger when you send a whisper or whisper from the friends list. Disabled during combat."),
+        text(
+          "Opens the messenger when you type /w Name in the game's chat, send a whisper, or whisper from a right-click menu or the friends list. Disabled during combat."
+        ),
       },
     },
     {
