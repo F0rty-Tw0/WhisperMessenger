@@ -135,7 +135,7 @@ function Bootstrap.Initialize(factory, options)
   local DisplayName = loadModule("WhisperMessenger.Util.DisplayName", "DisplayName")
   DisplayName.Configure({
     hideBattleTagNumbers = accountState.settings.hideBattleTagNumbers ~= false,
-    showPlayerLevels = accountState.settings.showPlayerLevels == true,
+    showPlayerLevels = accountState.settings.showPlayerLevels ~= false,
   })
   -- Initialize guild/community presence cache
   local presenceTTL = (accountState.settings and accountState.settings.presenceRefreshInterval) or 30
@@ -185,7 +185,7 @@ function Bootstrap.Initialize(factory, options)
   local SeenLevelEvents = loadModule("WhisperMessenger.Core.SeenLevelEvents", "SeenLevelEvents")
   SeenLevelEvents.Init(runtime)
   runtime.seenLevelEvents = SeenLevelEvents
-  SeenLevelEvents.SetEnabled(accountState.settings.showPlayerLevels == true)
+  SeenLevelEvents.SetEnabled(accountState.settings.showPlayerLevels ~= false)
   local WhoLookup = loadModule("WhisperMessenger.Transport.WhoLookup", "WhoLookup")
   WhoLookup.SetEnabled(accountState.settings.whoLookups ~= false)
   WhoLookup.Init(runtime)
