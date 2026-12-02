@@ -5,9 +5,9 @@ end
 
 local Util = ns.ComposerChatLinkHookUtil or require("WhisperMessenger.UI.Composer.ChatLinkHookUtil")
 
--- Chat-link sources that live in Blizzard addons loaded later (some only on
--- demand). Each group hooks once its addon has loaded; see ChatLinkSources for
--- why these post-hooks exist and what they cannot stop.
+-- Chat-link sources that live in addons loaded later (Blizzard ones, some only
+-- on demand, and Questie). Each group hooks once its addon has loaded; see
+-- ChatLinkSources for why these post-hooks exist and what they cannot stop.
 local ChatLinkSourcesAddOns = {}
 
 local function callApi(namespaceName, functionName, ...)
@@ -109,7 +109,55 @@ local function hookProfessionLinkButton(insert)
   end)
 end
 
-function ChatLinkSourcesAddOns.Register(insert)
+local function keyDown(functionName)
+  local isDown = _G[functionName]
+  return type(isDown) == "function" and isDown() and true or false
+end
+
+local function isShiftLeftClick(mouseButton)
+  return mouseButton == "LeftButton" and keyDown("IsShiftKeyDown") and not keyDown("IsControlKeyDown") and not keyDown("IsAltKeyDown")
+end
+
+local function importQuestieModule(moduleName)
+  local loader = _G.QuestieLoader
+  if type(loader) ~= "table" or type(loader.ImportModule) ~= "function" then
+    return nil
+  end
+  -- OnAddOnLoaded runs this inside pcall, so an ImportModule error is caught there.
+  local module = loader:ImportModule(moduleName)
+  if type(module) ~= "table" then
+    return nil
+  end
+  return module
+end
+
+local wrappedQuestieShortcuts = setmetatable({}, { __mode = "k" })
+
+-- Questie's tracker links a quest, achievement or recipe on Shift + Left Click
+-- only while a Blizzard chat box is open; otherwise that click runs Questie's
+-- own shortcut (share quest by default). Its click handler asks
+-- TrackerShortcuts.IsLinkClick each time, so wrapping that function on
+-- Questie's module table (never a Blizzard global) makes the click a link click
+-- while our composer takes links. Questie then calls ChatEdit_InsertLink, and
+-- the InsertLink post-hook puts the link in the composer.
+local function wrapQuestieLinkClick(composerTakesLinks)
+  local shortcuts = importQuestieModule("TrackerShortcuts")
+  if shortcuts == nil or wrappedQuestieShortcuts[shortcuts] or type(shortcuts.IsLinkClick) ~= "function" then
+    return
+  end
+  local isLinkClick = shortcuts.IsLinkClick
+  shortcuts.IsLinkClick = function(mouseButton)
+    if isLinkClick(mouseButton) then
+      return true
+    end
+    return isShiftLeftClick(mouseButton) and composerTakesLinks() == true
+  end
+  wrappedQuestieShortcuts[shortcuts] = true
+end
+
+-- composerTakesLinks: true while an InsertLink would land in our composer.
+-- Optional; without it the Questie wrap is skipped.
+function ChatLinkSourcesAddOns.Register(insert, composerTakesLinks)
   Util.OnAddOnLoaded("Blizzard_AchievementUI", function()
     hookAchievements(insert)
   end)
@@ -125,6 +173,11 @@ function ChatLinkSourcesAddOns.Register(insert)
   Util.OnAddOnLoaded("Blizzard_Professions", function()
     hookProfessionLinkButton(insert)
   end)
+  if type(composerTakesLinks) == "function" then
+    Util.OnAddOnLoaded("Questie", function()
+      wrapQuestieLinkClick(composerTakesLinks)
+    end)
+  end
 end
 
 ns.ComposerChatLinkSourcesAddOns = ChatLinkSourcesAddOns
