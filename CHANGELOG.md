@@ -6,6 +6,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 
 ## [Unreleased]
 
+- Updated for the latest World of Warcraft patch (interface 120105 → 120107).
 - Fixed: when the game says a player you whispered is not playing, they now show as offline right away, instead of staying online for a few minutes after your last conversation.
 - Fixed: with "Deselect chat input after sending" on, Enter now opens the game's chat out of combat unless your mouse is over the messenger.
 - Pressing Enter in an empty message box now takes the cursor out of it, like the game's own chat.
