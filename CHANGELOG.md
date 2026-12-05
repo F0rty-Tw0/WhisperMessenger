@@ -6,16 +6,20 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 
 ## [Unreleased]
 
-- Fixed: when the game says a player you whispered is not playing, they now show as offline right away, instead of staying online for a few minutes after your last conversation.
-- Fixed: with "Deselect chat input after sending" on, Enter now opens the game's chat out of combat unless your mouse is over the messenger.
-- Pressing Enter in an empty message box now takes the cursor out of it, like the game's own chat.
-- Fixed: on WoW: Forever with a controller, a contact's right-click menu was missing Invite, Suggest Invite and Request Invite. The menu now shows the same one the game would.
 - Fixed: on WoW: Forever with a controller, reporting a player from their contact's right-click menu could fail after you filled in the report with "Report type only valid on chat lines". The report now points at their latest whisper to you, and never at an older message from someone else.
 - Fixed: typing /ginvite in the message box no longer triggers a "blocked action" error. Like /use, the command now opens in a copy box for you to paste into the game's chat.
 - The "Auto-open on outgoing whisper" setting now says it also opens the messenger when you type /w Name in the game's chat.
 - Fixed: shift-clicking a quest in Questie's quest tracker while you're typing in the messenger now links it into the message box, instead of sharing the quest with your group.
 - Player levels now show by default, for everyone. If you'd rather not see them, turn off "Show player levels" in Settings → General.
 - New "Delete all" button in the messenger's title bar: deletes every chat on the tab you're looking at, after asking first. Pinned chats are kept.
+
+## [2.2.1] - 2026-12-03
+
+- Updated for the latest World of Warcraft patch (interface 120105 → 120107).
+- Fixed: when the game says a player you whispered is not playing, they now show as offline right away, instead of staying online for a few minutes after your last conversation.
+- Fixed: with "Deselect chat input after sending" on, Enter now opens the game's chat out of combat unless your mouse is over the messenger.
+- Pressing Enter in an empty message box now takes the cursor out of it, like the game's own chat.
+- Fixed: on WoW: Forever with a controller, a contact's right-click menu was missing Invite, Suggest Invite and Request Invite. The menu now shows the same one the game would.
 
 ## [2.2.0] - 2026-11-27
 
