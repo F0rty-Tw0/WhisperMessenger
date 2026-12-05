@@ -80,8 +80,13 @@ local function createGlowColor(sel, panel, config, onChange)
     if key == THEME then
       key = nil -- the custom colour stays saved for the swatch
     end
-    -- A Cancel of a still-open picker comes back to this pick, not to the one before it.
-    before = { edgeGlowColor = key, edgeGlowCustom = saved.edgeGlowCustom }
+    -- A Cancel of a still-open picker comes back to this pick, not to the one
+    -- before it, with the custom colour from before the picker's drags.
+    local keptCustom = saved.edgeGlowCustom
+    if before and ColorPicker.IsOpen() then
+      keptCustom = before.edgeGlowCustom
+    end
+    before = { edgeGlowColor = key, edgeGlowCustom = keptCustom }
     saved.edgeGlowColor = key
     onChange("edgeGlowColor", key)
   end)
@@ -101,7 +106,7 @@ local function createGlowColor(sel, panel, config, onChange)
   return panel:bind(selector, {
     type = "selector",
     reset = function()
-      before = nil -- a still-open picker's Cancel must not undo the reset
+      before = {} -- a still-open picker's Cancel comes back to the reset
       set(nil, nil)
     end,
   })
