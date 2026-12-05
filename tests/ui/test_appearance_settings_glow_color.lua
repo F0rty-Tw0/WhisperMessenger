@@ -166,6 +166,21 @@ return function()
     assert(lastChange(changes, "edgeGlowCustom").value == nil, "no custom colour, as before the picker")
   end)
 
+  -- test_a_preset_picked_while_the_picker_is_open_survives_its_cancel
+  withPicker(function(picker)
+    local result, changes = create({ edgeGlowColor = "jade_dark" })
+    local custom = customButton(result)
+    custom.scripts.OnClick(custom)
+    picker.rgb = { 0.9, 0.1, 0.1 }
+    picker.info.swatchFunc()
+    local preset = FindUI.selectorButtons(result.frame, LABEL)[2]
+    preset.scripts.OnClick(preset)
+    picker.shown = false
+    picker.info.cancelFunc({ r = 0, g = 0, b = 0 })
+    assert(lastChange(changes, "edgeGlowColor").value == preset._key, "the preset picked last stays")
+    assert(selectedKey(result) == preset._key, "and stays selected")
+  end)
+
   -- test_after_okay_a_new_picker_cancels_to_the_okayed_colour
   withPicker(function(picker)
     local result, changes = create({ edgeGlowColor = "jade_dark" })

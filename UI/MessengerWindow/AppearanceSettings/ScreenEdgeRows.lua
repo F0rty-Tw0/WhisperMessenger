@@ -77,6 +77,7 @@ local function createGlowColor(sel, panel, config, onChange)
       openPicker()
       return
     end
+    before = nil -- a later Cancel of a still-open picker must not undo this pick
     if key == THEME then
       key = nil -- the custom colour stays saved for the swatch
     end
