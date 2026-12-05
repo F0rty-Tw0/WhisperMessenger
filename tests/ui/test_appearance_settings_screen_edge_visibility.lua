@@ -1,5 +1,5 @@
--- Screen edge, Edge glow and Glow color only show while Compact window is on;
--- hidden, the rows below close the gap.
+-- Screen edge shows only while Compact window is on; Edge glow and Glow color
+-- only while a screen edge is picked too. Hidden rows close the gap.
 local FakeUI = require("tests.helpers.fake_ui")
 local FindUI = require("tests.helpers.find_ui")
 local AppearanceSettings = require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings")
@@ -26,51 +26,93 @@ local function anchorOf(case, label)
   return select(2, FindUI.byLabel(case.result.frame, label):GetPoint())
 end
 
-local function assertEdgeRows(case, shown, why)
+-- state: "compact_off" (all three hidden), "edge_off" (only Screen edge),
+-- "edge_on" (all three).
+local SHOWN = {
+  compact_off = { ["Screen edge"] = false, ["Edge glow"] = false, ["Glow color"] = false },
+  edge_off = { ["Screen edge"] = true, ["Edge glow"] = false, ["Glow color"] = false },
+  edge_on = { ["Screen edge"] = true, ["Edge glow"] = true, ["Glow color"] = true },
+}
+local ABOVE = { compact_off = "Compact window", edge_off = "Screen edge", edge_on = "Glow color" }
+
+local function assertEdgeRows(case, state, why)
   local frame = case.result.frame
   for _, label in ipairs(EDGE_ROWS) do
+    local shown = SHOWN[state][label]
     assert(FindUI.byLabel(frame, label):IsShown() == shown, label .. (shown and " shown" or " hidden") .. ": " .. why)
   end
-  local above = shown and "Glow color" or "Compact window"
+  local above = ABOVE[state]
   assert(anchorOf(case, "Window animation") == FindUI.byLabel(frame, above), "Window animation sits under " .. above .. ": " .. why)
   -- Under a selector the slider gap; under Compact window the usual toggle-to-toggle gap.
-  local spacing = shown and Theme.LAYOUT.SETTINGS_SLIDER_ROW_SPACING or Theme.LAYOUT.SETTINGS_TOGGLE_ROW_SPACING
+  local spacing = state == "compact_off" and Theme.LAYOUT.SETTINGS_TOGGLE_ROW_SPACING or Theme.LAYOUT.SETTINGS_SLIDER_ROW_SPACING
   local offsetY = select(5, FindUI.byLabel(frame, "Window animation"):GetPoint())
   assert(offsetY == -spacing, "gap " .. spacing .. " under " .. above .. ", got " .. tostring(offsetY) .. ": " .. why)
 end
 
+local function pickEdge(case, key)
+  for _, btn in ipairs(FindUI.selectorButtons(case.result.frame, "Screen edge")) do
+    if btn._key == key then
+      btn.scripts.OnClick(btn)
+      return
+    end
+  end
+  error("no Screen edge button " .. key)
+end
+
 return function()
   -- test_compact_off_hides_the_edge_rows_and_closes_the_gap
-  assertEdgeRows(create({ compactLayout = false }), false, "compact off")
+  assertEdgeRows(create({ compactLayout = false, screenEdge = "left" }), "compact_off", "compact off")
 
-  -- test_compact_on_shows_the_edge_rows
-  assertEdgeRows(create({ compactLayout = true }), true, "compact on")
-  assertEdgeRows(create(), true, "nothing saved reads as on, like the toggle")
+  -- test_compact_on_with_the_edge_off_shows_only_the_screen_edge_row
+  assertEdgeRows(create({ compactLayout = true }), "edge_off", "edge off")
+  assertEdgeRows(create(), "edge_off", "nothing saved: compact reads as on, the edge as off")
+
+  -- test_compact_on_with_an_edge_shows_all_three
+  assertEdgeRows(create({ compactLayout = true, screenEdge = "right" }), "edge_on", "edge right")
+
+  -- test_picking_a_side_shows_the_glow_rows_and_off_hides_them
+  do
+    local case = create({ compactLayout = true })
+    pickEdge(case, "left")
+    assertEdgeRows(case, "edge_on", "picked left")
+    assert(case.relayouts == 1, "page remeasured once, got " .. case.relayouts)
+    pickEdge(case, "off")
+    assertEdgeRows(case, "edge_off", "picked off")
+    assert(case.relayouts == 2, "page remeasured again, got " .. case.relayouts)
+  end
 
   -- test_flipping_compact_shows_and_hides_them_and_relayouts_the_page
   do
-    local case = create({ compactLayout = false })
+    local case = create({ compactLayout = false, screenEdge = "left" })
     local toggle = FindUI.toggle(case.result.frame, "Compact window")
     FindUI.click(toggle)
-    assertEdgeRows(case, true, "turned on")
+    assertEdgeRows(case, "edge_on", "turned on")
     assert(case.relayouts == 1, "page remeasured once, got " .. case.relayouts)
     FindUI.click(toggle)
-    assertEdgeRows(case, false, "turned off")
+    assertEdgeRows(case, "compact_off", "turned off")
     assert(case.relayouts == 2, "page remeasured again, got " .. case.relayouts)
   end
 
   -- test_a_cancelled_reload_puts_the_rows_back_with_the_toggle
   do
-    local case = create({ compactLayout = true })
+    local case = create({ compactLayout = true, screenEdge = "left" })
     FindUI.click(FindUI.toggle(case.result.frame, "Compact window"))
     case.result.setCompactLayout(true)
-    assertEdgeRows(case, true, "reload cancelled")
+    assertEdgeRows(case, "edge_on", "reload cancelled")
   end
 
   -- test_reset_to_defaults_hides_them_with_compact_off
   do
-    local case = create({ compactLayout = true })
+    local case = create({ compactLayout = true, screenEdge = "left" })
     FindUI.click(FindUI.byLabel(case.result.frame, "Reset to Defaults"))
-    assertEdgeRows(case, false, "reset")
+    assertEdgeRows(case, "compact_off", "reset")
+  end
+
+  -- test_reset_with_compact_kept_on_hides_the_glow_rows
+  do
+    local case = create({ compactLayout = true, screenEdge = "left" })
+    FindUI.click(FindUI.byLabel(case.result.frame, "Reset to Defaults"))
+    case.result.setCompactLayout(true)
+    assertEdgeRows(case, "edge_off", "reset sends the edge back to off")
   end
 end

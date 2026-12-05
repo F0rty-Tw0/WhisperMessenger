@@ -117,42 +117,74 @@ end
 -- (nil reads as on, like the toggle) picks whether the rows start shown;
 -- onLayoutChanged (optional) remeasures the page after a later show or hide.
 function ScreenEdgeRows.Create(sel, panel, config, onChange, toggles, gap, onLayoutChanged)
-  local screenEdge = panel:bind(
-    sel(Localization.Text("Screen edge"), Options.BuildScreenEdgeOptions(), SCREEN_EDGE_DEFAULT, config.screenEdge or SCREEN_EDGE_DEFAULT, function(v)
-      onChange("screenEdge", v)
-    end),
-    { type = "selector", key = "screenEdge", default = SCREEN_EDGE_DEFAULT }
-  )
-  slotRow(screenEdge.row, toggles[1], toggles[2], gap)
-  local glowColor = createGlowColor(sel, panel, config, onChange)
-  slotRow(glowColor.row, toggles[2], toggles[3], gap)
-  local rows = { screenEdge.row, toggles[2].row, glowColor.row }
+  local compact = config.compactLayout ~= false
+  local side = config.screenEdge or SCREEN_EDGE_DEFAULT
+  local screenEdge, glowColor
 
-  -- The three rows do nothing without Compact window: hidden, the toggle below
-  -- them moves up under Compact window.
-  local function place(on)
-    for _, row in ipairs(rows) do
-      if on then
-        row:Show()
-      else
-        row:Hide()
-      end
+  local function setShown(row, shown)
+    if shown then
+      row:Show()
+    else
+      row:Hide()
     end
+  end
+
+  -- Screen edge does nothing without Compact window, and the two glow rows
+  -- nothing without a screen edge: hidden rows close up, the toggle below
+  -- moves under the last row still shown.
+  local function place()
+    local glowShown = compact and side ~= SCREEN_EDGE_DEFAULT
+    setShown(screenEdge.row, compact)
+    setShown(toggles[2].row, glowShown)
+    setShown(glowColor.row, glowShown)
     local below = toggles[3].row
     below:ClearAllPoints()
-    if on then
+    if glowShown then
       below:SetPoint("TOPLEFT", glowColor.row, "BOTTOMLEFT", 0, gap)
+    elseif compact then
+      below:SetPoint("TOPLEFT", screenEdge.row, "BOTTOMLEFT", 0, gap)
     else
       below:SetPoint("TOPLEFT", toggles[1].row, "BOTTOMLEFT", 0, -Theme.LAYOUT.SETTINGS_TOGGLE_ROW_SPACING)
     end
   end
-  place(config.compactLayout ~= false)
 
-  local function setCompact(on)
-    place(on)
+  local function relayout()
+    place()
     if onLayoutChanged then
       onLayoutChanged()
     end
+  end
+
+  local function setSide(nextSide)
+    side = nextSide or SCREEN_EDGE_DEFAULT
+    relayout()
+  end
+
+  screenEdge = panel:bind(
+    sel(Localization.Text("Screen edge"), Options.BuildScreenEdgeOptions(), SCREEN_EDGE_DEFAULT, side, function(v)
+      onChange("screenEdge", v)
+      setSide(v)
+    end),
+    {
+      type = "selector",
+      -- Reset does not run the selector's callback, so it re-places the rows itself.
+      reset = function(control, resetOnChange)
+        control.setSelected(SCREEN_EDGE_DEFAULT)
+        if resetOnChange then
+          resetOnChange("screenEdge", SCREEN_EDGE_DEFAULT)
+        end
+        setSide(SCREEN_EDGE_DEFAULT)
+      end,
+    }
+  )
+  slotRow(screenEdge.row, toggles[1], toggles[2], gap)
+  glowColor = createGlowColor(sel, panel, config, onChange)
+  slotRow(glowColor.row, toggles[2], toggles[3], gap)
+  place()
+
+  local function setCompact(on)
+    compact = on
+    relayout()
   end
 
   return {

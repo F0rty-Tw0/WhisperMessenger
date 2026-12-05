@@ -65,7 +65,7 @@ end
 return function()
   -- test_sits_under_edge_glow_with_window_animation_below
   do
-    local result = create()
+    local result = create({ screenEdge = "left" })
     local glow = FindUI.byLabel(result.frame, "Edge glow")
     local selector = FindUI.byLabel(result.frame, LABEL)
     assert(select(2, selector:GetPoint()) == glow, "anchored under Edge glow")
