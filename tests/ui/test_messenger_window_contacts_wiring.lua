@@ -7,7 +7,8 @@ local ContactsWiring = require("WhisperMessenger.UI.MessengerWindow.MessengerWin
 local ContactsRuntime = require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.ContactsRuntime")
 local Localization = require("WhisperMessenger.Locale.Localization")
 
-local function makeWiring(late, windowOptions, rowActions)
+-- withoutSettings: build with no settingsConfig at all.
+local function makeWiring(late, windowOptions, rowActions, withoutSettings)
   local factory = FakeUI.NewFactory()
   local frame = factory.CreateFrame("Frame", nil, nil)
   local pane = factory.CreateFrame("Frame", nil, frame)
@@ -15,6 +16,9 @@ local function makeWiring(late, windowOptions, rowActions)
   local chrome = { markAllReadShown = nil }
   function chrome.setMarkAllReadShown(shown)
     chrome.markAllReadShown = shown
+  end
+  function chrome.setDeleteAllShown(shown)
+    chrome.deleteAllShown = shown
   end
   local layout = {
     contactsPane = pane,
@@ -24,7 +28,7 @@ local function makeWiring(late, windowOptions, rowActions)
     layout = layout,
     frame = frame,
     chrome = chrome,
-    settingsConfig = {},
+    settingsConfig = not withoutSettings and {} or nil,
     windowGeometry = {
       isCollapsed = function()
         return false
@@ -114,5 +118,16 @@ return function()
     })
     runtime.refreshContacts(contacts, nil, true)
     assert(chrome.markAllReadShown == true, "unread contact shows the mark-all-read button")
+  end
+
+  -- test_delete_all_works_without_settings_config
+  do
+    local runtime, chrome = makeWiring({}, nil, nil, true)
+    local contacts = ContactsList.BuildItems({
+      ["me::WOW::jaina"] = { displayName = "Jaina", channel = "WOW", lastActivityAt = 1, unreadCount = 0 },
+    })
+    local ok, err = pcall(runtime.refreshContacts, contacts, nil, true)
+    assert(ok, tostring(err))
+    assert(chrome.deleteAllShown == true, "a deletable chat shows Delete all with no settings")
   end
 end

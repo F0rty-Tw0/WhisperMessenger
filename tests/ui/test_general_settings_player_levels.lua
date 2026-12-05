@@ -30,13 +30,13 @@ return function()
   local parent = factory.CreateFrame("Frame", nil, nil)
   parent:SetSize(600, 500)
 
-  -- test_toggle_is_off_by_default
+  -- test_toggle_is_on_by_default
 
   do
     local settings = create(factory, parent, {}, {})
     local toggle = FindUI.toggle(settings.frame, LABEL)
     assert(toggle ~= nil, "the General page has a player levels toggle")
-    assert(not FindUI.isToggleOn(toggle), "player levels are off by default")
+    assert(FindUI.isToggleOn(toggle), "player levels are on by default")
   end
 
   -- test_appearance_page_no_longer_has_the_toggle
@@ -57,21 +57,21 @@ return function()
 
   do
     local changes = {}
-    local settings = create(factory, parent, {}, changes)
+    local settings = create(factory, parent, { showPlayerLevels = false }, changes)
     FindUI.click(FindUI.toggle(settings.frame, LABEL))
     local change = lastChange(changes, "showPlayerLevels")
     assert(change ~= nil and change.value == true, "turning the toggle on reports true")
   end
 
-  -- test_reset_turns_the_toggle_back_off
+  -- test_reset_turns_the_toggle_back_on
 
   do
     local changes = {}
-    local settings = create(factory, parent, { showPlayerLevels = true }, changes)
+    local settings = create(factory, parent, { showPlayerLevels = false }, changes)
     FindUI.click(FindUI.byLabel(settings.frame, "Reset to Defaults"))
     local change = lastChange(changes, "showPlayerLevels")
-    assert(change ~= nil and change.value == false, "reset restores the default (off)")
-    assert(not FindUI.isToggleOn(FindUI.toggle(settings.frame, LABEL)), "reset flips the toggle back off")
+    assert(change ~= nil and change.value == true, "reset restores the default (on)")
+    assert(FindUI.isToggleOn(FindUI.toggle(settings.frame, LABEL)), "reset flips the toggle back on")
   end
 
   -- test_language_change_relabels_the_toggle

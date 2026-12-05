@@ -17,6 +17,23 @@ local function assertLeftOf(region, target, label)
   )
 end
 
+-- Delete all follows mark-all-read with the same HUD gap mark-all-read keeps
+-- from What's New; with mark-all-read hidden it closes up to What's New.
+local function assertFollowsMarkAllRead(chrome, label)
+  local _, _, _, hudGap = chrome.markAllReadButton:GetPoint()
+  local function assertAfter(target, what)
+    local point, relativeTo, relativePoint, x = chrome.deleteAllButton:GetPoint()
+    assert(
+      point == "LEFT" and relativeTo == target and relativePoint == "RIGHT" and x == hudGap,
+      label .. ": delete all anchored right of " .. what .. ", got " .. tostring(point) .. "/" .. tostring(relativePoint) .. " " .. tostring(x)
+    )
+  end
+  chrome.setMarkAllReadShown(false)
+  assertAfter(chrome.patchNotesButton, "What's New while mark all read is hidden")
+  chrome.setMarkAllReadShown(true)
+  assertAfter(chrome.markAllReadButton, "mark all read")
+end
+
 return function()
   local L = Theme.LAYOUT
 
@@ -41,13 +58,23 @@ return function()
     assert(patchTo == chrome.newConversationButton, "What's New follows new whisper")
     local _, markTo = chrome.markAllReadButton:GetPoint()
     assert(markTo == chrome.patchNotesButton, "mark all read follows What's New")
+    assertFollowsMarkAllRead(chrome, "retail")
     assertLeftOf(chrome.backButton, chrome.optionsButton, "back")
   end)
+
+  -- test_classic_delete_all_follows_mark_all_read
+  assertFollowsMarkAllRead(build(), "classic")
 
   -- test_retail_title_buttons_keep_the_hud_size
   RetailHud.With(function()
     local chrome = build()
-    for _, button in ipairs({ chrome.newConversationButton, chrome.patchNotesButton, chrome.markAllReadButton, chrome.optionsButton }) do
+    for _, button in ipairs({
+      chrome.newConversationButton,
+      chrome.patchNotesButton,
+      chrome.markAllReadButton,
+      chrome.deleteAllButton,
+      chrome.optionsButton,
+    }) do
       assert(button.width == 22, "retail: HUD button size, got " .. tostring(button.width))
       assert(button._wmGlyph.width == 14, "retail: 14px glyph, got " .. tostring(button._wmGlyph.width))
     end
@@ -56,7 +83,7 @@ return function()
   -- test_classic_title_glyphs_are_14px
   do
     local chrome = build()
-    for _, key in ipairs({ "newConversationButton", "patchNotesButton", "markAllReadButton", "optionsButton", "backButton" }) do
+    for _, key in ipairs({ "newConversationButton", "patchNotesButton", "markAllReadButton", "deleteAllButton", "optionsButton", "backButton" }) do
       assert(chrome[key].width == 22, "classic: " .. key .. " HUD button size, got " .. tostring(chrome[key].width))
       assert(chrome[key]._wmGlyph.width == 14, "classic: " .. key .. " 14px glyph, got " .. tostring(chrome[key]._wmGlyph.width))
     end
@@ -75,7 +102,7 @@ return function()
     })
     local parent = factory.CreateFrame("Frame", "UIParent", nil)
     local chrome = ChromeBuilder.Build(factory, parent, { width = 920, height = 580 }, { useNativeChrome = true })
-    for _, key in ipairs({ "newConversationButton", "patchNotesButton", "markAllReadButton", "optionsButton", "backButton" }) do
+    for _, key in ipairs({ "newConversationButton", "patchNotesButton", "markAllReadButton", "deleteAllButton", "optionsButton", "backButton" }) do
       local level = chrome[key]:GetFrameLevel()
       assert(level >= 510, key .. ": drawn at the close button's level or above, got " .. tostring(level))
     end

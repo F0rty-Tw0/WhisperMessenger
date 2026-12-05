@@ -120,6 +120,21 @@ return function()
       assert(#opened == 0 and #editBox.ran == 0, "no copy dialog -> chat box still untouched")
     end
 
+    -- test_guild_invite_shows_copy_dialog
+    -- Player report: /ginvite from the composer raised ADDON_ACTION_FORBIDDEN
+    -- (C_GuildInfo.Invite) though IsSecureCmd does not list it.
+    do
+      local editBox, opened = setup()
+      rawset(_G, "SLASH_GUILD_INVITE1", "/ginvite")
+      local composer = build()
+      ManualCopyCapture.With(function(capture)
+        press(composer, "/ginvite Kuqii")
+        assert(capture.text == "/ginvite Kuqii", "copy dialog holds /ginvite, got " .. tostring(capture.text))
+      end)
+      rawset(_G, "SLASH_GUILD_INVITE1", nil)
+      assert(#opened == 0 and #editBox.ran == 0, "/ginvite never touches the chat box")
+    end
+
     -- test_unprotected_command_still_runs_directly
     do
       local editBox, opened = setup()

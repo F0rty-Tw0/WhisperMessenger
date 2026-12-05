@@ -7,12 +7,13 @@ end
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 local MenuPopup = ns.MenuPopup or require("WhisperMessenger.UI.Shared.MenuPopup")
 local ProtectedMenuEntries = ns.ContactsListProtectedMenuEntries or require("WhisperMessenger.UI.ContactsList.ProtectedMenuEntries")
+local PartyInviteMenuEntry = ns.ContactsListPartyInviteMenuEntry or require("WhisperMessenger.UI.ContactsList.PartyInviteMenuEntry")
 -- stylua: ignore end
 
 -- The contact row's right-click popup on WoW: Forever, drawn by MenuPopup
 -- because the game's player menus taint when addon code opens them. Rows
--- follow the game's FRIEND menu: title, Open chat, Copy name, the WM
--- section, then Report.
+-- follow the game's FRIEND menu: title, Open chat, Copy name, the group
+-- invite, the WM section, then Report.
 local OwnMenu = {}
 
 -- A check that throws counts as no.
@@ -21,15 +22,35 @@ local function safely(fn, ...)
   return ok and result or nil
 end
 
+-- A contact row has no line of its own, so it reports the chat's newest
+-- incoming line: the game refuses a non-friend report without one.
+local function reportLineID(item)
+  if item.lineID ~= nil then
+    return item.lineID
+  end
+  local conversation = item.conversation
+  return type(conversation) == "table" and conversation.lastIncomingLineID or nil
+end
+
+-- Line IDs restart each session but WM saves them, so a saved one may now be
+-- another player's line: use it only when the game names our contact as sender.
+local function sentByContact(chatInfo, lineID, guid)
+  if guid == nil or type(chatInfo.GetChatLineSenderGUID) ~= "function" then
+    return true
+  end
+  return safely(chatInfo.GetChatLineSenderGUID, lineID) == guid
+end
+
 local function chatLocation(item)
   local chatInfo = _G.C_ChatInfo
-  if item.lineID == nil or type(chatInfo) ~= "table" or type(chatInfo.IsValidChatLine) ~= "function" then
+  local lineID = reportLineID(item)
+  if lineID == nil or type(chatInfo) ~= "table" or type(chatInfo.IsValidChatLine) ~= "function" then
     return nil
   end
-  if safely(chatInfo.IsValidChatLine, item.lineID) ~= true then
+  if safely(chatInfo.IsValidChatLine, lineID) ~= true or not sentByContact(chatInfo, lineID, item.guid) then
     return nil
   end
-  return safely(_G.PlayerLocation.CreateFromChatLineID, _G.PlayerLocation, item.lineID)
+  return safely(_G.PlayerLocation.CreateFromChatLineID, _G.PlayerLocation, lineID)
 end
 
 -- Same order as the game's player menu: the chat line first, else the GUID.
@@ -108,6 +129,7 @@ function OwnMenu.Open(item, anchorFrame, name, rowActions, addWmSection, options
   return MenuPopup.Open(anchorFrame, function(root)
     root:CreateTitle(name)
     addChatRows(root, item, rowActions)
+    PartyInviteMenuEntry.Add(root, item)
     if type(addWmSection) == "function" then
       addWmSection(root)
     end

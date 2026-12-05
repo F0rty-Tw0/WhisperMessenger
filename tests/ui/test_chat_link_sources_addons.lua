@@ -258,7 +258,7 @@ return function()
       callback()
       loaded = loaded + 1
     end
-    assert(loaded == 5, "expected five addon load callbacks, got " .. loaded)
+    assert(loaded == 6, "expected six addon load callbacks, got " .. loaded)
     assert(#env.writes == 0, "addon hooks assigned " .. table.concat(env.writes, ", "))
   end)
 end

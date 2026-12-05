@@ -35,6 +35,7 @@ local function titleButtons(chrome)
   return {
     newWhisper = chrome.newConversationButton,
     markAllRead = chrome.markAllReadButton,
+    deleteAll = assert(chrome.deleteAllButton, "delete all button built"),
     whatsNew = chrome.patchNotesButton,
     options = chrome.optionsButton,
     back = chrome.backButton,

@@ -1,5 +1,6 @@
 local FakeUI = require("tests.helpers.fake_ui")
 local Bootstrap = require("WhisperMessenger.Bootstrap")
+local Migrations = require("WhisperMessenger.Persistence.Migrations")
 
 return function()
   assert(type(Bootstrap.Initialize) == "function", "Bootstrap.Initialize should exist")
@@ -44,7 +45,7 @@ return function()
   _G.UIParent = factory.CreateFrame("Frame", "UIParent", nil)
   local function boot(settings)
     local state = {
-      schemaVersion = 1,
+      schemaVersion = Migrations.CURRENT_VERSION,
       conversations = {},
       settings = settings,
     }
@@ -66,7 +67,8 @@ return function()
   local scaleAtCreate = windowCreateScale
   local formatAfterSavedOff = DisplayName.Format("Arthas#1234")
   local levelsAfterSavedOn = DisplayName.ShowPlayerLevels()
-  -- No saved choice: player levels stay off even if they were on before.
+  -- No saved choice: player levels show even if they were off before.
+  DisplayName.Configure({ showPlayerLevels = false })
   local _, unsavedOk, unsavedErr = boot({})
   local levelsAfterUnsaved = DisplayName.ShowPlayerLevels()
   -- test_boot_drops_retired_class_color_setting
@@ -92,6 +94,6 @@ return function()
   assert(scaleAtCreate == 1.00, "window creation receives normalized window scale")
   assert(formatAfterSavedOff == "Arthas#1234", "a saved off choice shows full BattleTags after login")
   assert(levelsAfterSavedOn == true, "a saved on choice shows player levels after login")
-  assert(levelsAfterUnsaved == false, "no saved choice keeps player levels off after login")
+  assert(levelsAfterUnsaved == true, "no saved choice shows player levels after login")
   DisplayName.Configure({ showPlayerLevels = false })
 end

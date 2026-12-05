@@ -118,6 +118,20 @@ return function()
     assert(Probe.Find("Copy name") == nil, "no Copy name on a BN contact")
   end)
 
+  -- test_invite_row_after_chat_rows
+  World.With(function(_factory, anchor)
+    local savedParty = _G.C_PartyInfo
+    rawset(_G, "C_PartyInfo", { InviteUnit = noop })
+    local ok, err = pcall(function()
+      OwnMenu.Open(wowItem(), anchor, NAME, { onSelect = noop }, wmSection)
+    end)
+    rawset(_G, "C_PartyInfo", savedParty)
+    assert(ok, err)
+    local got = labels()
+    local want = "title:Arthas-Area52,button:Open chat,button:Copy name,button:Invite,divider,title:Whisper Messenger,button:Mute"
+    assert(got == want, "Invite sits after the chat rows, got " .. got)
+  end)
+
   -- test_empty_wm_section_adds_nothing
   World.With(function(_factory, anchor)
     OwnMenu.Open(wowItem(), anchor, NAME, { onSelect = noop }, noop)

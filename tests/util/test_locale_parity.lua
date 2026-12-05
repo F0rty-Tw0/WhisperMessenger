@@ -14,7 +14,7 @@ local PREVIEW_REPLY_KEYS = {
 }
 local DESELECT_ON_SEND_KEYS = {
   "Deselect chat input after sending",
-  "After you send a message, the cursor leaves the text box so your keys control the game again. While the messenger is open, Enter puts the cursor back.",
+  "After you send a message, the cursor leaves the text box so your keys control the game again. Enter puts the cursor back while the mouse is over the messenger.",
 }
 local WIDGET_SHAPE_KEYS = {
   "Widget shape",
@@ -129,6 +129,7 @@ local SCREEN_EDGE_KEYS = {
 local LANGUAGE_RELOAD_KEY = "Reload the interface now to apply the language change?"
 local SEPARATE_KEY = "Separate %s"
 local OWN_MENU_KEYS = { "Open chat", "Copy name", "Report" }
+local DELETE_ALL_KEYS = { "Delete all", "Delete every chat on the %s tab (%d in total)?\n\nPinned chats are kept.", "Delete" }
 
 -- "%s|%d" for "Last seen %s ... %d"; "%%" is a literal percent, not a slot.
 local function formatSlots(text)
@@ -304,6 +305,11 @@ return function()
     -- test_own_menu_strings_are_translated
     for _, key in ipairs(OWN_MENU_KEYS) do
       assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
+    end
+
+    -- test_delete_all_strings_are_translated
+    for _, key in ipairs(DELETE_ALL_KEYS) do
+      assert(type(catalog[key]) == "string" and catalog[key] ~= key, code .. " is missing a translation for '" .. key .. "'")
     end
   end
 end

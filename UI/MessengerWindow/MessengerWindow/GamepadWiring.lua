@@ -11,6 +11,7 @@ local DropdownSelector = ns.MessengerWindowDropdownSelector or require("WhisperM
 local GamepadSettings = ns.MessengerWindowGamepadSettings or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadSettings")
 local GamepadTranscript = ns.MessengerWindowGamepadTranscript or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadTranscript")
 local GamepadComposer = ns.MessengerWindowGamepadComposer or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadComposer")
+local GamepadMenuButton = ns.MessengerWindowGamepadMenuButton or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadMenuButton")
 
 -- The messenger window's part of the WoW: Forever gamepad UI: register on
 -- show, B closes the topmost layer, the right stick scrolls the chat (the
@@ -18,6 +19,7 @@ local GamepadComposer = ns.MessengerWindowGamepadComposer or require("WhisperMes
 -- composer padding, stops on each message, reaches every settings control,
 -- and walks the top bar and the tabs in on-screen order. Our popups
 -- take pad focus while open; B closes them and the composer pickers first.
+-- X opens the right-click menu of the contact, message or header in focus.
 -- On a client without the gamepad UI API the nav does nothing, so neither
 -- does this.
 local GamepadWiring = {}
@@ -93,14 +95,26 @@ local function attachSettings(nav, shell, transcript)
     return
   end
   local layout = shell.layout or {}
-  settingsPanels.onNavTargetsChanged = GamepadSettings.Attach(nav, {
+  local onTargetsChanged, onMenuToggled = GamepadSettings.Attach(nav, {
     contentScrollView = layout.optionsScrollView,
     chatScrollFrame = transcript and transcript.scrollFrame,
     optionsPanel = layout.optionsPanel,
     panels = settingsPanels,
     createFrame = GamepadDeps.defaultCreateFrame,
+    menuScrollView = layout.optionsMenuScrollView,
+    activeTab = function()
+      for _, tab in ipairs(layout.settingsTabs or {}) do
+        if tab._wmIsActiveTab then
+          return tab
+        end
+      end
+      return nil
+    end,
+    after = GamepadDeps.defaultAfter,
+    isMenuOpen = DropdownSelector.IsMenuShown,
   })
-  DropdownSelector.SetMenuToggledHook(nav.refresh)
+  settingsPanels.onNavTargetsChanged = onTargetsChanged
+  DropdownSelector.SetMenuToggledHook(onMenuToggled)
 end
 
 -- Our ESC-registered popups take pad focus while open; B hides the
@@ -120,7 +134,7 @@ end
 
 -- Left to right on screen in both views: in the compact chat view Back
 -- takes the first left slot while the left group hides.
-local TOP_BAR = { "newConversationButton", "patchNotesButton", "markAllReadButton", "backButton", "optionsButton", "closeButton" }
+local TOP_BAR = { "newConversationButton", "patchNotesButton", "markAllReadButton", "deleteAllButton", "backButton", "optionsButton", "closeButton" }
 
 -- The D-pad walks the top bar and the contact tabs left / right and the
 -- settings tabs (a vertical list) up / down, in on-screen order. Each frame
@@ -189,6 +203,7 @@ function GamepadWiring.Create(shell, nav)
     local clearComposerFocus = GamepadComposer.Attach(nav, refs.composer)
     nav.setCloseHandler(buildCloseHandler(frame, refs, clearComposerFocus))
     attachPopups(nav)
+    GamepadMenuButton.Attach(nav, frame)
     -- The pickers live inside the window: a re-scan makes their buttons
     -- D-pad stops. Their own SetScript calls ran at build, before this.
     for _, picker in ipairs(composerPickers(refs.composer)) do

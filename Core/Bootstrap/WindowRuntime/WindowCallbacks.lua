@@ -19,7 +19,7 @@ local IconPosition = ns.BootstrapWindowRuntimeIconPosition or require("WhisperMe
 local PositionSlots = ns.BootstrapWindowRuntimePositionSlots or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.PositionSlots")
 local WhoTriggers = ns.BootstrapWindowRuntimeWhoTriggers or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.WhoTriggers")
 local AddonAlerts = ns.BootstrapWindowRuntimeAddonAlerts or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.AddonAlerts")
-local GameWhisperTab = ns.BootstrapWindowRuntimeGameWhisperTab or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GameWhisperTab")
+local ChatRemoval = ns.BootstrapWindowRuntimeChatRemoval or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.ChatRemoval")
 local SeparateCallbacks = ns.BootstrapWindowRuntimeSeparateCallbacks or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.SeparateCallbacks")
 
 local WindowCallbacks = {}
@@ -86,13 +86,7 @@ function WindowCallbacks.Create(options)
     if key == nil then
       return
     end
-    local conversation = Store.Find(runtime.store, key)
-    -- The store's removal hook drops the selection, pending reactions and
-    -- session state kept for the key.
-    Store.Remove(runtime.store, key)
-    if type(accountState.settings) == "table" and accountState.settings.closeGameWhisperTab == true then
-      GameWhisperTab.CloseFor(key, conversation)
-    end
+    ChatRemoval.RemoveOne(runtime, accountState, key)
     refreshWindow()
   end
 
@@ -193,6 +187,12 @@ function WindowCallbacks.Create(options)
       -- selection can also name a chat that expired while offline.
       runtime.activeConversationKey = nil
       characterState.activeConversationKey = nil
+    end,
+
+    -- Title-bar "Delete all": the tab's unpinned chats, one refresh for the batch.
+    onDeleteChats = function(items)
+      ChatRemoval.RemoveChats(runtime, accountState, items)
+      refreshWindow()
     end,
 
     onPin = function(item)

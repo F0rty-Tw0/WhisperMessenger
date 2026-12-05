@@ -46,7 +46,7 @@ return function()
     assert(changes.deselectComposerOnSend == false, "Reset to Defaults must turn it off")
   end
 
-  -- test_tooltip_explains_the_combat_limit
+  -- test_tooltip_explains_the_mouse_rule
   do
     local lines
     for _, spec in ipairs(ToggleSpecs.Build({}, function() end)) do
@@ -55,10 +55,11 @@ return function()
       end
     end
     assert(lines ~= nil, "the spec must exist")
-    local found = false
-    for _, line in ipairs(lines) do
-      found = found or line == "In combat, only while the mouse is over the window."
-    end
-    assert(found, "the tooltip must say Enter works in combat only while the mouse is over the window")
+    assert(#lines == 2, "title and one explanation line, got " .. #lines)
+    assert(
+      lines[2]
+        == "After you send a message, the cursor leaves the text box so your keys control the game again. Enter puts the cursor back while the mouse is over the messenger.",
+      "the tooltip must say Enter goes back to the messenger only while the mouse is over it"
+    )
   end
 end
