@@ -12,6 +12,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 - Fixed: shift-clicking a quest in Questie's quest tracker while you're typing in the messenger now links it into the message box, instead of sharing the quest with your group.
 - Player levels now show by default, for everyone. If you'd rather not see them, turn off "Show player levels" in Settings → General.
 - New "Delete all" button in the messenger's title bar: deletes every chat on the tab you're looking at, after asking first. Pinned chats are kept.
+- New Appearance option "Screen edge": with Compact window on, the window sits against the left or right edge of your screen at full height and slides in and out of it. While it is closed, the edge glows softly for unread whispers. Pick the glow's color under "Glow color": "Theme" follows your theme, or pick any theme's accent or your own color. The glow can be turned off. These options show only while Compact window is on.
 
 ## [2.2.1] - 2026-12-03
 
