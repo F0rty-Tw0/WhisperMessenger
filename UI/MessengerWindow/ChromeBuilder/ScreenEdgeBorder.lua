@@ -37,8 +37,8 @@ local CLASSIC_KEYS = {
   "TopTileStreaks",
 }
 local CLASSIC_SIDE_KEYS = {
-  left = { "LeftBorder", "InsetBorderLeft", "InsetBorderTopLeft" },
-  right = { "RightBorder", "InsetBorderRight", "InsetBorderTopRight" },
+  left = { "LeftBorder", "InsetBorderLeft" },
+  right = { "RightBorder", "InsetBorderRight" },
 }
 -- ButtonFrameTemplate's NineSlice.
 local RETAIL_KEYS = { "TopLeftCorner", "TopRightCorner", "BottomLeftCorner", "BottomRightCorner", "BottomEdge", "TopEdge" }

@@ -192,8 +192,6 @@ function EdgeWiring.Attach(edge, options)
       if frame:GetFrameStrata() ~= "HIGH" then
         frame:SetFrameStrata("HIGH")
       end
-    elseif placedSide ~= side then
-      border.apply(nil)
     end
     placedSide = side
     if grip then
