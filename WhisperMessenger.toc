@@ -292,6 +292,7 @@ UI/ContactsList/RowTooltip.lua
 UI/ContactsList/RowScripts.lua
 UI/ContactsList/ActionButtons.lua
 UI/ContactsList/EmptyState.lua
+UI/ContactsList/TabHang.lua
 UI/ContactsList/TabLayout.lua
 UI/ContactsList/TabScrollerFit.lua
 UI/ContactsList/TabScroller.lua

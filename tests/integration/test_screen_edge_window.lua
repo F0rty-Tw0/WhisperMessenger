@@ -259,6 +259,26 @@ return function()
     )
   end
 
+  -- test_the_window_reports_its_close_slide_and_its_end
+  do
+    local case = build("left")
+    local ends = 0
+    case.window.hookSlideEnd(function()
+      ends = ends + 1
+    end)
+    GrowRig.rect(source(case), -360, 100, 0, 740)
+    case.frame:Show()
+    local panel = CompactWindow.Panel(case)
+    GrowRig.tick(panel, 5)
+    ends = 0
+    case.frame:Hide()
+    assert(case.window.isSliding() == true, "sliding shut right after the hide")
+    assert(ends == 0, "not ended yet")
+    GrowRig.tick(panel, 5)
+    assert(case.window.isSliding() == false, "no longer sliding")
+    assert(ends == 1, "the end reported once, got " .. ends)
+  end
+
   -- test_no_side_window_is_unchanged
   do
     local case = shown("off")

@@ -131,6 +131,10 @@ local function hideAndHook(window, options)
     end)
     window.frame:HookScript("OnShow", refreshEdgeSurface)
   end
+  -- The glow waits out the close slide (the window counts as shown while it runs).
+  if window.hookSlideEnd then
+    window.hookSlideEnd(refreshEdgeSurface)
+  end
 end
 
 -- options: runtime, accountState, characterState, uiFactory, messengerWindow,

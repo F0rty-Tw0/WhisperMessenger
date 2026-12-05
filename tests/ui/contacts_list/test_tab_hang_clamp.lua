@@ -1,5 +1,5 @@
 local FakeUI = require("tests.helpers.fake_ui")
-local TabLayout = require("WhisperMessenger.UI.ContactsList.TabLayout")
+local TabHang = require("WhisperMessenger.UI.ContactsList.TabHang")
 
 -- Tabs hanging below the window extend its screen clamp while they show, so
 -- dragging the window never pushes them off the bottom of the screen.
@@ -11,7 +11,7 @@ return function()
   do
     local window = factory.CreateFrame("Frame", nil, nil)
     window:SetClampRectInsets(-5, 5, 7, 3)
-    local applyClamp = TabLayout.BindClamp(window, 30)
+    local applyClamp = TabHang.BindClamp(window, 30)
     applyClamp(true)
     local l, r, t, b = window:GetClampRectInsets()
     assert(l == -5 and r == 5 and t == 7, "other insets kept")
@@ -23,7 +23,7 @@ return function()
   -- test_insets_set_after_binding_survive
   do
     local window = factory.CreateFrame("Frame", nil, nil)
-    local applyClamp = TabLayout.BindClamp(window, 30)
+    local applyClamp = TabHang.BindClamp(window, 30)
     window:SetClampRectInsets(-7, 0, 17, 0)
     applyClamp(true)
     local l, _, t, b = window:GetClampRectInsets()
@@ -33,7 +33,7 @@ return function()
 
   -- test_window_without_clamp_api_is_a_no_op
   do
-    local applyClamp = TabLayout.BindClamp({}, 30)
+    local applyClamp = TabHang.BindClamp({}, 30)
     applyClamp(true)
   end
 end

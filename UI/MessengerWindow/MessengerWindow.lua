@@ -268,6 +268,8 @@ function MessengerWindow.Create(factory, options)
     dock = dock.dock,
     applySavedState = applySavedState,
     applyScreenEdge = edge.applyLive,
+    isSliding = dock.isSliding,
+    hookSlideEnd = dock.hookSlideEnd,
   })
 end
 

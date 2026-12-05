@@ -61,7 +61,7 @@ return function()
 
   -- test_the_animation_row_sits_below_the_glow_color_selector
   do
-    local result = create()
+    local result = create({ screenEdge = "left" })
     local glowColor = FindUI.byLabel(result.frame, "Glow color")
     local animation = FindUI.byLabel(result.frame, LABEL)
     assert(select(2, animation:GetPoint()) == glowColor, "anchored under the Glow color selector")
