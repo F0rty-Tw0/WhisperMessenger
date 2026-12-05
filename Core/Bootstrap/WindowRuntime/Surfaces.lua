@@ -202,8 +202,13 @@ function Surfaces.Create(options)
       getSide = function()
         return EdgeWiring.Side(settings)
       end,
+      -- A window sliding shut still counts: the glow waits for the slide to end.
       isWindowShown = function()
-        return runtime.window ~= nil and runtime.window.frame:IsShown()
+        local window = runtime.window
+        if window == nil then
+          return false
+        end
+        return window.frame:IsShown() or (window.isSliding ~= nil and window.isSliding())
       end,
     })
     edgeSurface.setUnreadCount(IconSurfaces.Counts(options.buildContacts(), runtime.panelRegistry))

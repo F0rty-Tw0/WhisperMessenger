@@ -159,6 +159,8 @@ function WindowSurface.Build(parts)
   end
   window.applySavedState = parts.applySavedState
   window.applyScreenEdge = parts.applyScreenEdge
+  window.isSliding = parts.isSliding
+  window.hookSlideEnd = parts.hookSlideEnd
   if parts.compactMode then
     window.isCompactLayout = true
     window.compactViewport = layout.compactViewport
