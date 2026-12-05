@@ -21,7 +21,7 @@ local DEFAULTS = {
   clearOnLogout = false,
   hideMessagePreview = false,
   hideBattleTagNumbers = true,
-  showPlayerLevels = false,
+  showPlayerLevels = true,
   showRelationshipMarks = true,
   whoLookups = true,
   interfaceLanguage = "auto",
@@ -68,7 +68,7 @@ function GeneralSettings.Create(factory, parent, config, options)
     "showPlayerLevels",
     "Show player levels",
     "Shows a player's level, colored by how it compares to yours, in the chat header and after names in group and channel chats.",
-    config.showPlayerLevels == true,
+    config.showPlayerLevels ~= false,
     hint,
     -Theme.LAYOUT.SETTINGS_SLIDER_ROW_SPACING
   )

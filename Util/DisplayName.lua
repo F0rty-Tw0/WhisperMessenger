@@ -8,7 +8,7 @@ end
 local DisplayName = {}
 
 local hideBattleTagNumbers = true
--- Player levels in the chat header and after group/channel names (opt-in).
+-- Player levels in the chat header and after group/channel names.
 local showPlayerLevels = false
 -- Lowercased name parts that two different Battle.net friends share.
 local clashingNames = {}

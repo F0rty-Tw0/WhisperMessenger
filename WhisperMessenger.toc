@@ -391,6 +391,7 @@ UI/MessengerWindow/ChromeBuilder/Buttons.lua
 UI/MessengerWindow/ChromeBuilder/ResizeGrip.lua
 UI/MessengerWindow/ChromeBuilder/PatchNotesButton.lua
 UI/MessengerWindow/ChromeBuilder/MarkAllReadButton.lua
+UI/MessengerWindow/ChromeBuilder/DeleteAllButton.lua
 UI/MessengerWindow/ChromeBuilder/TitleBarLayout.lua
 UI/MessengerWindow/ChromeBuilder.lua
 UI/MessengerWindow/LayoutBuilder/Metrics.lua
@@ -565,6 +566,7 @@ Core/Bootstrap/LifecycleHandlers/RelationshipRefresh.lua
 Core/Bootstrap/LifecycleHandlers.lua
 Core/Bootstrap/AutoOpenHooks.lua
 Core/Bootstrap/WindowRuntime/GameWhisperTab.lua
+Core/Bootstrap/WindowRuntime/ChatRemoval.lua
 Core/Bootstrap/GameChatRead.lua
 Core/Bootstrap/AutoOpenCoordinator/ConversationOps.lua
 Core/Bootstrap/AutoOpenCoordinator/EditBoxInterop.lua

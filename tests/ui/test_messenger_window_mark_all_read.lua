@@ -33,4 +33,25 @@ return function()
   -- test_nothing_unread_hides_the_button
   window.refreshContacts(allRead)
   assert(button:IsShown() == false, "hidden once nothing is unread")
+
+  -- test_delete_all_shows_while_the_tab_has_an_unpinned_chat
+  local deleteAll = window.deleteAllButton
+  window.refreshContacts(ContactsList.BuildItems({
+    ["me::WOW::arthas"] = { displayName = "Arthas", channel = "WOW", lastActivityAt = 3, messages = {} },
+    ["me::WOW::jaina"] = { displayName = "Jaina", channel = "WOW", lastActivityAt = 2, messages = {} },
+    ["me::WOW::thrall"] = { displayName = "Thrall", channel = "WOW", lastActivityAt = 1, messages = {}, pinned = true },
+  }))
+  assert(deleteAll:IsShown() == true, "two unpinned whispers show Delete all")
+
+  -- test_delete_all_hides_on_an_empty_tab
+  window.setTabMode("groups")
+  assert(deleteAll:IsShown() == false, "no group chats hides Delete all")
+  window.setTabMode("whispers")
+  assert(deleteAll:IsShown() == true, "back on Whispers shows it again")
+
+  -- test_delete_all_hides_when_only_pinned_chats_are_left
+  window.refreshContacts(ContactsList.BuildItems({
+    ["me::WOW::thrall"] = { displayName = "Thrall", channel = "WOW", lastActivityAt = 1, messages = {}, pinned = true },
+  }))
+  assert(deleteAll:IsShown() == false, "a pinned chat alone hides Delete all")
 end

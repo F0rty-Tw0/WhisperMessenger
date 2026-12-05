@@ -70,6 +70,7 @@ function WindowSurface.Build(parts)
     title = chrome.title,
     newConversationButton = chrome.newConversationButton,
     markAllReadButton = chrome.markAllReadButton,
+    deleteAllButton = chrome.deleteAllButton,
     patchNotesButton = chrome.patchNotesButton,
     contactsPane = layout.contactsPane,
     contactsDivider = layout.contactsDivider,

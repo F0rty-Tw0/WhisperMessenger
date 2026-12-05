@@ -22,15 +22,35 @@ local function safely(fn, ...)
   return ok and result or nil
 end
 
+-- A contact row has no line of its own, so it reports the chat's newest
+-- incoming line: the game refuses a non-friend report without one.
+local function reportLineID(item)
+  if item.lineID ~= nil then
+    return item.lineID
+  end
+  local conversation = item.conversation
+  return type(conversation) == "table" and conversation.lastIncomingLineID or nil
+end
+
+-- Line IDs restart each session but WM saves them, so a saved one may now be
+-- another player's line: use it only when the game names our contact as sender.
+local function sentByContact(chatInfo, lineID, guid)
+  if guid == nil or type(chatInfo.GetChatLineSenderGUID) ~= "function" then
+    return true
+  end
+  return safely(chatInfo.GetChatLineSenderGUID, lineID) == guid
+end
+
 local function chatLocation(item)
   local chatInfo = _G.C_ChatInfo
-  if item.lineID == nil or type(chatInfo) ~= "table" or type(chatInfo.IsValidChatLine) ~= "function" then
+  local lineID = reportLineID(item)
+  if lineID == nil or type(chatInfo) ~= "table" or type(chatInfo.IsValidChatLine) ~= "function" then
     return nil
   end
-  if safely(chatInfo.IsValidChatLine, item.lineID) ~= true then
+  if safely(chatInfo.IsValidChatLine, lineID) ~= true or not sentByContact(chatInfo, lineID, item.guid) then
     return nil
   end
-  return safely(_G.PlayerLocation.CreateFromChatLineID, _G.PlayerLocation, item.lineID)
+  return safely(_G.PlayerLocation.CreateFromChatLineID, _G.PlayerLocation, lineID)
 end
 
 -- Same order as the game's player menu: the chat line first, else the GUID.

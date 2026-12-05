@@ -108,11 +108,11 @@ local function hookScoreboard(insert)
   Util.HookGlobal("ScorePlayer_OnMouseUp", onClick)
 end
 
-function ChatLinkSources.Register(insert)
+function ChatLinkSources.Register(insert, composerTakesLinks)
   hookQuestLog(insert)
   hookWatchFrame(insert)
   hookScoreboard(insert)
-  ChatLinkSourcesAddOns.Register(insert)
+  ChatLinkSourcesAddOns.Register(insert, composerTakesLinks)
 end
 
 ns.ComposerChatLinkSources = ChatLinkSources

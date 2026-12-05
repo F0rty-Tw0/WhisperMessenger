@@ -4,7 +4,7 @@ if type(ns) ~= "table" then
 end
 
 local Migrations = {
-  CURRENT_VERSION = 6,
+  CURRENT_VERSION = 7,
 }
 
 local function isFlatChannelShape(channelMessages)
@@ -79,8 +79,25 @@ local function dropRetiredAccountKeys(accountState)
   accountState.pendingHydration = nil
 end
 
+-- Player levels became default-on on 2026-12-02, and the owner chose to turn
+-- them on once for everyone: a "hide levels" saved before schema 7 goes back
+-- to unset (shown). A choice saved after this update is kept.
+-- Fixed on purpose: tying it to CURRENT_VERSION would reset the choice again
+-- at every later schema bump.
+local PLAYER_LEVELS_RESET_VERSION = 7
+
+local function resetPlayerLevelsOptOut(accountState, incomingVersion)
+  if type(incomingVersion) ~= "number" or incomingVersion >= PLAYER_LEVELS_RESET_VERSION then
+    return
+  end
+  if type(accountState.settings) == "table" and accountState.settings.showPlayerLevels == false then
+    accountState.settings.showPlayerLevels = nil
+  end
+end
+
 function Migrations.Apply(accountState, schema)
   accountState = accountState or schema.NewAccountState()
+  local incomingVersion = accountState.schemaVersion
 
   if accountState.schemaVersion == nil then
     accountState.schemaVersion = Migrations.CURRENT_VERSION
@@ -128,6 +145,7 @@ function Migrations.Apply(accountState, schema)
     end
   end
 
+  resetPlayerLevelsOptOut(accountState, incomingVersion)
   dropRetiredSettings(accountState.settings)
   dropRetiredAccountKeys(accountState)
 

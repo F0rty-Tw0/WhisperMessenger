@@ -9,6 +9,7 @@ local function build()
   -- Mark-all-read stays hidden until unread arrives; show it so the shared
   -- hover checks below apply to it like every other button.
   chrome.setMarkAllReadShown(true)
+  chrome.setDeleteAllShown(true)
   return chrome
 end
 
@@ -16,6 +17,7 @@ local function titleButtons(chrome)
   return {
     newWhisper = chrome.newConversationButton,
     markRead = chrome.markAllReadButton,
+    deleteAll = chrome.deleteAllButton,
     whatsNew = chrome.patchNotesButton,
     options = chrome.optionsButton,
     back = chrome.backButton,
@@ -44,6 +46,7 @@ return function()
   local expected = {
     newWhisper = T.title_new_whisper_icon,
     markRead = T.title_mark_read_icon,
+    deleteAll = T.title_delete_all_icon,
     whatsNew = T.title_whats_new_icon,
     options = T.title_settings_icon,
     back = T.title_back_icon,
@@ -71,6 +74,12 @@ return function()
   assertPoint(chrome.newConversationButton, "LEFT", chrome.titleBar, "LEFT", L.TITLE_BAR_INSET_X, 0, "new whisper")
   assertPoint(chrome.patchNotesButton, "LEFT", chrome.newConversationButton, "RIGHT", gap, 0, "what's new")
   assertPoint(chrome.markAllReadButton, "LEFT", chrome.patchNotesButton, "RIGHT", gap, 0, "mark all read")
+  assertPoint(chrome.deleteAllButton, "LEFT", chrome.markAllReadButton, "RIGHT", gap, 0, "delete all")
+  -- test_hidden_mark_all_read_leaves_no_gap_before_delete_all
+  chrome.setMarkAllReadShown(false)
+  assertPoint(chrome.deleteAllButton, "LEFT", chrome.patchNotesButton, "RIGHT", gap, 0, "delete all without mark all read")
+  chrome.setMarkAllReadShown(true)
+  assertPoint(chrome.deleteAllButton, "LEFT", chrome.markAllReadButton, "RIGHT", gap, 0, "delete all after mark all read returns")
   -- test_modern_title_centred_on_title_bar
   assertPoint(chrome.title, "CENTER", chrome.titleBar, "CENTER", 0, 0, "title")
 
