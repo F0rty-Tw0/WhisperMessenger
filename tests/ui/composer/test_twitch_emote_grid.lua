@@ -147,11 +147,14 @@ return function()
   local seventh = grid.cells[cols * 3 + 7]
   assert(nav.targets.DOWN[seventh] == grid.cells[cols * 3 + 4], "names 37-40 fill 4 columns: DOWN goes to the 4th")
   nav.jumps.DOWN[seventh](grid.cells[cols * 3 + 4])
-  assert(grid.cells[cols * 3 + 4]:IsShown(), "the landing cell shows after the scroll")
+  assert(grid.cells[cols * 3 + 4].name == names[40], "one row down, the landing cell holds the last name")
+  assert(not grid.cells[cols * 3 + 5]:IsShown(), "the cell after it is past the names")
 
   -- test_scroll_without_a_change_in_shown_cells_does_not_rescan
   local full = addNames(cols * 5)
   grid:setNames(full)
+  local corner = grid.cells[cols * 4]
+  assert(nav.targets.DOWN[corner] == corner, "a full next row: the last column stays on itself")
   local rescans = nav.refreshes
   grid:scrollBy(1)
   assert(nav.refreshes == rescans, "every cell still shown: no re-scan")
