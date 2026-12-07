@@ -14,6 +14,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 - New "Delete all" button in the messenger's title bar: deletes every chat on the tab you're looking at, after asking first. Pinned chats are kept.
 - New Appearance option "Screen edge": with Compact window on, the window sits against the left or right edge of your screen at full height and slides in and out of it. While it is closed, the edge glows softly for unread whispers. Pick the glow's color under "Glow color": "Theme" follows your theme, or pick any theme's accent or your own color. The glow can be turned off. Screen edge shows only while Compact window is on, and the glow options only once you pick an edge.
 - If you use the Twitch Emotes addon (and packs like GIGA), its emotes now show in your messages, chat list, tooltips and message previews, sized like the messenger's emojis, and wide emotes shrink to fit the bubble. Turn it off with "Show Twitch emotes" in Settings → Appearance.
+- Twitch Emotes: type a colon and a few letters (like :ka) to get emote suggestions above the message box. While the list is open, Enter or Tab picks the highlighted emote instead of sending, the arrow keys move the highlight, and Escape closes the list.
 
 ## [2.2.1] - 2026-12-03
 

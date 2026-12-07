@@ -24,6 +24,7 @@ local ComposerInputBox = ns.ComposerInputBox or require("WhisperMessenger.UI.Com
 local ComposerRelayout = ns.ComposerRelayout or require("WhisperMessenger.UI.Composer.ComposerRelayout")
 local ComposerHistory = ns.ComposerHistory or require("WhisperMessenger.UI.Composer.ComposerHistory")
 local ComposerPadHint = ns.ComposerPadHint or require("WhisperMessenger.UI.Composer.ComposerPadHint")
+local TwitchSuggest = ns.ComposerTwitchSuggestWiring or require("WhisperMessenger.UI.Composer.ComposerTwitchSuggestWiring")
 local FlavorCompat = ns.FlavorCompat or require("WhisperMessenger.Core.FlavorCompat")
 
 local Composer = {}
@@ -206,6 +207,7 @@ function Composer.Create(factory, parent, selectedContact, onSend, onEscape, get
   input:SetScript("OnEnterPressed", submitMessage)
   button:SetScript("OnClick", submitMessage)
   ComposerInputBox.WireEscape(input, replies, getDoubleEscapeToClose, onEscape)
+  local twitchSuggest = TwitchSuggest.Attach(factory, pane, input, { anchor = box, limit = limit, history = history, refresh = onTextChanged })
 
   return {
     frame = pane,
@@ -223,7 +225,8 @@ function Composer.Create(factory, parent, selectedContact, onSend, onEscape, get
     quickReplyPicker = launchers.quickReplyPicker,
     placeholder = placeholder,
     padHint = padHint,
-    submit = submitMessage,
+    twitchSuggest = twitchSuggest,
+    submit = input:GetScript("OnEnterPressed"),
     loadDraft = loadDraft,
     -- Cap for the conversation's channel; set before its draft loads.
     setMaxBytes = limit.setChannel,
