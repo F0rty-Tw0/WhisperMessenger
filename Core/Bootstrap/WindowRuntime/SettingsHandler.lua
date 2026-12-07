@@ -19,6 +19,7 @@ local RefreshingSettings = SettingReactions.RefreshingSettings
 local EscapeSetting = SettingReactions.EscapeSetting
 local IconSettingReactions = SettingReactions.IconSettingReactions
 local ComposerSetting = SettingReactions.ComposerSetting
+local TwitchEmotesSetting = SettingReactions.TwitchEmotesSetting
 local DisplayName = ns.DisplayName or require("WhisperMessenger.Util.DisplayName")
 local WhoLookup = ns.WhoLookup or require("WhisperMessenger.Transport.WhoLookup")
 local Relationship = ns.Relationship or require("WhisperMessenger.Model.Relationship")
@@ -171,6 +172,7 @@ function SettingsHandler.Create(options)
       end
     end
     ComposerSetting.Apply(runtime, key, persistedValue)
+    TwitchEmotesSetting.Apply(key, persistedValue)
     if key == "fontColor" and fonts.SetFontColor then
       fonts.SetFontColor(persistedValue or "default")
     end

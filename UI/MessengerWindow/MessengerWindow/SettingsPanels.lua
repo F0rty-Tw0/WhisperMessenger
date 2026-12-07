@@ -63,6 +63,7 @@ function SettingsPanels.Create(factory, options)
         iconDock = settingsConfig.iconDock,
         openAtSavedSpot = settingsConfig.openAtSavedSpot,
         showEmojiButton = settingsConfig.showEmojiButton,
+        showTwitchEmotes = settingsConfig.showTwitchEmotes,
       },
     },
     {

@@ -3,6 +3,8 @@ if type(ns) ~= "table" then
   ns = {}
 end
 
+local TwitchEmoteSource = ns.TwitchEmoteSource or require("WhisperMessenger.UI.TwitchEmotes.Source")
+
 local WindowStyleSpecs = {}
 
 function WindowStyleSpecs.Build(config, onChange, text, gap)
@@ -95,7 +97,24 @@ function WindowStyleSpecs.Build(config, onChange, text, gap)
     },
   }
 
-  return { compactLayoutSpec, edgeGlowSpec, windowAnimationSpec, iconDockSpec, openAtSavedSpotSpec, showEmojiButtonSpec }
+  local specs = { compactLayoutSpec, edgeGlowSpec, windowAnimationSpec, iconDockSpec, openAtSavedSpotSpec, showEmojiButtonSpec }
+  -- Only with the Twitch Emotes addon loaded; the page is built after login.
+  if TwitchEmoteSource.IsAvailable() then
+    specs[#specs + 1] = {
+      key = "showTwitchEmotes",
+      label = text("Show Twitch emotes"),
+      labelKey = "Show Twitch emotes",
+      initial = config.showTwitchEmotes ~= false,
+      onChange = function(value)
+        onChange("showTwitchEmotes", value)
+      end,
+      tooltipLines = {
+        text("Show Twitch emotes"),
+        text("Shows emotes from the Twitch Emotes addon in your chats."),
+      },
+    }
+  end
+  return specs
 end
 
 ns.AppearanceSettingsWindowStyleSpecs = WindowStyleSpecs
