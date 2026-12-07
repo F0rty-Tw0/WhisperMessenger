@@ -28,6 +28,8 @@ function ComposerTwitchSuggestWiring.Attach(factory, pane, input, parts)
   local names = {}
   local selected = 0
   local startPos, endPos
+  -- True while a pick writes the box: SetText runs OnTextChanged at once.
+  local picking = false
 
   function suggest.isOpen()
     return open
@@ -56,18 +58,23 @@ function ComposerTwitchSuggestWiring.Attach(factory, pane, input, parts)
     local name = names[index]
     local text = input:GetText() or ""
     local new = text:sub(1, startPos - 1) .. name .. " " .. text:sub(endPos + 1)
+    local cursorAt = startPos + #name
     close()
     if #new > parts.limit.messageMaxBytes() then
       return
     end
+    picking = true
     input:SetText(new)
-    input:SetCursorPosition(startPos + #name)
+    input:SetCursorPosition(cursorAt)
     parts.refresh()
+    picking = false
   end
 
   -- grug: poll while shown; a SetEnabled listener if Source grows one.
+  -- Also closes after focus loss once the mouse leaves the list: a click
+  -- that missed every row never confirms.
   local function closeWhenOff()
-    if not TwitchEmoteSource.IsActive() then
+    if not TwitchEmoteSource.IsActive() or not (input:HasFocus() or popup.frame:IsMouseOver()) then
       close()
     end
   end
@@ -91,10 +98,11 @@ function ComposerTwitchSuggestWiring.Attach(factory, pane, input, parts)
     if previousText then
       previousText(self, ...)
     end
-    if parts.history.putting() then
+    if picking or parts.history.putting() then
       return
     end
-    if not TwitchEmoteSource.IsActive() then
+    -- A loaded draft is not the player typing.
+    if not self:HasFocus() or not TwitchEmoteSource.IsActive() then
       close()
       return
     end

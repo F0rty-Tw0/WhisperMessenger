@@ -1,4 +1,5 @@
 local Rig = require("tests.helpers.twitch_suggest_rig")
+local Source = require("WhisperMessenger.UI.TwitchEmotes.Source")
 
 local function opened(options)
   local t = Rig.Build(options)
@@ -72,6 +73,15 @@ return function()
     assert(t.calls.OnKeyDown == 1 and t.suggest.isOpen() and t.suggest.selected() == 1, "Shift/Ctrl/Alt arrows pass on")
   end
 
+  -- test_after_setting_off_arrows_close_and_pass_on
+  for _, key in ipairs({ "UP", "DOWN" }) do
+    local t = Rig.Bare()
+    t.type("hi :wmsug")
+    Source.SetEnabled(false)
+    t.key(key)
+    assert(not t.suggest.isOpen() and t.calls.OnKeyDown == 1, key .. " closes and reaches the older handler")
+  end
+
   -- test_closed_arrow_passes_on
   do
     local t = Rig.Bare()
@@ -99,6 +109,16 @@ return function()
     local t = opened()
     t.tab()
     assert(t.input:GetCursorPosition() == #"hi WmSuggestA ", "cursor after the inserted space")
+  end
+
+  -- test_pick_before_a_later_query_stays_closed (the game's SetText re-runs OnTextChanged, cursor at the end)
+  do
+    local t = Rig.Build({ echo = true })
+    t.type("hi :wmsug :wmsu", 9)
+    t.tab()
+    assert(t.input:GetText() == "hi WmSuggestA  :wmsu", "pick replaces the first query, got " .. tostring(t.input:GetText()))
+    assert(t.input:GetCursorPosition() == #"hi WmSuggestA ", "cursor after the space, got " .. t.input:GetCursorPosition())
+    assert(not t.suggest.isOpen(), "the pick's own text change opens nothing")
   end
 
   -- test_tab_closes_the_list

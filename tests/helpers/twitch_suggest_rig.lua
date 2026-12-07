@@ -25,8 +25,11 @@ end
 
 local function addKeys(t)
   local input = t.input
-  -- The player typing: text and cursor change, then OnTextChanged.
+  -- The player typing: the box has focus, text and cursor change, then OnTextChanged.
   function t.type(text, cursor)
+    if not input:HasFocus() then
+      input:SetFocus()
+    end
     input.text = text
     input.cursorPosition = cursor or #text
     input.scripts.OnTextChanged(input, true)
@@ -41,7 +44,8 @@ local function addKeys(t)
   end
 end
 
--- Whole composer. options: entries (sent history), echo (SetText fires OnTextChanged, as in game), channel.
+-- Whole composer. options: entries (sent history), echo (SetText puts the cursor at the end and
+-- fires OnTextChanged, as in game), channel.
 function Rig.Build(options)
   options = options or {}
   setup()
@@ -72,6 +76,7 @@ function Rig.Build(options)
     local rawSetText = t.input.SetText
     t.input.SetText = function(self, text)
       rawSetText(self, text)
+      self.cursorPosition = #text
       self.scripts.OnTextChanged(self)
     end
   end

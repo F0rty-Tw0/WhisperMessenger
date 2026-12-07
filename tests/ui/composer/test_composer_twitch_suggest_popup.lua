@@ -33,6 +33,40 @@ return function()
     assert(sameList(t.suggest.list(), { "wmSuggestB" }) and t.suggest.selected() == 1, "list updated, first selected")
   end
 
+  -- test_narrowed_list_hides_the_unused_rows
+  do
+    local t = Rig.Build()
+    t.type("hi :wmsug")
+    t.type("hi :wmsuggestb")
+    assert(t.suggest.rows[1]:IsShown() and not t.suggest.rows[2]:IsShown(), "only one row shown")
+  end
+
+  -- test_list_height_follows_the_number_of_names
+  do
+    local t = Rig.Build()
+    t.type("hi :wmsug")
+    local three = t.suggest.frame:GetHeight()
+    t.type("hi :wmsuggestb")
+    assert(t.suggest.frame:GetHeight() < three, "one name: shorter panel than three")
+  end
+
+  -- test_down_moves_the_highlight
+  do
+    local t = Rig.Build()
+    t.type("hi :wmsug")
+    t.key("DOWN")
+    local rows = t.suggest.rows
+    assert(rows[2].highlight:IsShown() and not rows[1].highlight:IsShown(), "highlight on row 2 only")
+  end
+
+  -- test_close_stops_the_poll
+  do
+    local t = Rig.Build()
+    t.type("hi :wmsug")
+    t.escape()
+    assert(t.suggest.frame.scripts.OnUpdate == nil, "no OnUpdate after close")
+  end
+
   -- test_text_without_query_closes
   do
     local t = Rig.Build()
@@ -88,6 +122,17 @@ return function()
     assert(t.suggest.isOpen(), "a click on the list keeps it open")
   end
 
+  -- test_mouse_leaving_the_list_after_focus_lost_closes (no row click landed)
+  do
+    local t = Rig.Build()
+    t.type(":wmsug")
+    t.suggest.frame.mouseOver = true
+    t.input:ClearFocus()
+    t.suggest.frame.mouseOver = false
+    t.suggest.frame.scripts.OnUpdate(t.suggest.frame, 0.02)
+    assert(not t.suggest.isOpen() and not t.suggest.frame:IsShown(), "no focus, mouse gone: closed")
+  end
+
   -- test_hidden_window_closes
   do
     local t = Rig.Build()
@@ -112,6 +157,7 @@ return function()
     Source.SetEnabled(false)
     t.enter()
     assert(#t.sent == 1 and t.input:GetText() ~= "hi WmSuggestA ", "next key behaves like today")
+    assert(not t.suggest.isOpen(), "the key closes the list")
   end
 
   -- test_setting_off_never_opens
@@ -169,6 +215,7 @@ return function()
     t.type("hi :wmsug there", 9)
     t.tab()
     assert(t.input:GetText() == "hi WmSuggestA  there", "only :query replaced")
+    assert(t.input:GetCursorPosition() == #"hi WmSuggestA ", "cursor after the inserted space")
   end
 
   -- test_pick_saves_the_draft
@@ -186,6 +233,13 @@ return function()
     assert(not t.suggest.isOpen(), "a recalled line opens nothing")
     t.key("UP")
     assert(t.input:GetText() == "e2", "Up keeps stepping through history")
+  end
+
+  -- test_loaded_draft_without_focus_opens_nothing
+  do
+    local t = Rig.Build({ echo = true })
+    t.composer.loadDraft("hi :wmsug")
+    assert(t.input:GetText() == "hi :wmsug" and not t.suggest.isOpen(), "a loaded draft opens nothing")
   end
 
   -- test_reopened_window_lists_new_emotes
