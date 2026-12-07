@@ -125,5 +125,22 @@ function BubbleStructure.createStructure(frame, factory)
   return bgFills, bgCorners, textFS
 end
 
+-- Re-shows the cached regions, hidden when the bubble went back to its pool.
+function BubbleStructure.reshow(bgFills, bgCorners, textFS)
+  for _, part in ipairs(bgFills) do
+    if part.Show then
+      part:Show()
+    end
+  end
+  for _, part in ipairs(bgCorners) do
+    if part.Show then
+      part:Show()
+    end
+  end
+  if textFS.Show then
+    textFS:Show()
+  end
+end
+
 ns.ChatBubbleBubbleStructure = BubbleStructure
 return BubbleStructure

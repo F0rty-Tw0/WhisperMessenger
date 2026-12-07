@@ -28,6 +28,8 @@ local AddonGreetingText = ns.ChatBubbleAddonGreetingText or require("WhisperMess
 
 -- Queued / not-sent bubbles fade so they read as "didn't go out".
 local UNSENT_BUBBLE_ALPHA = 0.55
+-- Reused per bubble (maxWidth set each call), so formatting builds no table.
+local FORMAT_OPTIONS = {}
 
 local BubbleFrame = {}
 local function reactionsAllowed(message, canReact)
@@ -128,10 +130,6 @@ function BubbleFrame.CreateBubble(factory, parent, message, options)
   local showIcon = options.showIcon
   local kind = message.kind or "user"
   local direction = message.direction or "in"
-  local displayText = Hyperlinks.FormatTextForDisplay(AddonGreetingText.ForDisplay(message))
-  if message.mention then
-    displayText = MentionHighlight.Apply(displayText)
-  end
 
   local pH = Theme.LAYOUT.BUBBLE_PADDING_H
   local pV = Theme.LAYOUT.BUBBLE_PADDING_V
@@ -144,6 +142,14 @@ function BubbleFrame.CreateBubble(factory, parent, message, options)
   if Hud.IsOn() then
     pH = pH + Theme.LAYOUT.NATIVE_BORDER_INSET
     pV = pV + Theme.LAYOUT.NATIVE_BORDER_INSET
+  end
+  local textAvailWidth = maxBubbleWidth - pH * 2
+
+  -- Twitch emotes scale to fit the text column.
+  FORMAT_OPTIONS.maxWidth = textAvailWidth
+  local displayText = Hyperlinks.FormatTextForDisplay(AddonGreetingText.ForDisplay(message), FORMAT_OPTIONS)
+  if message.mention then
+    displayText = MentionHighlight.Apply(displayText)
   end
 
   -- Button is required for WoW's native OnDoubleClick script.
@@ -170,25 +176,10 @@ function BubbleFrame.CreateBubble(factory, parent, message, options)
   if not textFS then
     bgFills, bgCorners, textFS = BubbleStructure.createStructure(frame, options.persistentFactory or factory)
   else
-    -- Re-show cached regions (hidden during pool release)
-    for _, part in ipairs(bgFills) do
-      if part.Show then
-        part:Show()
-      end
-    end
-    for _, part in ipairs(bgCorners) do
-      if part.Show then
-        part:Show()
-      end
-    end
-    if textFS.Show then
-      textFS:Show()
-    end
+    BubbleStructure.reshow(bgFills, bgCorners, textFS)
   end
   BubbleStructure.showNativeBackdrop(frame)
   applyKindStyle(frame, textFS, message, kind, direction)
-
-  local textAvailWidth = maxBubbleWidth - pH * 2
 
   -- Before measuring: "ő", "ű" and the like need a font that has them.
   GlyphCoverage.Apply(textFS, displayText)
