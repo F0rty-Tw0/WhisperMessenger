@@ -87,10 +87,14 @@ function TwitchEmoteGrid.Create(factory, parent, options)
   local function setTargets()
     local nav = grid.nav
     local bottom = (VISIBLE_ROWS - 1) * columns
+    local more = grid.offset < maxOffset()
+    -- Names the bottom row holds after one more row: a short last row
+    -- takes DOWN to its last cell, which stays shown after the scroll.
+    local nextRow = #grid.names - (grid.offset + VISIBLE_ROWS) * columns
     for col = 1, columns do
-      local top, low = grid.cells[col], grid.cells[bottom + col]
+      local top = grid.cells[col]
       nav.setJumpTarget(top, "UP", grid.offset > 0 and top or nil)
-      nav.setJumpTarget(low, "DOWN", grid.offset < maxOffset() and low or nil)
+      nav.setJumpTarget(grid.cells[bottom + col], "DOWN", more and grid.cells[bottom + min(col, nextRow)] or nil)
     end
   end
 

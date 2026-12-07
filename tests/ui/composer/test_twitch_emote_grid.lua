@@ -77,6 +77,7 @@ return function()
 
   -- test_set_names_fills_cells_in_order
   assert(grid:setNames(names) == 4 and grid.frame.height == 4 * size, "five rows of names show four")
+  assert(grid.frame.width == cols * size, "as wide as the emoji grid")
   for i = 1, cols * 4 do
     assert(grid.cells[i].name == names[i] and grid.cells[i]:IsShown(), "cell " .. i)
   end
@@ -86,6 +87,14 @@ return function()
   grid:setNames({ "modCheck" })
   local h, w = TwitchEmoteMarkup.Size(mod, layout.iconSize, layout.iconSize)
   assert(grid.cells[1].label:GetText() == TwitchEmoteMarkup.Build(mod, h, w, 0), "frame 0, fitted")
+
+  -- test_wide_emote_shrinks_to_the_cell
+  _G.TwitchEmotes_emoticons.ZzWide = "zzwide"
+  _G.TwitchEmotes_defaultpack.zzwide = "Interface\\AddOns\\Fake\\zzwide.tga:28:112"
+  local wide = assert(TwitchEmoteSource.Lookup("ZzWide"), "wide fixture")
+  grid:setNames({ "ZzWide" })
+  h, w = TwitchEmoteMarkup.Size(wide, layout.iconSize, layout.iconSize)
+  assert(w <= layout.iconSize and grid.cells[1].label:GetText() == TwitchEmoteMarkup.Build(wide, h, w, 0), "no wider than an emoji")
 
   -- test_fewer_names_fewer_rows
   assert(grid:setNames({ names[1], names[2] }) == 1 and grid.frame.height == size, "min one row")
@@ -133,6 +142,19 @@ return function()
   assert(nav.refreshes == before + 1, "shown cells changed: one re-scan")
   nav.jumps.UP[top](top)
   assert(top.name == names[1], "UP past the first row scrolls back")
+
+  -- test_pad_down_into_a_short_last_row_lands_on_a_shown_cell
+  local seventh = grid.cells[cols * 3 + 7]
+  assert(nav.targets.DOWN[seventh] == grid.cells[cols * 3 + 4], "names 37-40 fill 4 columns: DOWN goes to the 4th")
+  nav.jumps.DOWN[seventh](grid.cells[cols * 3 + 4])
+  assert(grid.cells[cols * 3 + 4]:IsShown(), "the landing cell shows after the scroll")
+
+  -- test_scroll_without_a_change_in_shown_cells_does_not_rescan
+  local full = addNames(cols * 5)
+  grid:setNames(full)
+  local rescans = nav.refreshes
+  grid:scrollBy(1)
+  assert(nav.refreshes == rescans, "every cell still shown: no re-scan")
 
   -- test_without_twitch_emotes_no_error
   FakeTwitchEmotes.Uninstall()
