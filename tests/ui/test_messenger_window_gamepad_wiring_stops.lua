@@ -201,4 +201,22 @@ return function()
     assert(ok, t)
     assert(#calls == 1 and calls[1][1] == t.nav and calls[1][2] == t.frame, "the window's nav and frame, once")
   end
+
+  -- test_attach_hands_the_nav_to_a_picker_that_takes_it
+  do
+    local factory = FakeUI.NewFactory()
+    local frame = factory.CreateFrame("Frame", "WhisperMessengerWindow", nil)
+    local got
+    local emojiPicker = { frame = factory.CreateFrame("Frame", nil, frame) }
+    function emojiPicker:attachNav(n)
+      got = n
+    end
+    local nav = fakeNav(true)
+    GamepadWiring.Create({ frame = frame, chrome = {}, layout = {} }, nav).attach({
+      composer = { emojiPicker = emojiPicker, quickReplyPicker = { frame = factory.CreateFrame("Frame", nil, frame) } },
+      compactMode = {},
+      windowVisibility = {},
+    })
+    assert(got == nav, "the emoji picker gets the window's nav; the quick-reply picker has none and is skipped")
+  end
 end

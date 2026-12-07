@@ -9,13 +9,18 @@ local Popover = ns.ComposerPopover or require("WhisperMessenger.UI.Composer.Popo
 local PickerPopup = ns.PickerPopup or require("WhisperMessenger.UI.Shared.PickerPopup")
 local NativeArt = ns.UIHelpersNativeArt or require("WhisperMessenger.UI.Helpers.NativeArt")
 local Hud = ns.Hud or require("WhisperMessenger.UI.Theme.Hud")
+local Theme = ns.Theme or require("WhisperMessenger.UI.Theme")
+local TwitchEmoteSource = ns.TwitchEmoteSource or require("WhisperMessenger.UI.TwitchEmotes.Source")
+local TwitchEmoteGrid = ns.ComposerTwitchEmoteGrid or require("WhisperMessenger.UI.Composer.TwitchEmoteGrid")
 
 local EmojiPicker = {}
 
 -- Gap between the panel edge and the emoji grid, on every side.
 local PADDING = 6
 
-function EmojiPicker.Create(factory, parent, anchorFrame, onSelect)
+-- onInsert(text) puts Twitch emote names in the message; nil leaves the
+-- picker emoji-only.
+function EmojiPicker.Create(factory, parent, anchorFrame, onSelect, onInsert)
   local popover = Popover.Create(factory, parent, anchorFrame)
   local frame = popover.frame
 
@@ -31,7 +36,8 @@ function EmojiPicker.Create(factory, parent, anchorFrame, onSelect)
   -- A tooltip-border (HUD) panel shifts its cells clear of the border.
   local inset = PickerPopup.BorderInset(frame)
   local pad = PADDING + inset
-  frame:SetSize(layout.frameWidth + inset * 2, buttonSize * layout.rows + PADDING * 2 + inset * 2)
+  local emojiHeight = buttonSize * layout.rows + PADDING * 2 + inset * 2
+  frame:SetSize(layout.frameWidth + inset * 2, emojiHeight)
 
   for index, key in ipairs(Assets.KEYS) do
     local slot = index - 1
@@ -73,7 +79,70 @@ function EmojiPicker.Create(factory, parent, anchorFrame, onSelect)
     picker.buttons[index] = button
   end
 
+  -- Twitch emotes sit under a 1 px line below the emojis. The frame is
+  -- anchored at its bottom, so the extra height grows upwards.
+  local dividerY = -(pad + layout.rows * buttonSize + PADDING)
+  local divider = frame:CreateTexture(nil, "ARTWORK")
+  divider:SetSize(layout.copyWidth, 1)
+  divider:SetPoint("TOPLEFT", frame, "TOPLEFT", pad, dividerY)
+  divider:Hide()
+  picker.twitchDivider = divider
+  -- A Native HUD picker is Blizzard art only: its line stays a blank gap.
+  local native = Hud.IsOn()
+  local function paintDivider()
+    if not native then
+      PickerStyles.ApplyColor(divider, Theme.COLORS.divider)
+    end
+  end
+  paintDivider()
+
+  local function buildTwitchGrid()
+    local grid = TwitchEmoteGrid.Create(factory, frame, {
+      layout = layout,
+      isEnabled = function()
+        return picker.enabled
+      end,
+      onSelect = function(name)
+        popover.close()
+        onInsert(name .. " ")
+      end,
+    })
+    grid.frame:SetPoint("TOPLEFT", frame, "TOPLEFT", pad, dividerY - 1 - PADDING)
+    if picker.nav then
+      grid:attachNav(picker.nav)
+    end
+    picker.twitchGrid = grid
+    return grid
+  end
+
+  -- Shows the Twitch section when there are emotes to list, else hides it.
+  function picker:refreshTwitch()
+    local names = onInsert and TwitchEmoteSource.IsActive() and TwitchEmoteSource.Names()
+    if not names or #names == 0 then
+      divider:Hide()
+      if self.twitchGrid then
+        self.twitchGrid.frame:Hide()
+      end
+      frame:SetHeight(emojiHeight)
+      return
+    end
+    local grid = self.twitchGrid or buildTwitchGrid()
+    local rows = grid:setNames(names)
+    divider:Show()
+    grid.frame:Show()
+    frame:SetHeight(emojiHeight + 1 + PADDING + rows * buttonSize)
+  end
+
+  -- The window's gamepad nav; a grid built later gets it too.
+  function picker:attachNav(nav)
+    self.nav = nav
+    if self.twitchGrid then
+      self.twitchGrid:attachNav(nav)
+    end
+  end
+
   function picker:open()
+    self:refreshTwitch()
     if not self.enabled then
       return false
     end
@@ -105,6 +174,10 @@ function EmojiPicker.Create(factory, parent, anchorFrame, onSelect)
     local highlightColor = PickerStyles.HighlightColor(PickerStyles.HOVER_ALPHA)
     for _, button in ipairs(self.buttons) do
       PickerStyles.ApplyColor(button._highlight, highlightColor)
+    end
+    paintDivider()
+    if self.twitchGrid then
+      self.twitchGrid:refreshTheme()
     end
   end
 
