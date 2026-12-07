@@ -40,6 +40,15 @@ return function()
     assert(tonumber(w) <= avail and tonumber(h) <= ReactionAssets.GetIconSize(), "wide emote scaled to " .. tostring(w))
   end
 
+  do -- test_wide_emote_before_a_link_fits_the_text_width (AC2)
+    local avail = 80 * Theme.LAYOUT.BUBBLE_MAX_WIDTH_PCT - Theme.LAYOUT.BUBBLE_PADDING_H * 2
+    local itemLink = "|cff1eff00|Hitem:19019::::::::::::|h[Thunderfury]|h|r"
+    for _, tail in ipairs({ itemLink, "https://example.com" }) do
+      local _, w = markupSize(shown(bubble("widestpeepoHappy " .. tail, 80)))
+      assert(tonumber(w) and tonumber(w) <= avail, "emote before " .. tail .. " scaled to " .. tostring(w))
+    end
+  end
+
   -- The fake FontString ignores |T heights, so only the markup height is
   -- checked here; the real line height is the in-game check (AC9).
   do -- test_giga_style_animated_emote_keeps_one_line_height (AC3)
