@@ -81,6 +81,15 @@ local function onUpdate(_self, elapsed)
     return
   end
   sinceTick = 0
+  -- Animation turned off in TwitchEmotes while playing: back to frame 0, stop.
+  if not Source.AnimationOn() then
+    for fontString, entry in pairs(entries) do
+      fontString:SetText(entry.baseText)
+      entries[fontString] = nil
+    end
+    stopIfEmpty()
+    return
+  end
   local now = _G.GetTime()
   for fontString, entry in pairs(entries) do
     if not fontString:IsShown() then

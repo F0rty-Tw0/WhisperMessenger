@@ -44,8 +44,14 @@ return function()
     end
   end
 
-  -- test_attach_parents_a_shown_driver_to_the_window_with_no_onupdate
+  -- test_entry_registered_before_any_window_starts_on_attach
+  local early = newText()
+  TwitchEmoteAnimator.Register(early, ITEM.markup, { ITEM })
   local driver = TwitchEmoteAnimator.Attach(window, factory)
+  assert(driver:GetScript("OnUpdate") ~= nil, "an entry from before Attach starts the driver")
+  TwitchEmoteAnimator.Unregister(early)
+
+  -- test_attach_parents_a_shown_driver_to_the_window_with_no_onupdate
   assert(driver:GetParent() == window and driver:IsShown(), "driver inside the window, shown")
   assert(driver:GetScript("OnUpdate") == nil, "no entries, no OnUpdate")
 
@@ -122,6 +128,19 @@ return function()
     local fs = newText()
     TwitchEmoteAnimator.Register(fs, ITEM.markup, { ITEM })
     assert(driver:GetScript("OnUpdate") == nil, "TwitchEmotes animation off: no entry")
+    _G.Emoticons_Settings.ENABLE_ANIMATEDEMOTES = true
+  end
+
+  -- test_animation_turned_off_while_playing_puts_frame_zero_back
+  do
+    local fs = newText()
+    TwitchEmoteAnimator.Register(fs, "a " .. ITEM.markup, { ITEM })
+    FakeClock.Set(timeOfFrame(2))
+    FakeClock.Tick(driver, TICK)
+    _G.Emoticons_Settings.ENABLE_ANIMATEDEMOTES = false
+    FakeClock.Tick(driver, TICK)
+    assert(fs:GetText() == "a " .. ITEM.markup, "frame 0 back: " .. tostring(fs:GetText()))
+    assert(driver:GetScript("OnUpdate") == nil, "registry emptied")
     _G.Emoticons_Settings.ENABLE_ANIMATEDEMOTES = true
   end
 
