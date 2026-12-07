@@ -130,7 +130,8 @@ function EmojiPicker.Create(factory, parent, anchorFrame, onSelect, onInsert)
     local rows = grid:setNames(names)
     divider:Show()
     grid.frame:Show()
-    frame:SetHeight(emojiHeight + 1 + PADDING + rows * buttonSize)
+    -- Divider, a padding, the rows, and a padding under them.
+    frame:SetHeight(emojiHeight + 1 + PADDING + rows * buttonSize + PADDING)
   end
 
   -- The window's gamepad nav; a grid built later gets it too.

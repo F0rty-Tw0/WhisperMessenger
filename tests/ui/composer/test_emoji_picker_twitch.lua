@@ -72,7 +72,7 @@ return function()
   do
     local p = build()
     p:open()
-    assert(p.frame.height == TODAY + 1 + PAD + rows * SIZE, "taller by divider, padding and rows")
+    assert(p.frame.height == TODAY + 1 + PAD + rows * SIZE + PAD, "taller by divider, padding, rows and a bottom padding")
     local d, c = p.twitchDivider, Theme.COLORS.divider
     assert(d:IsShown() and d.height == 1 and d.width == SIZE * COLS, "1 px line across the grid")
     assert(d.point[4] == PAD and d.point[5] == DIVIDER_Y, "a padding below the emoji grid")
@@ -85,6 +85,30 @@ return function()
     TwitchEmoteSource.SetEnabled(false)
     p:refreshTwitch()
     assertToday(p, "turned off while open")
+  end
+
+  -- test_without_on_insert_there_is_no_twitch_section
+  do
+    TwitchEmoteSource.SetEnabled(true)
+    local factory = FakeUI.NewFactory()
+    local parent = factory.CreateFrame("Frame", nil, nil)
+    local p = EmojiPicker.Create(factory, parent, factory.CreateFrame("Button", nil, parent), function() end)
+    p:open()
+    assertToday(p, "no onInsert")
+  end
+
+  -- test_a_disabled_picker_inserts_no_twitch_emote
+  do
+    local inserted = 0
+    local p = build(function()
+      inserted = inserted + 1
+    end)
+    p:open()
+    local cell = p.twitchGrid.cells[1]
+    cell.scripts.OnClick(cell)
+    p:setEnabled(false)
+    cell.scripts.OnClick(cell)
+    assert(inserted == 1, "enabled inserts, disabled does not: " .. inserted)
   end
 
   -- test_click_inserts_name_and_space_within_the_byte_cap
@@ -156,6 +180,21 @@ return function()
       found = found or (t[1] == bottom and t[2] == "DOWN" and t[3] == bottom)
     end
     assert(found, "the grid built at open got the nav")
+  end
+
+  -- test_attach_nav_reaches_a_grid_built_earlier
+  do
+    local jumps = 0
+    local p = build()
+    p:open()
+    p:attachNav({
+      refresh = function() end,
+      onJump = function()
+        jumps = jumps + 1
+      end,
+      setJumpTarget = function() end,
+    })
+    assert(jumps == COLS * 2, "the built grid got the nav: one jump per edge cell, got " .. jumps)
   end
   FakeTwitchEmotes.Uninstall()
 end
