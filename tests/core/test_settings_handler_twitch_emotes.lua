@@ -50,5 +50,27 @@ return function()
     assert(Source.IsActive() == true, "other keys are ignored")
   end
 
+  -- test_switching_it_repaints_the_open_emoji_picker_after_the_flag
+  do
+    local seen = {}
+    local runtime = {
+      store = { config = {} },
+      refreshWindow = function() end,
+      window = {
+        composer = {
+          emojiPicker = {
+            refreshTwitch = function()
+              seen[#seen + 1] = Source.IsActive()
+            end,
+          },
+        },
+      },
+    }
+    local onChange = SettingsHandler.Create({ runtime = runtime, accountSettings = {}, fonts = {} })
+    onChange("showTwitchEmotes", false)
+    onChange("showTwitchEmotes", true)
+    assert(#seen == 2 and seen[1] == false and seen[2] == true, "the picker repaints once per change, after the flag")
+  end
+
   Fake.Uninstall()
 end

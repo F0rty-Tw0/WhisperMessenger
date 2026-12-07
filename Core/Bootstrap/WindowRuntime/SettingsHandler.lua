@@ -172,7 +172,7 @@ function SettingsHandler.Create(options)
       end
     end
     ComposerSetting.Apply(runtime, key, persistedValue)
-    TwitchEmotesSetting.Apply(key, persistedValue)
+    TwitchEmotesSetting.Apply(key, persistedValue, runtime)
     if key == "fontColor" and fonts.SetFontColor then
       fonts.SetFontColor(persistedValue or "default")
     end

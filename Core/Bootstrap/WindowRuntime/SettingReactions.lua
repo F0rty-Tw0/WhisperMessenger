@@ -171,12 +171,18 @@ function ComposerSetting.Apply(runtime, key, value)
   end
 end
 
--- "Show Twitch emotes": starts or stops emote markup; the refresh repaints.
+-- "Show Twitch emotes": starts or stops emote markup; the refresh repaints,
+-- and the emoji picker shows or hides its Twitch emotes.
 local TwitchEmotesSetting = {}
 
-function TwitchEmotesSetting.Apply(key, value)
-  if key == "showTwitchEmotes" then
-    TwitchEmoteSource.SetEnabled(value ~= false)
+function TwitchEmotesSetting.Apply(key, value, runtime)
+  if key ~= "showTwitchEmotes" then
+    return
+  end
+  TwitchEmoteSource.SetEnabled(value ~= false)
+  local composer = runtime and runtime.window and runtime.window.composer
+  if composer and composer.emojiPicker then
+    composer.emojiPicker:refreshTwitch()
   end
 end
 
