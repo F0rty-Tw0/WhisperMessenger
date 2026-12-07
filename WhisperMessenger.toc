@@ -226,6 +226,8 @@ UI/Hyperlinks/CombatItemRef.lua
 UI/Hyperlinks/PlayerLinkCodec.lua
 UI/Hyperlinks/LinkClicks.lua
 UI/ChatBubble/ReactionAssets.lua
+UI/TwitchEmotes/Source.lua
+UI/TwitchEmotes/Markup.lua
 UI/Hyperlinks.lua
 UI/ScrollView/Metrics.lua
 UI/ScrollView/Navigation.lua
