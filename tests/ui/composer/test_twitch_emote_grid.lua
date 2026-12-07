@@ -49,9 +49,10 @@ return function()
   _G.GameTooltip = tip
   FakeTwitchEmotes.Install()
   TwitchEmoteSource.SetEnabled(true)
-  local names = addNames(40) -- 5 rows of 9: one row to scroll
+  local ROWS = 5
   local layout = ReactionAssets.GetPickerLayout()
   local cols, size = layout.columns, layout.buttonSize
+  local names = addNames(cols * ROWS + 4) -- a partial row past the shown ones: one row to scroll
   local factory = FakeUI.NewFactory()
   local picked, enabled = {}, true
   local grid = TwitchEmoteGrid.Create(factory, factory.CreateFrame("Frame", nil, nil), {
@@ -67,8 +68,8 @@ return function()
     frame.scripts.OnMouseWheel(frame, delta)
   end
 
-  -- test_cells_are_the_emoji_columns_by_four_rows
-  assert(#grid.cells == cols * 4, "columns x 4 cells, got " .. #grid.cells)
+  -- test_cells_are_the_emoji_columns_by_five_rows
+  assert(#grid.cells == cols * ROWS, "columns x 5 cells, got " .. #grid.cells)
   for i, cell in ipairs(grid.cells) do
     local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
     assert(cell.width == size and cell.height == size, "emoji cell size")
@@ -76,9 +77,9 @@ return function()
   end
 
   -- test_set_names_fills_cells_in_order
-  assert(grid:setNames(names) == 4 and grid.frame.height == 4 * size, "five rows of names show four")
+  assert(grid:setNames(names) == ROWS and grid.frame.height == ROWS * size, "six rows of names show five")
   assert(grid.frame.width == cols * size, "as wide as the emoji grid")
-  for i = 1, cols * 4 do
+  for i = 1, cols * ROWS do
     assert(grid.cells[i].name == names[i] and grid.cells[i]:IsShown(), "cell " .. i)
   end
 
@@ -105,7 +106,8 @@ return function()
   grid:setNames(names)
   wheel(grid.frame, -1)
   assert(grid.cells[1].name == names[cols + 1], "down one row")
-  assert(grid.cells[cols * 3 + 4].name == names[40] and not grid.cells[cols * 3 + 5]:IsShown(), "partial last row")
+  local last = cols * (ROWS - 1)
+  assert(grid.cells[last + 4].name == names[#names] and not grid.cells[last + 5]:IsShown(), "partial last row")
   wheel(grid.frame, -1)
   assert(grid.cells[1].name == names[cols + 1], "clamped at the last row")
   wheel(grid.cells[5], 1)
@@ -132,7 +134,7 @@ return function()
   -- test_pad_scrolls_past_the_bottom_and_top_rows
   local nav = fakeNav()
   grid:attachNav(nav)
-  local bottom, top = grid.cells[cols * 3 + 1], grid.cells[1]
+  local bottom, top = grid.cells[last + 1], grid.cells[1]
   assert(nav.targets.DOWN[bottom] == bottom, "rows below: DOWN stays on the cell")
   assert(nav.targets.UP[top] == nil, "first row: UP is the game's")
   local before = nav.refreshes
@@ -144,16 +146,16 @@ return function()
   assert(top.name == names[1], "UP past the first row scrolls back")
 
   -- test_pad_down_into_a_short_last_row_lands_on_a_shown_cell
-  local seventh = grid.cells[cols * 3 + 7]
-  assert(nav.targets.DOWN[seventh] == grid.cells[cols * 3 + 4], "names 37-40 fill 4 columns: DOWN goes to the 4th")
-  nav.jumps.DOWN[seventh](grid.cells[cols * 3 + 4])
-  assert(grid.cells[cols * 3 + 4].name == names[40], "one row down, the landing cell holds the last name")
-  assert(not grid.cells[cols * 3 + 5]:IsShown(), "the cell after it is past the names")
+  local seventh = grid.cells[last + 7]
+  assert(nav.targets.DOWN[seventh] == grid.cells[last + 4], "the last 4 names fill 4 columns: DOWN goes to the 4th")
+  nav.jumps.DOWN[seventh](grid.cells[last + 4])
+  assert(grid.cells[last + 4].name == names[#names], "one row down, the landing cell holds the last name")
+  assert(not grid.cells[last + 5]:IsShown(), "the cell after it is past the names")
 
   -- test_scroll_without_a_change_in_shown_cells_does_not_rescan
-  local full = addNames(cols * 5)
+  local full = addNames(cols * (ROWS + 1))
   grid:setNames(full)
-  local corner = grid.cells[cols * 4]
+  local corner = grid.cells[cols * ROWS]
   assert(nav.targets.DOWN[corner] == corner, "a full next row: the last column stays on itself")
   local rescans = nav.refreshes
   grid:scrollBy(1)

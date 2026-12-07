@@ -15,7 +15,7 @@ local ceil, floor, min, max = math.ceil, math.floor, math.min, math.max
 local TwitchEmoteGrid = {}
 
 -- Rows on screen at once; the wheel and the D-pad page through the rest.
-TwitchEmoteGrid.VISIBLE_ROWS = 4
+TwitchEmoteGrid.VISIBLE_ROWS = 5
 local VISIBLE_ROWS = TwitchEmoteGrid.VISIBLE_ROWS
 -- A still picture: the first frame of an animated emote.
 local STILL_FRAME = 0
