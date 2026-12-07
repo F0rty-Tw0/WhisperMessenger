@@ -155,6 +155,7 @@ local Spanish = {
   ["Shows the emoji button next to the message box. Turn it off to give the message box more room. Typed emoji codes still work."] = "Muestra el botón de emojis junto al cuadro de mensaje. Desactívalo para darle más espacio al cuadro de mensaje. Los códigos de emoji que escribas siguen funcionando.",
   ["Show Twitch emotes"] = "Mostrar emotes de Twitch",
   ["Shows emotes from the Twitch Emotes addon in your chats."] = "Muestra los emotes del addon Twitch Emotes en tus chats.",
+  ["Twitch Emotes"] = "Emotes de Twitch",
   ["Screen edge"] = "Borde de pantalla",
   ["Holds the compact window against this edge of the screen at full height. It slides out when it opens and back in when it closes. Only while Compact window is on."] = "Mantiene la ventana compacta pegada a este borde de la pantalla, a toda su altura. Se desliza hacia afuera al abrirse y hacia adentro al cerrarse. Solo con «Ventana compacta» activada.",
   ["The compact window stays where you move it."] = "La ventana compacta se queda donde la muevas.",

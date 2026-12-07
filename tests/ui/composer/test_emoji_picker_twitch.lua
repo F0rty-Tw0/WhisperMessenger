@@ -5,12 +5,16 @@ local EmojiPicker = require("WhisperMessenger.UI.Composer.EmojiPicker")
 local ReactionAssets = require("WhisperMessenger.UI.ChatBubble.ReactionAssets")
 local Theme = require("WhisperMessenger.UI.Theme")
 local TwitchEmoteSource = require("WhisperMessenger.UI.TwitchEmotes.Source")
+local TwitchEmoteGrid = require("WhisperMessenger.UI.Composer.TwitchEmoteGrid")
 
 local PAD = 6 -- EmojiPicker PADDING
 local layout = ReactionAssets.GetPickerLayout()
 local SIZE, COLS = layout.buttonSize, layout.columns
 local TODAY = SIZE * layout.rows + PAD * 2 -- tests/ui/composer/test_emoji_picker.lua:38
 local DIVIDER_Y = -(PAD + layout.rows * SIZE + PAD)
+local TITLE_H = 12 -- EmojiPicker TITLE_HEIGHT
+local TITLE_Y = DIVIDER_Y - 1 - PAD
+local ROWS = TwitchEmoteGrid.VISIBLE_ROWS
 
 local function build(onInsert)
   local factory = FakeUI.NewFactory()
@@ -25,6 +29,7 @@ end
 local function assertToday(p, label)
   assert(p.frame.height == TODAY and p.frame.width == layout.frameWidth, label .. ": today's size, got " .. tostring(p.frame.height))
   assert(not p.twitchDivider:IsShown(), label .. ": no divider")
+  assert(not p.twitchTitle:IsShown(), label .. ": no title")
   assert(not (p.twitchGrid and p.twitchGrid.frame:IsShown()), label .. ": no grid")
   assert(#p.buttons == #ReactionAssets.KEYS, label .. ": emoji cells unchanged")
 end
@@ -65,20 +70,23 @@ return function()
     _G.TwitchEmotes_ExcludedSuggestions = saved
   end
 
-  -- test_on_adds_a_divider_and_the_grid_below_the_emojis
+  -- test_on_adds_a_divider_a_title_and_the_grid_below_the_emojis
   setTwitch(true)
   local names = TwitchEmoteSource.Names()
-  local rows = math.min(4, math.ceil(#names / COLS))
+  local rows = math.min(ROWS, math.ceil(#names / COLS))
   do
     local p = build()
     p:open()
-    assert(p.frame.height == TODAY + 1 + PAD + rows * SIZE + PAD, "taller by divider, padding, rows and a bottom padding")
+    assert(p.frame.height == TODAY + 1 + PAD + TITLE_H + PAD + rows * SIZE + PAD, "taller by divider, title, rows and paddings")
     local d, c = p.twitchDivider, Theme.COLORS.divider
     assert(d:IsShown() and d.height == 1 and d.width == SIZE * COLS, "1 px line across the grid")
     assert(d.point[4] == PAD and d.point[5] == DIVIDER_Y, "a padding below the emoji grid")
     assert(d.color[1] == c[1] and d.color[2] == c[2] and d.color[3] == c[3], "theme divider colour")
+    local t = p.twitchTitle
+    assert(t:IsShown() and t:GetText() == "Twitch Emotes", "titled with the addon's name, got " .. tostring(t:GetText()))
+    assert(t.point[4] == PAD and t.point[5] == TITLE_Y, "title a padding below the line")
     local g = p.twitchGrid.frame
-    assert(g:IsShown() and g.point[4] == PAD and g.point[5] == DIVIDER_Y - 1 - PAD, "grid a padding below")
+    assert(g:IsShown() and g.point[4] == PAD and g.point[5] == TITLE_Y - TITLE_H - PAD, "grid a padding below the title")
     assert(p.buttons[1].point[5] == -PAD and #p.buttons == #ReactionAssets.KEYS, "emoji grid unchanged")
     assert(p.twitchGrid.cells[1].name == names[1], "sorted names")
     -- test_refresh_twitch_follows_the_setting_while_open
@@ -174,7 +182,7 @@ return function()
       end,
     })
     p:open()
-    local bottom = p.twitchGrid.cells[COLS * 3 + 1]
+    local bottom = p.twitchGrid.cells[COLS * (ROWS - 1) + 1]
     local found = false
     for _, t in ipairs(targets) do
       found = found or (t[1] == bottom and t[2] == "DOWN" and t[3] == bottom)

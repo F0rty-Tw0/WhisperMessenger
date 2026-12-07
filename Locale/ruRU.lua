@@ -151,6 +151,7 @@ local Russian = {
   ["Shows the emoji button next to the message box. Turn it off to give the message box more room. Typed emoji codes still work."] = "Показывает кнопку эмодзи рядом с полем сообщения. Отключите, чтобы дать полю сообщения больше места. Набранные коды эмодзи по-прежнему работают.",
   ["Show Twitch emotes"] = "Показывать эмоуты Twitch",
   ["Shows emotes from the Twitch Emotes addon in your chats."] = "Показывает эмоуты из аддона Twitch Emotes в ваших чатах.",
+  ["Twitch Emotes"] = "Эмоуты Twitch",
   ["Screen edge"] = "Край экрана",
   ["Holds the compact window against this edge of the screen at full height. It slides out when it opens and back in when it closes. Only while Compact window is on."] = "Прижимает компактное окно к этому краю экрана на всю высоту. Оно выезжает при открытии и убирается при закрытии. Работает, только пока включено «Компактное окно».",
   ["The compact window stays where you move it."] = "Компактное окно остаётся там, куда вы его переместили.",
