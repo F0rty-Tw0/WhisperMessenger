@@ -26,7 +26,7 @@ local ESCAPE_CLOSERS = { T = "|t", A = "|a", K = "|k" }
 
 function TwitchEmoteMarkup.Size(entry, height, maxWidth)
   local aspect = entry.aspect
-  local width = floor(height * aspect + 0.5)
+  local width = max(1, floor(height * aspect + 0.5))
   -- Bubble widths can be fractional; |T sizes must be whole pixels.
   local cap = max(MIN_HEIGHT, floor(maxWidth or DEFAULT_WIDTH_FACTOR * height))
   if width <= cap then

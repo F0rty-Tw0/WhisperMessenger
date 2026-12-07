@@ -57,6 +57,20 @@ return function()
     assert(got == "12,24", "aspect 64/32, got " .. got)
   end
 
+  do -- test_width_rounds_to_the_nearest_pixel
+    Fake.Install({ extraEmotes = { Odd = "Odd.tga:28:41" } })
+    local got = W(Markup.Size(L("Odd"), 12, nil))
+    assert(got == "12,18", "12 * 41/28 = 17.6, got " .. got)
+    Fake.Install()
+  end
+
+  do -- test_very_narrow_emote_keeps_one_pixel_of_width
+    Fake.Install({ extraEmotes = { Tall = "Tall.tga:224:4" } })
+    local got = W(Markup.Size(L("Tall"), 12, nil))
+    assert(got == "12,1", "12 * 4/224 rounds to 0, got " .. got)
+    Fake.Install()
+  end
+
   do -- test_static_build_is_plain_texture_markup
     assert(Markup.Build(L("Kappa"), 12, 12, 0) == "|T" .. P.Kappa .. ":12:12|t", "static build")
   end

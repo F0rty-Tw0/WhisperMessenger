@@ -82,6 +82,15 @@ return function()
     assert(Source.Lookup("Kappa") == nil, "zero size")
     _G.TwitchEmotes_animation_metadata[P.modCheck].nFrames = "x"
     assert(Source.Lookup("modCheck") == nil, "bad metadata")
+    _G.TwitchEmotes_animation_metadata[P.Aldentge].imageFrameHeight = 0
+    assert(Source.Lookup("Aldentge") == nil, "zero image frame height")
+    Fake.Uninstall()
+  end
+
+  do -- test_names_differing_only_by_colons_sort_byte_order
+    Fake.Install({ extraEmotes = { hehe = "hehe.tga:28:28" } })
+    local names = Source.Names()
+    assert(names[2] == ":hehe:" and names[3] == "hehe", "tie-break: " .. tostring(names[2]) .. ", " .. tostring(names[3]))
     Fake.Uninstall()
   end
 
