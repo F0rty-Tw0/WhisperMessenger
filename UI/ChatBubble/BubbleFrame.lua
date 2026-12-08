@@ -25,10 +25,11 @@ local OutgoingDelivery = ns.OutgoingDelivery or require("WhisperMessenger.Model.
 local Hud = ns.Hud or require("WhisperMessenger.UI.Theme.Hud")
 local MentionHighlight = ns.ChatBubbleMentionHighlight or require("WhisperMessenger.UI.ChatBubble.MentionHighlight")
 local AddonGreetingText = ns.ChatBubbleAddonGreetingText or require("WhisperMessenger.UI.ChatBubble.AddonGreetingText")
+local TwitchEmoteAnimator = ns.TwitchEmoteAnimator or require("WhisperMessenger.UI.TwitchEmotes.Animator")
 
 -- Queued / not-sent bubbles fade so they read as "didn't go out".
 local UNSENT_BUBBLE_ALPHA = 0.55
--- Reused per bubble (maxWidth set each call), so formatting builds no table.
+-- Reused per bubble (maxWidth and animated set each call), so formatting builds no table.
 local FORMAT_OPTIONS = {}
 
 local BubbleFrame = {}
@@ -145,13 +146,6 @@ function BubbleFrame.CreateBubble(factory, parent, message, options)
   end
   local textAvailWidth = maxBubbleWidth - pH * 2
 
-  -- Twitch emotes scale to fit the text column.
-  FORMAT_OPTIONS.maxWidth = textAvailWidth
-  local displayText = Hyperlinks.FormatTextForDisplay(AddonGreetingText.ForDisplay(message), FORMAT_OPTIONS)
-  if message.mention then
-    displayText = MentionHighlight.Apply(displayText)
-  end
-
   -- Button is required for WoW's native OnDoubleClick script.
   local frame = Hyperlinks.CreateLinkFrame(factory, "Button", nil, parent)
   if frame.RegisterForClicks then
@@ -168,6 +162,23 @@ function BubbleFrame.CreateBubble(factory, parent, message, options)
   frame._wmCanIgnoreSender = options.canIgnoreSender
   frame._wmPersistentFactory = options.persistentFactory or factory
   frame._wmOpenedOnMouseDown = false
+
+  -- Twitch emotes scale to fit the text column. The animated list belongs to
+  -- this (pooled) frame and starts empty, since Replace dedupes against it.
+  local animated = frame._wmTwitchAnimated
+  if animated == nil then
+    animated = {}
+    frame._wmTwitchAnimated = animated
+  end
+  for i = #animated, 1, -1 do
+    animated[i] = nil
+  end
+  FORMAT_OPTIONS.maxWidth = textAvailWidth
+  FORMAT_OPTIONS.animated = animated
+  local displayText = Hyperlinks.FormatTextForDisplay(AddonGreetingText.ForDisplay(message), FORMAT_OPTIONS)
+  if message.mention then
+    displayText = MentionHighlight.Apply(displayText)
+  end
 
   -- Create structure once, reuse on subsequent calls
   local bgFills = frame._bgFills
@@ -204,6 +215,7 @@ function BubbleFrame.CreateBubble(factory, parent, message, options)
   textFS:SetWidth(textColumnWidth)
   textFS:SetJustifyH("LEFT")
   textFS:SetText(displayText)
+  TwitchEmoteAnimator.Register(textFS, displayText, animated)
   textFS:SetPoint("TOPLEFT", frame, "TOPLEFT", pH, -pV - quoteHeight)
   local censorHeight = BubbleCensor.ApplyLabel(frame, textFS, message)
 
