@@ -351,6 +351,9 @@ UI/Composer/ComposerRows.lua
 UI/Composer/ComposerInputBox.lua
 UI/Composer/ComposerSubmit.lua
 UI/Composer/ComposerHistory.lua
+UI/Composer/ComposerTwitchSuggest.lua
+UI/Composer/ComposerTwitchSuggestPopup.lua
+UI/Composer/ComposerTwitchSuggestWiring.lua
 UI/Composer/ComposerRelayout.lua
 UI/Composer/ComposerPadHint.lua
 UI/Composer/Composer.lua
