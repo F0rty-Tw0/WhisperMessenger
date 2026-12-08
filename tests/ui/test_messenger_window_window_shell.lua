@@ -67,4 +67,19 @@ return function()
   do
     assert(build({ compactLayout = "yes" }).compactLayout == false, "truthy non-true value keeps the desktop layout")
   end
+
+  -- test_build_attaches_the_twitch_animator_to_the_window_frame
+  do
+    local TwitchEmoteAnimator = require("WhisperMessenger.UI.TwitchEmotes.Animator")
+    local realAttach = TwitchEmoteAnimator.Attach
+    local attachedTo
+    ---@diagnostic disable-next-line: duplicate-set-field
+    TwitchEmoteAnimator.Attach = function(parentFrame, factory)
+      attachedTo = parentFrame
+      return realAttach(parentFrame, factory)
+    end
+    local shell = build({})
+    TwitchEmoteAnimator.Attach = realAttach
+    assert(attachedTo ~= nil and attachedTo == shell.frame, "driver parented to the messenger window")
+  end
 end
