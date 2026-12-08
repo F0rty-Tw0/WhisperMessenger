@@ -332,6 +332,7 @@ UI/Composer/ChatLinkSourcesAddOns.lua
 UI/Composer/ChatLinkSources.lua
 UI/Composer/LinkHooks.lua
 UI/Composer/Popover.lua
+UI/Composer/TwitchEmoteGrid.lua
 UI/Composer/EmojiPicker.lua
 UI/Composer/QuickReplyPicker.lua
 UI/Composer/LauncherButton.lua

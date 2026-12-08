@@ -67,7 +67,7 @@ function ComposerLaunchers.Create(factory, pane, input, options)
 
   emojiPicker = EmojiPicker.Create(factory, pane, emojiButton, function(key)
     insertAtCursor(":" .. key .. ":")
-  end)
+  end, insertAtCursor)
   quickReplyPicker = QuickReplyPicker.Create(factory, pane, quickReplyButton, function()
     return QuickReplies.List(options.getQuickReplies and options.getQuickReplies() or nil)
   end, insertAtCursor)

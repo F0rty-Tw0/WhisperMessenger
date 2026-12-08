@@ -151,6 +151,7 @@ local Italian = {
   ["Shows the emoji button next to the message box. Turn it off to give the message box more room. Typed emoji codes still work."] = "Mostra il pulsante delle emoji accanto alla casella del messaggio. Disattivalo per dare più spazio alla casella del messaggio. I codici emoji digitati funzionano ancora.",
   ["Show Twitch emotes"] = "Mostra emote di Twitch",
   ["Shows emotes from the Twitch Emotes addon in your chats."] = "Mostra le emote dell'addon Twitch Emotes nelle tue chat.",
+  ["Twitch Emotes"] = "Emote di Twitch",
   ["Screen edge"] = "Bordo dello schermo",
   ["Holds the compact window against this edge of the screen at full height. It slides out when it opens and back in when it closes. Only while Compact window is on."] = "Tiene la finestra compatta contro questo bordo dello schermo, a tutta altezza. Scorre fuori quando si apre e rientra quando si chiude. Solo quando «Finestra compatta» è attiva.",
   ["The compact window stays where you move it."] = "La finestra compatta resta dove la sposti.",

@@ -209,6 +209,9 @@ function GamepadWiring.Create(shell, nav)
     for _, picker in ipairs(composerPickers(refs.composer)) do
       picker.frame:HookScript("OnShow", wiring.refresh)
       picker.frame:HookScript("OnHide", wiring.refresh)
+      if picker.attachNav then
+        picker:attachNav(nav)
+      end
     end
     local transcript = refs.conversation and refs.conversation.transcript
     if transcript then

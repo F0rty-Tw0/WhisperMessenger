@@ -151,6 +151,7 @@ local SimplifiedChinese = {
   ["Shows the emoji button next to the message box. Turn it off to give the message box more room. Typed emoji codes still work."] = "在消息输入框旁显示表情按钮。关闭后消息输入框会获得更多空间。手动输入的表情代码仍然有效。",
   ["Show Twitch emotes"] = "显示 Twitch 表情",
   ["Shows emotes from the Twitch Emotes addon in your chats."] = "在聊天中显示 Twitch Emotes 插件的表情。",
+  ["Twitch Emotes"] = "Twitch 表情",
   ["Screen edge"] = "屏幕边缘",
   ["Holds the compact window against this edge of the screen at full height. It slides out when it opens and back in when it closes. Only while Compact window is on."] = "将紧凑窗口以全高度固定在屏幕的这一侧边缘。打开时从边缘滑出，关闭时滑回。仅在开启“紧凑窗口”时有效。",
   ["The compact window stays where you move it."] = "紧凑窗口会停留在你移动到的位置。",
