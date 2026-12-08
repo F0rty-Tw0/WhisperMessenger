@@ -151,5 +151,14 @@ function Options.BuildBubbleColorOptions()
   end, Localization.Text)
 end
 
+-- Slider value labels: 0.7 → "70%", 12 → "12px".
+function Options.PercentLabel(v)
+  return tostring(math.floor(v * 100 + 0.5)) .. "%"
+end
+
+function Options.PixelLabel(v)
+  return tostring(math.floor(v + 0.5)) .. "px"
+end
+
 ns.AppearanceSettingsOptions = Options
 return Options

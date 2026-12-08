@@ -40,14 +40,10 @@ local DEFAULTS = {
   iconDock = true,
   openAtSavedSpot = true,
   showEmojiButton = true,
+  showTwitchEmotes = true,
 }
 
-local function pctFormat(v)
-  return tostring(math.floor(v * 100 + 0.5)) .. "%"
-end
-local function pxFormat(v)
-  return tostring(math.floor(v + 0.5)) .. "px"
-end
+local pctFormat, pxFormat = Options.PercentLabel, Options.PixelLabel
 
 function AppearanceSettings.Create(factory, parent, config, options)
   local saveSetting = options.onChange or function(...)

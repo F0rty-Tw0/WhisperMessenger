@@ -4,6 +4,7 @@ if type(ns) ~= "table" then
 end
 
 local ConversationSnapshot = ns.ConversationSnapshot or require("WhisperMessenger.Model.ConversationSnapshot")
+local TwitchEmoteSource = ns.TwitchEmoteSource or require("WhisperMessenger.UI.TwitchEmotes.Source")
 
 -- What a saved setting does right away, without a reload. One table per
 -- concern; SettingsHandler calls each of them for every changed key.
@@ -65,6 +66,7 @@ local REFRESHING_KEYS = {
   enabledChannels = true,
   showInviteLink = true,
   showChannelContext = true,
+  showTwitchEmotes = true,
 }
 
 function RefreshingSettings.Has(key)
@@ -169,12 +171,22 @@ function ComposerSetting.Apply(runtime, key, value)
   end
 end
 
+-- "Show Twitch emotes": starts or stops emote markup; the refresh repaints.
+local TwitchEmotesSetting = {}
+
+function TwitchEmotesSetting.Apply(key, value)
+  if key == "showTwitchEmotes" then
+    TwitchEmoteSource.SetEnabled(value ~= false)
+  end
+end
+
 SettingReactions.EscapeSetting = EscapeSetting
 SettingReactions.DisplayNameSetting = DisplayNameSetting
 SettingReactions.RefreshingSettings = RefreshingSettings
 SettingReactions.IconSettingReactions = IconSettingReactions
 SettingReactions.TabVisibilitySetting = TabVisibilitySetting
 SettingReactions.ComposerSetting = ComposerSetting
+SettingReactions.TwitchEmotesSetting = TwitchEmotesSetting
 
 ns.BootstrapWindowRuntimeSettingReactions = SettingReactions
 return SettingReactions

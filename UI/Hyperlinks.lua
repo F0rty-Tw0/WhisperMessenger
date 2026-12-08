@@ -23,19 +23,19 @@ local function restoreTrailingEmojiToken(hyperlink)
   return "|H" .. link .. ":|h" .. display .. ":|h"
 end
 
-local function formatEmojiInPlainSegments(value)
+local function formatEmojiInPlainSegments(value, opts)
   local output = {}
   local cursor = 1
 
   while cursor <= #value do
     local hyperlinkStart, hyperlinkEnd = string.find(value, "|H.-|h.-|h", cursor)
     if hyperlinkStart == nil then
-      table.insert(output, ReactionAssets.FormatTextForDisplay(string.sub(value, cursor)))
+      table.insert(output, ReactionAssets.FormatTextForDisplay(string.sub(value, cursor), opts))
       break
     end
 
     if hyperlinkStart > cursor then
-      table.insert(output, ReactionAssets.FormatTextForDisplay(string.sub(value, cursor, hyperlinkStart - 1)))
+      table.insert(output, ReactionAssets.FormatTextForDisplay(string.sub(value, cursor, hyperlinkStart - 1), opts))
     end
 
     local hyperlink = string.sub(value, hyperlinkStart, hyperlinkEnd)
@@ -52,8 +52,8 @@ local function formatEmojiInPlainSegments(value)
   return table.concat(output)
 end
 
-local function formatPlainSegment(segment)
-  return formatEmojiInPlainSegments(UrlFormatter.FormatPlainSegment(segment))
+local function formatPlainSegment(segment, opts)
+  return formatEmojiInPlainSegments(UrlFormatter.FormatPlainSegment(segment), opts)
 end
 
 -- Link types whose GameTooltip:SetHyperlink has a side effect instead of a
@@ -63,7 +63,8 @@ local NO_HOVER_TOOLTIP_TYPES = { trade = true }
 
 local Hyperlinks = {}
 
-function Hyperlinks.FormatTextForDisplay(text)
+-- opts (maxWidth, animated) reach the Twitch emote pass unchanged.
+function Hyperlinks.FormatTextForDisplay(text, opts)
   local value = QuestLinkText.Rewrite(tostring(text or ""))
   if value == "" then
     return ""
@@ -75,12 +76,12 @@ function Hyperlinks.FormatTextForDisplay(text)
   while cursor <= #value do
     local hyperlinkStart, hyperlinkEnd = string.find(value, "|H.-|h.-|h", cursor)
     if hyperlinkStart == nil then
-      table.insert(output, formatPlainSegment(string.sub(value, cursor)))
+      table.insert(output, formatPlainSegment(string.sub(value, cursor), opts))
       break
     end
 
     if hyperlinkStart > cursor then
-      table.insert(output, formatPlainSegment(string.sub(value, cursor, hyperlinkStart - 1)))
+      table.insert(output, formatPlainSegment(string.sub(value, cursor, hyperlinkStart - 1), opts))
     end
 
     table.insert(output, PlayerLinkCodec.Encode(string.sub(value, hyperlinkStart, hyperlinkEnd)))
