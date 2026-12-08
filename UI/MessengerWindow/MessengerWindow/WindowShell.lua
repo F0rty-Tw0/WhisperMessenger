@@ -16,6 +16,7 @@ local WindowSurface = ns.MessengerWindowWindowSurface or require("WhisperMesseng
 local CompactDock = ns.MessengerWindowCompactDock or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.CompactDock")
 local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
 local StyledTextInputPopup = ns.StyledTextInputPopup or require("WhisperMessenger.UI.Shared.StyledTextInputPopup")
+local TwitchEmoteAnimator = ns.TwitchEmoteAnimator or require("WhisperMessenger.UI.TwitchEmotes.Animator")
 local sizeValue = UIHelpers.sizeValue
 local captureFramePosition = UIHelpers.captureFramePosition
 
@@ -56,6 +57,8 @@ function WindowShell.Build(factory, options)
     compactLayout = compactLayout,
   })
   local frame = chrome.frame
+  -- Animated Twitch emotes step while (and only while) this window shows.
+  TwitchEmoteAnimator.Attach(frame, factory)
 
   -- Build layout (panes)
   local layout = LayoutBuilder.Build(factory, frame, initialState, { contactsWidth = currentContactsWidth, compactLayout = compactLayout })

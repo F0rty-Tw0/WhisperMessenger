@@ -228,6 +228,7 @@ UI/Hyperlinks/LinkClicks.lua
 UI/ChatBubble/ReactionAssets.lua
 UI/TwitchEmotes/Source.lua
 UI/TwitchEmotes/Markup.lua
+UI/TwitchEmotes/Animator.lua
 UI/Hyperlinks.lua
 UI/ScrollView/Metrics.lua
 UI/ScrollView/Navigation.lua
