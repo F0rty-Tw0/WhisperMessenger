@@ -119,15 +119,38 @@ function EdgeSlide.Create(options)
     progress = 0
   end)
 
-  -- The window's own close: slides out at the edge, then hides.
+  -- A text box inside the window keeps the keyboard while the window slides
+  -- out: keys typed right after closing would land in it.
+  local function releaseKeyboard()
+    local getFocus = _G.GetCurrentKeyBoardFocus
+    local focus = type(getFocus) == "function" and getFocus() or nil
+    local region = focus
+    while region ~= nil do
+      if region == frame then
+        if focus and focus.ClearFocus then
+          focus:ClearFocus()
+        end
+        return
+      end
+      region = region.GetParent and region:GetParent() or nil
+    end
+  end
+
+  -- The window's own close: slides out at the edge, then hides. A second
+  -- close during the slide (ESC again) hides at once.
   local function hide()
-    if hiding or not frame:IsShown() then
+    if not frame:IsShown() then
+      return
+    end
+    if hiding then
+      finish()
       return
     end
     if not animates() then
       frame:Hide()
       return
     end
+    releaseKeyboard()
     hiding = true
     glideTo(1)
   end

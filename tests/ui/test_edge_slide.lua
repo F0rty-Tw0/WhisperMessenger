@@ -112,15 +112,52 @@ return function()
     assert(case.frame.clamped == true, "clamped again")
   end
 
-  -- test_hide_twice_keeps_one_slide
+  -- test_second_hide_during_the_slide_out_hides_at_once
   do
     local case = opened("left")
     case.slide.hide()
     tick(case, 3)
-    local mid = x(case)
     case.slide.hide()
-    tick(case, 1)
-    assert(x(case) < mid, "the slide carries on outwards")
+    assert(not case.frame:IsShown(), "a second close (ESC again) does not wait for the slide")
+    assert(not ticking(case) and case.slide.isHiding() == false, "slide stopped")
+  end
+
+  -- test_hide_takes_keyboard_focus_from_a_box_in_the_window
+  do
+    local case = opened("left")
+    local box = { cleared = 0 }
+    function box.GetParent()
+      return case.frame
+    end
+    function box.ClearFocus()
+      box.cleared = box.cleared + 1
+    end
+    local saved = rawget(_G, "GetCurrentKeyBoardFocus")
+    rawset(_G, "GetCurrentKeyBoardFocus", function()
+      return box
+    end)
+    case.slide.hide()
+    rawset(_G, "GetCurrentKeyBoardFocus", saved)
+    assert(box.cleared == 1, "typing after a close must not land in the sliding window")
+  end
+
+  -- test_hide_leaves_focus_outside_the_window_alone
+  do
+    local case = opened("left")
+    local box = { cleared = 0 }
+    function box.GetParent()
+      return nil
+    end
+    function box.ClearFocus()
+      box.cleared = box.cleared + 1
+    end
+    local saved = rawget(_G, "GetCurrentKeyBoardFocus")
+    rawset(_G, "GetCurrentKeyBoardFocus", function()
+      return box
+    end)
+    case.slide.hide()
+    rawset(_G, "GetCurrentKeyBoardFocus", saved)
+    assert(box.cleared == 0, "the game's chat box keeps its focus")
   end
 
   -- test_cancel_hide_glides_back_from_where_it_is
