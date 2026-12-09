@@ -6,6 +6,8 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 
 ## [Unreleased]
 
+## [2.2.2] - 2026-12-10
+
 - Fixed: items linked by a Battle.net friend now show in their quality color (green, blue, purple…) instead of plain white.
 - Fixed: on WoW: Forever with a controller, reporting a player from their contact's right-click menu could fail after you filled in the report with "Report type only valid on chat lines". The report now points at their latest whisper to you, and never at an older message from someone else.
 - Fixed: typing /ginvite in the message box no longer triggers a "blocked action" error. Like /use, the command now opens in a copy box for you to paste into the game's chat.
