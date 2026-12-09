@@ -105,6 +105,7 @@ function LifecycleWiring.Setup(options)
     onStrataChanged = options.onStrataChanged,
     isWindowPart = options.isWindowPart,
     isPinned = options.isPinned,
+    hideWindow = options.hideWindow,
     isContactsCollapsed = options.isContactsCollapsed,
     setContactsCollapsed = options.setContactsCollapsed,
   })

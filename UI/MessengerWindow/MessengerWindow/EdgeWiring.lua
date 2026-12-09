@@ -11,11 +11,12 @@ local BlizzardChrome = ns.MessengerWindowChromeBuilderBlizzard or require("Whisp
 local ScreenEdgeTabBand = ns.MessengerWindowChromeBuilderScreenEdgeTabBand
   or require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder.ScreenEdgeTabBand")
 local CompactViewport = ns.MessengerWindowLayoutCompactViewport or require("WhisperMessenger.UI.MessengerWindow.LayoutBuilder.CompactViewport")
+local EdgeSlide = ns.MessengerWindowEdgeSlide or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.EdgeSlide")
 
 -- The compact window held against the left or right screen edge: full height,
--- not movable, not resizable, no position saved, sliding out of the edge.
--- Hooks() returns the calls MessengerWindow makes while building, which do
--- nothing until Attach fills them in.
+-- not movable, not resizable, no position saved, sliding out of the edge
+-- (EdgeSlide). Hooks() returns the calls MessengerWindow makes while building,
+-- which do nothing until Attach fills them in.
 local EdgeWiring = {}
 
 -- The side, only for the compact window.
@@ -39,7 +40,11 @@ function EdgeWiring.Hooks()
       return false
     end,
     applyLive = function(_savedState) end,
-    source = nil,
+    hide = function() end,
+    cancelHide = function() end,
+    isHiding = function()
+      return false
+    end,
   }
 end
 
@@ -52,8 +57,8 @@ function EdgeWiring.WrapPosition(edge, onPositionChanged)
   end
 end
 
--- DockWiring's window options: at the edge the window grows from the edge
--- source, no button rides it and it opens where it is placed.
+-- DockWiring's window options: at the edge the window grows from nothing (it
+-- slides itself), no button rides it and it opens where it is placed.
 function EdgeWiring.DockOptions(edge, windowOptions)
   local function own(name, fallback)
     local read = windowOptions[name]
@@ -65,7 +70,7 @@ function EdgeWiring.DockOptions(edge, windowOptions)
   return setmetatable({
     getGrowSource = function()
       if edge.side() then
-        return edge.source
+        return nil
       end
       return own("getGrowSource", nil)
     end,
@@ -85,8 +90,9 @@ function EdgeWiring.DockOptions(edge, windowOptions)
 end
 
 -- options: factory, frame, chrome, layout, tabToggle, settingsConfig,
--- compactLayout, scriptResult (its applyWindowSize is wrapped: call before
--- anyone captures it).
+-- compactLayout, isAnimationOn() (the Window animation setting; absent counts
+-- as on), scriptResult (its applyWindowSize is wrapped: call before anyone
+-- captures it).
 function EdgeWiring.Attach(edge, options)
   local frame = options.frame
   local grip = options.chrome.resizeGrip
@@ -100,13 +106,6 @@ function EdgeWiring.Attach(edge, options)
     titleHeight = hud and (L.SCREEN_EDGE_TITLE_ROW_HEIGHT + L.SCREEN_EDGE_TITLE_GAP) or (L.TOP_BAR_HEIGHT + 1),
   })
   local band = ScreenEdgeTabBand.Create(options.factory, frame, { hud = hud })
-
-  local source = options.factory.CreateFrame("Frame", nil, frame:GetParent() or _G.UIParent)
-  source:EnableMouse(false)
-  -- Shown only while at the edge: a close after the edge went off must not slide into it.
-  source:Hide()
-  source.growMotion = { whole = true, openSeconds = L.SCREEN_EDGE_OPEN_SECONDS, closeSeconds = L.SCREEN_EDGE_CLOSE_SECONDS }
-  edge.source = source
 
   local placedSide = nil
   local gripWasShown = false
@@ -153,26 +152,28 @@ function EdgeWiring.Attach(edge, options)
     return options.compactLayout and EdgeWiring.Side(options.settingsConfig) or nil
   end
 
-  -- The source is the window's size, just past the screen edge.
-  local function anchorSource(side)
-    local outer, inner = "LEFT", "RIGHT"
-    if side == "right" then
-      outer, inner = "RIGHT", "LEFT"
-    end
-    source:ClearAllPoints()
-    source:SetPoint("TOP" .. inner, frame, "TOP" .. outer, 0, 0)
-    source:SetPoint("BOTTOM" .. inner, frame, "BOTTOM" .. outer, 0, 0)
-    source:SetWidth(frame:GetWidth() * frame:GetEffectiveScale() / source:GetEffectiveScale())
-  end
+  local slide = EdgeSlide.Create({
+    factory = options.factory,
+    frame = frame,
+    theme = Theme,
+    side = edge.side,
+    isOn = options.isAnimationOn,
+  })
+  edge.hide = slide.hide
+  edge.cancelHide = slide.cancelHide
+  edge.isHiding = slide.isHiding
 
-  -- Runs on every show, resize, re-dock and move. True only when it just took
-  -- the window off the edge; the caller then restores the position.
+  -- Runs on every show, resize, re-dock and move. A slide carries on through
+  -- it: the window is placed as far past the edge as the slide has it. True
+  -- only when it just took the window off the edge, which ends a slide at
+  -- once (a slide out then hides); the caller then restores the position.
   edge.apply = function()
     local side = edge.side()
     if side == nil then
       if placedSide == nil then
         return false
       end
+      slide.finish()
       placedSide = nil
       frame:SetMovable(true)
       if grip and gripWasShown then
@@ -181,7 +182,6 @@ function EdgeWiring.Attach(edge, options)
       border.apply(nil)
       setStripInside(false)
       placeContent(nil)
-      source:Hide()
       return true
     end
     if placedSide == nil then
@@ -197,12 +197,10 @@ function EdgeWiring.Attach(edge, options)
     if grip then
       grip:Hide()
     end
-    CompactDock.PlaceAtEdge(frame, side)
+    CompactDock.PlaceAtEdge(frame, side, slide.offset(side))
     border.apply(side)
     setStripInside(true)
     placeContent(side)
-    anchorSource(side)
-    source:Show()
     return false
   end
 

@@ -1,5 +1,5 @@
 local CompactWindow = require("tests.helpers.compact_window")
-local GrowRig = require("tests.helpers.grow_rig")
+local EdgeSlideRig = require("tests.helpers.edge_slide_rig")
 local Theme = require("WhisperMessenger.UI.Theme")
 
 local L = Theme.LAYOUT
@@ -15,20 +15,13 @@ local function build(edgeSide, extra)
   return case
 end
 
+-- Shown and done sliding in.
 local function shown(edgeSide, extra)
   local case = build(edgeSide, extra)
   case.window.resizeGrip:Show()
   case.frame:Show()
+  EdgeSlideRig.finish(case)
   return case
-end
-
-local function source(case)
-  for _, created in ipairs(case.created) do
-    if created.growMotion then
-      return created
-    end
-  end
-  error("no edge source")
 end
 
 local function samePoint(got, want)
@@ -82,7 +75,6 @@ return function()
   do
     local case = shown("left")
     assert(not case.frame:IsMovable() and not case.window.resizeGrip:IsShown(), "pinned")
-    assert(source(case):IsShown(), "the edge source is up")
   end
 
   -- test_drag_stop_while_docked_saves_nothing
@@ -93,7 +85,7 @@ return function()
     assertEdge(case, "left", "after a drag")
   end
 
-  -- test_button_does_not_ride_and_slide_uses_the_edge_source
+  -- test_button_does_not_ride
   do
     local case = shown("left")
     assert(case.rides == 0, "the button stays home")
@@ -109,18 +101,12 @@ return function()
     assertEdge(case, "right", "narrow")
   end
 
-  -- test_scale_change_re_places_and_resizes_source
+  -- test_scale_change_re_places
   do
     local case = shown("left")
-    rawset(case.frame, "GetEffectiveScale", function()
-      return 1.2
-    end)
     case.frame:SetPoint("CENTER", case.parent, "CENTER", 0, 0)
     case.window.setScale(1.2)
     assertEdge(case, "left", "scaled")
-    local src = source(case)
-    local want = case.frame:GetWidth() * 1.2 / src:GetEffectiveScale()
-    assert(math.abs(src.width - want) < 1e-9, "source width follows, got " .. tostring(src.width) .. " want " .. want)
   end
 
   -- test_reset_window_while_docked_stays_at_the_edge
@@ -152,7 +138,6 @@ return function()
     case.window.applyScreenEdge(savedSpot())
     assert(case.frame:IsMovable() and case.window.resizeGrip:IsShown(), "movable and resizable again")
     assertSavedSpot(case, "off live")
-    assert(not source(case):IsShown(), "the edge source is gone: a close shrinks into the usual source")
   end
 
   -- test_applied_twice_then_off_restores_everything
@@ -161,20 +146,19 @@ return function()
     case.window.setScale(1)
     case.frame:Hide()
     case.frame:Show()
+    EdgeSlideRig.finish(case)
     assertEdge(case, "left", "re-applied")
     case.config.screenEdge = "off"
     case.window.applyScreenEdge(savedSpot())
     assert(case.frame:IsMovable() and case.window.resizeGrip:IsShown(), "grip shown as before docking")
   end
 
-  -- test_left_then_right_moves_border_and_source
+  -- test_left_then_right_moves_the_border
   do
     local case = shown("left")
     case.config.screenEdge = "right"
     case.window.applyScreenEdge(nil)
     assertEdge(case, "right", "switched")
-    local first = source(case).points[1]
-    assert(first[1] == "TOPLEFT" and first[2] == case.frame and first[3] == "TOPRIGHT", "source on the outer side")
     local shade
     for _, created in ipairs(case.created) do
       if created:GetParent() == case.frame and created.width == L.SCREEN_EDGE_SHADE_WIDTH and created.mouseEnabled == false then
@@ -230,53 +214,6 @@ return function()
     assert(select(4, case.frame:GetPoint()) ~= 50, "waits while wide")
     case.window.setOptionsVisible(false)
     assertSavedSpot(case, "after settings")
-  end
-
-  -- test_window_animation_off_means_no_slide
-  do
-    local case = build("left", {
-      isGrowAnimationOn = function()
-        return false
-      end,
-    })
-    case.frame:Show()
-    assert(not GrowRig.running(CompactWindow.Panel(case)), "no slide in")
-    case.frame:Hide()
-    assert(not GrowRig.running(CompactWindow.Panel(case)), "no slide out")
-  end
-
-  -- test_slide_opens_from_the_edge_source
-  do
-    local case = build("left")
-    GrowRig.rect(source(case), -360, 100, 0, 740)
-    case.frame:Show()
-    local panel = CompactWindow.Panel(case)
-    assert(GrowRig.running(panel), "slides")
-    local point, _, relPoint, x, y = panel:GetPoint()
-    assert(
-      point == "TOPLEFT" and relPoint == "BOTTOMLEFT" and x == -360 and y == 740,
-      "starts on the source, got " .. tostring(x) .. "," .. tostring(y)
-    )
-  end
-
-  -- test_the_window_reports_its_close_slide_and_its_end
-  do
-    local case = build("left")
-    local ends = 0
-    case.window.hookSlideEnd(function()
-      ends = ends + 1
-    end)
-    GrowRig.rect(source(case), -360, 100, 0, 740)
-    case.frame:Show()
-    local panel = CompactWindow.Panel(case)
-    GrowRig.tick(panel, 5)
-    ends = 0
-    case.frame:Hide()
-    assert(case.window.isSliding() == true, "sliding shut right after the hide")
-    assert(ends == 0, "not ended yet")
-    GrowRig.tick(panel, 5)
-    assert(case.window.isSliding() == false, "no longer sliding")
-    assert(ends == 1, "the end reported once, got " .. ends)
   end
 
   -- test_no_side_window_is_unchanged

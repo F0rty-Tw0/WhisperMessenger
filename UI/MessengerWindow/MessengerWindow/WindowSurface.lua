@@ -53,7 +53,8 @@ end
 -- conversation, composer, refreshSelection, handleContactSelected, setScale,
 -- relayoutCurrentSize, refreshLanguage, showWithoutComposerFocus, and
 -- optionally refreshEscapeSetting, panelHost + windowVisibility (addon panels),
--- applySavedState(state) (moves the open window to a shared saved state).
+-- applySavedState(state) (moves the open window to a shared saved state),
+-- edge (EdgeWiring hooks: the window's own close slides out at a screen edge).
 function WindowSurface.Build(parts)
   local chrome = parts.chrome
   local layout = parts.layout
@@ -159,8 +160,20 @@ function WindowSurface.Build(parts)
   end
   window.applySavedState = parts.applySavedState
   window.applyScreenEdge = parts.applyScreenEdge
-  window.isSliding = parts.isSliding
-  window.hookSlideEnd = parts.hookSlideEnd
+  if parts.edge then
+    -- Closes the window: at a screen edge it slides out first, else it hides at once.
+    window.hideAnimated = function()
+      parts.edge.hide()
+    end
+    -- A show during that slide: the window turns back in.
+    window.cancelHide = function()
+      parts.edge.cancelHide()
+    end
+    -- Still shown but sliding out: counts as closed.
+    window.isHiding = function()
+      return parts.edge.isHiding()
+    end
+  end
   if parts.compactMode then
     window.isCompactLayout = true
     window.compactViewport = layout.compactViewport

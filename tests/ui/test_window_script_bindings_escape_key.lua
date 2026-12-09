@@ -1,4 +1,5 @@
 local FakeUI = require("tests.helpers.fake_ui")
+local FindUI = require("tests.helpers.find_ui")
 local ScriptBindings = require("WhisperMessenger.UI.MessengerWindow.WindowScripts.Frame.ScriptBindings")
 
 -- The window wires its ESC key override (EscapeKey) through ScriptBindings:
@@ -101,6 +102,24 @@ return function()
     frame:Hide()
     assert(#bound == 0, "a closed window must give ESC back to the game")
   end)
+
+  -- test_escape_key_closes_through_the_windows_own_close
+  do
+    local closes = 0
+    withBoundWindow(function(frame)
+      frame:Show()
+      local button = FindUI.find(frame, function(node)
+        return node.GetName ~= nil and node:GetName() == "WhisperMessengerEscapeButton"
+      end)
+      assert(button, "the ESC button exists")
+      button:GetScript("OnClick")(button, "LeftButton", true)
+      assert(closes == 1, "ESC must use the window's own close, got " .. closes)
+    end, {
+      hideWindow = function()
+        closes = closes + 1
+      end,
+    })
+  end
 
   -- test_escape_off_getter_keeps_window_unlisted_on_show
   withBoundWindow(function(frame, bound, bindResult)
