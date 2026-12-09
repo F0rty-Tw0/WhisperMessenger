@@ -125,9 +125,14 @@ return function()
   -- test_hide_takes_keyboard_focus_from_a_box_in_the_window
   do
     local case = opened("left")
+    -- Nested like the composer: box -> pane -> window.
+    local pane = {}
+    function pane.GetParent()
+      return case.frame
+    end
     local box = { cleared = 0 }
     function box.GetParent()
-      return case.frame
+      return pane
     end
     function box.ClearFocus()
       box.cleared = box.cleared + 1
@@ -139,6 +144,28 @@ return function()
     case.slide.hide()
     rawset(_G, "GetCurrentKeyBoardFocus", saved)
     assert(box.cleared == 1, "typing after a close must not land in the sliding window")
+  end
+
+  -- test_hide_never_touches_a_forbidden_focus
+  do
+    local case = opened("left")
+    local box = { cleared = 0 }
+    function box.IsForbidden()
+      return true
+    end
+    function box.GetParent()
+      error("addon code touched a forbidden frame")
+    end
+    function box.ClearFocus()
+      box.cleared = box.cleared + 1
+    end
+    local saved = rawget(_G, "GetCurrentKeyBoardFocus")
+    rawset(_G, "GetCurrentKeyBoardFocus", function()
+      return box
+    end)
+    case.slide.hide()
+    rawset(_G, "GetCurrentKeyBoardFocus", saved)
+    assert(box.cleared == 0 and case.slide.isHiding(), "skipped, and the slide still runs")
   end
 
   -- test_hide_leaves_focus_outside_the_window_alone

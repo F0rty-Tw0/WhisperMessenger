@@ -126,6 +126,10 @@ function EdgeSlide.Create(options)
     local focus = type(getFocus) == "function" and getFocus() or nil
     local region = focus
     while region ~= nil do
+      -- A forbidden frame (the shop's box) must not be touched by addon code.
+      if region.IsForbidden and region:IsForbidden() then
+        return
+      end
       if region == frame then
         if focus and focus.ClearFocus then
           focus:ClearFocus()
