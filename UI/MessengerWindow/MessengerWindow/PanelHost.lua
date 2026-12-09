@@ -44,6 +44,13 @@ function PanelHost.Create(options)
   local onTabClick = options.onTabClick
   local entries = {}
   local lastWidth = options.listWidth
+  -- Height kept free below every panel (the tab strip's band at a screen edge).
+  local bottomReserve = 0
+
+  local function anchor(frame)
+    frame:ClearAllPoints()
+    OptionsPanelLayout.AnchorPanel(frame, parent, nativeChrome, theme, bottomReserve)
+  end
 
   local function refreshBadge(key)
     local entry = entries[key]
@@ -58,7 +65,7 @@ function PanelHost.Create(options)
       return false
     end
     local frame = factory.CreateFrame("Frame", nil, parent)
-    OptionsPanelLayout.AnchorPanel(frame, parent, nativeChrome, theme)
+    anchor(frame)
     frame:Hide()
     local tab = addTab(key, panel.title, function()
       onTabClick(key)
@@ -105,9 +112,17 @@ function PanelHost.Create(options)
     end
   end
 
+  local function setBottomReserve(reserve)
+    bottomReserve = reserve or 0
+    for _, entry in pairs(entries) do
+      anchor(entry.frame)
+    end
+  end
+
   return {
     register = register,
     setSplit = setSplit,
+    setBottomReserve = setBottomReserve,
     show = show,
     hide = hide,
     refreshBadge = refreshBadge,

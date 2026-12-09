@@ -89,7 +89,8 @@ function EdgeWiring.DockOptions(edge, windowOptions)
   }, { __index = windowOptions })
 end
 
--- options: factory, frame, chrome, layout, tabToggle, settingsConfig,
+-- options: factory, frame, chrome, layout, tabToggle, panelHost (optional:
+-- addon panels end above the strip's band too), settingsConfig,
 -- compactLayout, isAnimationOn() (the Window animation setting; absent counts
 -- as on), scriptResult (its applyWindowSize is wrapped: call before anyone
 -- captures it).
@@ -136,6 +137,10 @@ function EdgeWiring.Attach(edge, options)
     end
     if layout.compactViewport then
       CompactViewport.SetBottomReserve(layout.compactViewport, reserve, Theme)
+    end
+    -- Addon panels (Craft Alert) end above the strip too.
+    if options.panelHost then
+      options.panelHost.setBottomReserve(reserve)
     end
     if edge.relayout then
       edge.relayout()

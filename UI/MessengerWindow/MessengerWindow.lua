@@ -159,6 +159,7 @@ function MessengerWindow.Create(factory, options)
     chrome = chrome,
     layout = layout,
     tabToggle = contactsRuntime.tabToggle,
+    panelHost = panelHost,
     settingsConfig = settingsConfig,
     compactLayout = compactLayout,
     isAnimationOn = options.isGrowAnimationOn,
