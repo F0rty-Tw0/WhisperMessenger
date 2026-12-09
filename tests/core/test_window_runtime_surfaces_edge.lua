@@ -53,25 +53,22 @@ return function()
     assert(repaints == 1, "the edge surface repaints once, got " .. repaints)
   end
 
-  -- A window sliding shut still counts as open; the glow lights once the slide ends.
-  local function test_the_glow_waits_for_the_close_slide()
+  -- A window sliding out at the edge is still shown; the glow lights once it hides.
+  local function test_the_glow_waits_for_the_window_to_hide()
     local surfaces, _, _, _, runtime = edgeBuild({ compactLayout = true, screenEdge = "left" }, 1)
-    local sliding = true
+    local shown = true
     runtime.window = {
       frame = {
         IsShown = function()
-          return false
+          return shown
         end,
       },
-      isSliding = function()
-        return sliding
-      end,
     }
     local edge = surfaces.ensureEdgeSurface()
-    assert(edge.glow.pulse.animation.playing ~= true, "no glow while the window slides shut")
-    sliding = false
+    assert(edge.glow.pulse.animation.playing ~= true, "no glow while the window is shown")
+    shown = false
     edge.refresh()
-    assert(edge.glow.pulse.animation.playing == true, "the glow lights after the slide")
+    assert(edge.glow.pulse.animation.playing == true, "the glow lights once it hides")
   end
 
   test_built_surface_is_seeded_with_current_counts()
@@ -79,5 +76,5 @@ return function()
   test_no_surface_without_compact_layout()
   test_built_once()
   test_theme_refresh_reaches_the_edge_surface()
-  test_the_glow_waits_for_the_close_slide()
+  test_the_glow_waits_for_the_window_to_hide()
 end

@@ -43,8 +43,6 @@ local Layout = {
   COMPACT_SLIDE_SECONDS = 0.2,
 
   -- Screen edge: the compact window held against the left or right screen edge.
-  SCREEN_EDGE_OPEN_SECONDS = 0.42,
-  SCREEN_EDGE_CLOSE_SECONDS = 0.32,
   SCREEN_EDGE_SHADE_WIDTH = 14,
   SCREEN_EDGE_GLOW_DEPTH = 48,
   SCREEN_EDGE_GLOW_CYCLE_SECONDS = 3,

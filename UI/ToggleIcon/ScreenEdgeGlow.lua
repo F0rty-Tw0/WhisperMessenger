@@ -4,7 +4,6 @@ if type(ns) ~= "table" then
 end
 
 local Theme = ns.Theme or require("WhisperMessenger.UI.Theme")
-local Presets = ns.ThemePresets or require("WhisperMessenger.UI.Theme.Presets")
 local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
 local PulseGlow = ns.ToggleIconPulseGlow or require("WhisperMessenger.UI.ToggleIcon.PulseGlow")
 
@@ -15,40 +14,10 @@ local ScreenEdgeGlow = {}
 
 ScreenEdgeGlow.TEXTURE = "Interface\\AddOns\\WhisperMessenger\\Media\\edge-glow.png"
 
--- settings.edgeGlowColor: "custom" (edgeGlowCustom = { r, g, b }, 0-1), a theme
--- preset key (that preset's accent), or nil / unknown: the active accent.
--- A saved { r, g, b } with each entry clamped to 0-1, or nil when it is not
--- one (hand-edited SavedVariables).
-function ScreenEdgeGlow.CustomColor(custom)
-  if type(custom) ~= "table" then
-    return nil
-  end
-  local rgb = { 0, 0, 0, 1 }
-  for i = 1, 3 do
-    local v = custom[i]
-    if type(v) ~= "number" or v ~= v then
-      return nil
-    end
-    rgb[i] = math.min(math.max(v, 0), 1)
-  end
-  return rgb
-end
-
-function ScreenEdgeGlow.ResolveColor(settings, activeTheme)
-  local choice = settings.edgeGlowColor
-  local custom = choice == "custom" and ScreenEdgeGlow.CustomColor(settings.edgeGlowCustom)
-  if custom then
-    return custom
-  end
-  local preset = choice ~= nil and choice ~= "custom" and Presets.Get(choice)
-  return preset and preset.accent or activeTheme.COLORS.accent
-end
-
--- options: theme, settings (edgeGlowColor, edgeGlowCustom).
+-- options: theme.
 function ScreenEdgeGlow.Create(factory, parent, options)
   options = options or {}
   local theme = options.theme or Theme
-  local settings = options.settings or {}
   local frame = factory.CreateFrame("Frame", nil, parent)
   -- Over action bars and trackers; level 0 keeps it under the floating button and its preview.
   frame:SetFrameStrata("HIGH")
@@ -79,11 +48,11 @@ function ScreenEdgeGlow.Create(factory, parent, options)
     end
   end
 
-  -- Repainted on every refresh, so a colour setting applies at once.
+  -- Always the theme's accent; refreshTheme repaints it after a theme change.
   local lastTheme = theme
   local function paint(activeTheme)
     lastTheme = activeTheme or lastTheme
-    UIHelpers.applyVertexColor(pulse.glowTexture, ScreenEdgeGlow.ResolveColor(settings, lastTheme))
+    UIHelpers.applyVertexColor(pulse.glowTexture, lastTheme.COLORS.accent)
   end
   paint()
 
@@ -102,7 +71,6 @@ function ScreenEdgeGlow.Create(factory, parent, options)
     pulse = pulse,
     setSide = setSide,
     setLit = setLit,
-    paint = paint,
     refreshTheme = paint,
   }
 end

@@ -68,8 +68,9 @@ function WindowCoordinator.Create(options)
       return false
     end
 
+    -- A window sliding out at a screen edge is still shown but counts as closed.
     if window.frame.IsShown then
-      return window.frame:IsShown()
+      return window.frame:IsShown() and not (window.isHiding ~= nil and window.isHiding())
     end
 
     return window.frame.shown == true
@@ -164,6 +165,10 @@ function WindowCoordinator.Create(options)
     end
 
     if nextVisible then
+      -- A window still sliding out is shown already: it turns back in.
+      if window.cancelHide then
+        window.cancelHide()
+      end
       -- No full presence rebuild here: refreshWindow below runs
       -- refreshContacts, which freshens presence for the visible contacts
       -- only.
@@ -181,7 +186,12 @@ function WindowCoordinator.Create(options)
     end
 
     stopStatusTicker()
-    window.frame:Hide()
+    -- At a screen edge the window slides out before it hides.
+    if window.hideAnimated then
+      window.hideAnimated()
+    else
+      window.frame:Hide()
+    end
   end
 
   function coordinator.buildSelectionState(contacts)

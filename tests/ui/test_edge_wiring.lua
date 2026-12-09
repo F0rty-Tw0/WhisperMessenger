@@ -6,7 +6,6 @@ local function stubEdge(side)
   edge.side = function()
     return side
   end
-  edge.source = {}
   return edge
 end
 
@@ -21,8 +20,10 @@ return function()
   -- test_idle_hooks
   do
     local edge = EdgeWiring.Hooks()
-    assert(edge.side() == nil and edge.apply() == false and edge.source == nil)
+    assert(edge.side() == nil and edge.apply() == false and edge.isHiding() == false)
     edge.applyLive(nil)
+    edge.hide()
+    edge.cancelHide()
   end
 
   -- test_wrap_position_drops_saves_while_at_the_edge
@@ -61,7 +62,7 @@ return function()
       end,
     }
     local opts = EdgeWiring.DockOptions(edge, own)
-    assert(opts.getGrowSource() == edge.source, "grows from the edge source")
+    assert(opts.getGrowSource() == nil, "no grow panel: the window slides itself")
     assert(opts.isIconDockOn() == false and opts.isOpenAtSavedSpot() == true)
     assert(opts.getDockIcon() == "icon", "other fields come from the window options")
   end

@@ -70,8 +70,13 @@ local function gameMenuKeys(getBindingKey)
   return BindingKeys.ForAction(getBindingKey, GAME_MENU_ACTION)
 end
 
+-- deps.hide: the window's own close (at a screen edge it slides out before
+-- hiding); absent, ESC hides the window at once.
 function EscapeKey.New(frame, deps)
   deps = deps or {}
+  local hide = deps.hide or function()
+    frame:Hide()
+  end
   local createFrame = deps.createFrame or _G.CreateFrame
   local getBindingKey = deps.getBindingKey or _G.GetBindingKey
   local setOverrideBindingClick = deps.setOverrideBindingClick or _G["SetOverrideBindingClick"]
@@ -147,7 +152,7 @@ function EscapeKey.New(frame, deps)
     end
     button:SetScript("OnClick", function()
       if frame:IsShown() then
-        frame:Hide()
+        hide()
       end
     end)
     if type(button.RegisterEvent) == "function" then

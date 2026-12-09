@@ -159,8 +159,10 @@ function MessengerWindow.Create(factory, options)
     chrome = chrome,
     layout = layout,
     tabToggle = contactsRuntime.tabToggle,
+    panelHost = panelHost,
     settingsConfig = settingsConfig,
     compactLayout = compactLayout,
+    isAnimationOn = options.isGrowAnimationOn,
     scriptResult = scriptResult,
   })
   contactsRail = ContactsRail.Create({
@@ -268,8 +270,7 @@ function MessengerWindow.Create(factory, options)
     dock = dock.dock,
     applySavedState = applySavedState,
     applyScreenEdge = edge.applyLive,
-    isSliding = dock.isSliding,
-    hookSlideEnd = dock.hookSlideEnd,
+    edge = edge,
   })
 end
 

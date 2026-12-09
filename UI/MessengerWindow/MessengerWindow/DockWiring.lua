@@ -24,10 +24,6 @@ function DockWiring.Hooks()
     isWindowPart = function(_candidate)
       return false
     end,
-    isSliding = function()
-      return false
-    end,
-    hookSlideEnd = function(_fn) end,
   }
 end
 
@@ -127,14 +123,6 @@ function DockWiring.Attach(window, parts)
     flow.setStrata(strata)
   end
   hooks.isWindowPart = flow.isWindowPart
-  -- The grow panel shows only while the window grows open or shrinks shut.
-  local ghost = openAnimation.ghost
-  hooks.isSliding = function()
-    return ghost:IsShown()
-  end
-  hooks.hookSlideEnd = function(fn)
-    ghost:HookScript("OnHide", fn)
-  end
 
   -- Clamp before the flow: the button rides to where the window ends up.
   window:HookScript("OnShow", clampToSpot)

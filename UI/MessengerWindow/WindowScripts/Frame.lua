@@ -268,6 +268,7 @@ function Frame.WireFrame(refs, options)
     onStrataChanged = options.onStrataChanged,
     isWindowPart = options.isWindowPart,
     isPinned = options.isPinned,
+    hideWindow = options.hideWindow,
     buildState = options.buildState,
     onPositionChanged = options.onPositionChanged,
   })

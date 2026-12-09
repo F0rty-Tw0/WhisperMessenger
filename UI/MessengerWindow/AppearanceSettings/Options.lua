@@ -130,20 +130,6 @@ function Options.BuildThemePresetOptions()
   end, Localization.Text)
 end
 
-local GLOW_THEME_SPEC = { key = "theme", label = "Theme", tooltip = "Follows the active theme's accent color." }
-local GLOW_CUSTOM_SPEC = { key = "custom", label = "Custom", tooltip = "Pick your own glow color." }
-
--- Theme (nothing saved), the theme presets (each meaning that preset's accent), then Custom.
-function Options.BuildGlowColorOptions()
-  local options = { localizeOptionSpecs({ GLOW_THEME_SPEC })[1] }
-  for _, opt in ipairs(Options.BuildThemePresetOptions()) do
-    opt.tooltip = Localization.Text("Glows in this theme's accent color.")
-    options[#options + 1] = opt
-  end
-  options[#options + 1] = localizeOptionSpecs({ GLOW_CUSTOM_SPEC })[1]
-  return options
-end
-
 function Options.BuildBubbleColorOptions()
   local keys = Theme.ListBubblePresets and Theme.ListBubblePresets() or { "default" }
   return SettingsControls.ProjectLabeledOptions(keys, BUBBLE_COLOR_LABELS, function(key)

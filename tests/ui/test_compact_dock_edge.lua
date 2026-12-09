@@ -27,6 +27,14 @@ return function()
     assert(frame.points[2][1] == "BOTTOMRIGHT" and frame.points[2][3] == "BOTTOMRIGHT" and frame.points[2][5] == 0, "bottom point")
   end
 
+  -- test_x_offset_moves_both_points_sideways
+  do
+    local frame = build()
+    CompactDock.PlaceAtEdge(frame, "left", -120)
+    assert(frame.points[1][4] == -120 and frame.points[2][4] == -120, "both points shifted")
+    assert(frame.points[1][5] == 0 and frame.points[2][5] == 0, "still full height")
+  end
+
   -- test_placing_again_replaces_the_old_points
   do
     local frame = build()

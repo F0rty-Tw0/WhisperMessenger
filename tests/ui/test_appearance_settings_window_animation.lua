@@ -59,12 +59,12 @@ return function()
     assert(saved ~= nil and saved.value == true, "the default is on")
   end
 
-  -- test_the_animation_row_sits_below_the_glow_color_selector
+  -- test_the_animation_row_sits_below_the_edge_glow_toggle
   do
     local result = create({ screenEdge = "left" })
-    local glowColor = FindUI.byLabel(result.frame, "Glow color")
+    local edgeGlow = FindUI.byLabel(result.frame, "Edge glow")
     local animation = FindUI.byLabel(result.frame, LABEL)
-    assert(select(2, animation:GetPoint()) == glowColor, "anchored under the Glow color selector")
+    assert(select(2, animation:GetPoint()) == edgeGlow, "anchored under the Edge glow toggle")
   end
 
   -- test_the_animation_label_survives_a_language_refresh

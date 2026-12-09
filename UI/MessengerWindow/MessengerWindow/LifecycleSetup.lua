@@ -86,6 +86,9 @@ function LifecycleSetup.Run(shell, options, parts)
     isPinned = function()
       return parts.edge.side() ~= nil
     end,
+    hideWindow = function()
+      parts.edge.hide()
+    end,
     isContactsCollapsed = windowGeometry.isCollapsed,
     setContactsCollapsed = function(collapsed, pointerWidth)
       parts.getContactsRail().snap(collapsed, pointerWidth)
