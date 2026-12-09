@@ -47,12 +47,11 @@ return function()
     assert(case.ensured == 1 and case.updated == 1, key .. " builds the surface and updates the counts")
   end
 
-  -- test_colour_keys_only_repaint_the_surface_without_rebuilding_contacts
+  -- test_old_glow_colour_keys_do_nothing
   for _, key in ipairs({ "edgeGlowColor", "edgeGlowCustom" }) do
     local case = build(true)
     ScreenEdgeSetting.Apply(case.ctx, key, "custom")
-    assert(case.updated == 0, key .. " does not rebuild the contact list")
-    assert(case.ensured == 1 and case.refreshed == 1, key .. " refreshes the surface once")
+    assert(case.ensured == 0 and case.updated == 0 and case.refreshed == 0, key .. " ignored")
   end
 
   -- test_glow_does_not_move_the_window

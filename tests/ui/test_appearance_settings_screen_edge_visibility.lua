@@ -1,11 +1,12 @@
--- Screen edge shows only while Compact window is on; Edge glow and Glow color
--- only while a screen edge is picked too. Hidden rows close the gap.
+-- Screen edge shows only while Compact window is on; Edge glow only while a
+-- screen edge is picked too. Hidden rows close the gap. There is no Glow color
+-- row: the glow always uses the theme's accent.
 local FakeUI = require("tests.helpers.fake_ui")
 local FindUI = require("tests.helpers.find_ui")
 local AppearanceSettings = require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings")
 local Theme = require("WhisperMessenger.UI.Theme")
 
-local EDGE_ROWS = { "Screen edge", "Edge glow", "Glow color" }
+local EDGE_ROWS = { "Screen edge", "Edge glow" }
 
 local function create(config)
   local factory = FakeUI.NewFactory()
@@ -26,14 +27,14 @@ local function anchorOf(case, label)
   return select(2, FindUI.byLabel(case.result.frame, label):GetPoint())
 end
 
--- state: "compact_off" (all three hidden), "edge_off" (only Screen edge),
--- "edge_on" (all three).
+-- state: "compact_off" (both hidden), "edge_off" (only Screen edge),
+-- "edge_on" (both).
 local SHOWN = {
-  compact_off = { ["Screen edge"] = false, ["Edge glow"] = false, ["Glow color"] = false },
-  edge_off = { ["Screen edge"] = true, ["Edge glow"] = false, ["Glow color"] = false },
-  edge_on = { ["Screen edge"] = true, ["Edge glow"] = true, ["Glow color"] = true },
+  compact_off = { ["Screen edge"] = false, ["Edge glow"] = false },
+  edge_off = { ["Screen edge"] = true, ["Edge glow"] = false },
+  edge_on = { ["Screen edge"] = true, ["Edge glow"] = true },
 }
-local ABOVE = { compact_off = "Compact window", edge_off = "Screen edge", edge_on = "Glow color" }
+local ABOVE = { compact_off = "Compact window", edge_off = "Screen edge", edge_on = "Edge glow" }
 
 local function assertEdgeRows(case, state, why)
   local frame = case.result.frame
@@ -43,8 +44,8 @@ local function assertEdgeRows(case, state, why)
   end
   local above = ABOVE[state]
   assert(anchorOf(case, "Window animation") == FindUI.byLabel(frame, above), "Window animation sits under " .. above .. ": " .. why)
-  -- Under a selector the slider gap; under Compact window the usual toggle-to-toggle gap.
-  local spacing = state == "compact_off" and Theme.LAYOUT.SETTINGS_TOGGLE_ROW_SPACING or Theme.LAYOUT.SETTINGS_SLIDER_ROW_SPACING
+  -- Under the Screen edge selector the slider gap; under a toggle the usual toggle-to-toggle gap.
+  local spacing = state == "edge_off" and Theme.LAYOUT.SETTINGS_SLIDER_ROW_SPACING or Theme.LAYOUT.SETTINGS_TOGGLE_ROW_SPACING
   local offsetY = select(5, FindUI.byLabel(frame, "Window animation"):GetPoint())
   assert(offsetY == -spacing, "gap " .. spacing .. " under " .. above .. ", got " .. tostring(offsetY) .. ": " .. why)
 end
@@ -67,10 +68,10 @@ return function()
   assertEdgeRows(create({ compactLayout = true }), "edge_off", "edge off")
   assertEdgeRows(create(), "edge_off", "nothing saved: compact reads as on, the edge as off")
 
-  -- test_compact_on_with_an_edge_shows_all_three
+  -- test_compact_on_with_an_edge_shows_both
   assertEdgeRows(create({ compactLayout = true, screenEdge = "right" }), "edge_on", "edge right")
 
-  -- test_picking_a_side_shows_the_glow_rows_and_off_hides_them
+  -- test_picking_a_side_shows_the_glow_row_and_off_hides_it
   do
     local case = create({ compactLayout = true })
     pickEdge(case, "left")
@@ -108,11 +109,17 @@ return function()
     assertEdgeRows(case, "compact_off", "reset")
   end
 
-  -- test_reset_with_compact_kept_on_hides_the_glow_rows
+  -- test_reset_with_compact_kept_on_hides_the_glow_row
   do
     local case = create({ compactLayout = true, screenEdge = "left" })
     FindUI.click(FindUI.byLabel(case.result.frame, "Reset to Defaults"))
     case.result.setCompactLayout(true)
     assertEdgeRows(case, "edge_off", "reset sends the edge back to off")
+  end
+
+  -- test_no_glow_color_row_while_an_edge_is_picked
+  do
+    local case = create({ compactLayout = true, screenEdge = "left" })
+    assert(FindUI.text(case.result.frame, "Glow color") == nil, "no Glow color row")
   end
 end
