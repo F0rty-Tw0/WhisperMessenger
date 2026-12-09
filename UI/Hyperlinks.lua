@@ -8,6 +8,7 @@ local QuestLinkText = ns.QuestLinkText or require("WhisperMessenger.Model.QuestL
 local LinkClicks = ns.UIHyperlinksLinkClicks or require("WhisperMessenger.UI.Hyperlinks.LinkClicks")
 local ReactionAssets = ns.ChatBubbleReactionAssets or require("WhisperMessenger.UI.ChatBubble.ReactionAssets")
 local PlayerLinkCodec = ns.UIHyperlinksPlayerLinkCodec or require("WhisperMessenger.UI.Hyperlinks.PlayerLinkCodec")
+local ItemLinkColor = ns.UIHyperlinksItemLinkColor or require("WhisperMessenger.UI.Hyperlinks.ItemLinkColor")
 
 local function restoreTrailingEmojiToken(hyperlink)
   local link, display = string.match(hyperlink, "^|H(.-)|h(.-)|h$")
@@ -65,7 +66,7 @@ local Hyperlinks = {}
 
 -- opts (maxWidth, animated) reach the Twitch emote pass unchanged.
 function Hyperlinks.FormatTextForDisplay(text, opts)
-  local value = QuestLinkText.Rewrite(tostring(text or ""))
+  local value = ItemLinkColor.Apply(QuestLinkText.Rewrite(tostring(text or "")))
   if value == "" then
     return ""
   end
