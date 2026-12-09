@@ -40,6 +40,20 @@ local HUD_STYLE_SPECS = {
   { key = "retail", label = "Modern", tooltip = "Uses the modern game window style. Requires /reload to apply." },
 }
 
+local SCREEN_EDGE_SPECS = {
+  { key = "off", label = "Off", tooltip = "The compact window stays where you move it." },
+  {
+    key = "left",
+    label = "Left",
+    tooltip = "Holds the compact window against this edge of the screen at full height. It slides out when it opens and back in when it closes. Only while Compact window is on.",
+  },
+  {
+    key = "right",
+    label = "Right",
+    tooltip = "Holds the compact window against this edge of the screen at full height. It slides out when it opens and back in when it closes. Only while Compact window is on.",
+  },
+}
+
 local BUBBLE_COLOR_LABELS = {
   default = { label = "Default", tooltip = "Uses your theme's bubble colors." },
   shadow = { label = "Shadow", tooltip = "Muted dark tones." },
@@ -105,6 +119,10 @@ function Options.BuildHudStyleOptions()
   return options
 end
 
+function Options.BuildScreenEdgeOptions()
+  return localizeOptionSpecs(SCREEN_EDGE_SPECS)
+end
+
 function Options.BuildThemePresetOptions()
   local keys = Theme.ListPresets and Theme.ListPresets() or { "wow_default", "elvui_dark", "plumber_warm" }
   return SettingsControls.ProjectLabeledOptions(keys, PRESET_LABELS, function(key)
@@ -117,6 +135,15 @@ function Options.BuildBubbleColorOptions()
   return SettingsControls.ProjectLabeledOptions(keys, BUBBLE_COLOR_LABELS, function(key)
     return { label = key, tooltip = "Bubble color preset" }
   end, Localization.Text)
+end
+
+-- Slider value labels: 0.7 → "70%", 12 → "12px".
+function Options.PercentLabel(v)
+  return tostring(math.floor(v * 100 + 0.5)) .. "%"
+end
+
+function Options.PixelLabel(v)
+  return tostring(math.floor(v + 0.5)) .. "px"
 end
 
 ns.AppearanceSettingsOptions = Options

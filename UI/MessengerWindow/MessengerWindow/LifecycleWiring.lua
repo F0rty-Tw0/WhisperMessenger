@@ -104,6 +104,8 @@ function LifecycleWiring.Setup(options)
     getEscapeClosesWindow = options.getEscapeClosesWindow,
     onStrataChanged = options.onStrataChanged,
     isWindowPart = options.isWindowPart,
+    isPinned = options.isPinned,
+    hideWindow = options.hideWindow,
     isContactsCollapsed = options.isContactsCollapsed,
     setContactsCollapsed = options.setContactsCollapsed,
   })

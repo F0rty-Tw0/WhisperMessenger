@@ -10,6 +10,7 @@ local Badge = ns.Badge or require("WhisperMessenger.UI.Badge")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 local NativeTabToggle = ns.ContactsListNativeTabToggle or require("WhisperMessenger.UI.ContactsList.NativeTabToggle")
 local TabLayout = ns.ContactsListTabLayout or require("WhisperMessenger.UI.ContactsList.TabLayout")
+local TabHang = ns.ContactsListTabHang or require("WhisperMessenger.UI.ContactsList.TabHang")
 local TabScroller = ns.ContactsListTabScroller or require("WhisperMessenger.UI.ContactsList.TabScroller")
 local TabArrows = ns.ContactsListTabArrows or require("WhisperMessenger.UI.ContactsList.TabArrows")
 local applyColorTexture = UIHelpers.applyColorTexture
@@ -147,8 +148,7 @@ function TabToggle.Create(factory, parent, options)
   local window = options.windowFrame or parent
   local frame = factory.CreateFrame("Frame", nil, parent)
   frame:SetHeight(TAB_HEIGHT)
-  frame:SetPoint("TOPLEFT", window, "BOTTOMLEFT", HANG_LEFT_OFFSET, 0)
-  frame:SetPoint("TOPRIGHT", window, "BOTTOMRIGHT", 0, 0)
+  TabHang.Hang(frame, window, HANG_LEFT_OFFSET, 0, false)
 
   local byMode = {
     whispers = createTab(factory, frame, "Whispers", "whispers"),
@@ -223,12 +223,7 @@ function TabToggle.Create(factory, parent, options)
 
   -- TabLayout applies the shown state through toggle.setShown, so the
   -- clamp follows it.
-  local applyClamp = TabLayout.BindClamp(window, TAB_HEIGHT)
-  local setShown = toggle.setShown
-  toggle.setShown = function(shown)
-    setShown(shown)
-    applyClamp(shown)
-  end
+  TabHang.BindHang(toggle, frame, window, HANG_LEFT_OFFSET, 0, TAB_HEIGHT)
   return toggle
 end
 

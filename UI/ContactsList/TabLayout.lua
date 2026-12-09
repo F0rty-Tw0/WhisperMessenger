@@ -4,8 +4,8 @@ if type(ns) ~= "table" then
 end
 
 -- Shared by the modern and Native WoW HUD tabs that hang below the window:
--- which modes are visible, the active mode, unread counts and the screen
--- clamp over the hanging strip.
+-- which modes are visible, the active mode and unread counts. Where the
+-- strip hangs is TabHang.
 local TabLayout = {}
 
 TabLayout.MODES = { "whispers", "groups", "channels", "requests" }
@@ -31,21 +31,6 @@ function TabLayout.VisibleTabs(tabs, modes)
     end
   end
   return visible
-end
-
--- Tabs hanging below the window: returns applyClamp(shown), which extends
--- the window's screen clamp down by hangHeight while they show. The window's
--- own bottom inset is restored when they hide; the other edges are not ours,
--- so they are read at each call.
-function TabLayout.BindClamp(window, hangHeight)
-  if not (window.SetClampRectInsets and window.GetClampRectInsets) then
-    return function(_shown) end
-  end
-  local _, _, _, bottom = window:GetClampRectInsets()
-  return function(shown)
-    local left, right, top = window:GetClampRectInsets()
-    window:SetClampRectInsets(left, right, top, shown and bottom - hangHeight or bottom)
-  end
 end
 
 -- A mode that is no longer visible falls back to Whispers.

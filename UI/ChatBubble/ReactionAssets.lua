@@ -64,10 +64,14 @@ function ReactionAssets.GetInlineTextureMarkup(key)
   )
 end
 
-function ReactionAssets.FormatTextForDisplay(text)
-  return (tostring(text or ""):gsub(":([%a%d_]+):", function(key)
+-- opts (maxWidth, animated) go to the Twitch emote pass unchanged. Markup
+-- loads after this file in the TOC, so it is looked up per call.
+function ReactionAssets.FormatTextForDisplay(text, opts)
+  local result = tostring(text or ""):gsub(":([%a%d_]+):", function(key)
     return ReactionAssets.GetInlineTextureMarkup(key) or ":" .. key .. ":"
-  end))
+  end)
+  local Markup = ns.TwitchEmoteMarkup or require("WhisperMessenger.UI.TwitchEmotes.Markup")
+  return Markup.Replace(result, opts)
 end
 function ReactionAssets.GetIconSize()
   local size = tonumber(Fonts.GetFontSize and Fonts.GetFontSize()) or 12

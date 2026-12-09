@@ -11,6 +11,7 @@ local ButtonSelector = ns.MessengerWindowButtonSelector or require("WhisperMesse
 local DropdownSelector = ns.MessengerWindowDropdownSelector or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.DropdownSelector")
 local Options = ns.AppearanceSettingsOptions or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.Options")
 local WindowStyleSpecs = ns.AppearanceSettingsWindowStyleSpecs or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.WindowStyleSpecs")
+local ScreenEdgeRows = ns.AppearanceSettingsScreenEdgeRows or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.ScreenEdgeRows")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 local Hud = ns.Hud or require("WhisperMessenger.UI.Theme.Hud")
 
@@ -34,22 +35,27 @@ local DEFAULTS = {
   bubbleColorPreset = "default",
   windowScale = 1.0,
   compactLayout = false,
+  edgeGlow = true,
   windowAnimation = true,
   iconDock = true,
   openAtSavedSpot = true,
   showEmojiButton = true,
+  showTwitchEmotes = true,
 }
 
-local function pctFormat(v)
-  return tostring(math.floor(v * 100 + 0.5)) .. "%"
-end
-local function pxFormat(v)
-  return tostring(math.floor(v + 0.5)) .. "px"
-end
+local pctFormat, pxFormat = Options.PercentLabel, Options.PixelLabel
 
 function AppearanceSettings.Create(factory, parent, config, options)
-  local onChange = options.onChange or function(...)
+  local saveSetting = options.onChange or function(...)
     local _ = ...
+  end
+  local screenEdgeRows
+  -- Every Compact window change (its toggle, Reset to Defaults) shows or hides the edge rows.
+  local function onChange(key, value)
+    if key == "compactLayout" then
+      screenEdgeRows.setCompact(value ~= false)
+    end
+    saveSetting(key, value)
   end
 
   local frame = factory.CreateFrame("Frame", nil, parent)
@@ -110,6 +116,8 @@ function AppearanceSettings.Create(factory, parent, config, options)
   local windowStyleSpecs = WindowStyleSpecs.Build(config, onChange, text, gap)
   local windowStyleToggles = SettingsControls.BuildToggleList(factory, frame, hudStyleSelector.row, windowStyleSpecs)
   SettingsControls.BindToggleSpecs(panel, windowStyleToggles, windowStyleSpecs, DEFAULTS)
+
+  screenEdgeRows = ScreenEdgeRows.Create(sel, panel, config, onChange, windowStyleToggles, gap, options.onLayoutChanged)
 
   local themePresetSelector = panel:bind(
     sel(text("Theme Preset"), Options.BuildThemePresetOptions(), presetDefault, config.themePreset or presetDefault, function(v)
@@ -236,6 +244,7 @@ function AppearanceSettings.Create(factory, parent, config, options)
     hudStyleSelector.label:SetText(text("Native WoW HUD"))
     hudStyleSelector.setOptionsList(Options.BuildHudStyleOptions())
     SettingsControls.RelabelToggles(windowStyleToggles, windowStyleSpecs, text)
+    screenEdgeRows.setLanguage()
     themePresetSelector.label:SetText(text("Theme Preset"))
     themePresetSelector.setOptionsList(Options.BuildThemePresetOptions())
     windowScaleRow.label:SetText(text("Window Scale"))
@@ -275,6 +284,7 @@ function AppearanceSettings.Create(factory, parent, config, options)
     -- Same, for the window style's toggle.
     setCompactLayout = function(enabled)
       windowStyleToggles[1].setValue(enabled)
+      screenEdgeRows.setCompact(enabled ~= false)
     end,
   }
 end

@@ -96,7 +96,6 @@ function WindowGrowAnimation.Attach(frame, options)
   -- The moving end of the panel, rewritten each tick. Only one step runs at a
   -- time (a new run makes the old step return at once), so one table is enough.
   local scratch = {}
-
   -- In the window's strata: a window behind the map closes behind the map.
   local function paint()
     panel:SetFrameStrata(frame:GetFrameStrata())

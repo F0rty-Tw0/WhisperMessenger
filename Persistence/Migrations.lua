@@ -65,11 +65,14 @@ end
 
 -- Settings that no longer exist; dropped on every load so old saves get cleaned.
 -- Sender names are always class-coloured now, so classColorSenderNames is gone.
+-- The screen edge glow always uses the theme's accent, so its colour keys are gone.
 local function dropRetiredSettings(settings)
   if type(settings) ~= "table" then
     return
   end
   settings.classColorSenderNames = nil
+  settings.edgeGlowColor = nil
+  settings.edgeGlowCustom = nil
 end
 
 -- Account tables that were saved but never read; dropped on every load so old

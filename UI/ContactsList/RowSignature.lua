@@ -12,6 +12,7 @@ local AddonGreetingText = ns.ChatBubbleAddonGreetingText or require("WhisperMess
 local RowElements = ns.ContactsListRowElements or require("WhisperMessenger.UI.ContactsList.RowElements")
 local DisplayName = ns.DisplayName or require("WhisperMessenger.Util.DisplayName")
 local LocalPlayer = ns.LocalPlayer or require("WhisperMessenger.Core.LocalPlayer")
+local TwitchEmoteSource = ns.TwitchEmoteSource or require("WhisperMessenger.UI.TwitchEmotes.Source")
 local sizeValue = UIHelpers.sizeValue
 local pairs = pairs
 local type = type
@@ -31,10 +32,11 @@ local RowSignature = {}
 -- the context below carries instead.
 local SKIPPED_FIELDS = { conversation = true }
 
-local CONTEXT_SIZE = 16
+local CONTEXT_SIZE = 17
 local SELECTED_SLOT = 14
 local TIME_SLOT = 15
 local PREVIEW_SLOT = 16
+local TWITCH_SLOT = 17
 
 local context = {}
 
@@ -70,6 +72,8 @@ function RowSignature.Context(parent, options)
   context[12] = playerFaction()
   -- Shown names follow the "Hide BattleTag numbers" option and name clashes.
   context[13] = DisplayName.Revision()
+  -- Previews show Twitch emotes only while they are on.
+  context[TWITCH_SLOT] = TwitchEmoteSource.IsActive()
   context.selectedConversationKey = options.selectedConversationKey
   return context
 end

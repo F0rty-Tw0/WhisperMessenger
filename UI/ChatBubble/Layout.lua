@@ -17,6 +17,7 @@ local ReplyQuote = ns.ChatBubbleReplyQuote or require("WhisperMessenger.UI.ChatB
 local RowReuse = ns.ChatBubbleRowReuse or require("WhisperMessenger.UI.ChatBubble.RowReuse")
 local BubbleColors = ns.ThemeBubbleColors or require("WhisperMessenger.UI.Theme.BubbleColors")
 local TimeFormat = ns.TimeFormat or require("WhisperMessenger.Util.TimeFormat")
+local TwitchEmoteSource = ns.TwitchEmoteSource or require("WhisperMessenger.UI.TwitchEmotes.Source")
 
 local Layout = {}
 Layout.MESSAGE_EDGE_INSET = Theme.LAYOUT.MESSAGE_EDGE_INSET
@@ -36,6 +37,7 @@ local lookFontColor
 local lookBubblePreset
 local lookTimeFormat
 local lookTimeSource
+local lookTwitch
 
 local function isDifferentDay(previousMessage, message)
   if previousMessage == nil then
@@ -79,7 +81,7 @@ local function rowPrefixHeight(previousMessage, message, isFirst, hasUnreadDivid
 end
 
 -- Bumped when anything a built bubble bakes in changes: font geometry, and the
--- look settings (text color, bubble color, time format). Kept bubbles are
+-- look settings (text color, bubble color, time format, Twitch emotes). Kept bubbles are
 -- only redrawn when this moves.
 function Layout.GetGeometryRevision()
   local fontSize = type(Fonts.GetFontSize) == "function" and Fonts.GetFontSize() or DEFAULT_FONT_SIZE
@@ -96,12 +98,19 @@ function Layout.GetGeometryRevision()
   local fontColor = Fonts.GetFontColorRGBA()
   local bubblePreset = BubbleColors.GetPreset()
   local timeFormat, timeSource = TimeFormat.GetConfig()
-  if lookFontColor ~= fontColor or lookBubblePreset ~= bubblePreset or lookTimeFormat ~= timeFormat or lookTimeSource ~= timeSource then
+  local twitch = TwitchEmoteSource.IsActive()
+  local lookChanged = lookFontColor ~= fontColor
+    or lookBubblePreset ~= bubblePreset
+    or lookTimeFormat ~= timeFormat
+    or lookTimeSource ~= timeSource
+    or lookTwitch ~= twitch
+  if lookChanged then
     geometryRevision = geometryRevision + 1
     lookFontColor = fontColor
     lookBubblePreset = bubblePreset
     lookTimeFormat = timeFormat
     lookTimeSource = timeSource
+    lookTwitch = twitch
   end
   return geometryRevision
 end

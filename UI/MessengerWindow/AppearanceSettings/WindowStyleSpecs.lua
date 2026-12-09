@@ -3,6 +3,8 @@ if type(ns) ~= "table" then
   ns = {}
 end
 
+local TwitchEmoteSource = ns.TwitchEmoteSource or require("WhisperMessenger.UI.TwitchEmotes.Source")
+
 local WindowStyleSpecs = {}
 
 function WindowStyleSpecs.Build(config, onChange, text, gap)
@@ -19,6 +21,20 @@ function WindowStyleSpecs.Build(config, onChange, text, gap)
       text("The floating button opens a narrow chat list attached to it. Click a chat to slide into it."),
     },
     anchorOffsetY = gap,
+  }
+
+  local edgeGlowSpec = {
+    key = "edgeGlow",
+    label = text("Edge glow"),
+    labelKey = "Edge glow",
+    initial = config.edgeGlow ~= false,
+    onChange = function(value)
+      onChange("edgeGlow", value)
+    end,
+    tooltipLines = {
+      text("Edge glow"),
+      text("While the window is closed, the screen edge glows softly when you have unread whispers. Only while Screen edge is on."),
+    },
   }
 
   local windowAnimationSpec = {
@@ -81,7 +97,24 @@ function WindowStyleSpecs.Build(config, onChange, text, gap)
     },
   }
 
-  return { compactLayoutSpec, windowAnimationSpec, iconDockSpec, openAtSavedSpotSpec, showEmojiButtonSpec }
+  local specs = { compactLayoutSpec, edgeGlowSpec, windowAnimationSpec, iconDockSpec, openAtSavedSpotSpec, showEmojiButtonSpec }
+  -- Only with the Twitch Emotes addon loaded; the page is built after login.
+  if TwitchEmoteSource.IsAvailable() then
+    specs[#specs + 1] = {
+      key = "showTwitchEmotes",
+      label = text("Show Twitch emotes"),
+      labelKey = "Show Twitch emotes",
+      initial = config.showTwitchEmotes ~= false,
+      onChange = function(value)
+        onChange("showTwitchEmotes", value)
+      end,
+      tooltipLines = {
+        text("Show Twitch emotes"),
+        text("Shows emotes from the Twitch Emotes addon in your chats."),
+      },
+    }
+  end
+  return specs
 end
 
 ns.AppearanceSettingsWindowStyleSpecs = WindowStyleSpecs

@@ -66,6 +66,19 @@ return function()
     assertPoint(hudFrame.points[2], "BOTTOMRIGHT", hud.parent, "BOTTOMRIGHT", 0, p, "hud bottom")
   end
 
+  -- test_bottom_reserve_lifts_every_panel_and_later_ones
+  do
+    local env = build(false)
+    env.host.register("a", panel())
+    env.host.setBottomReserve(30)
+    env.host.register("b", panel())
+    local a, b = env.host.frameOf("a"), env.host.frameOf("b")
+    assertPoint(a.points[2], "BOTTOMRIGHT", env.parent, "BOTTOMRIGHT", 0, 35, "registered before")
+    assertPoint(b.points[2], "BOTTOMRIGHT", env.parent, "BOTTOMRIGHT", 0, 35, "registered after")
+    env.host.setBottomReserve(0)
+    assertPoint(a.points[2], "BOTTOMRIGHT", env.parent, "BOTTOMRIGHT", 0, 5, "back down")
+  end
+
   -- test_register_creates_tab_and_hidden_host
   do
     local env = build(false)

@@ -52,6 +52,7 @@ return function()
     iconDock = false,
     openAtSavedSpot = true,
     showEmojiButton = false,
+    showTwitchEmotes = false,
     -- behavior
     dimWhenMoving = false,
     autoFocusComposer = true,
@@ -197,6 +198,7 @@ return function()
   assert(appearanceCapture.config.iconDock == false, "appearance config should carry iconDock")
   assert(appearanceCapture.config.openAtSavedSpot == true, "appearance config should carry openAtSavedSpot")
   assert(appearanceCapture.config.showEmojiButton == false, "appearance config should carry showEmojiButton")
+  assert(appearanceCapture.config.showTwitchEmotes == false, "appearance config should carry showTwitchEmotes")
 
   -- Notifications owns sound settings only.
   assert(

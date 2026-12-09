@@ -25,14 +25,17 @@ end
 
 -- Anchors a full-window pane (the options panel, an addon panel) inside
 -- `parent`: clear of the HUD panel borders, or of the custom title bar.
-function OptionsPanelLayout.AnchorPanel(panel, parent, nativeChrome, theme)
+-- bottomReserve (optional): height kept free at the bottom (the tab strip's
+-- band at a screen edge).
+function OptionsPanelLayout.AnchorPanel(panel, parent, nativeChrome, theme, bottomReserve)
+  local reserve = bottomReserve or 0
   if nativeChrome then
     local hudPadding = theme.LAYOUT.HUD_PANEL_PADDING
     panel:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, -hudPadding)
-    panel:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, hudPadding)
+    panel:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, hudPadding + reserve)
   else
     panel:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, -20)
-    panel:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, 5)
+    panel:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, 5 + reserve)
   end
 end
 

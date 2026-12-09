@@ -55,10 +55,13 @@ function SettingsPanels.Create(factory, options)
         windowOpacityActive = settingsConfig.windowOpacityActive,
         hudStyle = settingsConfig.hudStyle,
         compactLayout = settingsConfig.compactLayout,
+        screenEdge = settingsConfig.screenEdge,
+        edgeGlow = settingsConfig.edgeGlow,
         windowAnimation = settingsConfig.windowAnimation,
         iconDock = settingsConfig.iconDock,
         openAtSavedSpot = settingsConfig.openAtSavedSpot,
         showEmojiButton = settingsConfig.showEmojiButton,
+        showTwitchEmotes = settingsConfig.showTwitchEmotes,
       },
     },
     {

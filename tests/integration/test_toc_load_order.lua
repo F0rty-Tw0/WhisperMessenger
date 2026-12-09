@@ -2,6 +2,7 @@
 -- so every file's `ns.X or require(...)` fallback must never be reached:
 -- each dependency has to load earlier in the TOC.
 local FakeUI = require("tests.helpers.fake_ui")
+local FakeTwitchEmotes = require("tests.helpers.fake_twitch_emotes")
 
 return function()
   local savedRequire = require
@@ -22,10 +23,15 @@ return function()
         assert(loaded, line .. ": " .. tostring(loadErr))
       end
     end
+    -- Emote markup is looked up at call time: that lookup must not reach require either.
+    FakeTwitchEmotes.Install()
+    local shown = ns.ChatBubbleReactionAssets.FormatTextForDisplay("gg Kappa")
+    assert(string.find(shown, "Kappa.tga", 1, true), "emotes render from TOC-loaded modules")
   end)
 
   _G.require = savedRequire
   rawset(_G, "CreateFrame", savedCreateFrame)
+  FakeTwitchEmotes.Uninstall()
 
   assert(ok, tostring(err))
 end

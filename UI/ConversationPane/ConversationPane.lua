@@ -16,6 +16,7 @@ local RequestBanner = ns.ConversationPaneRequestBanner or require("WhisperMessen
 local ReplyBanner = ns.ConversationPaneReplyBanner or require("WhisperMessenger.UI.ConversationPane.ReplyBanner")
 local InfoStrip = ns.ConversationPaneInfoStrip or require("WhisperMessenger.UI.ConversationPane.InfoStrip")
 local ThemeRefresh = ns.ConversationPaneThemeRefresh or require("WhisperMessenger.UI.ConversationPane.ThemeRefresh")
+local ItemLinkColor = ns.UIHyperlinksItemLinkColor or require("WhisperMessenger.UI.Hyperlinks.ItemLinkColor")
 
 local sizeValue = TranscriptView._sizeValue
 local pointValue = TranscriptView._pointValue
@@ -233,6 +234,14 @@ function ConversationPane.Create(factory, parent, selectedContact, conversation,
     view.onInviteContact = rowActions.onInviteContact
   end
   view.canInviteContact = rowActions.canInviteContact
+
+  -- Item data that loads after a bubble drew (right after /reload) brings the
+  -- link's quality colour; only a rebuild redraws unchanged bubbles.
+  ItemLinkColor.Watch(view, function()
+    if transcript._allMessages ~= nil then
+      ConversationPane.RenderTranscript(transcript, transcript._allMessages, FORCE_RENDER)
+    end
+  end)
 
   view.hideEmptyHeader = options.hideEmptyHeader == true
   view.isChannelContextShown = options.isChannelContextShown

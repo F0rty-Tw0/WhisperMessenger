@@ -3,14 +3,16 @@ local EscapeKey = require("WhisperMessenger.UI.MessengerWindow.WindowScripts.Fra
 
 -- Builds an EscapeKey for a shown window with recorded binding calls.
 -- env.combat drives InCombatLockdown; env.bound lists the keys bound now.
--- makeParent(factory), optional, builds the window's parent.
-local function newEnv(makeParent)
+-- makeParent(factory), optional, builds the window's parent. hide, optional,
+-- is the window's own close.
+local function newEnv(makeParent, hide)
   local factory = FakeUI.NewFactory()
   local env = { combat = false, bound = {}, blocked = 0, keys = { "ESCAPE" }, binds = 0 }
   local parent = makeParent and makeParent(factory) or nil
   env.window = factory.CreateFrame("Frame", "WhisperMessengerWindow", parent)
   env.window:Show()
   env.key = EscapeKey.New(env.window, {
+    hide = hide,
     createFrame = function(...)
       env.button = factory.CreateFrame(...)
       function env.button:RegisterForClicks(...)
@@ -73,6 +75,19 @@ return function()
   env.key.setFocused(true)
   env.owner:GetScript("OnClick")(env.owner, "LeftButton", true)
   assert(not env.window:IsShown(), "ESC must close the focused messenger")
+
+  -- test_escape_key_uses_the_windows_own_close
+  -- Out of combat the close may slide the window out at a screen edge first.
+  do
+    local closes = 0
+    env = newEnv(nil, function()
+      closes = closes + 1
+    end)
+    env.key.setFocused(true)
+    env.owner:GetScript("OnClick")(env.owner, "LeftButton", true)
+    assert(closes == 1, "ESC must go through the window's own close, got " .. closes)
+    assert(env.window:IsShown(), "the close decides when the window hides")
+  end
 
   -- test_losing_focus_gives_the_escape_key_back
   env = newEnv()
