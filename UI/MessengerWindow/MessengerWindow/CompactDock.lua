@@ -43,7 +43,7 @@ function CompactDock.Place(frame, slot, iconFrame)
 end
 
 -- Where a window with no saved position starts. Placed by its corner, so a
--- window wide for settings is centred once it returns to compact size.
+-- window wide for an addon panel is centred once it returns to compact size.
 function CompactDock.Center(frame)
   local L = Theme.LAYOUT
   frame:ClearAllPoints()

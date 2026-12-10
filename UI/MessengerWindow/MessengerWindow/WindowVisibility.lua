@@ -5,8 +5,8 @@ end
 
 local WindowVisibility = {}
 
--- The options pane and an addon panel (options.panelHost) each replace the
--- contacts and conversation panes; at most one of them shows at a time.
+-- An addon panel (options.panelHost) replaces the contacts and conversation
+-- panes; settings live in their own window and leave the panes alone.
 function WindowVisibility.Create(options)
   local optionsPanel = options.optionsPanel
   local contactsPane = options.contactsPane
@@ -21,23 +21,28 @@ function WindowVisibility.Create(options)
   local settingsWindow = options.settingsWindow
   local openPanel = nil
   local closing = false
-  local pendingQuiet = nil
-  local switchingToPanel = false
+  local hidingQuietly = false
 
-  -- True while the selected chat's panes are on screen: no addon panel and no
-  -- options pane covers them.
+  -- True while the selected chat's panes are up: no addon panel replaces
+  -- them. Settings never do (layout, Back, compact width).
   local function isConversationPaneShown()
+    return openPanel == nil
+  end
+
+  -- True while a whisper to the selected chat counts as read. The settings
+  -- window can sit over the chat when there is no room beside the messenger,
+  -- so settings hold read state as a panel does.
+  local function isChatReadable()
     return openPanel == nil and not optionsPanel:IsShown()
   end
 
-  -- The chat just came back on screen (a panel or the options pane closed).
-  -- Not while the window itself closes, and not when the covering pane only
-  -- changed from one kind to the other.
+  -- The chat just became readable (a panel or settings closed). Not while the
+  -- window itself closes, and not when one cover only replaced another.
   local function reportIfUncovered(wasCovered, quiet)
     if not wasCovered or quiet or closing or not onConversationUncovered then
       return
     end
-    if isConversationPaneShown() then
+    if isChatReadable() then
       onConversationUncovered()
     end
   end
@@ -83,75 +88,57 @@ function WindowVisibility.Create(options)
   end
 
   local function applyOptionsVisible(nextVisible)
-    closeOpenPanel()
     if nextVisible then
       optionsPanel:Show()
-      contactsPane:Hide()
-      contentPane:Hide()
-      if onOptionsVisibilityChanged then
-        onOptionsVisibilityChanged(true)
-      end
-      return
-    end
-
-    optionsPanel:Hide()
-    contactsPane:Show()
-    contentPane:Show()
-    if onPanesShown then
-      onPanesShown()
+    else
+      optionsPanel:Hide()
     end
     if onOptionsVisibilityChanged then
-      onOptionsVisibilityChanged(false)
+      onOptionsVisibilityChanged(nextVisible)
     end
   end
 
   -- The settings frame's OnShow/OnHide is the one reporter: the options pane
   -- mirrors the frame, whoever showed or hid it (gear, ESC, its close button).
-  -- While a panel replaces settings, the hide only takes the pane down.
+  -- Settings leave any open panel and the chat panes alone; closing them makes
+  -- the chat readable again.
   local function onSettingsShown(shown)
-    if switchingToPanel then
-      optionsPanel:Hide()
-      if onOptionsVisibilityChanged then
-        onOptionsVisibilityChanged(false)
-      end
-      return
-    end
-    local wasCovered = not isConversationPaneShown()
+    local wasCovered = not isChatReadable()
     applyOptionsVisible(shown)
-    reportIfUncovered(wasCovered, pendingQuiet)
+    reportIfUncovered(wasCovered, hidingQuietly)
     reportNavTargetsChanged()
   end
   settingsWindow.onVisibilityChanged(onSettingsShown)
 
-  -- quiet: as for setPanelVisible. A frame already in the asked state fires
-  -- no OnShow/OnHide, so the pane syncs and reports here instead.
+  -- quiet: hide without the uncover report. A frame already in the asked state
+  -- fires no OnShow/OnHide, so the pane syncs and reports here instead.
   local function setOptionsVisible(nextVisible, quiet)
     local visible = nextVisible == true
-    pendingQuiet = quiet
-    if settingsWindow.isShown() == visible then
-      onSettingsShown(visible)
-    elseif visible then
-      settingsWindow.show()
-    else
-      settingsWindow.hide()
+    hidingQuietly = quiet == true
+    local ok, err = pcall(function()
+      if settingsWindow.isShown() == visible then
+        onSettingsShown(visible)
+      elseif visible then
+        settingsWindow.show()
+      else
+        settingsWindow.hide()
+      end
+    end)
+    hidingQuietly = false
+    if not ok then
+      error(err, 0)
     end
-    pendingQuiet = nil
   end
 
-  -- key opens that panel (closing options or another panel first); nil
-  -- closes the open one. Nil with nothing open touches nothing, so a window
-  -- hide leaves the options pane as it was.
+  -- key opens that panel (closing another panel first; settings stay open);
+  -- nil closes the open one. Nil with nothing open touches nothing, so a
+  -- window hide leaves the options pane as it was.
   local function applyPanelVisible(key)
     if key == nil then
       return closeOpenPanel()
     end
     if panelHost == nil then
       return false
-    end
-    if settingsWindow.isShown() then
-      switchingToPanel = true
-      settingsWindow.hide()
-      switchingToPanel = false
     end
     if openPanel ~= nil and openPanel ~= key then
       closeOpenPanel()
@@ -200,6 +187,7 @@ function WindowVisibility.Create(options)
     closing = true
     local ok, err = pcall(function()
       setOptionsVisible(false)
+      setPanelVisible(nil)
       if options.onClose then
         options.onClose()
       elseif options.frame and options.frame.Hide then
@@ -217,6 +205,7 @@ function WindowVisibility.Create(options)
     setPanelVisible = setPanelVisible,
     getVisiblePanel = getVisiblePanel,
     isConversationPaneShown = isConversationPaneShown,
+    isChatReadable = isChatReadable,
     closeWindow = closeWindow,
   }
 end

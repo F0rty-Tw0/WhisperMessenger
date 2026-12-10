@@ -118,25 +118,24 @@ local function partA()
     assert(env.v.getVisiblePanel() == nil)
   end
 
-  -- test_opening_options_closes_the_panel_once (Review Focus 4)
+  -- test_opening_settings_leaves_the_panel_open
   do
     local env = build()
     env.v.setPanelVisible("ca")
     env.v.setOptionsVisible(true)
-    assert(count(env.log, "hide:ca") == 1, "panel closed once: " .. joined(env.log))
+    assert(count(env.log, "hide:ca") == 0, "settings leave the panel open: " .. joined(env.log))
+    assert(env.v.getVisiblePanel() == "ca")
     assert(env.optionsPanel:IsShown(), "options shown")
-    assert(env.v.getVisiblePanel() == nil)
-    assert(indexOf(env.log, "panel:false") < indexOf(env.log, "options:true"), "panel closes before options open")
+    assert(panesHidden(env), "panes stay hidden under the panel")
   end
 
-  -- test_opening_a_panel_closes_options
+  -- test_opening_a_panel_leaves_settings_open
   do
     local env = build()
     env.v.setOptionsVisible(true)
     assert(env.v.setPanelVisible("ca") == true)
-    assert(not env.optionsPanel:IsShown(), "options hidden")
-    local optionsOff, shown = indexOf(env.log, "options:false"), indexOf(env.log, "show:ca")
-    assert(optionsOff ~= nil and shown ~= nil and optionsOff < shown, "options close before the panel shows: " .. joined(env.log))
+    assert(env.optionsPanel:IsShown(), "settings stay open")
+    assert(indexOf(env.log, "options:false") == nil, "settings never close: " .. joined(env.log))
     assert(panesHidden(env), "panes stay hidden under the panel")
   end
 
@@ -150,13 +149,14 @@ local function partA()
     assert(env.v.getVisiblePanel() == "b" and panesHidden(env))
   end
 
-  -- test_set_options_false_closes_an_open_panel (Back path)
+  -- test_closing_settings_leaves_the_panel_open
   do
     local env = build()
     env.v.setPanelVisible("ca")
+    env.v.setOptionsVisible(true)
     env.v.setOptionsVisible(false)
-    assert(count(env.log, "hide:ca") == 1, "Back closes the panel once")
-    assert(env.v.getVisiblePanel() == nil and panesShown(env))
+    assert(count(env.log, "hide:ca") == 0, "closing settings leaves the panel: " .. joined(env.log))
+    assert(env.v.getVisiblePanel() == "ca" and panesHidden(env))
   end
 
   -- test_close_window_closes_panel_then_window
@@ -209,7 +209,7 @@ local function partA()
     assert(env.v.setPanelVisible(nil) == false)
     assert(#env.log == before, "no host call or callback: " .. joined(env.log))
     assert(env.optionsPanel:IsShown(), "options stay open")
-    assert(not env.contactsPane:IsShown() and not env.contentPane:IsShown(), "panes stay hidden")
+    assert(env.contactsPane:IsShown() and env.contentPane:IsShown(), "panes stay shown with settings open")
   end
 
   -- test_panel_opens_then_closes
@@ -261,27 +261,37 @@ local function partB()
     optionsPanel = optionsPanel,
   }, {
     setOptionsVisible = visibility.setOptionsVisible,
+    setPanelVisible = visibility.setPanelVisible,
     isShown = function(f)
       return f:IsShown()
     end,
   })
 
-  -- test_panel_shows_back
-  visibility.setPanelVisible("ca")
-  assert(chrome.backButton:IsShown(), "Back shows while a panel is open")
-
-  -- test_back_closes_the_panel
-  chrome.backButton:GetScript("OnClick")(chrome.backButton)
-  assert(visibility.getVisiblePanel() == nil, "Back closes the panel")
-  assert(not chrome.backButton:IsShown(), "Back hides after closing the panel")
-  assert(contactsPane:IsShown() and contentPane:IsShown(), "Back restores the panes")
-
-  -- test_gear_closes_the_panel
+  -- test_gear_keeps_the_panel_open
   visibility.setPanelVisible("ca")
   chrome.optionsButton:GetScript("OnClick")(chrome.optionsButton)
-  assert(optionsPanel:IsShown(), "gear opens options")
-  assert(visibility.getVisiblePanel() == nil, "gear closes the panel")
-  assert(chrome.backButton:IsShown(), "Back stays for the options pane")
+  assert(optionsPanel:IsShown(), "gear opens settings")
+  assert(visibility.getVisiblePanel() == "ca", "the panel stays open")
+  assert(chrome.backButton:IsShown(), "Back stays for the panel")
+
+  -- test_back_closes_the_panel_and_leaves_settings_open (Review Focus 3)
+  chrome.backButton:GetScript("OnClick")(chrome.backButton)
+  assert(visibility.getVisiblePanel() == nil, "Back closes the panel")
+  assert(optionsPanel:IsShown(), "settings stay open")
+  assert(not chrome.backButton:IsShown(), "Back hides with the panel gone")
+  assert(contactsPane:IsShown() and contentPane:IsShown(), "Back restores the panes")
+
+  -- test_closing_settings_leaves_back_for_the_panel (Review Focus 3)
+  visibility.setPanelVisible("ca")
+  chrome.optionsButton:GetScript("OnClick")(chrome.optionsButton)
+  assert(not optionsPanel:IsShown(), "second gear click closes settings")
+  assert(visibility.getVisiblePanel() == "ca", "the panel stays")
+  assert(chrome.backButton:IsShown(), "Back still shows for the panel")
+
+  -- test_settings_alone_show_no_back
+  visibility.setPanelVisible(nil)
+  chrome.optionsButton:GetScript("OnClick")(chrome.optionsButton)
+  assert(optionsPanel:IsShown() and not chrome.backButton:IsShown(), "settings alone: no Back")
 end
 
 return function()

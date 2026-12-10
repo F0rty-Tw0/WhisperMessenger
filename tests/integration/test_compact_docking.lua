@@ -108,7 +108,7 @@ return function()
     assert(case.homeMoves == 0, "the button's own home stays: it has its own reset")
   end
 
-  -- test_reset_under_settings_centres_the_narrow_window
+  -- test_reset_with_settings_open_centres_the_narrow_window
   do
     local case = build()
     local frame = case.window.frame
@@ -118,7 +118,7 @@ return function()
     reset.scripts.OnClick(reset)
     local _, _, _, x = frame:GetPoint()
     assert(x == -L.COMPACT_WINDOW_WIDTH / 2, "settings close to a centred compact window, got " .. tostring(x))
-    assert(frame.width > L.COMPACT_WINDOW_WIDTH, "still wide for settings")
+    assert(frame.width == L.COMPACT_WINDOW_WIDTH, "settings leave the window narrow, got " .. tostring(frame.width))
   end
 
   -- test_the_rail_saves_through_the_compact_window
@@ -128,7 +128,7 @@ return function()
     case.window.setOptionsVisible(true)
     local search = case.window.contactsRailSearchButton
     search.scripts.OnClick(search)
-    assert(case.saved.state == nil, "a wide window is never the saved size")
+    assert(case.saved.state ~= nil, "settings never widen the window, so the rail's change saves")
   end
 
   -- test_with_no_button_the_title_buttons_use_the_corner

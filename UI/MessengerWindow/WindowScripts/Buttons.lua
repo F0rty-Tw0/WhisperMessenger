@@ -58,7 +58,8 @@ end
 -- options:
 --   onClose, onStartConversation, onResetWindowPosition, onWindowMoved,
 --   onResetIconPosition, onClearAllChats, getDeletableChats, getTabMode,
---   onDeleteChats, setOptionsVisible, isShown, applyState, refreshSelection
+--   onDeleteChats, setOptionsVisible, setPanelVisible (Back closes the open
+--   panel), onBack, isShown, applyState, refreshSelection
 function Buttons.WireButtons(refs, options)
   local closeButton = refs.closeButton
   local optionsButton = refs.optionsButton
@@ -90,7 +91,9 @@ function Buttons.WireButtons(refs, options)
       if options.onBack and options.onBack() then
         return
       end
-      options.setOptionsVisible(false)
+      if options.setPanelVisible then
+        options.setPanelVisible(nil)
+      end
     end)
   end
 

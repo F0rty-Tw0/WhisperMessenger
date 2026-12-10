@@ -33,7 +33,7 @@ function SavedStateApply.Create(options)
   end
 
   -- An empty state is the compact reset marker: compact size, centred. While
-  -- settings widen the compact window the state waits until they close.
+  -- an addon panel widens the compact window the state waits until it closes.
   local function applySavedState(state)
     if not options.compactLayout then
       applyPending(state)

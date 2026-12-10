@@ -13,7 +13,7 @@ local GlideClock = ns.GlideClock or require("WhisperMessenger.UI.Shared.GlideClo
 -- frame pauses the slide instead of skipping it.
 local CompactSlide = {}
 
--- options: layout, theme, isCovered() (settings or a panel hide the panes).
+-- options: layout, theme, isCovered() (an addon panel hides the panes).
 function CompactSlide.Create(options)
   local layout = options.layout
   local viewport = layout.compactViewport

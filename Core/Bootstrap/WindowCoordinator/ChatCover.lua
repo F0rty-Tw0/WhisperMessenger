@@ -3,15 +3,23 @@ if type(ns) ~= "table" then
   ns = {}
 end
 
--- An addon panel or the options pane hides the chat panes while the window
--- stays shown: the selected chat is then not on screen, so a whisper to it
--- is not read, shows its preview and unread number, and sends no receipt.
+-- An addon panel hides the chat panes while the window stays shown, and the
+-- settings window can sit over them when there is no room beside the
+-- messenger. Either way the selected chat may not be on screen, so a whisper
+-- to it is not read, shows its preview and unread number, and sends no receipt.
 local ChatCover = {}
 
---- True when the window reports its chat panes hidden. A window without the
--- method (or no window) counts as shown.
+--- True when the window says its chat is not readable (isChatReadable), or,
+-- for a window without that method, that its chat panes are hidden. A window
+-- with neither method (or no window) counts as readable.
 function ChatCover.IsCovered(window)
-  return window ~= nil and type(window.isConversationPaneShown) == "function" and window.isConversationPaneShown() == false
+  if window == nil then
+    return false
+  end
+  if type(window.isChatReadable) == "function" then
+    return window.isChatReadable() == false
+  end
+  return type(window.isConversationPaneShown) == "function" and window.isConversationPaneShown() == false
 end
 
 --- Window callback for "the chat panes came back on screen": selecting the

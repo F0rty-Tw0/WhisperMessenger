@@ -187,7 +187,7 @@ local function test_cogwheel_active_visual_survives_hover()
 
   assert(colorsMatch(background.color, TRANSPARENT), "active cogwheel has no fill")
   assert(colorsMatch(icon.vertexColor, Theme.COLORS.text_primary), "visible options should render the cogwheel emphasized")
-  assert(chrome.backButton:IsShown(), "Back button should be visible while options are active")
+  assert(not chrome.backButton:IsShown(), "Back is not for settings")
 
   chrome.optionsButton.mouseOver = true
   chrome.optionsButton:GetScript("OnEnter")(chrome.optionsButton)
@@ -217,9 +217,7 @@ local function test_navigation_updates_built_chrome_after_panes_transition()
     contactsPane = contactsPane,
     contentPane = contentPane,
     onOptionsVisibilityChanged = function(visible)
-      observedTransitions[#observedTransitions + 1] = optionsPanel:IsShown() == visible
-        and contactsPane:IsShown() == not visible
-        and contentPane:IsShown() == not visible
+      observedTransitions[#observedTransitions + 1] = optionsPanel:IsShown() == visible and contactsPane:IsShown() and contentPane:IsShown()
       chrome.setOptionsActive(visible)
     end,
   })
@@ -239,17 +237,15 @@ local function test_navigation_updates_built_chrome_after_panes_transition()
   assert(optionsIcon ~= nil, "built options button should expose rendered visuals")
 
   chrome.optionsButton:GetScript("OnClick")(chrome.optionsButton)
-  assert(observedTransitions[1] == true, "show callback should observe already-transitioned panes")
+  assert(observedTransitions[1] == true, "show callback should observe the settings pane shown and the panes stay shown")
   assert(colorsMatch(optionsIcon.vertexColor, Theme.COLORS.text_primary), "cogwheel show should activate built options icon")
-  assert(chrome.backButton:IsShown(), "cogwheel show should reveal the built Back button")
+  assert(not chrome.backButton:IsShown(), "Back is not for settings")
 
-  local onBack = chrome.backButton:GetScript("OnClick")
-  assert(type(onBack) == "function", "built Back button should be wired for navigation")
-  onBack(chrome.backButton)
+  chrome.optionsButton:GetScript("OnClick")(chrome.optionsButton)
 
-  assert(observedTransitions[2] == true, "Back callback should observe already-restored panes")
-  assert(colorsMatch(optionsIcon.vertexColor, Theme.COLORS.text_secondary), "Back should restore the built options resting icon")
-  assert(not chrome.backButton:IsShown(), "Back should hide after restoring conversation panes")
+  assert(observedTransitions[2] == true, "second gear click should observe the settings pane hidden and the panes stay shown")
+  assert(colorsMatch(optionsIcon.vertexColor, Theme.COLORS.text_secondary), "second gear click should restore the built options resting icon")
+  assert(not chrome.backButton:IsShown(), "Back stays hidden after settings close")
 end
 
 return function()

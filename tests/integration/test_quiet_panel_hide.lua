@@ -107,9 +107,10 @@ return function()
   local function test_preview_open_with_settings_open_shows_the_chat()
     local runtime, window, selected = build()
     window.optionsButton:GetScript("OnClick")(window.optionsButton)
-    assert(window.isConversationPaneShown() == false, "settings cover the chat")
+    assert(window.isConversationPaneShown() == true, "settings leave the chat on screen")
     buildPreviewOpen(runtime, selected)()
     assert(window.isConversationPaneShown() == true, "the opened chat is on screen")
+    assert(window.optionsPanel:IsShown(), "settings stay open")
     assert(table.concat(selected, ",") == "preview:me::WOW::jaina", "selections: " .. table.concat(selected, ","))
   end
 

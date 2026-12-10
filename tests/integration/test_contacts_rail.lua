@@ -179,7 +179,7 @@ return function()
     local window = build({ width = 900, height = 560, contactsWidth = 300, contactsCollapsed = true })
     assert(window.optionsMenu.width == Theme.LAYOUT.SETTINGS_NAV_WIDTH, "settings nav readable, got " .. tostring(window.optionsMenu.width))
     window.optionsButton.scripts.OnClick(window.optionsButton)
-    window.backButton.scripts.OnClick(window.backButton)
+    window.setOptionsVisible(false)
     assertCollapsedLook(window, "after settings")
   end
 

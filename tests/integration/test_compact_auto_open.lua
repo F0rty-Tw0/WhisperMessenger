@@ -87,15 +87,16 @@ return function()
     assert(runtime.window.composer.input:HasFocus(), "ready to type")
   end)
 
-  -- test_reply_over_settings_returns_to_a_narrow_chat
+  -- test_reply_with_settings_open_keeps_the_narrow_chat
   run(nil, function(runtime)
     runtime.toggle()
     local compactWidth = runtime.window.frame:GetWidth()
     runtime.window.setOptionsVisible(true)
-    assert(runtime.window.frame:GetWidth() > compactWidth, "settings widen the window")
+    assert(runtime.window.frame:GetWidth() == compactWidth, "settings leave the window narrow")
     runtime.lastIncomingWhisperKey = KEY
     typeInChat(runtime, "/r ")
     assertOnChat(runtime)
-    assert(runtime.window.frame:GetWidth() == compactWidth, "back to compact size")
+    assert(runtime.window.frame:GetWidth() == compactWidth, "still compact size")
+    assert(runtime.window.optionsPanel:IsShown(), "settings stay open")
   end)
 end

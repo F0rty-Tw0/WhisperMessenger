@@ -7,11 +7,7 @@ local RetailHud = require("tests.helpers.retail_hud")
 
 local RAIL = Theme.LAYOUT.CONTACTS_RAIL_WIDTH
 
--- Settings opened while the contacts pane is the rail lay the window out as
--- expanded, so everything pinned to the contacts pane (the Modern HUD's
--- panel border, the divider and its drag handle) lines up with the settings
--- menu instead of standing at the rail edge across it. Closing settings
--- brings the rail back; the saved collapsed state never changes.
+-- Settings open in their own window and leave the contacts rail alone in every look
 
 local function build(hudStyle)
   Hud.Configure(hudStyle or "off")
@@ -45,36 +41,31 @@ local function openSettings(window)
 end
 
 local function closeSettings(window)
-  window.backButton.scripts.OnClick(window.backButton)
+  window.setOptionsVisible(false)
 end
 
 local function checkSkin(label, window, saved)
-  -- test_settings_lay_the_pane_out_at_the_expanded_width
+  -- test_settings_leave_the_rail_alone
   openSettings(window)
-  assert(window.optionsPanel.shown == true, label .. ": settings open")
-  assert(window.contactsPane.width == 280, label .. ": pane lays out at the expanded width, got " .. tostring(window.contactsPane.width))
-  assert(window.optionsMenu.width == Theme.LAYOUT.SETTINGS_NAV_WIDTH, label .. ": nav keeps the fixed nav width")
-  assert(saved.state == nil or saved.state.contactsCollapsed ~= false, label .. ": collapsed state not saved as expanded")
+  assert(window.optionsPanel:IsShown(), label .. ": settings open")
+  assert(window.contactsPane.width == RAIL, label .. ": still the rail, got " .. tostring(window.contactsPane.width))
+  assert(window.contacts.rows[1]._wmCompact == true, label .. ": rows icon-only")
 
-  -- test_handle_drag_in_settings_cannot_expand_or_collapse
-  local cursorX = 400
+  -- test_divider_drag_with_settings_open_un_snaps
+  local cursorX = RAIL
   rawset(_G, "GetCursorPosition", function()
     return cursorX, 0
   end)
   local handle = window.contactsResizeHandle
   handle.scripts.OnMouseDown(handle, "LeftButton")
-  window.frame.scripts.OnUpdate(window.frame, 0)
-  cursorX = 20
-  window.frame.scripts.OnUpdate(window.frame, 0)
+  for _, x in ipairs({ 80, 140, 220 }) do
+    cursorX = x
+    window.frame.scripts.OnUpdate(window.frame, 0)
+  end
   handle.scripts.OnMouseUp(handle, "LeftButton")
-  assert(window.contactsPane.width == 280, label .. ": a drag in settings leaves the layout")
-
-  -- test_closing_settings_brings_the_rail_back
+  assert(window.contactsPane.width == 220, label .. ": the drag un-snaps, got " .. tostring(window.contactsPane.width))
+  assert(saved.state and saved.state.contactsCollapsed == false, label .. ": expanded state saved on release")
   closeSettings(window)
-  assert(window.contactsPane.width == RAIL, label .. ": rail again, got " .. tostring(window.contactsPane.width))
-  assert(window.contacts.rows[1]._wmCompact == true, label .. ": rows icon-only again")
-  assert(saved.state == nil or saved.state.contactsCollapsed == true, label .. ": still saved collapsed")
-  assert(window.optionsMenu.width == Theme.LAYOUT.SETTINGS_NAV_WIDTH, label .. ": nav width kept, got " .. tostring(window.optionsMenu.width))
 end
 
 return function()

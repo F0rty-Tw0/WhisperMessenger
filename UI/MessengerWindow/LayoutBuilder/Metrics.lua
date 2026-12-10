@@ -98,13 +98,7 @@ function Metrics.CalculateRelayout(layoutState, width, height, requestedContacts
   -- Settings nav keeps the expanded width (as far as the window allows) so it
   -- stays readable while the contacts pane is the rail.
   local optionsMenuWidth = collapsed and Metrics.ClampContactsWidth(width, expandedContactsWidth, resolvedTheme) or expandedContactsWidth
-  -- With settings open the pane lays out at the nav width, so what is pinned
-  -- to it (the Modern HUD panel border, the divider and its handle) lines up
-  -- with the nav instead of standing at the rail edge across it.
-  local contactsWidth = optionsMenuWidth
-  if collapsed and not layoutState.optionsVisible then
-    contactsWidth = Metrics.RailWidth(resolvedTheme)
-  end
+  local contactsWidth = collapsed and Metrics.RailWidth(resolvedTheme) or expandedContactsWidth
   -- Native WoW HUD content area is smaller than the frame by the template
   -- border and title bar (single-anchored divider/handle take this height).
   local hudInsets = layoutState.nativeChrome and Hud.ContentInsets(layout, layoutState.screenEdge)
@@ -126,7 +120,7 @@ function Metrics.CalculateRelayout(layoutState, width, height, requestedContacts
     optionsContentWidth = (width - 20) - optionsMenuWidth - resolvedTheme.DIVIDER_THICKNESS
   end
   -- Compact layout: list and chat each fill the window, side by side in the
-  -- strip. While wide for settings the classic numbers above apply.
+  -- strip. While wide for an addon panel the classic numbers above apply.
   if layoutState.compactLayout and not layoutState.compactWide then
     local chromeWidth = hudInsets and (hudInsets.left + hudInsets.right) or 0
     contactsWidth = width - chromeWidth - layout.CONTACTS_PANE_LEFT_INSET - layout.CONTENT_PANE_RIGHT_INSET

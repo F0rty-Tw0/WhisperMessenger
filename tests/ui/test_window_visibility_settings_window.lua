@@ -66,7 +66,7 @@ return function()
     assert(not win.isShown() and not optionsPanel:IsShown(), "second gear click hides settings")
     assert(
       table.concat(log, ",") == "options:true,options:false,uncovered",
-      "one report per change; a non-quiet hide while covered uncovers, got " .. table.concat(log, ",")
+      "one report per change; closing settings makes the chat readable, got " .. table.concat(log, ",")
     )
   end
 
@@ -98,7 +98,7 @@ return function()
     assert(#log == 1 and log[1] == "options:true", "no double report")
   end
 
-  -- test_quiet_hide_reports_no_uncover
+  -- test_settings_hide_reports_an_uncover_unless_quiet
   do
     local log = {}
     local env = build(function(entry)
@@ -109,10 +109,14 @@ return function()
     v.setOptionsVisible(true)
     log = {}
     v.setOptionsVisible(false, true)
-    assert(table.concat(log, ",") == "options:false", "quiet: no uncover")
+    assert(table.concat(log, ",") == "options:false", "quiet: no uncover, got " .. table.concat(log, ","))
+    v.setOptionsVisible(true)
+    log = {}
+    v.setOptionsVisible(false)
+    assert(table.concat(log, ",") == "options:false,uncovered", "not quiet: uncover, got " .. table.concat(log, ","))
   end
 
-  -- test_panel_open_hides_settings_without_an_uncover (Phase 2 behavior; Task 3.2 flips it)
+  -- test_panel_open_leaves_settings_shown
   do
     local log = {}
     local env = build(function(entry)
@@ -123,7 +127,7 @@ return function()
     v.setOptionsVisible(true)
     log = {}
     v.setPanelVisible("ca")
-    assert(not win.isShown() and not optionsPanel:IsShown(), "panel replaces settings")
+    assert(win.isShown() and optionsPanel:IsShown(), "settings stay shown with the panel")
     assert(not contactsPane:IsShown(), "panes stay covered by the panel")
     for _, entry in ipairs(log) do
       assert(entry ~= "uncovered", "no uncover on a switch")
