@@ -15,6 +15,7 @@ local function defaultDeps()
     BubbleColors = ns.ThemeBubbleColors or require("WhisperMessenger.UI.Theme.BubbleColors"),
     FontColors = ns.ThemeFontColors or require("WhisperMessenger.UI.Theme.FontColors"),
     Fonts = ns.ThemeFonts or require("WhisperMessenger.UI.Theme.Fonts"),
+    EllesmereBridge = ns.ThemeEllesmereBridge or require("WhisperMessenger.UI.Theme.EllesmereBridge"),
   }
 end
 
@@ -41,8 +42,17 @@ local function effectiveKeys(saved, overrides, deps)
   return keys
 end
 
+-- The font the shown theme brings, as Theme.SetPreset would set it; false for none.
+local function themeFontFor(themeKey, deps)
+  if themeKey ~= deps.Presets.ELLESMERE_UI then
+    return false
+  end
+  return deps.EllesmereBridge.FontPath() or false
+end
+
 local function resolveFont(keys, deps)
-  local path, size, flags, inherited = deps.Fonts.ResolveFor(keys.fontFamily, keys.fontSize, keys.fontOutline, "GameFontHighlight")
+  local themeFont = themeFontFor(keys.themePreset, deps)
+  local path, size, flags, inherited = deps.Fonts.ResolveFor(keys.fontFamily, keys.fontSize, keys.fontOutline, "GameFontHighlight", themeFont)
   if path == nil then
     return { object = inherited }
   end
