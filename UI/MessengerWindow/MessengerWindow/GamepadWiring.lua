@@ -6,7 +6,6 @@ end
 local GamepadNav = ns.MessengerWindowGamepadNav or require("WhisperMessenger.UI.MessengerWindow.WindowScripts.Frame.GamepadNav")
 local GamepadCloseOrder = ns.MessengerWindowGamepadCloseOrder or require("WhisperMessenger.UI.MessengerWindow.WindowScripts.Frame.GamepadCloseOrder")
 local PopupEscape = ns.PopupEscape or require("WhisperMessenger.UI.Shared.PopupEscape")
-local DropdownSelector = ns.MessengerWindowDropdownSelector or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.DropdownSelector")
 local GamepadTranscript = ns.MessengerWindowGamepadTranscript or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadTranscript")
 local GamepadComposer = ns.MessengerWindowGamepadComposer or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadComposer")
 local GamepadMenuButton = ns.MessengerWindowGamepadMenuButton or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadMenuButton")
@@ -52,8 +51,7 @@ local function composerPickers(composer)
 end
 
 -- clearComposerFocus: GamepadComposer.Attach's result, nil = no such step.
--- layout: the shell's layout; its options pane mirrors the settings window.
-local function buildCloseHandler(frame, refs, clearComposerFocus, layout)
+local function buildCloseHandler(frame, refs, clearComposerFocus)
   local visibility = refs.windowVisibility
   return GamepadCloseOrder.Build({
     isWindowShown = function()
@@ -69,16 +67,11 @@ local function buildCloseHandler(frame, refs, clearComposerFocus, layout)
       end
       return false
     end,
-    closeOpenDropdown = DropdownSelector.HideShownMenu,
     clearComposerFocus = clearComposerFocus,
     -- Read at press time: compact mode replaces the hook after the build.
     compactBack = function()
       return refs.compactMode.onBack()
     end,
-    isOptionsVisible = function()
-      return layout.optionsPanel ~= nil and layout.optionsPanel:IsShown()
-    end,
-    setOptionsVisible = visibility.setOptionsVisible,
     getVisiblePanel = visibility.getVisiblePanel,
     setPanelVisible = visibility.setPanelVisible,
     closeWindow = visibility.closeWindow,
@@ -168,7 +161,7 @@ function GamepadWiring.Create(shell, nav)
     -- No register here even if the frame is shown: the build hides it right
     -- after Create, and every real show arrives through the OnShow hook.
     local clearComposerFocus = GamepadComposer.Attach(nav, refs.composer)
-    nav.setCloseHandler(buildCloseHandler(frame, refs, clearComposerFocus, shell.layout or {}))
+    nav.setCloseHandler(buildCloseHandler(frame, refs, clearComposerFocus))
     attachPopups(nav)
     GamepadMenuButton.Attach(nav, frame)
     -- The pickers live inside the window: a re-scan makes their buttons

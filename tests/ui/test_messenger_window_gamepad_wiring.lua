@@ -1,7 +1,5 @@
 local FakeUI = require("tests.helpers.fake_ui")
 local FakeGamepad = require("tests.helpers.fake_gamepad")
-local FindUI = require("tests.helpers.find_ui")
-local DropdownSelector = require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.DropdownSelector")
 local GamepadNav = require("WhisperMessenger.UI.MessengerWindow.WindowScripts.Frame.GamepadNav")
 local GamepadWiring = require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadWiring")
 local Localization = require("WhisperMessenger.Locale.Localization")
@@ -144,11 +142,16 @@ return function()
     assert(env.scrollFrameFor(t.frame) == t.refs.conversation.transcript.scrollFrame, "right stick scrolls the chat")
   end
 
-  -- test_b_closes_settings_when_they_are_shown
+  -- test_b_on_the_messenger_closes_the_window_even_with_settings_open
   do
     local t = setup({ shown = true })
     t.shell.layout.optionsPanel:Show()
-    assert(t.close() == true and t.state.calls[1] == "options:false", "isOptionsVisible reads the options pane")
+    local closed = t.close()
+    local settingsClosed = false
+    for _, call in ipairs(t.state.calls) do
+      settingsClosed = settingsClosed or call == "options:false"
+    end
+    assert(closed == true and t.state.calls[1] == "close" and not settingsClosed, "the settings nav owns B while settings show")
   end
 
   -- test_b_reads_the_compact_back_hook_at_press_time
@@ -215,18 +218,5 @@ return function()
   do
     local t = setup({ inactive = true })
     assert(t.refs.conversation.transcript.onNavTargetsChanged == nil, "no gamepad UI: no walk of the chat on render")
-  end
-
-  -- test_b_closes_an_open_settings_dropdown_through_the_wiring
-  do
-    local t = setup({ shown = true })
-    local selector = DropdownSelector.Create(FakeUI.NewFactory(), t.frame, {
-      labelText = "Font Family",
-      optionsList = { { key = "a", label = "A" } },
-      initial = "a",
-    })
-    local menu = FindUI.dropdownMenu(selector.row)
-    selector.button:GetScript("OnClick")(selector.button)
-    assert(t.close() == true and not menu:IsShown() and #t.state.calls == 0, "B closes the dropdown, the window stays")
   end
 end
