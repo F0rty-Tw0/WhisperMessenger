@@ -70,13 +70,28 @@ local function fakeRoot(withApi)
   return root
 end
 
--- A radio frame as MenuVariants.CreateRadio leaves it: frame.fontString on the menu font.
+-- A radio frame as MenuVariants.CreateRadio leaves it: frame.fontString on the menu font,
+-- behind the game's Compositor, which throws on any read of SetFont (Blizzard_Menu/Compositor.lua).
 local function radioFrame(factory)
   local fs = factory.CreateFrame("Frame", nil, nil):CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   function fs:SetTextToFit(text)
     self.fitText = text
   end
-  return { fontString = fs }
+  local pooled = setmetatable({}, {
+    __index = function(_, key)
+      if key == "SetFont" then
+        error("Use of function 'SetFont' is disallowed. (Index)")
+      end
+      local value = fs[key]
+      if type(value) ~= "function" then
+        return value
+      end
+      return function(_, ...)
+        return value(fs, ...)
+      end
+    end,
+  })
+  return { fontString = pooled }, fs
 end
 
 local function build(onHover)
@@ -111,13 +126,14 @@ return function()
   do
     local handle, factory = build()
     local root = open(handle, true)
-    local radio, frame = root.radios[2], radioFrame(factory)
+    local radio = root.radios[2]
+    local frame, fs = radioFrame(factory)
     for _, init in ipairs(radio.initializers) do
       init(frame, radio, {})
     end
-    local path, size = frame.fontString:GetFont()
+    local path, size = fs:GetFont()
     assert(path == EXPRESSWAY and size == MENU_FONT_SIZE, "font row draws in its face, got " .. tostring(path))
-    assert(frame.fontString.fitText == "Expressway", "row re-fits its text")
+    assert(fs.fitText == "Expressway", "row re-fits its text")
     assert(#root.radios[1].initializers == 0, "Default row keeps the menu font")
   end
 
