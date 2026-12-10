@@ -8,10 +8,11 @@ end
 local GamepadCloseOrder = {}
 
 -- deps: isWindowShown, hideShownPopup, hideComposerPopover (true when it
--- closed the emoji or quick-reply picker), closeOpenDropdown (optional: true
--- when it closed a settings dropdown), clearComposerFocus (optional: true
--- when it took the cursor out of the message box), compactBack, isOptionsVisible,
--- setOptionsVisible, getVisiblePanel, setPanelVisible, closeWindow.
+-- closed the emoji or quick-reply picker), clearComposerFocus (optional: true
+-- when it took the cursor out of the message box), compactBack,
+-- getVisiblePanel, setPanelVisible, closeWindow.
+-- Settings and their dropdowns are not here: the settings window has its own
+-- pad nav, which pauses this one and takes B while it shows.
 -- The handler always returns true, so the game never falls back to its own
 -- close behavior for the window.
 function GamepadCloseOrder.Build(deps)
@@ -25,18 +26,13 @@ function GamepadCloseOrder.Build(deps)
     if deps.hideComposerPopover() then
       return true
     end
-    if deps.closeOpenDropdown and deps.closeOpenDropdown() then
-      return true
-    end
     if deps.clearComposerFocus and deps.clearComposerFocus() == true then
       return true
     end
     if deps.compactBack() then
       return true
     end
-    if deps.isOptionsVisible() then
-      deps.setOptionsVisible(false)
-    elseif deps.getVisiblePanel() ~= nil then
+    if deps.getVisiblePanel() ~= nil then
       deps.setPanelVisible(nil)
     else
       deps.closeWindow()
