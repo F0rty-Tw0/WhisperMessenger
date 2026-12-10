@@ -189,6 +189,7 @@ return function()
     assert(got, "attached")
     assert(type(got.after) == "function" and got.isMenuOpen == DropdownSelector.IsMenuShown, "row order can follow the page")
     assert(got.menuScrollView == t.layout.optionsMenuScrollView and got.chatScrollFrame == nil, "page list; no chat branch")
+    assert(got.activeTab() == nil, "none marked open yet")
     t.layout.settingsTabs[2]._wmIsActiveTab = true
     assert(got.activeTab() == t.layout.settingsTabs[2], "the open page's tab, read at call time")
   end
@@ -223,5 +224,16 @@ return function()
   do
     local t = setup()
     assert(t.close() == true and not t.win.isShown() and t.messengerFrame:IsShown(), "handled, nothing changed")
+  end
+
+  -- test_b_with_settings_hidden_leaves_our_popup_open
+  do
+    local t = setup()
+    local name = "WhisperMessengerTestHiddenSettingsPadPopup"
+    local popup = t.factory.CreateFrame("Frame", name, nil)
+    PopupEscape.RegisterEscape(name, popup)
+    popup:Show()
+    assert(t.close() == true and popup:IsShown(), "the messenger's popup is not ours to close")
+    popup:Hide()
   end
 end

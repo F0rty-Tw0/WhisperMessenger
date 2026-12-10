@@ -25,6 +25,7 @@ local function build()
   local savedUIParent = _G.UIParent
   _G.UIParent = factory.CreateFrame("Frame", "UIParent", nil)
   _G.UIParent:SetSize(1280, 720)
+  _G.UIParent:Show()
   local window = MessengerWindow.Create(factory, {})
   _G.UIParent = savedUIParent
   return window
@@ -55,7 +56,63 @@ local function regs(env, window)
   return table.concat(out, ",")
 end
 
+-- Alt+Z / a cinematic hides or shows only the parent: both windows keep
+-- IsShown, lose IsVisible, and their scripts fire in an order WoW picks.
+local function fire(frame, eventName)
+  local script = frame:GetScript(eventName)
+  if script then
+    script(frame)
+  end
+  for _, hook in ipairs((frame._hookScripts or {})[eventName] or {}) do
+    hook(frame)
+  end
+end
+
+local function toggleParent(window, eventName, messengerFirst)
+  local parent = window.frame:GetParent()
+  if eventName == "OnHide" then
+    parent:Hide()
+  else
+    parent:Show()
+  end
+  local first, second = window.frame, window.settingsWindow.frame
+  if not messengerFirst then
+    first, second = second, first
+  end
+  fire(first, eventName)
+  fire(second, eventName)
+end
+
+-- What stays registered: the last FrameShown / FrameHidden per frame.
+local function registered(env, window)
+  local names = { [window.frame] = "messenger", [window.settingsWindow.frame] = "settings" }
+  local state = {}
+  for _, c in ipairs(env.calls) do
+    if names[c.args[1]] and (c.name == "FrameShown" or c.name == "FrameHidden") then
+      state[names[c.args[1]]] = c.name == "FrameShown"
+    end
+  end
+  return state
+end
+
 return function()
+  -- test_alt_z_with_settings_open_leaves_one_pad_frame_registered
+  for _, messengerFirst in ipairs({ true, false }) do
+    onFlavor(false, true, function(env)
+      local window = build()
+      window.frame:Show()
+      window.setOptionsVisible(true)
+      env.calls = {}
+      toggleParent(window, "OnHide", messengerFirst)
+      local state = registered(env, window)
+      assert(not state.messenger and not state.settings, "UI hidden: nothing registered (messengerFirst " .. tostring(messengerFirst) .. ")")
+      env.calls = {}
+      toggleParent(window, "OnShow", messengerFirst)
+      state = registered(env, window)
+      assert(state.settings and not state.messenger, "UI back: settings only (messengerFirst " .. tostring(messengerFirst) .. ")")
+    end)
+  end
+
   -- test_settings_take_pad_focus_and_hand_it_back
   onFlavor(false, true, function(env)
     local window = build()
