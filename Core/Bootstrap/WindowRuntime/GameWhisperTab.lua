@@ -67,7 +67,7 @@ local function isOpenWhisperTab(frame, chatType)
   return frame.isTemporary == true and frame.inUse ~= false and frame.chatType == chatType
 end
 
-function GameWhisperTab.CloseFor(conversationKey, conversation)
+local function closeTabs(chatType, targets)
   local frameNames = _G.CHAT_FRAMES
   -- The game's own Close for whisper tabs is PopIn: it also lets the main
   -- chat show that player's whispers again. FCF_Close is the fallback.
@@ -75,14 +75,9 @@ function GameWhisperTab.CloseFor(conversationKey, conversation)
   if type(close) ~= "function" then
     close = _G.FCF_Close
   end
-  if type(conversation) ~= "table" or type(frameNames) ~= "table" or type(close) ~= "function" then
+  if type(frameNames) ~= "table" or type(close) ~= "function" then
     return
   end
-  local chatType = CHAT_TYPE_BY_CHANNEL[conversation.channel]
-  if chatType == nil then
-    return
-  end
-  local targets = targetsFor(conversationKey, conversation)
   for _, frameName in ipairs(frameNames) do
     local frame = _G[frameName]
     if isOpenWhisperTab(frame, chatType) then
@@ -92,6 +87,24 @@ function GameWhisperTab.CloseFor(conversationKey, conversation)
       end
     end
   end
+end
+
+function GameWhisperTab.CloseFor(conversationKey, conversation)
+  local chatType = type(conversation) == "table" and CHAT_TYPE_BY_CHANNEL[conversation.channel] or nil
+  if chatType == nil then
+    return
+  end
+  closeTabs(chatType, targetsFor(conversationKey, conversation))
+end
+
+-- Closes the game's temporary whisper tab for one character, by name. A
+-- character merged into a Battle.net chat still gets a character tab.
+function GameWhisperTab.CloseForCharacter(characterName)
+  local target = comparable(characterName)
+  if target == nil then
+    return
+  end
+  closeTabs(CHAT_TYPE_BY_CHANNEL.WOW, { [target] = true })
 end
 
 -- The key of the conversation a game whisper tab belongs to, or nil. The tab's

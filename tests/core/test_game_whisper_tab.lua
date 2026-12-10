@@ -137,6 +137,24 @@ return function()
     assert(#closed == 0, "a secret name is never compared")
   end)
 
+  check("test_close_for_character_closes_only_its_character_tab", function(closed)
+    local frame = chatFrame("ChatFrame11", { isTemporary = true, chatType = "WHISPER", chatTarget = "Arthas" })
+    chatFrame("ChatFrame12", { isTemporary = true, chatType = "BN_WHISPER", chatTarget = "Arthas" })
+    GameWhisperTab.CloseForCharacter("Arthas-Stormrage")
+    assert(#closed == 1 and closed[1] == frame, "only the character's whisper tab closes")
+  end)
+
+  check("test_close_for_character_skips_secret_name", function(closed)
+    local savedIsSecret = _G.issecretvalue
+    _G.issecretvalue = function(value)
+      return value == "Arthas-Stormrage"
+    end
+    chatFrame("ChatFrame11", { isTemporary = true, chatType = "WHISPER", chatTarget = "Arthas" })
+    GameWhisperTab.CloseForCharacter("Arthas-Stormrage")
+    _G.issecretvalue = savedIsSecret
+    assert(#closed == 0, "a secret name is never compared")
+  end)
+
   check("test_conversation_key_for_character_tab", function()
     local frame = { isTemporary = true, chatType = "WHISPER", chatTarget = "Thrall" }
     local conversations = { ["wow::WOW::thrall"] = { channel = "WOW" }, ["wow::WOW::jaina"] = { channel = "WOW" } }
