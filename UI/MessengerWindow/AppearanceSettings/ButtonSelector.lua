@@ -38,6 +38,7 @@ function ButtonSelector.Create(factory, parent, options)
   local optionsList = options.optionsList or {}
   local fallbackKey = options.fallbackKey
   local onChange = options.onChange
+  local onHover = options.onHover
   local rowWidth = options.rowWidth or 280
   local labelSpacing = options.labelSpacing or 6
   local fixedButtonWidth = options.buttonWidth
@@ -172,11 +173,17 @@ function ButtonSelector.Create(factory, parent, options)
       btn._hovered = true
       paintButton(btn, true)
       showTooltip(btn)
+      if onHover and isClickable(btn) then
+        onHover(btn._key)
+      end
     end)
     btn:SetScript("OnLeave", function()
       btn._hovered = false
       paintButton(btn, false)
       hideTooltip()
+      if onHover and isClickable(btn) then
+        onHover(nil)
+      end
     end)
 
     buttons[#buttons + 1] = btn
