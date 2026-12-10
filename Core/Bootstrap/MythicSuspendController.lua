@@ -30,11 +30,24 @@ function MythicSuspendController.Attach(runtime, deps)
   end
   local getNumChatWindows = deps.getNumChatWindows
   local getEditBox = deps.getEditBox
+  local getWindow = deps.getWindow or function()
+    return nil
+  end
+
+  -- Settings outlive a messenger hide, so close them here: their window and
+  -- its mouse handler stay quiet for the whole key. Quiet = no uncover report.
+  local function closeSettings()
+    local window = getWindow()
+    if window and window.setOptionsVisible then
+      window.setOptionsVisible(false, true)
+    end
+  end
 
   runtime.suspend = function()
     runtime.messagingNotice = deps.mythicPauseNotice or L(DEFAULT_MYTHIC_PAUSE_NOTICE_KEY)
     Bootstrap._wasVisibleBeforeMythic = isWindowVisible()
     setWindowVisible(false)
+    closeSettings()
     if Bootstrap.unregisterChatFilters then
       Bootstrap.unregisterChatFilters()
     end

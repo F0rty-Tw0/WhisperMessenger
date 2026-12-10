@@ -249,4 +249,42 @@ return function()
       runtime.resume()
     end)
   end
+
+  -- test_suspend_closes_settings_quietly
+
+  do
+    local optionsCalls = {}
+    local window = {
+      setOptionsVisible = function(visible, quiet)
+        optionsCalls[#optionsCalls + 1] = { visible = visible, quiet = quiet }
+      end,
+    }
+    runWithoutReplyState(function()
+      local runtime = {}
+      MythicSuspendController.Attach(runtime, {
+        getWindow = function()
+          return window
+        end,
+      })
+      runtime.suspend()
+    end)
+
+    assert(#optionsCalls == 1, "suspend should close the settings window once")
+    assert(optionsCalls[1].visible == false, "suspend should hide the settings window")
+    assert(optionsCalls[1].quiet == true, "suspend should hide the settings window quietly")
+  end
+
+  -- test_suspend_works_before_the_window_exists
+
+  do
+    runWithoutReplyState(function()
+      local runtime = {}
+      MythicSuspendController.Attach(runtime, {
+        getWindow = function()
+          return nil
+        end,
+      })
+      runtime.suspend()
+    end)
+  end
 end
