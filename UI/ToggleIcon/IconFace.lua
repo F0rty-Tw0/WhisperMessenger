@@ -48,13 +48,15 @@ function IconFace.Create(factory, frame, options)
   badgeResult.frame:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 6, 6)
   badgeResult.frame:SetFrameLevel(frame:GetFrameLevel() + IconFace.BADGE_LEVEL_OFFSET)
 
-  return {
+  local face = {
     art = art,
     border = border,
     pulseGlow = pulseGlow,
     squareLook = squareLook,
     badgeResult = badgeResult,
   }
+
+  return face
 end
 
 ns.ToggleIconIconFace = IconFace

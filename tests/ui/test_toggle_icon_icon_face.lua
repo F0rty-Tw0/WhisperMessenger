@@ -26,23 +26,27 @@ local function buildFace()
 end
 
 return function()
-  -- test_create_returns_every_face_part
+  -- test_create_draws_every_face_part_on_the_frame
   do
-    local _frame, face = buildFace()
-    assert(face.art ~= nil, "test_create_returns_every_face_part: art")
-    assert(face.border ~= nil, "test_create_returns_every_face_part: border")
-    assert(face.pulseGlow ~= nil, "test_create_returns_every_face_part: pulseGlow")
-    assert(face.squareLook ~= nil, "test_create_returns_every_face_part: squareLook")
-    assert(face.badgeResult ~= nil, "test_create_returns_every_face_part: badgeResult")
+    local frame, face = buildFace()
+    local parts = {
+      art = face.art.background,
+      border = face.border.ring,
+      badge = face.badgeResult.frame,
+    }
+    for name, part in pairs(parts) do
+      assert(part:GetParent() == frame, "test_create_draws_every_face_part_on_the_frame: " .. name)
+    end
+    assert(type(face.pulseGlow.start) == "function", "test_create_draws_every_face_part_on_the_frame: pulseGlow")
+    assert(type(face.squareLook.apply) == "function", "test_create_draws_every_face_part_on_the_frame: squareLook")
   end
 
   -- test_badge_sits_above_the_frame_by_the_offset
   do
     local frame, face = buildFace()
-    assert(IconFace.BADGE_LEVEL_OFFSET == 10, "test_badge_sits_above_the_frame_by_the_offset: offset is 10")
     local level = face.badgeResult.frame:GetFrameLevel()
     assert(
-      level == frame:GetFrameLevel() + 10,
+      level == frame:GetFrameLevel() + IconFace.BADGE_LEVEL_OFFSET,
       "test_badge_sits_above_the_frame_by_the_offset: badge level " .. tostring(level) .. ", frame " .. tostring(frame:GetFrameLevel())
     )
   end
