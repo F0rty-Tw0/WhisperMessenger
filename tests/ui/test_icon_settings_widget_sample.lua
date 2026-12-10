@@ -92,13 +92,18 @@ return function()
 
   -- test_unread_badge_shows_three
   do
-    local sample, look = buildSample(true)
+    local sample = buildSample(true)
     assert(badgeShown(sample), "test_unread_badge_shows_three: badge shown")
     local text = sample.face.badgeResult.label:GetText()
     assert(text == "3", "test_unread_badge_shows_three: label 3, got " .. tostring(text))
+  end
+
+  -- test_unread_badge_hides_when_the_setting_is_off
+  do
+    local sample, look = buildSample(true)
     look.showUnreadBadge = false
     sample.render()
-    assert(not badgeShown(sample), "test_unread_badge_shows_three: badge hidden when the setting is off")
+    assert(not badgeShown(sample), "test_unread_badge_hides_when_the_setting_is_off")
   end
 
   -- test_idle_sample_never_shows_badge
@@ -128,8 +133,21 @@ return function()
     look.iconDesaturated = false
     sample.render()
     assert(sameColor(glyphColor(sample), Theme.COLORS.accent), "test_idle_grey_out_follows_setting: accent when off")
-    local unreadSample = buildSample(true)
-    assert(sameColor(glyphColor(unreadSample), Theme.COLORS.accent), "test_idle_grey_out_follows_setting: unread is accent")
+  end
+
+  -- test_unread_sample_is_never_grey
+  do
+    local sample = buildSample(true)
+    assert(sameColor(glyphColor(sample), Theme.COLORS.accent), "test_unread_sample_is_never_grey")
+  end
+
+  -- test_restart_plays_a_pulse_lost_while_hidden
+  do
+    local sample = buildSample(true)
+    local animation = assert(sample.face.pulseGlow.animation, "pulse animation")
+    animation.playing = false
+    sample.restart()
+    assert(animation.playing == true, "test_restart_plays_a_pulse_lost_while_hidden")
   end
 
   -- test_size_follows_look

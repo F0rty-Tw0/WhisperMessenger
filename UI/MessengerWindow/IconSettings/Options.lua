@@ -26,6 +26,35 @@ Options.DEFAULTS = {
   iconMode = "widget",
 }
 
+-- Largest Icon Size the slider allows; the preview's sample box fits it.
+Options.ICON_SIZE_MAX = 64
+
+-- The widget look from saved settings, with override keys (a hovered option)
+-- on top. Same rules as the real widget's getters: toggles are on unless false.
+function Options.ResolveLook(settings, override)
+  local function pick(key)
+    if override and override[key] ~= nil then
+      return override[key]
+    end
+
+    return settings[key]
+  end
+
+  local look = {
+    iconSize = pick("iconSize") or Options.DEFAULTS.iconSize,
+    widgetShape = pick("widgetShape") == "square" and "square" or "circle",
+    widgetTransparency = pick("widgetTransparency") or 0,
+    showUnreadBadge = pick("showUnreadBadge") ~= false,
+    badgePulse = pick("badgePulse") ~= false,
+    iconDesaturated = pick("iconDesaturated") ~= false,
+    iconBackground = pick("iconBackground") ~= false,
+    iconBorder = pick("iconBorder") ~= false,
+    iconBorderThemed = pick("iconBorderThemed") ~= false,
+  }
+
+  return look
+end
+
 -- Button size and gap of the panel's selector rows.
 Options.SELECTOR_BUTTON_WIDTH = 60
 Options.SELECTOR_BUTTON_HEIGHT = 26

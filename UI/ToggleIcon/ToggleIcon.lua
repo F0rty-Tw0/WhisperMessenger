@@ -61,14 +61,14 @@ function ToggleIcon.Create(factory, options)
     getIconBorderThemed = dockedLook.getIconBorderThemed,
   })
   local art = face.art
-  local background = face.art.background
-  local chatIcon = face.art.chatIcon
+  local background = art.background
+  local chatIcon = art.chatIcon
   local border = face.border
   local pulseGlow = face.pulseGlow
   local squareLook = face.squareLook
   local badgeResult = face.badgeResult
-  local badge = face.badgeResult.frame
-  local innerSetUnreadCount = face.badgeResult.setCount
+  local badge = badgeResult.frame
+  local innerSetUnreadCount = badgeResult.setCount
 
   -- Competitive content indicator via CompetitiveIndicator submodule
   local competitiveResult = CompetitiveIndicator.Create(factory, frame)

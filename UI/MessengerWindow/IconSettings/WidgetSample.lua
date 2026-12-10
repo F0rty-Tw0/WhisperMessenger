@@ -28,33 +28,30 @@ function WidgetSample.Create(factory, box, options)
   local size = getLook().iconSize
   frame:SetSize(size, size)
 
+  -- A getter that reads one key of the current look.
+  local function lookField(key)
+    return function()
+      return getLook()[key]
+    end
+  end
+
   local face = IconFace.Create(factory, frame, {
     iconSize = size,
-    getIconBackground = function()
-      return getLook().iconBackground
-    end,
-    getWidgetShape = function()
-      return getLook().widgetShape
-    end,
-    getIconBorder = function()
-      return getLook().iconBorder
-    end,
-    getIconBorderThemed = function()
-      return getLook().iconBorderThemed
-    end,
+    getIconBackground = lookField("iconBackground"),
+    getWidgetShape = lookField("widgetShape"),
+    getIconBorder = lookField("iconBorder"),
+    getIconBorderThemed = lookField("iconBorderThemed"),
   })
 
   local desaturation = Desaturation.Create({
-    getIconDesaturated = function()
-      return getLook().iconDesaturated
-    end,
+    getIconDesaturated = lookField("iconDesaturated"),
   })
 
+  -- Never hovered: the sample takes no mouse.
+  local hover = { active = false }
   local transparency = IconTransparency.Create(frame, {
-    hover = { active = false },
-    getWidgetTransparency = function()
-      return getLook().widgetTransparency
-    end,
+    hover = hover,
+    getWidgetTransparency = lookField("widgetTransparency"),
   })
 
   local function render()
@@ -86,14 +83,24 @@ function WidgetSample.Create(factory, box, options)
     render()
   end
 
+  -- A hidden frame can lose its playing pulse while start() still thinks it
+  -- runs; stop first so render starts it again.
+  local function restart()
+    face.pulseGlow.stop()
+    render()
+  end
+
   render()
 
-  return {
+  local sample = {
     frame = frame,
     face = face,
     render = render,
+    restart = restart,
     refreshTheme = refreshTheme,
   }
+
+  return sample
 end
 
 ns.IconSettingsWidgetSample = WidgetSample

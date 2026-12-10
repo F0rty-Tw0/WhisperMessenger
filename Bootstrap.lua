@@ -258,6 +258,7 @@ function Bootstrap.Initialize(factory, options)
     isWindowVisible = windowRuntime.isWindowVisible,
     setWindowVisible = runtime.setWindowVisible,
     refreshWindow = runtime.refreshWindow,
+    getWindow = windowRuntime.getWindow,
   })
 
   return runtime
