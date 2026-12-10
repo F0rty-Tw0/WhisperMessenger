@@ -1,4 +1,5 @@
 local FakeUI = require("tests.helpers.fake_ui")
+local SettingsWindowHelper = require("tests.helpers.settings_window")
 local ChromeBuilder = require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder")
 local WindowVisibility = require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.WindowVisibility")
 local Buttons = require("WhisperMessenger.UI.MessengerWindow.WindowScripts.Buttons")
@@ -63,6 +64,7 @@ local function build(opts)
     }
   end
   env.v = WindowVisibility.Create({
+    settingsWindow = SettingsWindowHelper.New(factory, frame),
     optionsPanel = env.optionsPanel,
     contactsPane = env.contactsPane,
     contentPane = env.contentPane,
@@ -239,6 +241,7 @@ local function partB()
   contactsPane:Show()
   contentPane:Show()
   local visibility = WindowVisibility.Create({
+    settingsWindow = SettingsWindowHelper.New(factory, frame),
     optionsPanel = optionsPanel,
     contactsPane = contactsPane,
     contentPane = contentPane,

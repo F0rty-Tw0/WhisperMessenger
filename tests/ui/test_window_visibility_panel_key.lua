@@ -1,4 +1,5 @@
 local FakeUI = require("tests.helpers.fake_ui")
+local SettingsWindowHelper = require("tests.helpers.settings_window")
 local WindowVisibility = require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.WindowVisibility")
 
 -- Visibility with a stub host that shows any key; `events` logs every
@@ -8,6 +9,7 @@ local function build()
   local frame = factory.CreateFrame("Frame", "Window", nil)
   local events = {}
   local visibility = WindowVisibility.Create({
+    settingsWindow = SettingsWindowHelper.New(factory, frame),
     optionsPanel = factory.CreateFrame("Frame", nil, frame),
     contactsPane = factory.CreateFrame("Frame", nil, frame),
     contentPane = factory.CreateFrame("Frame", nil, frame),

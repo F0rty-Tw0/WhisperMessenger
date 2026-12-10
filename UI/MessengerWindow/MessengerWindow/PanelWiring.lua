@@ -43,6 +43,7 @@ function PanelWiring.Create(options)
     end,
   })
   windowVisibility = WindowVisibility.Create({
+    settingsWindow = layout.settingsWindow,
     optionsPanel = layout.optionsPanel,
     contactsPane = layout.contactsPane,
     contentPane = layout.contentPane,
