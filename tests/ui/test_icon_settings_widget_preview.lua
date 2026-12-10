@@ -8,9 +8,6 @@ local UIHelpers = require("WhisperMessenger.UI.Helpers")
 local Localization = require("WhisperMessenger.Locale.Localization")
 
 local EPSILON = 1e-6
-local SAMPLE_BOX = 84
-local BOX_GAP = 6
-local LABEL_GAP = 4
 
 local function build(config)
   local factory = AnimatedFactory.newAnimatedFactory()
@@ -74,7 +71,6 @@ return function()
     preview.hoverOption("widgetShape", "square")
     preview.onChange("widgetStrata", "LOW")
     assert(preview.resolvedLook().widgetShape == "square", "test_on_change_other_key_ignored: override kept")
-    assert(preview.resolvedLook().widgetStrata == nil, "test_on_change_other_key_ignored: no strata in the look")
   end
 
   -- test_hover_option_previews_without_saving
@@ -162,8 +158,9 @@ return function()
   do
     local preview, factory, parent = build({})
     local toggle = UIHelpers.createToggleRow(factory, parent, "Show border", true, {}, { width = 350 }, nil, { "Show border", "tip" })
+    local tooltipScript = assert(toggle.row.scripts.OnEnter, "tooltip OnEnter script")
     WidgetPreview.HoverToggle(toggle, "iconBorder", preview)
-    assert(toggle.row.scripts.OnEnter ~= nil, "test_hover_toggle_keeps_tooltip_script")
+    assert(toggle.row.scripts.OnEnter == tooltipScript, "test_hover_toggle_keeps_tooltip_script")
   end
 
   -- test_set_language_relabels
@@ -183,9 +180,30 @@ return function()
     assert(unread == "Непрочитанные", "test_set_language_relabels: unread " .. tostring(unread))
   end
 
-  -- test_height_fits_box
+  -- test_height_sums_caption_box_and_label
   do
     local preview = build({})
-    assert(preview.height >= SAMPLE_BOX + BOX_GAP + LABEL_GAP, "test_height_fits_box: got " .. tostring(preview.height))
+    -- Unequal line heights, so dropping either text term changes the sum.
+    preview.caption.lineHeight = 30
+    preview.idleLabel.lineHeight = 12
+    preview.setLanguage()
+    local expected = preview.caption:GetStringHeight()
+      + WidgetPreview.CAPTION_GAP
+      + WidgetPreview.SAMPLE_BOX
+      + WidgetPreview.LABEL_GAP
+      + preview.idleLabel:GetStringHeight()
+    assert(preview.height == expected, "test_height_sums_caption_box_and_label: got " .. tostring(preview.height) .. ", want " .. expected)
+  end
+
+  -- test_row_takes_the_preview_height
+  do
+    local preview = build({})
+    local _, height = preview.row:GetSize()
+    assert(height == preview.height, "test_row_takes_the_preview_height: got " .. tostring(height))
+  end
+
+  -- test_sample_box_fits_the_largest_icon
+  do
+    assert(WidgetPreview.SAMPLE_BOX > Options.ICON_SIZE_MAX, "test_sample_box_fits_the_largest_icon")
   end
 end

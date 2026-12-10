@@ -64,7 +64,7 @@ function IconSettings.Create(factory, parent, config, options)
     SettingsControls.CreateSliderRow(factory, frame, {
       label = text("Icon Size"),
       min = 24,
-      max = 64,
+      max = Options.ICON_SIZE_MAX,
       step = 2,
       initial = config.iconSize or DEFAULTS.iconSize,
       formatFn = Options.PxFormat,
