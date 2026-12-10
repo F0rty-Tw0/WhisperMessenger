@@ -25,6 +25,7 @@ local SLOTS = {
   minimapIcon = { character = "minimapIcon", account = "sharedMinimapIcon" },
   window = { character = "window", account = "sharedWindow", fields = true },
   compactWindow = { character = "compactWindow", account = "sharedCompactWindow", fields = true, markerWhenMissing = true },
+  settingsWindow = { character = "settingsWindow", account = "sharedSettingsWindow" },
 }
 
 local function slotFor(name)
@@ -124,7 +125,7 @@ function PositionSlots.Create(options)
 
   function slots.reset(name, default)
     local slot = slotFor(name)
-    if name == "compactWindow" then
+    if name == "compactWindow" or name == "settingsWindow" then
       if slots.isShared() then
         -- {} (not nil) keeps the next login from re-seeding the account spot.
         accountState[slot.account] = {}
@@ -173,6 +174,9 @@ function PositionSlots.Reapply(slots, surfaces)
   end
   if surfaces.detached then
     surfaces.detached.applySavedSpot()
+  end
+  if surfaces.settingsWindow then
+    surfaces.settingsWindow.applySavedSpot(slots.read("settingsWindow"))
   end
 end
 
