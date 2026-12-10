@@ -8,6 +8,7 @@ local Hud = ns.Hud or require("WhisperMessenger.UI.Theme.Hud")
 local ChromeBuilder = ns.MessengerWindowChromeBuilder or require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder")
 local PointerFocus = ns.MessengerWindowWindowScriptsFramePointerFocus
   or require("WhisperMessenger.UI.MessengerWindow.WindowScripts.Frame.PointerFocus")
+local EscapeOrder = ns.MessengerWindowWindowScriptsFrameEscapeOrder or require("WhisperMessenger.UI.MessengerWindow.WindowScripts.Frame.EscapeOrder")
 local PickerPopup = ns.PickerPopup or require("WhisperMessenger.UI.Shared.PickerPopup")
 local PopupEscape = ns.PopupEscape or require("WhisperMessenger.UI.Shared.PopupEscape")
 local SettingsWindowPlacement = ns.MessengerWindowSettingsWindowPlacement
@@ -241,8 +242,10 @@ function SettingsWindow.Create(factory, opts)
   end
 
   -- ESC closes settings before the messenger, whatever the messenger's ESC
-  -- setting; the messenger's pad nav and pad B leave it alone.
+  -- setting; the messenger's pad nav and pad B leave it alone. Its own order
+  -- lets a popup or menu over it close first and keeps it open through Alt+Z.
   PopupEscape.RegisterEscape("WhisperMessengerSettingsWindow", frame, { gamepadPopup = false, hideFromMessenger = false })
+  EscapeOrder.New(frame, nil, nil, "settings")
 
   return win
 end
