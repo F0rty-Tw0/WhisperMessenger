@@ -1,4 +1,5 @@
 local FakeUI = require("tests.helpers.fake_ui")
+local GrowRig = require("tests.helpers.grow_rig")
 local RetailHud = require("tests.helpers.retail_hud")
 local Theme = require("WhisperMessenger.UI.Theme")
 local Hud = require("WhisperMessenger.UI.Theme.Hud")
@@ -7,7 +8,7 @@ local SettingsWindow = require("WhisperMessenger.UI.MessengerWindow.SettingsWind
 
 local SPOT = { anchorPoint = "CENTER", relativePoint = "CENTER", x = 0, y = 0 }
 
-local function build(nativeChrome, factory)
+local function build(nativeChrome, factory, messenger)
   factory = factory or FakeUI.NewFactory()
   local parent = factory.CreateFrame("Frame", "UIParent", nil)
   parent:SetSize(1920, 1080)
@@ -21,7 +22,7 @@ local function build(nativeChrome, factory)
       table.insert(moved, spot)
     end,
     getMessengerFrame = function()
-      return nil
+      return messenger
     end,
   })
   return win, parent, moved, factory
@@ -157,6 +158,44 @@ return function()
       #moved == 1 and spot.anchorPoint == "TOPLEFT" and spot.relativePoint == "BOTTOMLEFT" and spot.x == 40 and spot.y == 700,
       "drag stop saves the spot"
     )
+  end
+
+  -- test_reopen_after_a_drag_returns_to_the_dragged_spot
+  do
+    local win, parent = build(false)
+    win.show()
+    win.frame.scripts.OnDragStart(win.frame)
+    win.frame:ClearAllPoints()
+    win.frame:SetPoint("TOPLEFT", parent, "BOTTOMLEFT", 40, 700)
+    win.frame.scripts.OnDragStop(win.frame)
+    win.hide()
+    win.show()
+    local p, _, _, x, y = win.frame:GetPoint(1)
+    assert(p == "TOPLEFT" and x == 40 and y == 700, "reopens where dragged, got " .. tostring(p) .. " " .. tostring(x) .. "," .. tostring(y))
+  end
+
+  -- test_clearing_the_spot_while_shown_re_places_beside_the_messenger
+  do
+    local factory = FakeUI.NewFactory()
+    local messenger = factory.CreateFrame("Frame", nil, nil)
+    GrowRig.rect(messenger, 100, 120, 500, 620)
+    local win = build(false, factory, messenger)
+    win.show()
+    win.applySavedSpot({})
+    local p, _, rp, x, y = win.frame:GetPoint(1)
+    assert(
+      p == "TOPLEFT" and rp == "BOTTOMLEFT" and x == 512 and y == 620,
+      "beside the messenger, got " .. tostring(p) .. " " .. tostring(x) .. "," .. tostring(y)
+    )
+  end
+
+  -- test_an_applied_spot_is_used_on_the_next_show
+  do
+    local win = build(false)
+    win.applySavedSpot({ anchorPoint = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = 40, y = 700 })
+    win.show()
+    local p, _, _, x, y = win.frame:GetPoint(1)
+    assert(p == "TOPLEFT" and x == 40 and y == 700, "opens at the applied spot, got " .. tostring(p) .. " " .. tostring(x) .. "," .. tostring(y))
   end
 
   -- test_set_title_survives_a_theme_repaint

@@ -79,8 +79,10 @@ local MENU_CHECK_SECONDS = 0.1
 -- `escapeKey` (EscapeKey.New) hands the ESC key to the window while it is in
 -- front; optional. `isEnabled()` reads the "Esc closes the window" setting;
 -- while it returns false the window stays off the list and leaves the ESC
--- key alone. No getter means always on.
-function EscapeOrder.New(frame, escapeKey, isEnabled)
+-- key alone. No getter means always on. `owner` names the popup listener
+-- slot (PopupEscape.SetEscapeFrameShownHandler), so the messenger and the
+-- settings window each keep their own order.
+function EscapeOrder.New(frame, escapeKey, isEnabled, owner)
   local function enabled()
     return isEnabled == nil or isEnabled() ~= false
   end
@@ -135,9 +137,11 @@ function EscapeOrder.New(frame, escapeKey, isEnabled)
   end
 
   local order = {}
+  local yieldTo, hookHidden
 
   -- A click inside an open popup or menu counts as a click on the window;
-  -- ESC must still close that first.
+  -- ESC must still close that first. So does an open settings window, also
+  -- after one of its menus closes or after a click on another window.
   function order.claim()
     if not enabled() then
       setListed(false)
@@ -145,6 +149,11 @@ function EscapeOrder.New(frame, escapeKey, isEnabled)
       return
     end
     if yieldedToOwn and yieldedTo ~= nil and yieldedTo:IsShown() then
+      return
+    end
+    local ownWindow = PopupEscape.ShownWindowFrame()
+    if yieldTo(ownWindow, true) then
+      hookHidden(ownWindow)
       return
     end
     yieldedTo = nil
@@ -191,7 +200,7 @@ function EscapeOrder.New(frame, escapeKey, isEnabled)
     end)
   end
 
-  local function hookHidden(blocker)
+  function hookHidden(blocker)
     if not hooked[blocker] and type(blocker.HookScript) == "function" then
       hooked[blocker] = true
       blocker:HookScript("OnHide", onBlockerHidden)
@@ -215,7 +224,7 @@ function EscapeOrder.New(frame, escapeKey, isEnabled)
   end
 
   -- Returns true when the window gave ESC up to `blocker`.
-  local function yieldTo(blocker, own)
+  function yieldTo(blocker, own)
     if blocker == nil or blocker == frame then
       return false
     end
@@ -242,7 +251,7 @@ function EscapeOrder.New(frame, escapeKey, isEnabled)
     else
       hookHidden(shown)
     end
-  end)
+  end, owner)
 
   -- The window builder lists the window before this order exists.
   if not enabled() then

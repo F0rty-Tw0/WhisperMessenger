@@ -37,13 +37,13 @@ LayoutBuilder.ClampContactsWidth = LayoutMetrics.ClampContactsWidth
 --   contactsPane, contactsDivider, contactsResizeHandle, contentPane, headerDivider,
 --   threadPane, composerPane, optionsPanel, optionsHint,
 --   resetWindowButton, resetIconButton, clearAllChatsButton, contactsView
-function LayoutBuilder.Build(factory, frame, initialState, _options)
-  _options = _options or {}
+function LayoutBuilder.Build(factory, frame, initialState, options)
+  options = options or {}
   local sizing = LayoutMetrics.CalculateRelayout(
-    { nativeChrome = frame.contentArea ~= nil, contactsCollapsed = initialState.contactsCollapsed == true, compactLayout = _options.compactLayout },
+    { nativeChrome = frame.contentArea ~= nil, contactsCollapsed = initialState.contactsCollapsed == true, compactLayout = options.compactLayout },
     initialState.width,
     initialState.height,
-    _options.contactsWidth or initialState.contactsWidth,
+    options.contactsWidth or initialState.contactsWidth,
     Theme
   )
   local contactsWidth = sizing.contactsWidth
@@ -54,7 +54,7 @@ function LayoutBuilder.Build(factory, frame, initialState, _options)
 
   local contentParent = frame.contentArea or frame
   local compactViewport = nil
-  if _options.compactLayout then
+  if options.compactLayout then
     compactViewport = CompactViewport.Build(factory, contentParent, frame.contentArea and 0 or -Theme.LAYOUT.TOP_BAR_HEIGHT, Theme)
   end
 
@@ -96,8 +96,8 @@ function LayoutBuilder.Build(factory, frame, initialState, _options)
   -- from that window, never from the messenger.
   local settingsWidth, settingsHeight, navWidth = L.SETTINGS_WINDOW_WIDTH, L.SETTINGS_WINDOW_HEIGHT, L.SETTINGS_NAV_WIDTH
   local optionsSizing = LayoutMetrics.CalculateRelayout({ nativeChrome = frame.contentArea ~= nil }, settingsWidth, settingsHeight, navWidth, Theme)
-  local optionsHeight = _options.optionsHeight or optionsSizing.contactsHeight
-  local optionsPanelLayout = OptionsPanelLayout.Build(factory, _options.optionsParent or contentParent, {
+  local optionsHeight = options.optionsHeight or optionsSizing.contactsHeight
+  local optionsPanelLayout = OptionsPanelLayout.Build(factory, options.optionsParent or contentParent, {
     width = settingsWidth,
     height = settingsHeight,
   }, {
@@ -174,7 +174,7 @@ function LayoutBuilder.Build(factory, frame, initialState, _options)
   end
 
   local layout = {
-    compactLayout = _options.compactLayout == true,
+    compactLayout = options.compactLayout == true,
     compactViewport = compactViewport,
     compactProgress = 0,
     contactsPane = contactsPane,

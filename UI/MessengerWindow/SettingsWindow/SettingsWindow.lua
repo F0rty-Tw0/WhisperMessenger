@@ -8,10 +8,12 @@ local Hud = ns.Hud or require("WhisperMessenger.UI.Theme.Hud")
 local ChromeBuilder = ns.MessengerWindowChromeBuilder or require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder")
 local PointerFocus = ns.MessengerWindowWindowScriptsFramePointerFocus
   or require("WhisperMessenger.UI.MessengerWindow.WindowScripts.Frame.PointerFocus")
+local EscapeOrder = ns.MessengerWindowWindowScriptsFrameEscapeOrder or require("WhisperMessenger.UI.MessengerWindow.WindowScripts.Frame.EscapeOrder")
 local PickerPopup = ns.PickerPopup or require("WhisperMessenger.UI.Shared.PickerPopup")
 local PopupEscape = ns.PopupEscape or require("WhisperMessenger.UI.Shared.PopupEscape")
 local SettingsWindowPlacement = ns.MessengerWindowSettingsWindowPlacement
   or require("WhisperMessenger.UI.MessengerWindow.SettingsWindow.SettingsWindowPlacement")
+local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
 
 -- The standalone settings window: a fixed-size top-level window that opens
 -- beside the messenger, drags on its own and remembers where it was left.
@@ -41,7 +43,7 @@ local function messengerRect(messenger)
   if left == nil or right == nil or top == nil or bottom == nil then
     return nil
   end
-  local scale = messenger:GetScale()
+  local scale = type(messenger.GetScale) == "function" and messenger:GetScale() or 1
   return { left = left * scale, right = right * scale, top = top * scale, bottom = bottom * scale }
 end
 
@@ -153,8 +155,7 @@ function SettingsWindow.Create(factory, opts)
   end)
   frame:SetScript("OnDragStop", function()
     frame:StopMovingOrSizing()
-    local point, _, relativePoint, x, y = frame:GetPoint(1)
-    spot = { anchorPoint = point, relativePoint = relativePoint, x = x, y = y }
+    spot = UIHelpers.captureFramePosition(frame)
     if opts.onMoved then
       opts.onMoved(spot)
     end
@@ -241,8 +242,10 @@ function SettingsWindow.Create(factory, opts)
   end
 
   -- ESC closes settings before the messenger, whatever the messenger's ESC
-  -- setting; the messenger's pad nav and pad B leave it alone.
+  -- setting; the messenger's pad nav and pad B leave it alone. Its own order
+  -- lets a popup or menu over it close first and keeps it open through Alt+Z.
   PopupEscape.RegisterEscape("WhisperMessengerSettingsWindow", frame, { gamepadPopup = false, hideFromMessenger = false })
+  EscapeOrder.New(frame, nil, nil, "settings")
 
   return win
 end
