@@ -152,6 +152,7 @@ function ButtonSelector.Create(factory, parent, options)
     btn._selected = false
     btn._hovered = false
     btn.label = btnLabel
+    SelectorSkin.ApplyVisuals(btn, opt)
     btn._tooltipTitle = opt.label
     btn._tooltipText = opt.tooltip
     if not btn._native then
@@ -211,6 +212,7 @@ function ButtonSelector.Create(factory, parent, options)
         local btn = buttons[i]
         if btn then
           btn.label:SetText(opt.label)
+          SelectorSkin.ApplyVisuals(btn, opt)
           btn._tooltipTitle = opt.label
           btn._tooltipText = opt.tooltip
           applyAvailability(btn, opt)
@@ -221,6 +223,10 @@ function ButtonSelector.Create(factory, parent, options)
     end,
     applyTheme = function(activeTheme)
       UIHelpers.setTextColor(labelFs, activeTheme.COLORS.text_primary)
+      -- Outline labels hold their own SetFont: follow the new font size.
+      for _, btn in ipairs(buttons) do
+        SelectorSkin.ApplyFontFlags(btn)
+      end
       -- Font size/family changes alter label widths: refit.
       layout(rowWidth)
       repaintButtons()
