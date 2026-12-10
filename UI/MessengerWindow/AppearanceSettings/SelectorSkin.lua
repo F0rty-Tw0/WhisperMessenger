@@ -18,16 +18,98 @@ local SelectorSkin = {}
 SelectorSkin.PADDING_X = 12
 SelectorSkin.MIN_BUTTON_WIDTH = 40
 SelectorSkin.UNDERLINE_HEIGHT = 2
+-- Colour dots drawn left of an option's label (option.swatches).
+SelectorSkin.SWATCH_SIZE = 8
+SelectorSkin.SWATCH_SPACING = 2
+SelectorSkin.SWATCH_GAP = 4
+SelectorSkin.MAX_SWATCHES = 3
+SelectorSkin.SWATCH_TEXTURE = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
+
+-- Width the dots plus their gap to the label take up.
+function SelectorSkin.SwatchWidth(count)
+  if count <= 0 then
+    return 0
+  end
+  return count * SelectorSkin.SWATCH_SIZE + (count - 1) * SelectorSkin.SWATCH_SPACING + SelectorSkin.SWATCH_GAP
+end
 
 function SelectorSkin.FitWidth(buttons)
   local widest = 0
   for _, btn in ipairs(buttons) do
     local width = btn.label and btn.label.GetStringWidth and btn.label:GetStringWidth() or 0
+    width = width + SelectorSkin.SwatchWidth(btn._swatchCount or 0)
     if width > widest then
       widest = width
     end
   end
   return math.max(SelectorSkin.MIN_BUTTON_WIDTH, math.ceil(widest + 2 * SelectorSkin.PADDING_X))
+end
+
+local function swatchDot(btn, index)
+  btn.swatchDots = btn.swatchDots or {}
+  local dot = btn.swatchDots[index]
+  if not dot then
+    dot = btn:CreateTexture(nil, "ARTWORK", nil, 2)
+    dot:SetTexture(SelectorSkin.SWATCH_TEXTURE)
+    dot:SetSize(SelectorSkin.SWATCH_SIZE, SelectorSkin.SWATCH_SIZE)
+    btn.swatchDots[index] = dot
+  end
+  return dot
+end
+
+-- Dots stay opaque so semi-transparent bubble colours still read as dots;
+-- the nearest dot sits against the label, the rest chain leftwards.
+local function drawSwatches(btn, swatches, count)
+  for i = 1, count do
+    local rgba = swatches[i]
+    swatchDot(btn, i):SetVertexColor(rgba[1], rgba[2], rgba[3], 1)
+  end
+  for i = count, 1, -1 do
+    local dot = btn.swatchDots[i]
+    dot:ClearAllPoints()
+    if i == count then
+      dot:SetPoint("RIGHT", btn.label, "LEFT", -SelectorSkin.SWATCH_GAP, 0)
+    else
+      dot:SetPoint("RIGHT", btn.swatchDots[i + 1], "LEFT", -SelectorSkin.SWATCH_SPACING, 0)
+    end
+    dot:Show()
+  end
+  for i = count + 1, #(btn.swatchDots or {}) do
+    btn.swatchDots[i]:Hide()
+  end
+end
+
+-- fontFlags string: the label keeps the system label font at its current
+-- size but takes these flags ("" = no outline). Read path and size from the
+-- font object, never from the label, so a size change is picked up.
+function SelectorSkin.ApplyFontFlags(btn)
+  if type(btn._fontFlags) == "string" then
+    local fontObject = _G[Theme.FONTS.system_text]
+    local path, size = nil, nil
+    if fontObject and fontObject.GetFont then
+      path, size = fontObject:GetFont()
+    end
+    if path then
+      btn.label:SetFont(path, size, btn._fontFlags)
+      btn._fontFlagsSet = true
+    end
+  elseif btn._fontFlagsSet then
+    btn.label:SetFontObject(Theme.FONTS.system_text)
+    btn._fontFlagsSet = nil
+  end
+end
+
+-- Option visuals: up to MAX_SWATCHES colour dots left of the label (dots +
+-- label centred as one group) and the label's outline flags.
+function SelectorSkin.ApplyVisuals(btn, option)
+  local swatches = type(option.swatches) == "table" and option.swatches or {}
+  local count = math.min(#swatches, SelectorSkin.MAX_SWATCHES)
+  btn._swatchCount = count
+  btn._fontFlags = option.fontFlags
+  drawSwatches(btn, swatches, count)
+  btn.label:ClearAllPoints()
+  btn.label:SetPoint("CENTER", btn, "CENTER", SelectorSkin.SwatchWidth(count) / 2, 0)
+  SelectorSkin.ApplyFontFlags(btn)
 end
 
 function SelectorSkin.Attach(btn)
