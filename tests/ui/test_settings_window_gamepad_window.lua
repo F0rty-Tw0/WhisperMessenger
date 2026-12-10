@@ -142,6 +142,9 @@ return function()
     window.setOptionsVisible(true)
     env.calls = {}
     window.frame:Hide()
-    assert(regs(env, window) == "FrameHidden:settings", "settings leave the pad UI; the paused messenger is not re-registered")
+    assert(regs(env, window) == "", "settings keep the pad; the paused messenger is not re-registered, got " .. regs(env, window))
+    env.calls = {}
+    window.setOptionsVisible(false)
+    assert(regs(env, window) == "FrameHidden:settings", "closing settings later leaves the hidden messenger off the pad, got " .. regs(env, window))
   end)
 end

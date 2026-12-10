@@ -43,11 +43,12 @@ return function()
   activeLog = {}
   uncovered = 0
 
-  -- test_a_real_messenger_hide_closes_settings (toggle key, close-all, combat hide: frame:Hide())
+  -- test_a_real_messenger_hide_leaves_settings_open (toggle key, close-all, combat hide: frame:Hide())
   vis.setOptionsVisible(true)
+  activeLog = {}
   frame:Hide()
-  assert(not win.isShown(), "settings close with the messenger")
-  assert(not layout.optionsPanel:IsShown(), "pane mirror follows")
+  assert(win.isShown(), "settings stay open when the messenger closes")
+  assert(#activeLog == 0, "the settings button keeps its state")
   assert(uncovered == 0, "a closing window is not an uncover")
 
   -- test_a_parent_only_hide_leaves_settings_open (Alt+Z, Review Focus 2)
@@ -58,10 +59,12 @@ return function()
   end -- frame itself still shown
   assert(win.isShown(), "Alt+Z hides UIParent, not the frame: no extra hide")
 
-  -- test_close_window_reports_the_settings_hide_once
+  -- test_close_window_leaves_settings_open (close button)
   frame:Show()
   vis.setOptionsVisible(true)
   activeLog = {}
   vis.closeWindow() -- no onClose given: hides the frame itself, firing the hook
-  assert(#activeLog == 1 and activeLog[1] == false, "one setOptionsActive(false), got " .. #activeLog)
+  assert(not frame:IsShown(), "the messenger closes")
+  assert(win.isShown(), "settings stay open")
+  assert(#activeLog == 0, "no settings hide reported, got " .. #activeLog)
 end
