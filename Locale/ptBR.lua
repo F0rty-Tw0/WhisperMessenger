@@ -6,6 +6,7 @@ end
 local Portuguese = {
   -- General settings
   ["General Settings"] = "Configurações gerais",
+  ["Settings"] = "Configurações",
   ["Configure message storage, retention, and interface language."] = "Configure o armazenamento, retenção de mensagens e o idioma da interface.",
   ["Max Messages Per Chat"] = "Máx. mensagens por bate-papo",
   ["Max Contacts"] = "Máx. contatos",

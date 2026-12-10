@@ -6,6 +6,7 @@ end
 local Russian = {
   -- General settings
   ["General Settings"] = "Общие настройки",
+  ["Settings"] = "Настройки",
   ["Configure message storage, retention, and interface language."] = "Настройте хранение сообщений, сроки хранения и язык интерфейса.",
   ["Max Messages Per Chat"] = "Макс. сообщений на чат",
   ["Max Contacts"] = "Макс. контактов",

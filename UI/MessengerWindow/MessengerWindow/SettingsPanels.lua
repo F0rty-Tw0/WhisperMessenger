@@ -215,6 +215,10 @@ function SettingsPanels.Create(factory, options)
     if context.layout and context.layout.applyTheme then
       context.layout.applyTheme(theme)
     end
+    local settingsWindow = context.layout and context.layout.settingsWindow
+    if settingsWindow and settingsWindow.refreshTheme then
+      settingsWindow.refreshTheme(theme)
+    end
     if context.conversation and context.conversation.refreshTheme then
       context.conversation.refreshTheme()
     end

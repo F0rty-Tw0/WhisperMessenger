@@ -4,6 +4,7 @@ if type(ns) ~= "table" then
 end
 
 local ConversationPane = ns.ConversationPane or require("WhisperMessenger.UI.ConversationPane")
+local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 local SettingsPanels = ns.MessengerWindowSettingsPanels or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.SettingsPanels")
 
 local LanguageRefresh = {}
@@ -40,6 +41,9 @@ function LanguageRefresh.Create(options)
     -- catalog state.
     if layout.setLanguage then
       layout.setLanguage()
+    end
+    if layout.settingsWindow and layout.settingsWindow.setTitle then
+      layout.settingsWindow.setTitle(Localization.Text("Settings"))
     end
     if composer.setLanguage then
       composer.setLanguage()

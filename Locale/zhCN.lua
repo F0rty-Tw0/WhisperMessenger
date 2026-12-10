@@ -6,6 +6,7 @@ end
 local SimplifiedChinese = {
   -- General settings
   ["General Settings"] = "常规设置",
+  ["Settings"] = "设置",
   ["Configure message storage, retention, and interface language."] = "配置消息存储、保留时长和界面语言。",
   ["Max Messages Per Chat"] = "每个聊天最大消息数",
   ["Max Contacts"] = "最大联系人数",
