@@ -34,6 +34,7 @@ local Composer = {}
 -- options.getQuickReplies(): saved quick-reply list (nil = defaults).
 -- options.onReplyChanged(replyTo | nil): the open conversation's reply target.
 -- options.getDeselectOnSend(): the "deselect after sending" setting.
+-- options.getSendQuickReplyOnPick(): the "send quick replies right away" setting.
 -- options.onHeightChanged(height): the bar's new height, when it changes.
 -- options.showEmojiButton: false builds without the emoji button.
 -- options.onNavTargetsChanged(): a button was shown or hidden (gamepad rescan).
@@ -82,11 +83,19 @@ function Composer.Create(factory, parent, selectedContact, onSend, onEscape, get
       return not sendDisabled
     end,
   }, { createFrame = factory.CreateFrame })
+  -- Built below, once its parts exist; the launchers call it only on a pick.
+  local submitMessage
   local launchers = ComposerLaunchers.Create(factory, pane, input, {
     enabled = not sendDisabled,
     getMaxBytes = limit.messageMaxBytes,
     getQuickReplies = options.getQuickReplies,
     showEmoji = options.showEmojiButton ~= false,
+    getSendQuickReplyOnPick = options.getSendQuickReplyOnPick,
+    submit = function()
+      if submitMessage then
+        submitMessage()
+      end
+    end,
   })
   local layoutParts = {
     pane = pane,
@@ -145,7 +154,7 @@ function Composer.Create(factory, parent, selectedContact, onSend, onEscape, get
     PickerStyles.HideTooltip()
   end)
 
-  local submitMessage = ComposerSubmit.Create({
+  submitMessage = ComposerSubmit.Create({
     input = input,
     replies = replies,
     limit = limit,

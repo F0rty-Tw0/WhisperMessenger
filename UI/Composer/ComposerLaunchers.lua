@@ -13,15 +13,18 @@ local QuickReplies = ns.QuickReplies or require("WhisperMessenger.Model.QuickRep
 local ComposerLayout = ns.ComposerLayout or require("WhisperMessenger.UI.Composer.ComposerLayout")
 
 -- The composer's picker buttons (quick replies, emoji) and their pickers.
--- Picks are inserted at the input's cursor; nothing is ever sent from here.
+-- Picks are inserted at the input's cursor. A quick reply is also sent
+-- right away (through options.submit) when getSendQuickReplyOnPick() is true.
 local ComposerLaunchers = {}
 
 local function quickReplyIconColor()
   return Theme.COLORS.action_icon or Theme.COLORS.text_secondary
 end
 
--- options = { enabled, getMaxBytes, getQuickReplies, showEmoji }
+-- options = { enabled, getMaxBytes, getQuickReplies, showEmoji,
+--   getSendQuickReplyOnPick, submit }
 -- showEmoji false hides the emoji button; anything else shows it.
+-- submit() runs the composer's send, the same as Enter.
 function ComposerLaunchers.Create(factory, pane, input, options)
   local enabled = options.enabled == true
   local emojiShown = options.showEmoji ~= false
@@ -70,7 +73,12 @@ function ComposerLaunchers.Create(factory, pane, input, options)
   end, insertAtCursor)
   quickReplyPicker = QuickReplyPicker.Create(factory, pane, quickReplyButton, function()
     return QuickReplies.List(options.getQuickReplies and options.getQuickReplies() or nil)
-  end, insertAtCursor)
+  end, function(text)
+    insertAtCursor(text)
+    if options.getSendQuickReplyOnPick and options.getSendQuickReplyOnPick() then
+      options.submit()
+    end
+  end)
 
   local launchers = {
     emojiButton = emojiButton,
