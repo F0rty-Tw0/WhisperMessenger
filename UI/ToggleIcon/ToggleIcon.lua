@@ -3,13 +3,10 @@ if type(ns) ~= "table" then
   ns = {}
 end
 local Theme = ns.Theme or require("WhisperMessenger.UI.Theme")
-local Badge = ns.Badge or require("WhisperMessenger.UI.Badge")
 local IncomingPreview = ns.ToggleIconIncomingPreview or require("WhisperMessenger.UI.ToggleIcon.IncomingPreview")
-local PulseGlow = ns.ToggleIconPulseGlow or require("WhisperMessenger.UI.ToggleIcon.PulseGlow")
 local Desaturation = ns.ToggleIconDesaturation or require("WhisperMessenger.UI.ToggleIcon.Desaturation")
-local SquareLook = ns.ToggleIconSquareLook or require("WhisperMessenger.UI.ToggleIcon.SquareLook")
 local IconArt = ns.ToggleIconIconArt or require("WhisperMessenger.UI.ToggleIcon.IconArt")
-local IconBorder = ns.ToggleIconIconBorder or require("WhisperMessenger.UI.ToggleIcon.IconBorder")
+local IconFace = ns.ToggleIconIconFace or require("WhisperMessenger.UI.ToggleIcon.IconFace")
 local IconInteraction = ns.ToggleIconIconInteraction or require("WhisperMessenger.UI.ToggleIcon.IconInteraction")
 local IconTooltip = IconInteraction.IconTooltip
 local IconScripts = IconInteraction.IconScripts
@@ -22,8 +19,6 @@ local LockGlyph = IconLooks.LockGlyph
 local PulseState = IconLooks.PulseState
 
 local UnreadSummary = ns.UnreadSummary or require("WhisperMessenger.UI.Shared.UnreadSummary")
-
-local BADGE_LEVEL_OFFSET = 10 -- above the pulse glow (parent + 5)
 
 local ToggleIcon = {}
 
@@ -53,47 +48,27 @@ function ToggleIcon.Create(factory, options)
     frame:SetFrameStrata(IconRide.ResolveStrata(options.getWidgetStrata and options.getWidgetStrata()))
   end
 
-  local art = IconArt.Create(frame, ICON_SIZE)
-  local background = art.background
-  local chatIcon = art.chatIcon
-  -- The full ring keeps the rim's outer size and bubbles when the background goes.
-  local border = IconBorder.Create(frame, {
-    glyph = chatIcon,
-    glyphRatio = IconArt.GLYPH_RATIO,
-    withSquareFrame = true,
-    ringScale = IconBorder.RIM_SCALE,
-    ringGlyphRatio = IconArt.GLYPH_RATIO,
-  })
-
-  -- Glow pulse for unread messages (CraftScan-style looping animation)
-  local pulseGlow = PulseGlow.Create(factory, frame, {
-    theme = Theme,
-    accent = Theme.COLORS.accent,
-  })
-
   -- Riding the window the button wears the default circle; the saved look returns on landing.
   local docked = false
   local dockedLook = DockedLook.Wrap(options, function()
     return docked
   end)
-  local squareLook = SquareLook.Create(frame, {
-    background = background,
-    glyph = chatIcon,
-    roundBackground = IconArt.CIRCLE_TEX,
-    getShowBackground = dockedLook.getIconBackground,
+  local face = IconFace.Create(factory, frame, {
+    iconSize = ICON_SIZE,
+    getIconBackground = dockedLook.getIconBackground,
     getWidgetShape = dockedLook.getWidgetShape,
-    getShowBorder = dockedLook.getIconBorder,
-    getBorderThemed = dockedLook.getIconBorderThemed,
-    border = border,
-    pulse = pulseGlow,
+    getIconBorder = dockedLook.getIconBorder,
+    getIconBorderThemed = dockedLook.getIconBorderThemed,
   })
-
-  -- Unread badge, outlined so it reads where it overlaps the circle's edge
-  local badgeResult = Badge.Create(factory, frame, { outline = true })
-  local badge = badgeResult.frame
-  local innerSetUnreadCount = badgeResult.setCount
-  badge:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 6, 6)
-  badge:SetFrameLevel(frame:GetFrameLevel() + BADGE_LEVEL_OFFSET)
+  local art = face.art
+  local background = face.art.background
+  local chatIcon = face.art.chatIcon
+  local border = face.border
+  local pulseGlow = face.pulseGlow
+  local squareLook = face.squareLook
+  local badgeResult = face.badgeResult
+  local badge = face.badgeResult.frame
+  local innerSetUnreadCount = face.badgeResult.setCount
 
   -- Competitive content indicator via CompetitiveIndicator submodule
   local competitiveResult = CompetitiveIndicator.Create(factory, frame)
@@ -201,7 +176,7 @@ function ToggleIcon.Create(factory, options)
       setDocked(riding)
     end,
     onLevel = function(level)
-      badge:SetFrameLevel(level + BADGE_LEVEL_OFFSET)
+      badge:SetFrameLevel(level + IconFace.BADGE_LEVEL_OFFSET)
     end,
   })
 
