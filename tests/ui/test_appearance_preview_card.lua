@@ -117,6 +117,28 @@ return function()
     assert(case.card.height > before and #case.resizes == 1, "the saved look decides the height again")
   end
 
+  -- test_a_saved_change_under_the_mouse_refits_at_once (a click while hovered)
+  do
+    local case = newCard()
+    local before = case.card.height
+    case.card.setHover("fontFamily", "big")
+    setLineHeights(case.card, 21, 19)
+    case.card.refresh()
+    assert(case.card.height > before and #case.resizes == 1, "refresh refits while the option is still hovered")
+  end
+
+  -- test_float_noise_does_not_add_a_pixel
+  do
+    local case = newCard()
+    setLineHeights(case.card, 13.4, 11.3)
+    case.card.refresh()
+    local exact = contentBottom(case.card) + 8
+    assert(case.card.height == math.ceil(exact - 0.01), "rounds up the content, got " .. case.card.height .. " for " .. exact)
+    setLineHeights(case.card, 13, 11.000001)
+    case.card.refresh()
+    assert(case.card.height == math.floor(contentBottom(case.card) + 8), "a hair over a whole pixel stays on it")
+  end
+
   -- test_create_shows_caption_both_bubbles_and_their_times
   do
     local case = newCard()

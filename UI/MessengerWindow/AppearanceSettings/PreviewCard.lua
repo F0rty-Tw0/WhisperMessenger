@@ -21,9 +21,10 @@ local CAPTION_GAP = 6
 local TIME_GAP = 2
 local BUBBLE_PAD_H = 8
 local BUBBLE_PAD_V = 5
--- Bubble text keeps to one line this wide, so the card fits at font size 17;
--- a longer translation ends in "...".
+-- Bubble text keeps to one line this wide, so each bubble stays one line
+-- tall; a longer translation ends in "...".
 local BUBBLE_MAX_WIDTH_PCT = 0.75
+local FIT_EPSILON = 0.01
 
 -- Sample times: 14:30 local and a minute later. The game's time global, or
 -- the stdlib one outside it.
@@ -135,12 +136,13 @@ function PreviewCard.Create(factory, parent, opts)
 
   local card = { frame = frame }
 
-  -- Fits the card to the saved look's content. Hover never calls this, so a
-  -- hovered option never moves the rows below; a slightly taller hovered
-  -- face may overhang into the row gap.
+  -- Fits the card to its content after a saved look change. A hover alone
+  -- never calls this, so pointing at an option never moves the rows below;
+  -- a slightly taller hovered face may overhang into the row gap. The small
+  -- epsilon keeps float noise (94.0000004) from adding a pixel.
   local function fitHeight()
     local _, _, _, _, outTop = outBubble:GetPoint(1)
-    local height = math.ceil(-outTop + outBubble:GetHeight() + TIME_GAP + outTime:GetStringHeight() + PAD)
+    local height = math.ceil(-outTop + outBubble:GetHeight() + TIME_GAP + outTime:GetStringHeight() + PAD - FIT_EPSILON)
     if height == card.height then
       return
     end
@@ -172,10 +174,11 @@ function PreviewCard.Create(factory, parent, opts)
     outBubble:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, -top)
   end
 
-  -- The saved look with the hovered option, if any, on top.
-  local function draw()
+  -- The saved look with the hovered option, if any, on top. fit: a saved
+  -- change (refresh, or hover cleared); a click lands while still hovered.
+  local function draw(fit)
     card.render(opts.resolve(opts.getSaved(), override or NO_OVERRIDES))
-    if not override then
+    if fit then
       fitHeight()
     end
   end
@@ -186,18 +189,18 @@ function PreviewCard.Create(factory, parent, opts)
     outBubble._textFS:SetText(Localization.Text("On my way!"))
     inTime:SetText(TimeFormat.MessageTime(SAMPLE_IN))
     outTime:SetText(TimeFormat.MessageTime(SAMPLE_OUT))
-    draw()
+    draw(true)
   end
 
   -- One hovered option at a time: a new hover replaces the last.
   function card.setHover(settingKey, optionKey)
     override = { [settingKey] = optionKey }
-    draw()
+    draw(false)
   end
 
   function card.clearHover()
     override = nil
-    draw()
+    draw(true)
   end
 
   frame:SetScript("OnHide", function()
