@@ -47,7 +47,6 @@ function MythicSuspendController.Attach(runtime, deps)
     runtime.messagingNotice = deps.mythicPauseNotice or L(DEFAULT_MYTHIC_PAUSE_NOTICE_KEY)
     Bootstrap._wasVisibleBeforeMythic = isWindowVisible()
     setWindowVisible(false)
-    closeSettings()
     if Bootstrap.unregisterChatFilters then
       Bootstrap.unregisterChatFilters()
     end
@@ -77,6 +76,9 @@ function MythicSuspendController.Attach(runtime, deps)
     if runtime.syncReplyKey then
       runtime.syncReplyKey()
     end
+
+    -- Last, so an error while closing settings never skips the lockdown above.
+    closeSettings()
 
     -- No chat print: printing to the game's chat taints its line fading.
     -- The window notice and the icon say messages are paused.
