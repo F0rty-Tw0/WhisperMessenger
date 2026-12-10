@@ -196,6 +196,24 @@ return function()
     assert(bottom <= card.height, "content ends inside the card, got " .. bottom)
   end
 
+  -- test_caption_and_times_draw_the_look_face_two_sizes_smaller
+  do
+    local card = newCard().card
+    for _, text in ipairs({ CAPTION, "14:30", "14:31" }) do
+      local path, size, flags = FindUI.text(card.frame, text):GetFont()
+      assert(path == LOOK.font.path and size == LOOK.font.size - 2 and flags == LOOK.font.flags, text .. " in the look's small face")
+    end
+  end
+
+  -- test_inherited_font_look_leaves_caption_and_times_on_the_small_font
+  do
+    local card = newCard().card
+    local timeFS = FindUI.text(card.frame, "14:30")
+    card.render(setmetatable({ font = { object = _G.GameFontHighlight } }, { __index = LOOK }))
+    assert(timeFS.font == nil, "path face dropped")
+    assert(timeFS:GetFontObject() ~= _G.GameFontHighlight, "not the bubble's full-size object")
+  end
+
   -- test_bubble_text_stays_on_one_line
   do
     local card = newCard().card

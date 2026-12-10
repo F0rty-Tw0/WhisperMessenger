@@ -5,6 +5,10 @@ local Options = require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.
 local Fonts = require("WhisperMessenger.UI.Theme.Fonts")
 local Hud = require("WhisperMessenger.UI.Theme.Hud")
 local Localization = require("WhisperMessenger.Locale.Localization")
+local TimeFormat = require("WhisperMessenger.Util.TimeFormat")
+
+-- TimeFormat reads the game's date global; plain Lua has only os.date.
+_G.date = _G.date or os.date
 
 local EXPRESSWAY = "Interface\\AddOns\\SharedMedia\\Expressway.ttf"
 local OPEN_SANS = "Interface\\AddOns\\SharedMedia\\OpenSans.ttf"
@@ -106,6 +110,22 @@ return function()
     assert(#case.changes == 0 and case.config.fontFamily == "default", "hover saves nothing")
     row:GetScript("OnLeave")(row)
     assert(case.cardFont() == saved, "leave restores the saved font")
+  end)
+
+  -- test_hovering_a_font_row_shows_it_on_the_card_times_too
+  TimeFormat.Configure({ timeFormat = "24h", timeSource = "local" })
+  withSharedMedia({ Expressway = EXPRESSWAY }, function()
+    local case = create()
+    local timeFS = FindUI.text(case.result.frame, "14:30")
+    local savedPath = timeFS:GetFont()
+    assert(savedPath ~= EXPRESSWAY, "precondition: saved time font is not Expressway")
+    local row = openOwn(case).Expressway
+    row:GetScript("OnEnter")(row)
+    local path, size = timeFS:GetFont()
+    assert(path == EXPRESSWAY, "hover shows the font on the time, got " .. tostring(path))
+    assert(size == select(2, _G.WM_DisableSmall:GetFont()), "time keeps the small size")
+    row:GetScript("OnLeave")(row)
+    assert(timeFS:GetFont() == savedPath, "leave restores the time font")
   end)
 
   -- test_closing_the_menu_on_a_hovered_row_restores_the_card (ESC / click outside)
