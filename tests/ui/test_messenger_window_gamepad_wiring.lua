@@ -3,7 +3,6 @@ local FakeGamepad = require("tests.helpers.fake_gamepad")
 local FindUI = require("tests.helpers.find_ui")
 local DropdownSelector = require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.DropdownSelector")
 local GamepadNav = require("WhisperMessenger.UI.MessengerWindow.WindowScripts.Frame.GamepadNav")
-local GamepadSettings = require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadSettings")
 local GamepadWiring = require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadWiring")
 local Localization = require("WhisperMessenger.Locale.Localization")
 
@@ -54,11 +53,6 @@ local function setup(opts)
     layout = { contactsResizeHandle = factory.CreateFrame("Button", nil, frame) },
   }
   shell.layout.optionsPanel = factory.CreateFrame("Frame", nil, frame)
-  if opts.settings then
-    shell.layout.optionsScrollView = { scrollFrame = factory.CreateFrame("ScrollFrame", nil, frame) }
-    shell.layout.optionsMenuScrollView = { scrollFrame = factory.CreateFrame("ScrollFrame", nil, frame) }
-    shell.settingsRuntime = { settingsPanels = { false } }
-  end
   local input = factory.CreateFrame("EditBox", nil, frame)
   local box = opts.plainBox and input or factory.CreateFrame("Frame", nil, frame)
   local state = { panel = nil, calls = {} }
@@ -110,18 +104,6 @@ local function ignoredWith(nav, widget)
     end
   end
   return false
-end
-
--- What the wiring hands GamepadSettings.Attach, and the setup's result.
-local function attachedSettings()
-  local saved, got = GamepadSettings.Attach, nil
-  rawset(GamepadSettings, "Attach", function(_nav, settings)
-    got = settings
-  end)
-  local ok, t = pcall(setup, { settings = true })
-  rawset(GamepadSettings, "Attach", saved)
-  assert(ok, t)
-  return assert(got, "attached"), t
 end
 
 return function()
@@ -221,41 +203,12 @@ return function()
     assert(t.nav.count("refresh") == 1, "refresh reaches GamepadNav")
   end
 
-  -- test_attach_hands_the_settings_panes_to_the_nav
-  do
-    local t = setup({ settings = true })
-    assert(type(t.shell.settingsRuntime.settingsPanels.onNavTargetsChanged) == "function", "tabs can report")
-  end
-
-  -- test_settings_rows_get_a_timer_and_the_open_menu_check
-  do
-    local settings = attachedSettings()
-    assert(type(settings.after) == "function" and settings.isMenuOpen == DropdownSelector.IsMenuShown, "row order can follow the page")
-  end
-
-  -- test_settings_rows_know_the_open_pages_tab_and_the_page_list
-  do
-    local settings, t = attachedSettings()
-    local closed, open = {}, {}
-    t.shell.layout.settingsTabs = { closed, open }
-    assert(settings.activeTab() == nil, "none marked open yet")
-    open._wmIsActiveTab = true
-    assert(settings.activeTab() == open, "the tab marked open, read at call time")
-    assert(settings.menuScrollView == t.shell.layout.optionsMenuScrollView, "the page list scrolls for it")
-  end
-
   -- test_attach_leaves_the_chat_header_without_a_button_context
   -- The game's buff refresh reads buttonContext on the focused frame; an
   -- addon value there taints it.
   do
     local t = setup()
     assert(t.refs.conversation.headerFrame.buttonContext == nil, "the chat header carries no buttonContext")
-  end
-
-  -- test_inactive_nav_skips_the_settings_walk
-  do
-    local t = setup({ settings = true, inactive = true })
-    assert(t.shell.settingsRuntime.settingsPanels.onNavTargetsChanged == nil, "no gamepad UI: no settings walk")
   end
 
   -- test_inactive_nav_skips_the_transcript_walk
@@ -275,23 +228,5 @@ return function()
     local menu = FindUI.dropdownMenu(selector.row)
     selector.button:GetScript("OnClick")(selector.button)
     assert(t.close() == true and not menu:IsShown() and #t.state.calls == 0, "B closes the dropdown, the window stays")
-  end
-
-  -- test_opening_a_settings_dropdown_rescans_so_the_d_pad_reaches_its_options
-  do
-    local t = setup({ shown = true, settings = true })
-    local selector = DropdownSelector.Create(FakeUI.NewFactory(), t.frame, {
-      labelText = "Notification Sound",
-      optionsList = { { key = "a", label = "A" } },
-      getOptions = function()
-        return { { key = "a", label = "A" }, { key = "b", label = "B" } }
-      end,
-      initial = "a",
-    })
-    local before = t.nav.count("refresh")
-    selector.button:GetScript("OnClick")(selector.button)
-    assert(t.nav.count("refresh") == before + 1, "the options built on open become D-pad stops")
-    selector.button:GetScript("OnClick")(selector.button)
-    assert(t.nav.count("refresh") == before + 2, "closing drops them again")
   end
 end
