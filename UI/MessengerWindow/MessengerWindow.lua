@@ -22,6 +22,8 @@ local DockWiring = ns.MessengerWindowDockWiring or require("WhisperMessenger.UI.
 local EdgeWiring = ns.MessengerWindowEdgeWiring or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.EdgeWiring")
 local SavedStateApply = ns.MessengerWindowSavedStateApply or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.SavedStateApply")
 local GamepadWiring = ns.MessengerWindowGamepadWiring or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadWiring")
+local SettingsWindowGamepad = ns.MessengerWindowSettingsWindowGamepad
+  or require("WhisperMessenger.UI.MessengerWindow.SettingsWindow.SettingsWindowGamepad")
 
 local MessengerWindow = {}
 
@@ -149,6 +151,12 @@ function MessengerWindow.Create(factory, options)
     compactMode = compactMode,
     windowVisibility = windowVisibility,
     tabToggle = contactsRuntime.tabToggle,
+  })
+  SettingsWindowGamepad.Attach(layout.settingsWindow, {
+    layout = layout,
+    settingsPanels = settingsRuntime and settingsRuntime.settingsPanels,
+    messengerFrame = frame,
+    messengerNav = gamepadWiring.nav,
   })
   EdgeWiring.Attach(edge, {
     factory = factory,

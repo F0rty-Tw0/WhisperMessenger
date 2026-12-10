@@ -61,15 +61,24 @@ return function()
     assert(env.count("FrameShown") == 1, "show registers with the gamepad UI")
   end)
 
-  -- test_b_closes_settings_then_the_window
+  -- test_b_on_settings_closes_settings_then_b_on_the_messenger_closes_the_window
   onFlavor(false, true, function(env)
     local window = build()
     window.frame:Show()
     window.setOptionsVisible(true)
-    local close = window.frame.SmartNavigationCloseHandler
-    assert(close(window.frame) == true and not window.optionsPanel:IsShown() and window.frame:IsShown(), "B closes settings")
-    assert(close(window.frame) == true and not window.frame:IsShown(), "B again closes the window")
-    assert(env.count("FrameHidden") == 1, "closing unregisters")
+    local settingsFrame = window.settingsWindow.frame
+    assert(
+      settingsFrame.SmartNavigationCloseHandler(settingsFrame) == true and not window.optionsPanel:IsShown() and window.frame:IsShown(),
+      "B on settings closes settings"
+    )
+    assert(window.frame.SmartNavigationCloseHandler(window.frame) == true and not window.frame:IsShown(), "B on the messenger closes the window")
+    local lastHidden
+    for _, c in ipairs(env.calls) do
+      if c.name == "FrameHidden" then
+        lastHidden = c.args[1]
+      end
+    end
+    assert(lastHidden == window.frame, "closing unregisters")
   end)
 
   -- test_contacts_and_settings_changes_rescan
@@ -121,6 +130,7 @@ return function()
       window.frame:Show()
       window.setOptionsVisible(true)
       assert(#env.calls == 0 and window.frame.SmartNavigationCloseHandler == nil, "no gamepad UI: unchanged")
+      assert(window.settingsWindow.frame.SmartNavigationCloseHandler == nil, "no gamepad UI: settings unchanged")
     end, true)
 
     -- test_client_with_a_partial_api_builds_and_touches_no_gamepad_api
@@ -129,6 +139,7 @@ return function()
       window.frame:Show()
       window.setOptionsVisible(true)
       assert(#env.calls == 0 and window.frame.SmartNavigationCloseHandler == nil, "part of the gamepad UI: unchanged")
+      assert(window.settingsWindow.frame.SmartNavigationCloseHandler == nil, "part of the gamepad UI: settings unchanged")
     end, "partial")
 
     -- test_client_with_the_api_registers_on_any_flavor
@@ -136,8 +147,9 @@ return function()
       local window = build()
       window.frame:Show()
       window.setOptionsVisible(true)
-      assert(env.count("FrameShown") == 1 and type(window.frame.SmartNavigationCloseHandler) == "function", "the API alone turns it on")
-      assert(env.scrollFrameFor(window.frame) ~= window.conversation.transcript.scrollFrame, "the settings walk is on too")
+      assert(env.count("FrameShown") == 2 and type(window.frame.SmartNavigationCloseHandler) == "function", "the API alone turns it on")
+      assert(type(window.settingsWindow.frame.SmartNavigationCloseHandler) == "function", "settings too")
+      assert(env.scrollFrameFor(window.settingsWindow.frame) ~= nil, "the settings walk is on too")
     end)
 
     -- test_pad_hint_follows_the_cursor_in_the_built_window
@@ -177,7 +189,7 @@ return function()
     window.frame:Show()
     window.setOptionsVisible(true)
     local pageScroll = window.settingsPanels[1]:GetParent():GetParent()
-    assert(env.scrollFrameFor(window.frame) == pageScroll, "right stick scrolls the settings page")
+    assert(env.scrollFrameFor(window.settingsWindow.frame) == pageScroll, "right stick scrolls the settings page")
     env.flush()
     local before = env.count("RefreshButtonGroups")
     window.appearanceTab:GetScript("OnClick")(window.appearanceTab)
