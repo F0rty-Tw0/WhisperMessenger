@@ -4,6 +4,7 @@ local AnimatedFactory = require("tests.helpers.animated_factory")
 local WidgetPreview = require("WhisperMessenger.UI.MessengerWindow.IconSettings.WidgetPreview")
 local Options = require("WhisperMessenger.UI.MessengerWindow.IconSettings.Options")
 local SquareLook = require("WhisperMessenger.UI.ToggleIcon.SquareLook")
+local IconBorder = require("WhisperMessenger.UI.ToggleIcon.IconBorder")
 local UIHelpers = require("WhisperMessenger.UI.Helpers")
 local Localization = require("WhisperMessenger.Locale.Localization")
 
@@ -202,8 +203,12 @@ return function()
     assert(height == preview.height, "test_row_takes_the_preview_height: got " .. tostring(height))
   end
 
-  -- test_sample_box_fits_the_largest_icon
+  -- test_sample_box_fits_the_largest_icon_with_its_rim
   do
-    assert(WidgetPreview.SAMPLE_BOX > Options.ICON_SIZE_MAX, "test_sample_box_fits_the_largest_icon")
+    local rimSide = Options.ICON_SIZE_MAX * IconBorder.RIM_SCALE
+    assert(
+      WidgetPreview.SAMPLE_BOX >= rimSide,
+      "test_sample_box_fits_the_largest_icon_with_its_rim: box " .. WidgetPreview.SAMPLE_BOX .. ", rim " .. rimSide
+    )
   end
 end

@@ -150,5 +150,12 @@ return function()
     )
   end
 
+  -- test_icon_size_slider_stops_at_the_previewed_max
+  do
+    local page = build()
+    local slider = assert(FindUI.slider(page.frame, "Icon Size"), "Icon Size slider")
+    assert(slider.maxValue == Options.ICON_SIZE_MAX, "test_icon_size_slider_stops_at_the_previewed_max: got " .. tostring(slider.maxValue))
+  end
+
   print("  All icon settings widget preview page tests passed")
 end

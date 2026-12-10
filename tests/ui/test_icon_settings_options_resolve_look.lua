@@ -64,6 +64,11 @@ return function()
     assertParity("test_square_shape_matches_the_widget", { widgetShape = "square" })
   end
 
+  -- test_unknown_shape_matches_the_widget
+  do
+    assertParity("test_unknown_shape_matches_the_widget", { widgetShape = "diamond" })
+  end
+
   -- test_transparency_matches_the_widget
   do
     assertParity("test_transparency_matches_the_widget", { widgetTransparency = 0.5 })
