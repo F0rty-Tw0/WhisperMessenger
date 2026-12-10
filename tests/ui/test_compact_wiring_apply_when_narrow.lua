@@ -128,18 +128,19 @@ return function()
     assert(point == "TOPLEFT" and relativePoint == "TOPLEFT" and x == 40 and y == -60, "moved to the shared spot")
   end
 
-  -- test_shared_compact_state_applied_under_settings_lands_at_compact_size_when_they_close
+  -- test_shared_compact_state_applied_with_settings_open_lands_at_once
   do
     local case = buildCountingDock()
     local frame = case.window.frame
     case.window.setOptionsVisible(true)
-    local wide = frame:GetWidth()
     case.window.applySavedState(sharedCompactState())
-    assert(frame:GetWidth() == wide, "the wide settings window does not move or shrink")
-    case.window.setOptionsVisible(false)
-    assert(frame:GetWidth() == 380, "the shared compact size lands once settings close, got " .. tostring(frame:GetWidth()))
+    assert(frame:GetWidth() == 380, "the shared compact size lands at once, got " .. tostring(frame:GetWidth()))
     local _, _, _, x, y = frame:GetPoint()
     assert(x == 40 and y == -60, "and the shared spot")
+    case.window.setOptionsVisible(false)
+    assert(frame:GetWidth() == 380, "closing settings keeps the size, got " .. tostring(frame:GetWidth()))
+    _, _, _, x, y = frame:GetPoint()
+    assert(x == 40 and y == -60, "closing settings keeps the spot")
   end
 
   -- test_docked_widget_follows_a_live_shared_apply
@@ -151,9 +152,9 @@ return function()
     assert(moved.count == 2, "default marker, got " .. moved.count)
     case.window.setOptionsVisible(true)
     case.window.applySavedState(sharedCompactState())
-    assert(moved.count == 2, "nothing moves while settings are wide")
+    assert(moved.count == 3, "settings open: the apply lands at once, got " .. moved.count)
     case.window.setOptionsVisible(false)
-    assert(moved.count == 3, "the pending apply, got " .. moved.count)
+    assert(moved.count == 3, "closing settings moves nothing more, got " .. moved.count)
   end
 
   -- test_classic_window_applies_the_shared_state_as_is

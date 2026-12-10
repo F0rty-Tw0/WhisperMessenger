@@ -65,7 +65,6 @@ function PanelWiring.Create(options)
     onNavTargetsChanged = options.onNavTargetsChanged,
     onOptionsVisibilityChanged = function(visible)
       chrome.setOptionsActive(visible)
-      onCoverChanged(visible)
       local contactsRail = getContactsRail()
       if contactsRail then
         contactsRail.setOptionsVisible(visible)

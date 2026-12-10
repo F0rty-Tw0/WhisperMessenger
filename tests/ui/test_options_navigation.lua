@@ -217,9 +217,7 @@ local function test_navigation_updates_built_chrome_after_panes_transition()
     contactsPane = contactsPane,
     contentPane = contentPane,
     onOptionsVisibilityChanged = function(visible)
-      observedTransitions[#observedTransitions + 1] = optionsPanel:IsShown() == visible
-        and contactsPane:IsShown() == not visible
-        and contentPane:IsShown() == not visible
+      observedTransitions[#observedTransitions + 1] = optionsPanel:IsShown() == visible and contactsPane:IsShown() and contentPane:IsShown()
       chrome.setOptionsActive(visible)
     end,
   })
@@ -239,7 +237,7 @@ local function test_navigation_updates_built_chrome_after_panes_transition()
   assert(optionsIcon ~= nil, "built options button should expose rendered visuals")
 
   chrome.optionsButton:GetScript("OnClick")(chrome.optionsButton)
-  assert(observedTransitions[1] == true, "show callback should observe already-transitioned panes")
+  assert(observedTransitions[1] == true, "show callback should observe the settings pane shown and the panes stay shown")
   assert(colorsMatch(optionsIcon.vertexColor, Theme.COLORS.text_primary), "cogwheel show should activate built options icon")
   assert(chrome.backButton:IsShown(), "cogwheel show should reveal the built Back button")
 
@@ -247,7 +245,7 @@ local function test_navigation_updates_built_chrome_after_panes_transition()
   assert(type(onBack) == "function", "built Back button should be wired for navigation")
   onBack(chrome.backButton)
 
-  assert(observedTransitions[2] == true, "Back callback should observe already-restored panes")
+  assert(observedTransitions[2] == true, "Back callback should observe the settings pane hidden and the panes stay shown")
   assert(colorsMatch(optionsIcon.vertexColor, Theme.COLORS.text_secondary), "Back should restore the built options resting icon")
   assert(not chrome.backButton:IsShown(), "Back should hide after restoring conversation panes")
 end

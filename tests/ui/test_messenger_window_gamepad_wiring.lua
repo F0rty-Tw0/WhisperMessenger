@@ -53,15 +53,15 @@ local function setup(opts)
     chrome = { resizeGrip = factory.CreateFrame("Button", nil, frame) },
     layout = { contactsResizeHandle = factory.CreateFrame("Button", nil, frame) },
   }
+  shell.layout.optionsPanel = factory.CreateFrame("Frame", nil, frame)
   if opts.settings then
-    shell.layout.optionsPanel = factory.CreateFrame("Frame", nil, frame)
     shell.layout.optionsScrollView = { scrollFrame = factory.CreateFrame("ScrollFrame", nil, frame) }
     shell.layout.optionsMenuScrollView = { scrollFrame = factory.CreateFrame("ScrollFrame", nil, frame) }
     shell.settingsRuntime = { settingsPanels = { false } }
   end
   local input = factory.CreateFrame("EditBox", nil, frame)
   local box = opts.plainBox and input or factory.CreateFrame("Frame", nil, frame)
-  local state = { options = false, panel = nil, calls = {} }
+  local state = { panel = nil, calls = {} }
   local refs = {
     composer = { box = box, input = input },
     conversation = {
@@ -78,7 +78,7 @@ local function setup(opts)
         return state.panel
       end,
       isConversationPaneShown = function()
-        return not state.options and state.panel == nil
+        return state.panel == nil
       end,
       setOptionsVisible = function(v)
         table.insert(state.calls, "options:" .. tostring(v))
@@ -165,14 +165,14 @@ return function()
   -- test_b_closes_settings_when_they_are_shown
   do
     local t = setup({ shown = true })
-    t.state.options = true
-    assert(t.close() == true and t.state.calls[1] == "options:false", "isOptionsVisible = no panel and pane covered")
+    t.shell.layout.optionsPanel:Show()
+    assert(t.close() == true and t.state.calls[1] == "options:false", "isOptionsVisible reads the options pane")
   end
 
   -- test_b_reads_the_compact_back_hook_at_press_time
   do
     local t = setup({ shown = true })
-    t.state.options = true
+    t.shell.layout.optionsPanel:Show()
     t.refs.compactMode.onBack = function()
       return true
     end

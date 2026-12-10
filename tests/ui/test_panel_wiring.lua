@@ -178,13 +178,15 @@ return function()
     assert(last(e.covers) == true, "ends covered: " .. tostring(last(e.covers)))
   end
 
-  -- test_settings_over_a_compact_panel_report_covered (row 5)
+  -- test_settings_never_report_a_cover (row 5)
   do
     local e = build()
     e.wiring.panelHost.register("slim", { title = "S", onShow = noop, compact = true })
     e.wiring.windowVisibility.setPanelVisible("slim")
     e.wiring.windowVisibility.setOptionsVisible(true)
-    assert(last(e.covers) == true, "settings cover: " .. tostring(last(e.covers)))
+    for i, covered in ipairs(e.covers) do
+      assert(covered == false, "report " .. i .. " is no cover: " .. tostring(covered))
+    end
   end
 
   -- test_a_compact_panel_over_settings_reports_uncovered (row 6)

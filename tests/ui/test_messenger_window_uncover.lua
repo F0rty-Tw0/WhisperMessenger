@@ -1,6 +1,7 @@
 local FakeUI = require("tests.helpers.fake_ui")
 local FindUI = require("tests.helpers.find_ui")
 local MessengerWindow = require("WhisperMessenger.UI.MessengerWindow")
+local ChatCover = require("WhisperMessenger.Core.Bootstrap.WindowCoordinator.ChatCover")
 
 -- A modern window with panel "ca"; `uncovered.count` counts every report that
 -- the selected chat is back on screen.
@@ -38,23 +39,24 @@ return function()
     assert(window.isConversationPaneShown() == false, "panel covers")
     window.hidePanel()
     click(window.optionsButton)
-    assert(window.isConversationPaneShown() == false, "options covers")
-    click(window.backButton)
+    assert(window.isConversationPaneShown() == true, "settings leave the chat on screen")
+    assert(ChatCover.IsCovered(window) == false, "the open chat counts as read")
+    window.setOptionsVisible(false)
     assert(window.isConversationPaneShown() == true, "back to the chat")
   end
 
-  -- test_back_from_options_and_hide_panel_report_the_chat_uncovered
+  -- test_settings_report_nothing_panels_report_uncovered
   do
     local window, uncovered = build()
     click(window.optionsButton)
-    click(window.backButton)
-    assert(uncovered.count == 1, "options back, got " .. uncovered.count)
+    window.setOptionsVisible(false)
+    assert(uncovered.count == 0, "settings close, got " .. uncovered.count)
     window.showPanel("ca")
     window.hidePanel()
-    assert(uncovered.count == 2, "hidePanel, got " .. uncovered.count)
+    assert(uncovered.count == 1, "hidePanel, got " .. uncovered.count)
     window.showPanel("ca")
     click(window.backButton)
-    assert(uncovered.count == 3, "panel back, got " .. uncovered.count)
+    assert(uncovered.count == 2, "panel back, got " .. uncovered.count)
   end
 
   -- test_close_button_with_options_or_panel_open_reports_nothing

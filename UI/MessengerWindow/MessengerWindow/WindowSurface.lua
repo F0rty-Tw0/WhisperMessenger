@@ -32,9 +32,9 @@ end
 
 -- Addon panel entry points: registerPanel, showPanel, hidePanel(quiet),
 -- setOptionsVisible(visible, quiet), getVisiblePanel, refreshPanelBadge, and
--- isConversationPaneShown (false while a panel or the options pane covers the
--- chat). quiet closes without reporting the chat uncovered, for callers that
--- select a chat themselves right after.
+-- isConversationPaneShown (false only while a panel covers the chat). quiet
+-- closes without reporting the chat uncovered, for callers that select a chat
+-- themselves right after.
 local function addPanelFields(window, panelHost, windowVisibility)
   window.registerPanel = panelHost.register
   window.showPanel = windowVisibility.setPanelVisible

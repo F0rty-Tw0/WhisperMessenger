@@ -209,7 +209,7 @@ local function partA()
     assert(env.v.setPanelVisible(nil) == false)
     assert(#env.log == before, "no host call or callback: " .. joined(env.log))
     assert(env.optionsPanel:IsShown(), "options stay open")
-    assert(not env.contactsPane:IsShown() and not env.contentPane:IsShown(), "panes stay hidden")
+    assert(env.contactsPane:IsShown() and env.contentPane:IsShown(), "panes stay shown with settings open")
   end
 
   -- test_panel_opens_then_closes

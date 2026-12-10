@@ -5,8 +5,8 @@ end
 
 local WindowVisibility = {}
 
--- The options pane and an addon panel (options.panelHost) each replace the
--- contacts and conversation panes; at most one of them shows at a time.
+-- An addon panel (options.panelHost) replaces the contacts and conversation
+-- panes; settings live in their own window and leave the panes alone.
 function WindowVisibility.Create(options)
   local optionsPanel = options.optionsPanel
   local contactsPane = options.contactsPane
@@ -24,15 +24,14 @@ function WindowVisibility.Create(options)
   local pendingQuiet = nil
   local switchingToPanel = false
 
-  -- True while the selected chat's panes are on screen: no addon panel and no
-  -- options pane covers them.
+  -- True while the selected chat's panes are on screen: no addon panel covers
+  -- them. Settings never do.
   local function isConversationPaneShown()
-    return openPanel == nil and not optionsPanel:IsShown()
+    return openPanel == nil
   end
 
-  -- The chat just came back on screen (a panel or the options pane closed).
-  -- Not while the window itself closes, and not when the covering pane only
-  -- changed from one kind to the other.
+  -- The chat just came back on screen (a panel closed). Not while the window
+  -- itself closes, and not when one panel only replaced another.
   local function reportIfUncovered(wasCovered, quiet)
     if not wasCovered or quiet or closing or not onConversationUncovered then
       return
@@ -86,22 +85,11 @@ function WindowVisibility.Create(options)
     closeOpenPanel()
     if nextVisible then
       optionsPanel:Show()
-      contactsPane:Hide()
-      contentPane:Hide()
-      if onOptionsVisibilityChanged then
-        onOptionsVisibilityChanged(true)
-      end
-      return
-    end
-
-    optionsPanel:Hide()
-    contactsPane:Show()
-    contentPane:Show()
-    if onPanesShown then
-      onPanesShown()
+    else
+      optionsPanel:Hide()
     end
     if onOptionsVisibilityChanged then
-      onOptionsVisibilityChanged(false)
+      onOptionsVisibilityChanged(nextVisible)
     end
   end
 

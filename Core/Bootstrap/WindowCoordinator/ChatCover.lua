@@ -3,9 +3,10 @@ if type(ns) ~= "table" then
   ns = {}
 end
 
--- An addon panel or the options pane hides the chat panes while the window
--- stays shown: the selected chat is then not on screen, so a whisper to it
--- is not read, shows its preview and unread number, and sends no receipt.
+-- Only an addon panel hides the chat panes while the window stays shown
+-- (settings live in their own window): the selected chat is then not on
+-- screen, so a whisper to it is not read, shows its preview and unread
+-- number, and sends no receipt.
 local ChatCover = {}
 
 --- True when the window reports its chat panes hidden. A window without the

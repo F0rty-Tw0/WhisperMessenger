@@ -54,7 +54,8 @@ local function composerPickers(composer)
 end
 
 -- clearComposerFocus: GamepadComposer.Attach's result, nil = no such step.
-local function buildCloseHandler(frame, refs, clearComposerFocus)
+-- layout: the shell's layout; its options pane mirrors the settings window.
+local function buildCloseHandler(frame, refs, clearComposerFocus, layout)
   local visibility = refs.windowVisibility
   return GamepadCloseOrder.Build({
     isWindowShown = function()
@@ -77,7 +78,7 @@ local function buildCloseHandler(frame, refs, clearComposerFocus)
       return refs.compactMode.onBack()
     end,
     isOptionsVisible = function()
-      return visibility.getVisiblePanel() == nil and not visibility.isConversationPaneShown()
+      return layout.optionsPanel ~= nil and layout.optionsPanel:IsShown()
     end,
     setOptionsVisible = visibility.setOptionsVisible,
     getVisiblePanel = visibility.getVisiblePanel,
@@ -201,7 +202,7 @@ function GamepadWiring.Create(shell, nav)
     -- No register here even if the frame is shown: the build hides it right
     -- after Create, and every real show arrives through the OnShow hook.
     local clearComposerFocus = GamepadComposer.Attach(nav, refs.composer)
-    nav.setCloseHandler(buildCloseHandler(frame, refs, clearComposerFocus))
+    nav.setCloseHandler(buildCloseHandler(frame, refs, clearComposerFocus, shell.layout or {}))
     attachPopups(nav)
     GamepadMenuButton.Attach(nav, frame)
     -- The pickers live inside the window: a re-scan makes their buttons

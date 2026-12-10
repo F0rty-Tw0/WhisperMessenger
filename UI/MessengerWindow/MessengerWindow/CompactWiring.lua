@@ -34,8 +34,8 @@ function CompactWiring.Hooks()
   }
 end
 
--- The window's position callbacks. A wide window (settings over the compact
--- layout) is never the saved size. Both are safe with the idle hooks.
+-- The window's position callbacks. A wide window (a non-compact addon panel
+-- over the compact layout) is never the saved size. Both are safe with the idle hooks.
 function CompactWiring.WrapPosition(hooks, options)
   local function onPositionChanged(nextState)
     if options.onPositionChanged and not hooks.isWide() then
@@ -121,8 +121,8 @@ function CompactWiring.Attach(hooks, options)
 
   hooks.onBack = backUnlessCovered
 
-  -- covered here means the wide window is needed: the options pane or a panel
-  -- that is not compact shows. The window grows away from the button
+  -- covered here means the wide window is needed: an addon panel that is not
+  -- compact shows (settings live in their own window). The window grows away from the button
   -- meanwhile and returns after. (Compact panels cover the chat but keep the
   -- narrow window.)
   hooks.onCoverChanged = function(covered)

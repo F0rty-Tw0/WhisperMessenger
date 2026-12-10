@@ -65,8 +65,8 @@ return function()
     click(gear)
     assert(not win.isShown() and not optionsPanel:IsShown(), "second gear click hides settings")
     assert(
-      table.concat(log, ",") == "options:true,options:false,uncovered",
-      "one report per change; a non-quiet hide while covered uncovers, got " .. table.concat(log, ",")
+      table.concat(log, ",") == "options:true,options:false",
+      "one report per change; settings never uncover the chat, got " .. table.concat(log, ",")
     )
   end
 
@@ -82,7 +82,7 @@ return function()
     log = {}
     win.frame:Hide()
     assert(not optionsPanel:IsShown(), "pane follows the frame")
-    assert(table.concat(log, ",") == "options:false,uncovered", "frame OnHide is the reporter, got " .. table.concat(log, ","))
+    assert(table.concat(log, ",") == "options:false", "frame OnHide is the reporter, got " .. table.concat(log, ","))
   end
 
   -- test_setOptionsVisible_true_reports_once
