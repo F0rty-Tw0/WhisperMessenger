@@ -9,15 +9,14 @@ local NativeControls = ns.UIHelpersNativeControls or require("WhisperMessenger.U
 local Hud = ns.Hud or require("WhisperMessenger.UI.Theme.Hud")
 local PopupEscape = ns.PopupEscape or require("WhisperMessenger.UI.Shared.PopupEscape")
 
--- Native WoW HUD dropdown row. Prefers the game's dropdown
--- (WowStyle1DropdownTemplate set up with SetupMenu); without it, a panel
--- button showing the current value opens MenuUtil's context menu. Each
--- option is a radio either way; a { header = true, label } entry becomes a
--- menu title (left out where the menu has no titles). Create returns nil
--- when the HUD is off or when the client has neither API; the caller then
--- builds the modern dropdown. On WoW: Forever DropdownSwap decides when
--- this one is built (only while the gamepad UI is off, as the game's menus
--- taint from addon code under it). Same handle contract as DropdownSelector.
+-- Native WoW HUD dropdown row. Prefers the game's dropdown (template
+-- WowStyle1DropdownTemplate + SetupMenu); else a panel button opens MenuUtil's
+-- context menu. Each option is a radio; a { header = true, label } entry is a
+-- menu title (left out where the menu has none). Create returns nil when the
+-- HUD is off or the client has neither API; the caller then builds the modern
+-- dropdown. On Forever DropdownSwap decides when this is built (only with the
+-- gamepad UI off: the game's menus taint from addon code under it). Same
+-- handle and spec contract as DropdownSelector, onHover and fontPath too.
 local NativeDropdown = {}
 
 NativeDropdown.DROPDOWN_TEMPLATE = "WowStyle1DropdownTemplate"
@@ -95,6 +94,58 @@ local function createMenuButton(factory, row)
   return button
 end
 
+-- Font row label in its own face at the menu's size, after the radio's own
+-- initializer. No reset for other rows: the game resets pooled font strings.
+local function addFontInitializer(radio, option)
+  if type(option.fontPath) ~= "string" or type(radio.AddInitializer) ~= "function" then
+    return
+  end
+  radio:AddInitializer(function(frame)
+    local fs = frame.fontString
+    if not fs or type(fs.GetFont) ~= "function" or type(fs.SetFont) ~= "function" then
+      return
+    end
+    local _, size, flags = fs:GetFont()
+    if size == nil then
+      return
+    end
+    fs:SetFont(option.fontPath, size, flags)
+    if type(fs.SetTextToFit) == "function" then
+      fs:SetTextToFit(option.label)
+    end
+  end)
+end
+
+local function decorateRadio(radio, option, onHover) -- no radio or hooks on older clients; hover never picks
+  if type(radio) ~= "table" then
+    return
+  end
+  addFontInitializer(radio, option)
+  if type(onHover) ~= "function" then
+    return
+  end
+  if type(radio.SetOnEnter) == "function" then
+    radio:SetOnEnter(function()
+      onHover(option.key)
+    end)
+  end
+  if type(radio.SetOnLeave) == "function" then
+    radio:SetOnLeave(function()
+      onHover(nil)
+    end)
+  end
+end
+
+-- Pick, ESC and a click outside all release the menu, with or without OnLeave.
+local function clearHoverOnRelease(rootDescription, onHover)
+  if type(onHover) ~= "function" or type(rootDescription.AddMenuReleasedCallback) ~= "function" then
+    return
+  end
+  rootDescription:AddMenuReleasedCallback(function()
+    onHover(nil)
+  end)
+end
+
 function NativeDropdown.Create(factory, parent, options)
   if not Hud.IsOn() then
     return nil
@@ -114,6 +165,7 @@ function NativeDropdown.Create(factory, parent, options)
   local getOptions = options.getOptions
   local fallbackKey = options.fallbackKey
   local onChange = options.onChange
+  local onHover = options.onHover
   local rowWidth = options.rowWidth or DEFAULT_ROW_WIDTH
   local buttonHeight = options.buttonHeight or DEFAULT_BUTTON_HEIGHT
   local menuHeight = options.menuHeight or DEFAULT_MENU_HEIGHT
@@ -185,9 +237,11 @@ function NativeDropdown.Create(factory, parent, options)
     if type(rootDescription.SetScrollMode) == "function" then
       rootDescription:SetScrollMode(menuHeight)
     end
+    clearHoverOnRelease(rootDescription, onHover)
     for index, option in ipairs(optionsList) do
       if not option.header then
-        rootDescription:CreateRadio(option.label, isSelected, choose, option.key)
+        local radio = rootDescription:CreateRadio(option.label, isSelected, choose, option.key)
+        decorateRadio(radio, option, onHover)
       elseif type(rootDescription.CreateTitle) == "function" then
         if index > 1 and type(rootDescription.CreateDivider) == "function" then
           rootDescription:CreateDivider()
