@@ -41,7 +41,7 @@ local function messengerRect(messenger)
   if left == nil or right == nil or top == nil or bottom == nil then
     return nil
   end
-  local scale = messenger:GetScale()
+  local scale = type(messenger.GetScale) == "function" and messenger:GetScale() or 1
   return { left = left * scale, right = right * scale, top = top * scale, bottom = bottom * scale }
 end
 

@@ -70,6 +70,40 @@ local function withWorld(fn)
   assert(ok, err)
 end
 
+local function test_esc_after_a_settings_menu_closes_only_settings(env)
+  EscapeOrder.New(env.window).claim()
+  local win = env.settings()
+  win.show()
+  local popup = env.factory.CreateFrame("Frame", "WMSettingsPickerPopup", env.uiParent)
+  popup:Hide()
+  env.named.WMSettingsPickerPopup = popup
+  PopupEscape.RegisterEscape("WMSettingsPickerPopup", popup)
+  popup:Show()
+  popup:Hide()
+  env.nextFrame()
+  env.pressEscape()
+  assert(not win.isShown() and env.window:IsShown(), "ESC after a settings popup closes settings only")
+end
+
+local function test_clicking_back_to_settings_keeps_esc_on_settings(env)
+  local order = EscapeOrder.New(env.window)
+  order.claim()
+  local win = env.settings()
+  win.show()
+  local other = env.factory.CreateFrame("Frame", "OtherAddonWindow", nil)
+  other:Show()
+  env.named.OtherAddonWindow = other
+  table.insert(_G.UISpecialFrames, "OtherAddonWindow")
+  env.focus = other
+  order.yieldToClickedWindow()
+  other:Hide()
+  env.focus = win.frame
+  order.claim()
+  env.nextFrame()
+  env.pressEscape()
+  assert(not win.isShown() and env.window:IsShown(), "ESC after clicking back on settings closes settings only")
+end
+
 return function()
   -- test_escape_closes_settings_first_then_the_messenger
   withWorld(function(env)
@@ -106,4 +140,7 @@ return function()
     assert(not win.isShown(), "ESC closes settings whatever the setting")
     assert(env.window:IsShown(), "the messenger keeps ignoring ESC")
   end)
+
+  withWorld(test_esc_after_a_settings_menu_closes_only_settings)
+  withWorld(test_clicking_back_to_settings_keeps_esc_on_settings)
 end

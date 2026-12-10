@@ -102,6 +102,17 @@ function PopupEscape.HideShownEscapeFrame()
   return true
 end
 
+-- A shown frame registered with opts.hideFromMessenger = false (a window of
+-- its own, like settings), or nil.
+function PopupEscape.ShownWindowFrame()
+  for frame in pairs(notHiddenByMessenger) do
+    if frame:IsShown() then
+      return frame
+    end
+  end
+  return nil
+end
+
 -- The game menu open now: the Menu system's (Retail, Classic, WoW:
 -- Forever) or the old dropdown list.
 local function openGameMenu()
