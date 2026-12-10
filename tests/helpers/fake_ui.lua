@@ -7,6 +7,11 @@ local FontObjects = require("tests.helpers.fake_ui.fontobjects")
 -- Install _G.CreateFont, standard font objects, and _G.C_Timer once.
 FontObjects.Install()
 
+-- WoW's global date(): settings pages draw sample message times with it.
+if rawget(_G, "date") == nil then
+  rawset(_G, "date", os.date)
+end
+
 local FakeUI = {}
 
 -- options (optional): { masks = true } gives frames CreateMaskTexture and

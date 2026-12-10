@@ -6,6 +6,7 @@ local Localization = require("WhisperMessenger.Locale.Localization")
 local HINT = "Customize theme presets, fonts, and window opacity."
 -- Each row and the row it hangs under, top to bottom.
 local CHAIN = {
+  { "Theme Preset", "Preview" },
   { "Bubble Colors", "Theme Preset" },
   { "Font Family", "Bubble Colors" },
   { "Font Size", "Font Family" },
@@ -29,8 +30,8 @@ return function()
   local parent = factory.CreateFrame("Frame", "UIParent", nil)
   local frame = AppearanceSettings.Create(factory, parent, {}, { onChange = function() end }).frame
 
-  -- test_theme_preset_is_the_first_row_under_the_header
-  assert(anchorOf(frame, "Theme Preset") == FindUI.text(frame, HINT), "Theme Preset sits under the page hint")
+  -- test_preview_is_the_first_row_under_the_header
+  assert(anchorOf(frame, "Preview") == FindUI.text(frame, HINT), "Preview sits under the page hint")
 
   -- test_rows_follow_the_look_first_order
   for _, pair in ipairs(CHAIN) do
