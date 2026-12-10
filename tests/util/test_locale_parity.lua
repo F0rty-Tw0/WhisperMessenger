@@ -122,6 +122,7 @@ local SCREEN_EDGE_KEYS = {
   "Edge glow",
   "While the window is closed, the screen edge glows softly when you have unread whispers. Only while Screen edge is on.",
 }
+local PREVIEW_CARD_KEYS = { "Preview", "Ready for the raid tonight?", "On my way!", "Hover an option to preview it." }
 local LANGUAGE_RELOAD_KEY = "Reload the interface now to apply the language change?"
 local SEPARATE_KEY = "Separate %s"
 local OWN_MENU_KEYS = { "Open chat", "Copy name", "Report" }
@@ -276,6 +277,11 @@ return function()
 
     -- test_screen_edge_strings_are_translated
     for _, key in ipairs(SCREEN_EDGE_KEYS) do
+      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
+    end
+
+    -- test_preview_card_strings_are_translated
+    for _, key in ipairs(PREVIEW_CARD_KEYS) do
       assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
     end
 

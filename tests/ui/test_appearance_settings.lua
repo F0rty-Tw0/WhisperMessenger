@@ -145,7 +145,7 @@ return function()
     )
   end
 
-  -- Window scale uses a localized percentage slider directly below theme.
+  -- Window scale uses a localized percentage slider, under the window style toggles.
   do
     Localization.Configure({ language = "enUS" })
     local changes = {}
@@ -168,8 +168,8 @@ return function()
     assert(changes.key == nil, "layout slider resize must not commit a setting")
     local _, scaleAnchor = slider.parent:GetPoint()
     local _, fontAnchor = fontRow(result):GetPoint()
-    assert(scaleAnchor == FindUI.byLabel(result.frame, "Theme Preset"), "window scale row should follow theme preset")
-    assert(fontAnchor == slider.parent, "font family row should follow window scale")
+    assert(scaleAnchor == FindUI.byLabel(result.frame, "Show emoji button"), "window scale row should follow the window style toggles")
+    assert(fontAnchor == FindUI.byLabel(result.frame, "Bubble Colors"), "font family row should follow bubble colors")
 
     slider:SetValue(1.274)
     assert(changes.key == "windowScale" and changes.value == 1.25, "programmatic window scale should commit stepped value immediately")
