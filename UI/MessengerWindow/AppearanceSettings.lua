@@ -87,7 +87,7 @@ function AppearanceSettings.Create(factory, parent, config, options)
   local selectorColors = SettingsControls.SelectorColors(Theme)
   local gap = -Theme.LAYOUT.SETTINGS_SLIDER_ROW_SPACING
   local panel = SettingsControls.NewPanelRegistry()
-  preview = PreviewRow.Build(factory, frame, hint, gap, saved)
+  preview = PreviewRow.Build(factory, frame, hint, gap, saved, options.onLayoutChanged)
 
   local function sel(labelText, opts, fallback, initial, onCh, extra)
     local spec = {

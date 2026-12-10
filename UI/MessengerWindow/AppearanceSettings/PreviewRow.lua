@@ -27,23 +27,33 @@ function PreviewRow.InitialLook(config, defaults)
   return saved
 end
 
--- "Preview" label with the sample chat card under it.
-function PreviewRow.Build(factory, frame, anchor, gap, saved)
+-- "Preview" label with the sample chat card under it. The row follows the
+-- card's height; onLayoutChanged (optional) re-measures the page after that.
+function PreviewRow.Build(factory, frame, anchor, gap, saved, onLayoutChanged)
   local spacing = Theme.LAYOUT.SETTINGS_LABEL_SPACING
   local row = factory.CreateFrame("Frame", nil, frame)
   row:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, gap)
   local label = row:CreateFontString(nil, "OVERLAY", Theme.FONTS.icon_label)
   label:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
   label:SetText(Localization.Text("Preview"))
+  local function fitRow(cardHeight)
+    row:SetSize(Theme.LAYOUT.SETTINGS_CONTROL_WIDTH, PREVIEW_LABEL_HEIGHT + spacing + cardHeight)
+  end
   local card = PreviewCard.Create(factory, row, {
     width = Theme.LAYOUT.SETTINGS_CONTROL_WIDTH,
     getSaved = function()
       return saved
     end,
     resolve = LookPreview.Resolve,
+    onResize = function(cardHeight)
+      fitRow(cardHeight)
+      if onLayoutChanged then
+        onLayoutChanged()
+      end
+    end,
   })
   card.frame:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -spacing)
-  row:SetSize(Theme.LAYOUT.SETTINGS_CONTROL_WIDTH, PREVIEW_LABEL_HEIGHT + spacing + card.height)
+  fitRow(card.height)
   return { row = row, label = label, card = card }
 end
 

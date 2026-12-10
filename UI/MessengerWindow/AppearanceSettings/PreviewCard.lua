@@ -21,9 +21,10 @@ local CAPTION_GAP = 6
 local TIME_GAP = 2
 local BUBBLE_PAD_H = 8
 local BUBBLE_PAD_V = 5
--- Bubble text keeps to one line this wide, so the card fits at font size 17;
--- a longer translation ends in "...".
+-- Bubble text keeps to one line this wide, so each bubble stays one line
+-- tall; a longer translation ends in "...".
 local BUBBLE_MAX_WIDTH_PCT = 0.75
+local FIT_EPSILON = 0.01
 
 -- Sample times: 14:30 local and a minute later. The game's time global, or
 -- the stdlib one outside it.
@@ -100,11 +101,11 @@ end
 
 -- factory: CreateFrame host (not a pool). opts.width: card width;
 -- opts.getSaved() -> the page's saved look settings; opts.resolve(saved,
--- overrides) -> look (LookPreview.Resolve).
+-- overrides) -> look (LookPreview.Resolve); opts.onResize(height), optional,
+-- after a saved look change resizes the card.
 function PreviewCard.Create(factory, parent, opts)
-  local height = Theme.LAYOUT.PREVIEW_CARD_HEIGHT
   local frame = factory.CreateFrame("Frame", nil, parent)
-  frame:SetSize(opts.width, height)
+  frame:SetWidth(opts.width)
 
   -- Under the HUD the page's native panel shows through; otherwise the card
   -- gets its own rounded surface.
@@ -133,7 +134,25 @@ function PreviewCard.Create(factory, parent, opts)
   local maxTextWidth = math.floor(opts.width * BUBBLE_MAX_WIDTH_PCT) - BUBBLE_PAD_H * 2
   local override
 
-  local card = { frame = frame, height = height }
+  local card = { frame = frame }
+
+  -- Fits the card to its content after a saved look change. A hover alone
+  -- never calls this, so pointing at an option never moves the rows below;
+  -- a slightly taller hovered face may overhang into the row gap. The small
+  -- epsilon keeps float noise (94.0000004) from adding a pixel.
+  local function fitHeight()
+    local _, _, _, _, outTop = outBubble:GetPoint(1)
+    local height = math.ceil(-outTop + outBubble:GetHeight() + TIME_GAP + outTime:GetStringHeight() + PAD - FIT_EPSILON)
+    if height == card.height then
+      return
+    end
+    local first = card.height == nil
+    card.height = height
+    frame:SetHeight(height)
+    if not first and opts.onResize then
+      opts.onResize(height)
+    end
+  end
 
   function card.render(look)
     if surface then
@@ -155,9 +174,13 @@ function PreviewCard.Create(factory, parent, opts)
     outBubble:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, -top)
   end
 
-  -- The saved look with the hovered option, if any, on top.
-  local function draw()
+  -- The saved look with the hovered option, if any, on top. fit: a saved
+  -- change (refresh, or hover cleared); a click lands while still hovered.
+  local function draw(fit)
     card.render(opts.resolve(opts.getSaved(), override or NO_OVERRIDES))
+    if fit then
+      fitHeight()
+    end
   end
 
   function card.refresh()
@@ -166,18 +189,18 @@ function PreviewCard.Create(factory, parent, opts)
     outBubble._textFS:SetText(Localization.Text("On my way!"))
     inTime:SetText(TimeFormat.MessageTime(SAMPLE_IN))
     outTime:SetText(TimeFormat.MessageTime(SAMPLE_OUT))
-    draw()
+    draw(true)
   end
 
   -- One hovered option at a time: a new hover replaces the last.
   function card.setHover(settingKey, optionKey)
     override = { [settingKey] = optionKey }
-    draw()
+    draw(false)
   end
 
   function card.clearHover()
     override = nil
-    draw()
+    draw(true)
   end
 
   frame:SetScript("OnHide", function()

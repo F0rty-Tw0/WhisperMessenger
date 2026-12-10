@@ -20,10 +20,14 @@ SelectorSkin.MIN_BUTTON_WIDTH = 40
 SelectorSkin.UNDERLINE_HEIGHT = 2
 -- Colour dots drawn left of an option's label (option.swatches).
 SelectorSkin.SWATCH_SIZE = 8
-SelectorSkin.SWATCH_SPACING = 2
+SelectorSkin.SWATCH_SPACING = 3
 SelectorSkin.SWATCH_GAP = 4
 SelectorSkin.MAX_SWATCHES = 3
 SelectorSkin.SWATCH_TEXTURE = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
+-- Light ring under each dot, so dark colours still read on red HUD buttons
+-- and dark modern ones.
+SelectorSkin.SWATCH_RING = 1
+local SWATCH_RING_COLOR = { 1, 1, 1, 0.6 }
 
 -- Width the dots plus their gap to the label take up.
 function SelectorSkin.SwatchWidth(count)
@@ -47,12 +51,20 @@ end
 
 local function swatchDot(btn, index)
   btn.swatchDots = btn.swatchDots or {}
+  btn.swatchRings = btn.swatchRings or {}
   local dot = btn.swatchDots[index]
   if not dot then
     dot = btn:CreateTexture(nil, "ARTWORK", nil, 2)
     dot:SetTexture(SelectorSkin.SWATCH_TEXTURE)
     dot:SetSize(SelectorSkin.SWATCH_SIZE, SelectorSkin.SWATCH_SIZE)
+    local ring = btn:CreateTexture(nil, "ARTWORK", nil, 1)
+    ring:SetTexture(SelectorSkin.SWATCH_TEXTURE)
+    local ringSize = SelectorSkin.SWATCH_SIZE + 2 * SelectorSkin.SWATCH_RING
+    ring:SetSize(ringSize, ringSize)
+    ring:SetPoint("CENTER", dot, "CENTER", 0, 0)
+    ring:SetVertexColor(SWATCH_RING_COLOR[1], SWATCH_RING_COLOR[2], SWATCH_RING_COLOR[3], SWATCH_RING_COLOR[4])
     btn.swatchDots[index] = dot
+    btn.swatchRings[index] = ring
   end
   return dot
 end
@@ -73,9 +85,11 @@ local function drawSwatches(btn, swatches, count)
       dot:SetPoint("RIGHT", btn.swatchDots[i + 1], "LEFT", -SelectorSkin.SWATCH_SPACING, 0)
     end
     dot:Show()
+    btn.swatchRings[i]:Show()
   end
   for i = count + 1, #(btn.swatchDots or {}) do
     btn.swatchDots[i]:Hide()
+    btn.swatchRings[i]:Hide()
   end
 end
 

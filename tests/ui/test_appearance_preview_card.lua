@@ -36,9 +36,12 @@ local function newCard(hudStyle)
   Hud.Configure(hudStyle or "off")
   local factory = FakeUI.NewFactory()
   local parent = factory.CreateFrame("Frame", "UIParent", nil)
-  local case = { calls = {}, saved = { themePreset = "wow_default" } }
+  local case = { calls = {}, resizes = {}, saved = { themePreset = "wow_default" } }
   case.card = PreviewCard.Create(factory, parent, {
     width = Theme.LAYOUT.SETTINGS_CONTROL_WIDTH,
+    onResize = function(height)
+      case.resizes[#case.resizes + 1] = height
+    end,
     getSaved = function()
       return case.saved
     end,
@@ -58,6 +61,22 @@ local function bubble(card, text)
   return FindUI.text(card.frame, text).parent
 end
 
+-- Card top to the bottom of the outgoing time.
+local function contentBottom(card)
+  local outB = bubble(card, OUTGOING)
+  local outTime = assert(FindUI.text(card.frame, "14:31"), "outgoing time not found")
+  local outTop = -select(5, outB:GetPoint(1))
+  return outTop + outB:GetHeight() - select(5, outTime:GetPoint(1)) + outTime:GetStringHeight()
+end
+
+-- Bubble text at textSize, caption and times at metaSize (fake line heights).
+local function setLineHeights(card, textSize, metaSize)
+  bubble(card, INCOMING)._textFS.lineHeight, bubble(card, OUTGOING)._textFS.lineHeight = textSize, textSize
+  for _, text in ipairs({ CAPTION, "14:30", "14:31" }) do
+    FindUI.text(card.frame, text).lineHeight = metaSize
+  end
+end
+
 local function hasSurfaceFill(card)
   return FindUI.find(card.frame, function(node)
     return node.frameType == "Texture" and sameColor(node.color, LOOK.surface)
@@ -67,12 +86,57 @@ end
 return function()
   TimeFormat.Configure({ timeFormat = "24h", timeSource = "local" })
 
-  -- test_card_is_the_layout_height_and_given_width
+  -- test_card_fits_its_content_at_the_given_width (owner: big gap under the card)
   do
     local card = newCard().card
-    assert(Theme.LAYOUT.PREVIEW_CARD_HEIGHT == 112, "layout constant")
-    assert(card.height == 112 and card.frame:GetHeight() == 112, "card height")
+    local fitted = contentBottom(card) + 8
+    assert(card.height == fitted and card.frame:GetHeight() == fitted, "card ends one pad under the outgoing time, got " .. tostring(card.height))
     assert(card.frame:GetWidth() == Theme.LAYOUT.SETTINGS_CONTROL_WIDTH, "card width")
+  end
+
+  -- test_a_bigger_saved_font_grows_the_card_and_reports_it
+  do
+    local case = newCard()
+    local before = case.card.height
+    setLineHeights(case.card, 21, 19)
+    case.card.refresh()
+    assert(case.card.height == contentBottom(case.card) + 8 and case.card.height > before, "card grows with its text")
+    assert(#case.resizes == 1 and case.resizes[1] == case.card.height, "resize reported once with the new height")
+    case.card.refresh()
+    assert(#case.resizes == 1, "same height: no second report")
+  end
+
+  -- test_hover_never_resizes_the_card
+  do
+    local case = newCard()
+    local before = case.card.height
+    setLineHeights(case.card, 21, 19)
+    case.card.setHover("fontFamily", "big")
+    assert(case.card.height == before and case.card.frame:GetHeight() == before and #case.resizes == 0, "hover keeps the height")
+    case.card.clearHover()
+    assert(case.card.height > before and #case.resizes == 1, "the saved look decides the height again")
+  end
+
+  -- test_a_saved_change_under_the_mouse_refits_at_once (a click while hovered)
+  do
+    local case = newCard()
+    local before = case.card.height
+    case.card.setHover("fontFamily", "big")
+    setLineHeights(case.card, 21, 19)
+    case.card.refresh()
+    assert(case.card.height > before and #case.resizes == 1, "refresh refits while the option is still hovered")
+  end
+
+  -- test_float_noise_does_not_add_a_pixel
+  do
+    local case = newCard()
+    setLineHeights(case.card, 13.4, 11.3)
+    case.card.refresh()
+    local exact = contentBottom(case.card) + 8
+    assert(case.card.height == math.ceil(exact - 0.01), "rounds up the content, got " .. case.card.height .. " for " .. exact)
+    setLineHeights(case.card, 13, 11.000001)
+    case.card.refresh()
+    assert(case.card.height == math.floor(contentBottom(case.card) + 8), "a hair over a whole pixel stays on it")
   end
 
   -- test_create_shows_caption_both_bubbles_and_their_times

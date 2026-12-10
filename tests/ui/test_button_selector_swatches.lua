@@ -46,7 +46,7 @@ return function()
 
   -- test_swatch_constants_and_width
   assert(SelectorSkin.SWATCH_SIZE == 8 and SelectorSkin.MAX_SWATCHES == 3, "8 px dots, at most 3")
-  assert(SelectorSkin.SwatchWidth(0) == 0 and SelectorSkin.SwatchWidth(1) == 12 and SelectorSkin.SwatchWidth(3) == 32, "dots + spacing + gap")
+  assert(SelectorSkin.SwatchWidth(0) == 0 and SelectorSkin.SwatchWidth(1) == 12 and SelectorSkin.SwatchWidth(3) == 34, "dots + spacing + gap")
 
   -- test_swatches_draw_opaque_dots_left_of_a_shifted_label
   do
@@ -121,6 +121,24 @@ return function()
     local _, size, flags = selector.buttons[1].label:GetFont()
     assert(size == 13 and flags == "OUTLINE", "font size change: outline label follows, got " .. tostring(size))
     Fonts.SetFontSize(12)
+  end
+
+  -- test_each_dot_sits_on_a_light_ring (owner: dark dots vanish on red HUD buttons)
+  do
+    local selector = build({ { key = "a", label = "Ab", swatches = { RED, GREEN } } }, "classic")
+    local btn = selector.buttons[1]
+    local ringSize = SelectorSkin.SWATCH_SIZE + 2 * SelectorSkin.SWATCH_RING
+    assert(SelectorSkin.SWATCH_RING >= 1, "ring at least 1 px wide")
+    for i = 1, 2 do
+      local dot, ring = btn.swatchDots[i], btn.swatchRings and btn.swatchRings[i]
+      assert(ring and ring.shown == true and ring.width == ringSize and ring.height == ringSize, "ring " .. i .. " shown, wider than its dot")
+      assert(ring.point[1] == "CENTER" and ring.point[2] == dot, "ring " .. i .. " centred on its dot")
+      assert(ring.drawLayer == dot.drawLayer and ring.drawSublevel < dot.drawSublevel, "ring " .. i .. " drawn under its dot")
+      local c = ring.vertexColor
+      assert(c[1] == 1 and c[2] == 1 and c[3] == 1 and c[4] > 0, "ring " .. i .. " light")
+    end
+    selector.setOptionsList({ { key = "a", label = "Ab", swatches = { GOLD } } })
+    assert(btn.swatchRings[1].shown == true and btn.swatchRings[2].shown == false, "ring hides with its dot")
   end
 
   -- test_hud_buttons_draw_swatches_too
