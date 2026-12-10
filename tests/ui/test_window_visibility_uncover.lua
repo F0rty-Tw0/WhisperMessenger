@@ -135,7 +135,6 @@ return function()
   -- test_uncover_works_again_after_a_window_close
   do
     local env = build()
-    env.v.setOptionsVisible(true)
     env.v.closeWindow()
     env.v.setPanelVisible("ca")
     env.v.setPanelVisible(nil)
@@ -146,7 +145,6 @@ return function()
   do
     local env = build()
     env.closeError = "boom"
-    env.v.setOptionsVisible(true)
     local ok, err = pcall(env.v.closeWindow)
     assert(ok == false and err == "boom", "the error still surfaces, got " .. tostring(err))
     env.v.setPanelVisible("ca")

@@ -112,12 +112,12 @@ local function runStyle(label, expectHostParent)
     assert(window.getVisiblePanel() == "ca" and seen.hides == 0, label .. ": the panel stays open, onHide not called")
   end
 
-  -- test_hiding_the_window_closes_options
+  -- test_hiding_the_window_leaves_options_open
   do
     local window = build()
     click(window.optionsButton)
     window.frame:Hide()
-    assert(not window.optionsPanel:IsShown(), label .. ": options close with the window")
+    assert(window.optionsPanel:IsShown(), label .. ": options stay open in their own window")
   end
 
   -- test_gear_and_panel_coexist

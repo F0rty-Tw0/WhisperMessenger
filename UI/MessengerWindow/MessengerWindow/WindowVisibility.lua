@@ -180,13 +180,12 @@ function WindowVisibility.Create(options)
     return openPanel
   end
 
-  -- The options pane and any panel close first, but the chat does not come
-  -- back on screen: the window goes with them. A throwing onClose still
-  -- clears the guard, then the error carries on.
+  -- Any panel closes first, but the chat does not come back on screen: the
+  -- window goes with it. Settings live in their own window and stay open.
+  -- A throwing onClose still clears the guard, then the error carries on.
   local function closeWindow()
     closing = true
     local ok, err = pcall(function()
-      setOptionsVisible(false)
       setPanelVisible(nil)
       if options.onClose then
         options.onClose()
