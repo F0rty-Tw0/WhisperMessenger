@@ -8,6 +8,7 @@ local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
 local NativeControls = ns.UIHelpersNativeControls or require("WhisperMessenger.UI.Helpers.NativeControls")
 local Hud = ns.Hud or require("WhisperMessenger.UI.Theme.Hud")
 local PopupEscape = ns.PopupEscape or require("WhisperMessenger.UI.Shared.PopupEscape")
+local MenuRowFont = ns.MessengerWindowMenuRowFont or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.MenuRowFont")
 
 -- Native WoW HUD dropdown row. Prefers the game's dropdown (template
 -- WowStyle1DropdownTemplate + SetupMenu); else a panel button opens MenuUtil's
@@ -94,33 +95,11 @@ local function createMenuButton(factory, row)
   return button
 end
 
--- Font row label in its own face at the menu's size, after the radio's own
--- initializer. No reset for other rows: the game resets pooled font strings.
-local function addFontInitializer(radio, option)
-  if type(option.fontPath) ~= "string" or type(radio.AddInitializer) ~= "function" then
-    return
-  end
-  radio:AddInitializer(function(frame)
-    local fs = frame.fontString
-    if not fs or type(fs.GetFont) ~= "function" or type(fs.SetFont) ~= "function" then
-      return
-    end
-    local _, size, flags = fs:GetFont()
-    if size == nil then
-      return
-    end
-    fs:SetFont(option.fontPath, size, flags)
-    if type(fs.SetTextToFit) == "function" then
-      fs:SetTextToFit(option.label)
-    end
-  end)
-end
-
 local function decorateRadio(radio, option, onHover) -- no radio or hooks on older clients; hover never picks
   if type(radio) ~= "table" then
     return
   end
-  addFontInitializer(radio, option)
+  MenuRowFont.Apply(radio, option.fontPath, option.label)
   if type(onHover) ~= "function" then
     return
   end
