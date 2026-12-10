@@ -6,6 +6,7 @@ end
 local FontFamilies = ns.ThemeFontFamilies or require("WhisperMessenger.UI.Theme.FontFamilies")
 local FontColors = ns.ThemeFontColors or require("WhisperMessenger.UI.Theme.FontColors")
 local GlyphCoverage = ns.ThemeGlyphCoverage or require("WhisperMessenger.UI.Theme.GlyphCoverage")
+local FontResolve = ns.ThemeFontResolve or require("WhisperMessenger.UI.Theme.FontResolve")
 
 local Fonts = {}
 
@@ -14,33 +15,6 @@ local Fonts = {}
 -- then SetFont (to propagate the change to every FontString).
 
 local FRIZQT_PATH = "Fonts\\FRIZQT__.TTF"
-
--- Languages whose script may not be present in the user's locale-specific
--- primary font (FRIZQT__.TTF on an English Classic client lacks CJK glyphs
--- AND lacks Cyrillic). For these we inherit from a Blizzard FontObject
--- whose FontFamily chain includes the script as a fallback — the same
--- chain GameTooltip uses, which is why tooltip text renders correctly on
--- any client. We do NOT call SetFont(path, size, flags) here because that
--- would replace the chain with a single path and the engine renders
--- fallback glyphs at the fallback font's natural size — the size slider
--- would only move glyphs covered by the primary path, leaving the rest
--- frozen. Trade-off: font-size and outline customization don't apply
--- when the addon's display language differs from the WoW client locale.
-local MULTI_SCRIPT_LANGUAGES = {
-  koKR = true,
-  zhCN = true,
-  zhTW = true,
-  ruRU = true,
-}
-
--- Probed in order. The first FontObject that exists wins. GameTooltipText
--- is the most reliable on Classic — its FontFamily chain carries CJK
--- and Cyrillic fallback on every flavor we support.
-local MULTI_SCRIPT_FONT_OBJECT_NAMES = {
-  "GameTooltipText",
-  "SystemFont_Med1",
-  "GameFontNormal",
-}
 
 local DEFAULT_BASE_SIZE = 12
 
@@ -82,7 +56,6 @@ local FONT_MAP = {
 }
 
 local currentMode = "default"
-local currentFontPath = nil
 local currentFontSize = DEFAULT_BASE_SIZE
 local currentOutline = "NONE"
 local currentFontColor = "default"
@@ -92,107 +65,61 @@ local themeFontPath = nil
 local revision = 0
 
 local function selectMode(mode)
-  local path = FontFamilies.FetchPath(mode)
-  if path then
+  if FontFamilies.FetchPath(mode) then
     currentMode = mode
-    currentFontPath = path
   else
     currentMode = "default"
-    currentFontPath = nil
   end
 end
 
-local function resolveOutlineFlags(outline)
-  if outline == "OUTLINE" or outline == "THICKOUTLINE" then
-    return outline
+-- One resolver for real text and previews. Returns path, size, flags, or
+-- nil, nil, nil, inheritedObject when a multi-script chain must stay whole;
+-- the 5th value is the game font object the path came from, if any.
+local function resolveFont(mode, size, outline, gameFont)
+  local inherited = FontResolve.InheritedSource(currentLanguage)
+  if inherited then
+    return nil, nil, nil, inherited
   end
-  return ""
-end
-
-local function effectiveLanguage()
-  if currentLanguage ~= "auto" and currentLanguage ~= nil then
-    return currentLanguage
+  local flags = FontResolve.OutlineFlags(outline)
+  local path = FontFamilies.FetchPath(mode)
+  -- The theme's font may lack CJK or Cyrillic glyphs: those clients keep the game's locale font.
+  if path == nil and not FontResolve.IsMultiScript(FontResolve.ClientLocale()) then
+    path = themeFontPath
   end
-  local getLocale = _G and _G.GetLocale
-  if type(getLocale) == "function" then
-    local ok, locale = pcall(getLocale)
-    if ok and type(locale) == "string" then
-      return locale
-    end
+  if path then
+    return path, size, flags
   end
-  return nil
-end
-
-local function clientLocale()
-  local getLocale = _G and _G.GetLocale
-  if type(getLocale) == "function" then
-    local ok, locale = pcall(getLocale)
-    if ok and type(locale) == "string" then
-      return locale
-    end
+  local source = _G[gameFont]
+  if source then
+    return source:GetFont() or FRIZQT_PATH, size, flags, nil, source
   end
-  return nil
-end
-
-local function resolveInheritedSourceFontObject()
-  local language = effectiveLanguage()
-  if language == nil or not MULTI_SCRIPT_LANGUAGES[language] then
-    return nil
-  end
-  -- When the WoW client's locale matches the addon language, the
-  -- locale-specific primary fonts already cover the script natively, so
-  -- SetFont with a customized size works without losing any glyphs.
-  -- Skip the inheritance override and keep size customization for users
-  -- on a matched client.
-  if clientLocale() == language then
-    return nil
-  end
-  for _, name in ipairs(MULTI_SCRIPT_FONT_OBJECT_NAMES) do
-    local obj = _G[name]
-    if obj then
-      return obj
-    end
-  end
-  return nil
+  return FRIZQT_PATH, size, flags
 end
 
 local function applyFonts()
-  local baseSize = currentFontSize
-  local flags = resolveOutlineFlags(currentOutline)
   local CreateFont = _G.CreateFont
-  local inheritedSource = resolveInheritedSourceFontObject()
-  -- The theme's font may lack CJK or Cyrillic glyphs: those clients keep the game's locale font.
-  local fontPath = currentFontPath
-  if fontPath == nil and not MULTI_SCRIPT_LANGUAGES[clientLocale() or ""] then
-    fontPath = themeFontPath
-  end
-
   for _, def in ipairs(FONT_DEFS) do
     local wmName, gameFont, sizeOffset, hasShadow = def[1], def[2], def[3], def[4]
-    local size = baseSize + sizeOffset
+    local size = currentFontSize + sizeOffset
+    local flags = FontResolve.OutlineFlags(currentOutline)
     local fontObj = _G[wmName]
     if not fontObj then
       fontObj = CreateFont(wmName)
     end
 
-    if inheritedSource then
+    local path, _, _, inherited, gameSource = resolveFont(currentMode, size, currentOutline, gameFont)
+    if inherited then
       -- Inherit the multi-script FontFamily chain so the engine can fall
       -- back to a glyph file that covers the locale's script. Calling
       -- SetFont after this would replace the chain with a single path
       -- and we'd be back to squares (CJK) or frozen-size fallback glyphs
       -- (Cyrillic on a non-Russian client).
-      fontObj:SetFontObject(inheritedSource)
-    elseif fontPath then
-      fontObj:SetFont(fontPath, size, flags)
+      fontObj:SetFontObject(inherited)
     else
-      local source = _G[gameFont]
-      if source then
-        fontObj:SetFontObject(source)
-        local p = source:GetFont()
-        fontObj:SetFont(p or FRIZQT_PATH, size, flags)
-      else
-        fontObj:SetFont(FRIZQT_PATH, size, flags)
+      if gameSource then
+        fontObj:SetFontObject(gameSource)
       end
+      fontObj:SetFont(path, size, flags)
     end
 
     if hasShadow and fontObj.SetShadowOffset then
@@ -201,7 +128,7 @@ local function applyFonts()
     end
 
     -- An inherited multi-script chain must stay whole: no chat-font twin then.
-    GlyphCoverage.UpdateTwin(wmName, fontObj, size, flags, inheritedSource == nil)
+    GlyphCoverage.UpdateTwin(wmName, fontObj, size, flags, inherited == nil)
   end
   GlyphCoverage.RefreshInputs()
   revision = revision + 1
@@ -210,6 +137,13 @@ end
 -- Goes up on every font change, so cached text measurements can tell they are stale.
 function Fonts.Revision()
   return revision
+end
+
+-- What applyFonts would set for these inputs, without touching any font object.
+-- `size` already includes the font's size offset.
+function Fonts.ResolveFor(mode, size, outline, gameFont)
+  local path, resolvedSize, flags, inherited = resolveFont(mode, size, outline, gameFont)
+  return path, resolvedSize, flags, inherited
 end
 
 function Fonts.Initialize(mode)

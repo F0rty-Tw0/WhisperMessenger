@@ -134,6 +134,20 @@ function BubbleColors.GetPreset()
   return activePresetKey
 end
 
+-- A set's in/out colors as fresh copies, for previews. Nil for "default"
+-- (the theme's own) and unknown keys. Never applies the set.
+function BubbleColors.GetPresetColors(presetKey)
+  local palette = presetData[presetKey]
+  if type(palette) ~= "table" then
+    return nil
+  end
+  local colorIn, colorOut = palette.bg_bubble_in, palette.bg_bubble_out
+  return {
+    bg_bubble_in = { colorIn[1], colorIn[2], colorIn[3], colorIn[4] },
+    bg_bubble_out = { colorOut[1], colorOut[2], colorOut[3], colorOut[4] },
+  }
+end
+
 -- Re-apply the active bubble preset onto Theme.COLORS.
 -- Call this after a theme preset switch so custom bubble colors survive.
 function BubbleColors.ApplyPreset()
