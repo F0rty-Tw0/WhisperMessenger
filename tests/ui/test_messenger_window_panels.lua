@@ -112,12 +112,12 @@ local function runStyle(label, expectHostParent)
     assert(window.getVisiblePanel() == "ca" and seen.hides == 0, label .. ": the panel stays open, onHide not called")
   end
 
-  -- test_hiding_the_window_keeps_options_open
+  -- test_hiding_the_window_closes_options
   do
     local window = build()
     click(window.optionsButton)
     window.frame:Hide()
-    assert(window.optionsPanel:IsShown(), label .. ": options survive a window hide")
+    assert(not window.optionsPanel:IsShown(), label .. ": options close with the window")
   end
 
   -- test_gear_closes_the_panel (Review Focus 4)
