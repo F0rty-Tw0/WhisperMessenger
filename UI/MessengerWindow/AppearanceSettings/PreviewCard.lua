@@ -21,7 +21,9 @@ local CAPTION_GAP = 6
 local TIME_GAP = 2
 local BUBBLE_PAD_H = 8
 local BUBBLE_PAD_V = 5
-local BUBBLE_MAX_WIDTH_PCT = 0.6
+-- Bubble text keeps to one line this wide, so the card fits at font size 17;
+-- a longer translation ends in "...".
+local BUBBLE_MAX_WIDTH_PCT = 0.75
 
 -- Sample times: 14:30 local and a minute later. The game's time global, or
 -- the stdlib one outside it.
@@ -45,6 +47,9 @@ local function newBubble(factory, parent)
   BubbleStructure.createStructure(bubble, factory)
   UIHelpers.setFontObject(bubble._textFS, Theme.FONTS.message_text)
   bubble:EnableMouse(false)
+  if bubble._textFS.SetWordWrap then
+    bubble._textFS:SetWordWrap(false)
+  end
   bubble._textFS:SetJustifyH("LEFT")
   bubble._textFS:SetPoint("TOPLEFT", bubble, "TOPLEFT", BUBBLE_PAD_H, -BUBBLE_PAD_V)
   return bubble
@@ -106,10 +111,8 @@ function PreviewCard.Create(factory, parent, opts)
   local inTime = metaText(frame)
   inTime:SetPoint("TOPLEFT", inBubble, "BOTTOMLEFT", 0, -TIME_GAP)
 
-  -- The outgoing bubble starts level with the incoming time row.
+  -- Placed in render, once the incoming bubble has its height.
   local outBubble = newBubble(factory, frame)
-  outBubble:SetPoint("TOP", inTime, "TOP", 0, 0)
-  outBubble:SetPoint("RIGHT", frame, "RIGHT", -PAD, 0)
   local outTime = metaText(frame)
   outTime:SetPoint("TOPRIGHT", outBubble, "BOTTOMRIGHT", 0, -TIME_GAP)
 
@@ -130,6 +133,12 @@ function PreviewCard.Create(factory, parent, opts)
     end
     fitBubble(inBubble, maxTextWidth)
     fitBubble(outBubble, maxTextWidth)
+    -- The outgoing bubble starts level with the incoming time row. One
+    -- TOPRIGHT point: a TOP + RIGHT pair would also pin its centre and
+    -- override its size.
+    local top = PAD + caption:GetStringHeight() + CAPTION_GAP + inBubble:GetHeight() + TIME_GAP
+    outBubble:ClearAllPoints()
+    outBubble:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, -top)
   end
 
   -- The saved look with the hovered option, if any, on top.

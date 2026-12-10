@@ -168,5 +168,26 @@ return function()
     end) == nil, "no buttons in the card")
   end
 
+  -- test_outgoing_bubble_hangs_from_the_card_top_right_below_the_incoming_bubble
+  do
+    local card = newCard().card
+    local inB, outB = bubble(card, INCOMING), bubble(card, OUTGOING)
+    assert(outB:GetNumPoints() == 1, "one anchor, so its size is its own")
+    local point, rel, relPoint, x, y = outB:GetPoint(1)
+    assert(point == "TOPRIGHT" and rel == card.frame and relPoint == "TOPRIGHT" and x < 0, "top right of the card")
+    local captionHeight = FindUI.text(card.frame, CAPTION):GetStringHeight()
+    assert(-y > captionHeight + inB:GetHeight(), "below the incoming bubble")
+  end
+
+  -- test_bubble_text_stays_on_one_line
+  do
+    local card = newCard().card
+    for _, text in ipairs({ INCOMING, OUTGOING }) do
+      local fs = bubble(card, text)._textFS
+      assert(fs.wordWrap == false, text .. " does not wrap")
+      assert(fs:GetWidth() <= Theme.LAYOUT.SETTINGS_CONTROL_WIDTH * 0.75, text .. " within three quarters of the card")
+    end
+  end
+
   TimeFormat.Configure({ timeFormat = "12h", timeSource = "local" })
 end
