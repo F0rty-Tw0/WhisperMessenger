@@ -6,6 +6,7 @@ end
 local Italian = {
   -- General settings
   ["General Settings"] = "Impostazioni generali",
+  ["Settings"] = "Impostazioni",
   ["Configure message storage, retention, and interface language."] = "Configura archiviazione, conservazione dei messaggi e lingua dell'interfaccia.",
   ["Max Messages Per Chat"] = "Mass. messaggi per chat",
   ["Max Contacts"] = "Mass. contatti",

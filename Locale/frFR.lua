@@ -6,6 +6,7 @@ end
 local French = {
   -- General settings
   ["General Settings"] = "Paramètres généraux",
+  ["Settings"] = "Paramètres",
   ["Configure message storage, retention, and interface language."] = "Configurez le stockage, la durée de conservation et la langue de l'interface.",
   ["Max Messages Per Chat"] = "Messages max. par discussion",
   ["Max Contacts"] = "Contacts max.",

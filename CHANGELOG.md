@@ -6,6 +6,8 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 
 ## [Unreleased]
 
+- Settings now open in their own window next to the chat window, so the chat window no longer moves or hides your chats while you change settings.
+
 ## [2.2.2] - 2026-12-10
 
 - Fixed: items linked by a Battle.net friend now show in their quality color (green, blue, purple…) instead of plain white.
