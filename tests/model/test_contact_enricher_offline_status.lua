@@ -1,6 +1,8 @@
 local Availability = require("WhisperMessenger.Transport.Availability")
 local BNetResolver = require("WhisperMessenger.Transport.BNetResolver")
 local ContactEnricher = require("WhisperMessenger.Model.ContactEnricher")
+local Identity = require("WhisperMessenger.Model.Identity")
+local Localization = require("WhisperMessenger.Locale.Localization")
 local PresenceCache = require("WhisperMessenger.Model.PresenceCache")
 
 -- Enum.ChatWhisperTargetStatus (game): CanWhisper=0, CanWhisperGuild=1, Offline=2, WrongFaction=3
@@ -61,6 +63,21 @@ local function withGroup(names, connected, fn)
     rawset(_G, key, value)
   end
   assert(ok, err)
+end
+
+local function withLocale(locale, fn)
+  local function configure(code)
+    Localization.Configure({
+      getLocale = function()
+        return code
+      end,
+    })
+  end
+  configure(locale)
+  local ok, result = pcall(fn)
+  configure("enUS")
+  assert(ok, result)
+  return result
 end
 
 return function()
@@ -131,6 +148,12 @@ return function()
 
   -- Opposite-faction real Offline without presence is unchanged
   assert(enrich(CODE_OFFLINE, "Alliance") == "WrongFaction", "opposite-faction offline without presence is unchanged")
+
+  -- A non-English client still sees a same-faction Orc as same faction
+  local orc = withLocale("ruRU", function()
+    return Identity.FromWhisper("Someone-Realm", GUID, { raceTag = "Orc" })
+  end)
+  assert(enrich(CODE_WRONG_FACTION, orc.factionName) == "CanWhisper", "ruRU Orc to a Horde player should be CanWhisper")
 
   PresenceCache._reset()
 end
