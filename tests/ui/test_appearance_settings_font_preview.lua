@@ -6,6 +6,8 @@ local Fonts = require("WhisperMessenger.UI.Theme.Fonts")
 local Hud = require("WhisperMessenger.UI.Theme.Hud")
 local Localization = require("WhisperMessenger.Locale.Localization")
 local TimeFormat = require("WhisperMessenger.Util.TimeFormat")
+local Theme = require("WhisperMessenger.UI.Theme")
+local Presets = require("WhisperMessenger.UI.Theme.Presets")
 
 -- TimeFormat reads the game's date global; plain Lua has only os.date.
 _G.date = _G.date or os.date
@@ -56,14 +58,25 @@ local function create(hudStyle)
   local factory = FakeUI.NewFactory()
   local case = { config = { fontFamily = "default" }, changes = {} }
   case.result = AppearanceSettings.Create(factory, factory.CreateFrame("Frame", "UIParent", nil), case.config, {
-    onChange = function(key)
+    onChange = function(key, value)
       case.changes[#case.changes + 1] = key
+      if case.apply then
+        case.apply(key, value)
+      end
     end,
   })
   Hud.Configure("off")
   case.row = FindUI.byLabel(case.result.frame, "Font Family")
   case.cardFont = function()
     return (FindUI.text(case.result.frame, INCOMING).parent._textFS:GetFont())
+  end
+  -- The Font Outline "Outline" button's label font path.
+  case.outlineFace = function()
+    for _, btn in ipairs(FindUI.selectorButtons(case.result.frame, "Font Outline")) do
+      if btn._key == "OUTLINE" then
+        return (btn.label:GetFont())
+      end
+    end
   end
   return case
 end
@@ -176,4 +189,35 @@ return function()
     rawset(_G, "MenuUtil", savedMenuUtil)
     assert(ok, err)
   end)
+
+  -- test_font_family_click_reapplies_outline_faces
+  withSharedMedia({ Expressway = EXPRESSWAY }, function()
+    local case = create()
+    case.apply = function(key, value)
+      if key == "fontFamily" then
+        Fonts.SetMode(value)
+      end
+    end
+    assert(case.outlineFace() ~= EXPRESSWAY, "precondition: outline button not in Expressway")
+    FindUI.click(openOwn(case).Expressway)
+    local face = case.outlineFace()
+    Fonts.SetMode("default")
+    assert(case.changes[#case.changes] == "fontFamily" and face == EXPRESSWAY, "outline button follows the clicked font, got " .. tostring(face))
+  end)
+
+  -- test_theme_refresh_rebuilds_default_bubble_swatches
+  do
+    local case = create()
+    Theme.SetPreset("elvui_dark")
+    case.result.refreshTheme()
+    local dot
+    for _, btn in ipairs(FindUI.selectorButtons(case.result.frame, "Bubble Colors")) do
+      if btn._key == "default" then
+        dot = btn.swatchDots[1].vertexColor
+      end
+    end
+    Theme.SetPreset("wow_default")
+    local want = Presets.Get("elvui_dark").bg_bubble_in
+    assert(dot[1] == want[1] and dot[2] == want[2] and dot[3] == want[3], "default bubble dot follows the refreshed theme")
+  end
 end
