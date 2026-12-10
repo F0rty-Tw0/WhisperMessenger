@@ -68,6 +68,8 @@ function WindowShell.Build(factory, options)
     parent = parent,
     nativeChrome = nativeChrome,
     title = Localization.Text("Settings"),
+    state = options.settingsWindowState or {},
+    onMoved = options.onSettingsWindowMoved,
     getMessengerFrame = function()
       return frame
     end,

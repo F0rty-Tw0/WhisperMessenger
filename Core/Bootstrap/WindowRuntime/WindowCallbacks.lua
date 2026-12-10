@@ -154,26 +154,27 @@ function WindowCallbacks.Create(options)
       end
       return livePresenceSender.OnComposerText(runtime, selectedContact, text)
     end,
-
     getDraft = function(conversationKey)
       return ConversationDrafts.Get(runtime.store, conversationKey)
     end,
-
     onDraftChanged = function(conversationKey, text)
       ConversationDrafts.Set(runtime.store, conversationKey, text)
     end,
-
     -- The compact window keeps its own size and position, so the classic
     -- window is as it was if the player switches back.
     onPositionChanged = function(nextState)
       positionSlots.write(runtime.compactLayoutActive and "compactWindow" or "window", nextState)
     end,
 
+    onSettingsWindowMoved = function(nextState)
+      positionSlots.write("settingsWindow", nextState)
+    end,
     onClose = function()
       setWindowVisible(false)
     end,
 
     onResetWindowPosition = function()
+      positionSlots.reset("settingsWindow")
       if runtime.compactLayoutActive then
         return positionSlots.reset("compactWindow")
       end

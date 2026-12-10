@@ -43,7 +43,9 @@ local function build(overrides)
     uiFactory = factory,
     positionSlots = {
       read = function(slot)
-        captured.slot = slot
+        if slot ~= "settingsWindow" then
+          captured.slot = slot
+        end
         return { slot = slot }
       end,
     },
@@ -197,6 +199,14 @@ return function()
     assert(history[1] == "sent", "the window recalls the saved sent line, got " .. tostring(history[1]))
   end
 
+  -- The settings window's own spot and drag callback reach the window.
+  local function test_the_window_gets_the_settings_window_spot_and_drag_callback()
+    local built = build({ windowCallbacks = { onSettingsWindowMoved = noop } })
+
+    assert(built.captured.windowOptions.settingsWindowState.slot == "settingsWindow", "settingsWindowState is the settingsWindow slot")
+    assert(type(built.captured.windowOptions.onSettingsWindowMoved) == "function", "onSettingsWindowMoved reaches the window")
+  end
+
   test_build_hands_out_the_settings_handler_then_the_window_then_binds_panels()
   test_runtime_window_is_still_unset_while_the_panel_registry_binds()
   test_the_window_gets_the_settings_handler_handed_to_the_caller()
@@ -208,4 +218,5 @@ return function()
   test_missing_settings_are_created_and_shared_with_the_window()
   test_a_screen_edge_change_lands_in_the_table_the_window_reads()
   test_the_window_reads_sent_history_from_the_saved_chats()
+  test_the_window_gets_the_settings_window_spot_and_drag_callback()
 end

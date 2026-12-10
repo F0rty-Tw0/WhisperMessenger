@@ -49,7 +49,7 @@ local function build(accountExtras, characterState, compactLayout)
     store = { conversations = {}, config = {} },
     panelRegistry = PanelRegistry.New(),
   }
-  local trackers = { applied = {} }
+  local trackers = { applied = {}, settingsSpots = {} }
   local factory = FakeUI.NewFactory()
   local uiParent = factory.CreateFrame("Frame", "UIParent", nil)
   uiParent:Show()
@@ -75,6 +75,11 @@ local function build(accountExtras, characterState, compactLayout)
           applySavedState = function(state)
             trackers.applied[#trackers.applied + 1] = state
           end,
+          settingsWindow = {
+            applySavedSpot = function(spot)
+              trackers.settingsSpots[#trackers.settingsSpots + 1] = spot or false
+            end,
+          },
         }
       end,
     },
@@ -213,6 +218,22 @@ return function()
     )
   end
 
+  local function test_toggling_sharing_moves_the_settings_window_to_the_slot_spot()
+    local characterState = { window = {} }
+    local options, _, trackers =
+      build({ sharedSettingsWindow = { anchorPoint = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = 9, y = 600 } }, characterState, false)
+    WindowRuntime.Create(options).ensureWindow()
+
+    toggleSharing(trackers, false) -- back to this character's spot (nil -> forgets, placed beside on next show)
+    toggleSharing(trackers, true)
+
+    local last = trackers.settingsSpots[#trackers.settingsSpots]
+    assert(#trackers.settingsSpots == 2, "each toggle reapplies the settings spot")
+    assert(trackers.settingsSpots[1] == false, "sharing off: no character spot, the window forgets its spot")
+    -- Turning sharing on copies this character's spot (none) into the account slot: no jump.
+    assert(type(last) == "table" and last.x == nil, "sharing on applies the account spot, now this character's")
+  end
+
   test_toggle_off_moves_an_open_classic_window_back_to_this_characters_spot()
   test_toggle_off_moves_an_open_compact_window_back_to_this_characters_spot()
   test_toggle_on_keeps_an_open_window_where_it_is()
@@ -220,4 +241,5 @@ return function()
   test_new_character_with_sharing_opens_the_window_at_the_account_spot()
   test_new_character_with_sharing_opens_the_compact_window_at_the_account_spot()
   test_narrow_shared_width_is_widened_for_a_character_with_an_open_rail()
+  test_toggling_sharing_moves_the_settings_window_to_the_slot_spot()
 end

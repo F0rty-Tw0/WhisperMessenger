@@ -54,6 +54,7 @@ function LifecycleSetup.Run(shell, options, parts)
     onResetWindowPosition = parts.onResetWindowPosition,
     onWindowMoved = function()
       dock.onWindowMoved()
+      shell.layout.settingsWindow.resetPosition(shell.frame)
     end,
     onResetIconPosition = options.onResetIconPosition,
     onClearAllChats = options.onClearAllChats,
