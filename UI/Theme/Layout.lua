@@ -205,6 +205,9 @@ local Layout = {
   SETTINGS_LABEL_SPACING = 6,
   SETTINGS_SLIDER_ROW_SPACING = 32,
   SETTINGS_TOGGLE_ROW_SPACING = 16,
+  -- The sample chat card at the top of Appearance. Fixed: hover previews
+  -- never move the rows below it.
+  PREVIEW_CARD_HEIGHT = 112,
   -- The standalone settings window: fixed size, its nav column, the level it
   -- keeps in either strata, and its gap from the messenger.
   SETTINGS_WINDOW_WIDTH = 720,
