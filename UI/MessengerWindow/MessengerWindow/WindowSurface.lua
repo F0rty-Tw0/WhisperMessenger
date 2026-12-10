@@ -56,7 +56,8 @@ end
 -- relayoutCurrentSize, refreshLanguage, showWithoutComposerFocus, and
 -- optionally refreshEscapeSetting, panelHost + windowVisibility (addon panels),
 -- applySavedState(state) (moves the open window to a shared saved state),
--- edge (EdgeWiring hooks: the window's own close slides out at a screen edge).
+-- edge (EdgeWiring hooks: the window's own close slides out at a screen edge),
+-- peekInactiveOpacity() (shows the inactive opacity for a moment).
 function WindowSurface.Build(parts)
   local chrome = parts.chrome
   local layout = parts.layout
@@ -141,6 +142,7 @@ function WindowSurface.Build(parts)
     refreshLanguage = parts.refreshLanguage,
     showWithoutComposerFocus = parts.showWithoutComposerFocus,
     refreshEscapeSetting = parts.refreshEscapeSetting,
+    peekInactiveOpacity = parts.peekInactiveOpacity,
     refreshTabToggleVisibility = contactsRuntime.refreshTabToggleVisibility,
     setTabMode = contactsRuntime.setTabMode,
     getTabMode = contactsRuntime.getTabMode,

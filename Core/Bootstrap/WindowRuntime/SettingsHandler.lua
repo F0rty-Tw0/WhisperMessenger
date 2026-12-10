@@ -149,6 +149,12 @@ function SettingsHandler.Create(options)
         window.setScale(persistedValue)
       end
     end
+    if key == "windowOpacityInactive" then
+      local window = runtime.window
+      if window and window.peekInactiveOpacity then
+        window.peekInactiveOpacity()
+      end
+    end
 
     -- Reset to Defaults sends the default even when it is already set; moving
     -- the window then would drop it on an old saved spot.
