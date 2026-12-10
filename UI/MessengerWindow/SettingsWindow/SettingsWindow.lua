@@ -13,6 +13,7 @@ local PickerPopup = ns.PickerPopup or require("WhisperMessenger.UI.Shared.Picker
 local PopupEscape = ns.PopupEscape or require("WhisperMessenger.UI.Shared.PopupEscape")
 local SettingsWindowPlacement = ns.MessengerWindowSettingsWindowPlacement
   or require("WhisperMessenger.UI.MessengerWindow.SettingsWindow.SettingsWindowPlacement")
+local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
 
 -- The standalone settings window: a fixed-size top-level window that opens
 -- beside the messenger, drags on its own and remembers where it was left.
@@ -154,8 +155,7 @@ function SettingsWindow.Create(factory, opts)
   end)
   frame:SetScript("OnDragStop", function()
     frame:StopMovingOrSizing()
-    local point, _, relativePoint, x, y = frame:GetPoint(1)
-    spot = { anchorPoint = point, relativePoint = relativePoint, x = x, y = y }
+    spot = UIHelpers.captureFramePosition(frame)
     if opts.onMoved then
       opts.onMoved(spot)
     end
