@@ -10,7 +10,9 @@ local PopupEscape = {}
 
 local escapeFrameNames = {}
 local hookedEscapeFrames = setmetatable({}, { __mode = "k" })
-local escapeFrameShownHandler = nil
+-- One { owner, handler } per window with an ESC order (messenger, settings).
+local escapeFrameShownHandlers = {}
+local DEFAULT_OWNER = "messenger"
 -- Opening order of the registered frames, for HideShownEscapeFrame.
 local shownSerial = setmetatable({}, { __mode = "k" })
 local shownCounter = 0
@@ -21,12 +23,16 @@ local gamepadShown, gamepadHidden = nil, nil
 local notGamepadPopup = setmetatable({}, { __mode = "k" })
 local notHiddenByMessenger = setmetatable({}, { __mode = "k" })
 
+local function notifyEscapeFrameShown(shown, isGameMenu)
+  for _, entry in ipairs(escapeFrameShownHandlers) do
+    entry.handler(shown, isGameMenu)
+  end
+end
+
 local function reportEscapeFrameShown(popup)
   shownCounter = shownCounter + 1
   shownSerial[popup] = shownCounter
-  if escapeFrameShownHandler then
-    escapeFrameShownHandler(popup)
-  end
+  notifyEscapeFrameShown(popup)
   if gamepadShown and not notGamepadPopup[popup] then
     gamepadShown(popup)
   end
@@ -47,12 +53,22 @@ end
 
 -- `handler(popup)` runs whenever a popup registered with its frame opens,
 -- `handler(menu, true)` for a game menu reported with ReportMenuShown.
-function PopupEscape.SetEscapeFrameShownHandler(handler)
-  escapeFrameShownHandler = handler
+-- Each `owner` (default "messenger") holds one handler; nil clears it.
+function PopupEscape.SetEscapeFrameShownHandler(handler, owner)
+  owner = owner or DEFAULT_OWNER
+  for index, entry in ipairs(escapeFrameShownHandlers) do
+    if entry.owner == owner then
+      table.remove(escapeFrameShownHandlers, index)
+      break
+    end
+  end
+  if handler then
+    table.insert(escapeFrameShownHandlers, { owner = owner, handler = handler })
+  end
 end
 
 -- Escape closes the named frame. Pass `frame` to report its opening to the
--- handler set with SetEscapeFrameShownHandler (and its opening and closing
+-- handlers set with SetEscapeFrameShownHandler (and its opening and closing
 -- to the gamepad hooks). opts.gamepadPopup = false keeps the frame from the
 -- gamepad hooks; opts.hideFromMessenger = false keeps HideShownEscapeFrame
 -- off it. Either way ESC still closes it and it still reports its opening.
@@ -136,8 +152,8 @@ end
 -- The handler gets (menu, true).
 function PopupEscape.ReportMenuShown(menu)
   menu = menu or openGameMenu()
-  if menu ~= nil and escapeFrameShownHandler then
-    escapeFrameShownHandler(menu, true)
+  if menu ~= nil then
+    notifyEscapeFrameShown(menu, true)
   end
 end
 

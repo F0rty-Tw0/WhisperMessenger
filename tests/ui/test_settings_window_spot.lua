@@ -67,7 +67,18 @@ return function()
     assert(p == "TOPLEFT" and rp == "BOTTOMLEFT" and x == 512 and y == 620, "re-placed beside after reset, got " .. tostring(x) .. "," .. tostring(y))
   end
 
+  local function test_dragging_settings_saves_their_spot()
+    local window = build({ settingsWindowState = nil })
+    window.frame:Show()
+    click(window.optionsButton)
+    local frame = window.settingsWindow.frame
+    frame:GetScript("OnDragStart")(frame)
+    frame:GetScript("OnDragStop")(frame)
+    assert(#moved == 1 and moved[1].anchorPoint ~= nil, "a drag saves the settings spot, saved " .. #moved)
+  end
+
   test_first_open_places_settings_right_of_the_messenger()
   test_saved_spot_wins_over_placement()
   test_reset_with_settings_open_re_places_them_beside()
+  test_dragging_settings_saves_their_spot()
 end

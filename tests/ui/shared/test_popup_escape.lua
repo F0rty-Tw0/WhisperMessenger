@@ -119,6 +119,26 @@ return function()
     assert(#reported == 1 and reported[1] == popup, "an opened popup must be reported once")
   end)
 
+  -- test_each_owner_keeps_its_own_handler
+  -- The messenger and the settings window each yield ESC to a popup or menu.
+  withPopup(function(popup)
+    local reported = {}
+    local function record(owner)
+      return function(shown, isGameMenu)
+        table.insert(reported, owner .. (shown == popup and ":popup" or ":menu") .. tostring(isGameMenu == true))
+      end
+    end
+    PopupEscape.SetEscapeFrameShownHandler(record("messenger"))
+    PopupEscape.SetEscapeFrameShownHandler(record("settings"), "settings")
+    PopupEscape.RegisterEscape(NAME, popup)
+    popup:Show()
+    PopupEscape.SetEscapeFrameShownHandler(nil)
+    PopupEscape.ReportMenuShown(FakeUI.NewFactory().CreateFrame("Frame", nil, nil))
+    PopupEscape.SetEscapeFrameShownHandler(nil, "settings")
+    local got = table.concat(reported, ",")
+    assert(got == "messenger:popupfalse,settings:popupfalse,settings:menutrue", "both owners hear, clearing one keeps the other: " .. got)
+  end)
+
   -- Game menus the window opens (MenuUtil, UnitPopup, dropdowns) close on
   -- ESC first too; they are reported as menus.
   local function reportMenu(menu, gameApi)

@@ -79,8 +79,10 @@ local MENU_CHECK_SECONDS = 0.1
 -- `escapeKey` (EscapeKey.New) hands the ESC key to the window while it is in
 -- front; optional. `isEnabled()` reads the "Esc closes the window" setting;
 -- while it returns false the window stays off the list and leaves the ESC
--- key alone. No getter means always on.
-function EscapeOrder.New(frame, escapeKey, isEnabled)
+-- key alone. No getter means always on. `owner` names the popup listener
+-- slot (PopupEscape.SetEscapeFrameShownHandler), so the messenger and the
+-- settings window each keep their own order.
+function EscapeOrder.New(frame, escapeKey, isEnabled, owner)
   local function enabled()
     return isEnabled == nil or isEnabled() ~= false
   end
@@ -249,7 +251,7 @@ function EscapeOrder.New(frame, escapeKey, isEnabled)
     else
       hookHidden(shown)
     end
-  end)
+  end, owner)
 
   -- The window builder lists the window before this order exists.
   if not enabled() then
