@@ -164,8 +164,8 @@ return function()
     window.contentPane.width == expectedNarrowContentW,
     "expected content width to follow contacts resize to " .. tostring(expectedNarrowContentW) .. " but got " .. tostring(window.contentPane.width)
   )
-  local expectedHintWidth = expectedMinContactsW - ((Theme.CONTENT_PADDING or 0) * 2)
-  assert(window.optionsHint.width == expectedHintWidth, "expected options hint width to compact with resized contacts pane")
+  local expectedHintWidth = Theme.LAYOUT.SETTINGS_NAV_WIDTH - ((Theme.CONTENT_PADDING or 0) * 2)
+  assert(window.optionsHint.width == expectedHintWidth, "expected options hint width to keep the settings nav width after a contacts drag")
   assert(window.optionsHint.wordWrap == true, "expected options hint to keep word wrap after resize")
 
   window.contactsResizeHandle.scripts.OnMouseUp(window.contactsResizeHandle, "LeftButton")

@@ -18,6 +18,7 @@ local OptionsPanelLayout = ns.MessengerWindowLayoutOptionsPanelLayout
 local CompactViewport = ns.MessengerWindowLayoutCompactViewport or require("WhisperMessenger.UI.MessengerWindow.LayoutBuilder.CompactViewport")
 local RetailChrome = ns.MessengerWindowChromeBuilderRetail or require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder.RetailChrome")
 local applyColorTexture = UIHelpers.applyColorTexture
+local L = Theme.LAYOUT
 
 local LayoutBuilder = {}
 
@@ -28,7 +29,9 @@ LayoutBuilder.ClampContactsWidth = LayoutMetrics.ClampContactsWidth
 -- factory      : frame factory
 -- frame        : the outer window frame (from ChromeBuilder)
 -- initialState : { width, height, contactsWidth? }
--- options      : { contactsWidth? }
+-- options      : { contactsWidth?, compactLayout?, optionsParent?, optionsHeight? }
+--                optionsParent defaults to the window's content area and
+--                optionsHeight to the fixed settings window's content height.
 --
 -- Returns:
 --   contactsPane, contactsDivider, contactsResizeHandle, contentPane, headerDivider,
@@ -89,10 +92,18 @@ function LayoutBuilder.Build(factory, frame, initialState, _options)
     RetailChrome.AnchorInsets(frame, contactsPane, contentPane)
   end
 
-  local optionsPanelLayout = OptionsPanelLayout.Build(factory, contentParent, initialState, {
-    contactsWidth = sizing.optionsMenuWidth,
-    contactsHeight = sizing.contactsHeight,
-    optionsContentWidth = sizing.optionsContentWidth,
+  -- The options pane lives in the fixed-size settings window, so it is sized
+  -- from that window, never from the messenger.
+  local settingsWidth, settingsHeight, navWidth = L.SETTINGS_WINDOW_WIDTH, L.SETTINGS_WINDOW_HEIGHT, L.SETTINGS_NAV_WIDTH
+  local optionsSizing = LayoutMetrics.CalculateRelayout({ nativeChrome = frame.contentArea ~= nil }, settingsWidth, settingsHeight, navWidth, Theme)
+  local optionsHeight = _options.optionsHeight or optionsSizing.contactsHeight
+  local optionsPanelLayout = OptionsPanelLayout.Build(factory, _options.optionsParent or contentParent, {
+    width = settingsWidth,
+    height = settingsHeight,
+  }, {
+    contactsWidth = navWidth,
+    contactsHeight = optionsHeight,
+    optionsContentWidth = optionsSizing.optionsContentWidth,
     nativeChrome = contactsSection.nativeChrome,
     theme = Theme,
     scrollView = ScrollView,
@@ -112,7 +123,7 @@ function LayoutBuilder.Build(factory, frame, initialState, _options)
 
   local optionsMenuButtons = OptionsMenuButtons.Build(factory, optionsMenuScrollView.content, {
     menuPadding = menuPadding,
-    contactsWidth = sizing.optionsMenuWidth,
+    contactsWidth = navWidth,
     nativeChrome = contactsSection.nativeChrome,
     theme = Theme,
   })
@@ -162,7 +173,7 @@ function LayoutBuilder.Build(factory, frame, initialState, _options)
     end
   end
 
-  return {
+  local layout = {
     compactLayout = _options.compactLayout == true,
     compactViewport = compactViewport,
     compactProgress = 0,
@@ -217,6 +228,12 @@ function LayoutBuilder.Build(factory, frame, initialState, _options)
     applyTheme = applyTheme,
     setLanguage = setLanguage,
   }
+  LayoutApply.SizeOptions(layout, {
+    optionsMenuWidth = navWidth,
+    optionsContentWidth = optionsSizing.optionsContentWidth,
+    contactsHeight = optionsHeight,
+  }, Theme)
+  return layout
 end
 
 -- Recalculate all pane sizes after a frame resize.

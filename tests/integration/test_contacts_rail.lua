@@ -177,7 +177,7 @@ return function()
   -- test_settings_nav_keeps_the_expanded_width_while_collapsed
   do
     local window = build({ width = 900, height = 560, contactsWidth = 300, contactsCollapsed = true })
-    assert(window.optionsMenu.width == 300, "settings nav readable, got " .. tostring(window.optionsMenu.width))
+    assert(window.optionsMenu.width == Theme.LAYOUT.SETTINGS_NAV_WIDTH, "settings nav readable, got " .. tostring(window.optionsMenu.width))
     window.optionsButton.scripts.OnClick(window.optionsButton)
     window.backButton.scripts.OnClick(window.backButton)
     assertCollapsedLook(window, "after settings")

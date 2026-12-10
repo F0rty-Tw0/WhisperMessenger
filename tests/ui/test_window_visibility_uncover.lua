@@ -1,4 +1,5 @@
 local FakeUI = require("tests.helpers.fake_ui")
+local SettingsWindowHelper = require("tests.helpers.settings_window")
 local WindowVisibility = require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.WindowVisibility")
 
 -- onUncovered counts how often the selected chat came back on screen.
@@ -15,6 +16,7 @@ local function build()
     hide = function() end,
   }
   env.v = WindowVisibility.Create({
+    settingsWindow = SettingsWindowHelper.New(factory, frame),
     optionsPanel = optionsPanel,
     contactsPane = factory.CreateFrame("Frame", nil, frame),
     contentPane = factory.CreateFrame("Frame", nil, frame),

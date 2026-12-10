@@ -103,6 +103,7 @@ function WindowSurface.Build(parts)
     patchNotesSettings = settingsRuntime.getSettings(SettingsPanels.PATCH_NOTES_INDEX),
     optionsHint = layout.optionsHint,
     resetWindowButton = layout.resetWindowButton,
+    settingsWindow = layout.settingsWindow,
     resetIconButton = layout.resetIconButton,
     clearAllChatsButton = layout.clearAllChatsButton,
     contactsSearchInput = layout.contactsSearchInput,

@@ -18,8 +18,11 @@ function WindowVisibility.Create(options)
   local onConversationUncovered = options.onConversationUncovered
   local onPanesShown = options.onPanesShown
   local onNavTargetsChanged = options.onNavTargetsChanged
+  local settingsWindow = options.settingsWindow
   local openPanel = nil
   local closing = false
+  local pendingQuiet = nil
+  local switchingToPanel = false
 
   -- True while the selected chat's panes are on screen: no addon panel and no
   -- options pane covers them.
@@ -102,12 +105,37 @@ function WindowVisibility.Create(options)
     end
   end
 
-  -- quiet: as for setPanelVisible.
-  local function setOptionsVisible(nextVisible, quiet)
+  -- The settings frame's OnShow/OnHide is the one reporter: the options pane
+  -- mirrors the frame, whoever showed or hid it (gear, ESC, its close button).
+  -- While a panel replaces settings, the hide only takes the pane down.
+  local function onSettingsShown(shown)
+    if switchingToPanel then
+      optionsPanel:Hide()
+      if onOptionsVisibilityChanged then
+        onOptionsVisibilityChanged(false)
+      end
+      return
+    end
     local wasCovered = not isConversationPaneShown()
-    applyOptionsVisible(nextVisible)
-    reportIfUncovered(wasCovered, quiet)
+    applyOptionsVisible(shown)
+    reportIfUncovered(wasCovered, pendingQuiet)
     reportNavTargetsChanged()
+  end
+  settingsWindow.onVisibilityChanged(onSettingsShown)
+
+  -- quiet: as for setPanelVisible. A frame already in the asked state fires
+  -- no OnShow/OnHide, so the pane syncs and reports here instead.
+  local function setOptionsVisible(nextVisible, quiet)
+    local visible = nextVisible == true
+    pendingQuiet = quiet
+    if settingsWindow.isShown() == visible then
+      onSettingsShown(visible)
+    elseif visible then
+      settingsWindow.show()
+    else
+      settingsWindow.hide()
+    end
+    pendingQuiet = nil
   end
 
   -- key opens that panel (closing options or another panel first); nil
@@ -120,11 +148,10 @@ function WindowVisibility.Create(options)
     if panelHost == nil then
       return false
     end
-    if optionsPanel:IsShown() then
-      optionsPanel:Hide()
-      if onOptionsVisibilityChanged then
-        onOptionsVisibilityChanged(false)
-      end
+    if settingsWindow.isShown() then
+      switchingToPanel = true
+      settingsWindow.hide()
+      switchingToPanel = false
     end
     if openPanel ~= nil and openPanel ~= key then
       closeOpenPanel()

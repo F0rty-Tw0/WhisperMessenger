@@ -71,8 +71,8 @@ return function()
     "optionsHint should mention clearing chats"
   )
 
-  local expectedHintWidth = layout.contactsWidth - ((Theme.CONTENT_PADDING or 0) * 2)
-  assert(layout.optionsHint.width == expectedHintWidth, "optionsHint should size to the current menu width")
+  local expectedHintWidth = Theme.LAYOUT.SETTINGS_NAV_WIDTH - ((Theme.CONTENT_PADDING or 0) * 2)
+  assert(layout.optionsHint.width == expectedHintWidth, "optionsHint should size to the settings nav width")
   assert(layout.optionsHint.wordWrap == true, "optionsHint should enable word wrap")
   assert(layout.optionsHint.justifyH == "LEFT", "optionsHint should left-align wrapped text")
 end

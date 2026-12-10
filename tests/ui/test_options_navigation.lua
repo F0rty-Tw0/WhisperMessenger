@@ -1,4 +1,5 @@
 local FakeUI = require("tests.helpers.fake_ui")
+local SettingsWindowHelper = require("tests.helpers.settings_window")
 local Theme = require("WhisperMessenger.UI.Theme")
 local ChromeBuilder = require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder")
 local WindowVisibility = require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.WindowVisibility")
@@ -211,6 +212,7 @@ local function test_navigation_updates_built_chrome_after_panes_transition()
   contentPane:Show()
 
   local visibility = WindowVisibility.Create({
+    settingsWindow = SettingsWindowHelper.New(factory, chrome.frame),
     optionsPanel = optionsPanel,
     contactsPane = contactsPane,
     contentPane = contentPane,

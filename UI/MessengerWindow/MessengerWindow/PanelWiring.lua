@@ -43,6 +43,7 @@ function PanelWiring.Create(options)
     end,
   })
   windowVisibility = WindowVisibility.Create({
+    settingsWindow = layout.settingsWindow,
     optionsPanel = layout.optionsPanel,
     contactsPane = layout.contactsPane,
     contentPane = layout.contentPane,
@@ -89,10 +90,15 @@ function PanelWiring.Create(options)
     if not frame.HookScript then
       return
     end
-    -- Not when only the parent hid (Alt+Z): the panel is still there.
+    -- Not when only the parent hid (Alt+Z): the panel and settings are still there.
+    -- Settings close with the window; the isShown check skips a second report
+    -- after closeWindow already hid them.
     frame:HookScript("OnHide", function()
       if not frame:IsShown() then
         windowVisibility.setPanelVisible(nil, true)
+        if layout.settingsWindow.isShown() then
+          windowVisibility.setOptionsVisible(false, true)
+        end
       end
     end)
   end

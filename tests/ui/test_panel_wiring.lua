@@ -1,4 +1,5 @@
 local FakeUI = require("tests.helpers.fake_ui")
+local SettingsWindowHelper = require("tests.helpers.settings_window")
 local Theme = require("WhisperMessenger.UI.Theme")
 local PanelWiring = require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.PanelWiring")
 
@@ -11,6 +12,7 @@ local function build(noTabToggle, onPanelShown, onConversationUncovered)
   frame:Show()
   local env = { frame = frame, optionsShown = {}, railSeen = {}, covers = {} }
   local layout = {
+    settingsWindow = SettingsWindowHelper.New(factory, frame),
     optionsPanel = factory.CreateFrame("Frame", nil, frame),
     contactsPane = factory.CreateFrame("Frame", nil, frame),
     contentPane = factory.CreateFrame("Frame", nil, frame),

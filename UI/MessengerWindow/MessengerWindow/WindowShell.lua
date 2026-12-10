@@ -9,6 +9,9 @@ local WindowBounds = ns.MessengerWindowWindowBounds or require("WhisperMessenger
 local WindowScale = ns.MessengerWindowWindowScale or require("WhisperMessenger.UI.MessengerWindow.WindowScale")
 local ChromeBuilder = ns.MessengerWindowChromeBuilder or require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder")
 local LayoutBuilder = ns.MessengerWindowLayoutBuilder or require("WhisperMessenger.UI.MessengerWindow.LayoutBuilder")
+local RetailChrome = ns.MessengerWindowChromeBuilderRetail or require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder.RetailChrome")
+local SettingsWindow = ns.MessengerWindowSettingsWindow or require("WhisperMessenger.UI.MessengerWindow.SettingsWindow.SettingsWindow")
+local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 local SettingsRuntime = ns.MessengerWindowSettingsRuntime or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.SettingsRuntime")
 local WindowGeometry = ns.MessengerWindowWindowGeometry or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.WindowGeometry")
 local WindowSizing = ns.MessengerWindowWindowSizing or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.WindowSizing")
@@ -60,8 +63,28 @@ function WindowShell.Build(factory, options)
   -- Animated Twitch emotes step while (and only while) this window shows.
   TwitchEmoteAnimator.Attach(frame, factory)
 
+  -- The settings window hosts the options pane; it is its own frame.
+  local settingsWindow = SettingsWindow.Create(factory, {
+    parent = parent,
+    nativeChrome = nativeChrome,
+    title = Localization.Text("Settings"),
+    state = options.settingsWindowState or {},
+    onMoved = options.onSettingsWindowMoved,
+    getMessengerFrame = function()
+      return frame
+    end,
+  })
+
   -- Build layout (panes)
-  local layout = LayoutBuilder.Build(factory, frame, initialState, { contactsWidth = currentContactsWidth, compactLayout = compactLayout })
+  local layout = LayoutBuilder.Build(factory, frame, initialState, {
+    contactsWidth = currentContactsWidth,
+    compactLayout = compactLayout,
+    optionsParent = settingsWindow.contentArea,
+    optionsHeight = settingsWindow.contentHeight,
+  })
+  -- Retail look: the settings window's insets frame its nav and page.
+  RetailChrome.AnchorInsets(settingsWindow.frame, layout.optionsMenu, layout.optionsContentPane)
+  layout.settingsWindow = settingsWindow
   currentContactsWidth = layout.expandedContactsWidth or layout.contactsWidth or currentContactsWidth
   windowGeometry.setContactsWidth(currentContactsWidth)
   local optionsScrollContent = layout.optionsScrollView and layout.optionsScrollView.content or layout.optionsContentPane
@@ -91,6 +114,7 @@ function WindowShell.Build(factory, options)
     chrome = chrome,
     frame = frame,
     layout = layout,
+    settingsWindow = settingsWindow,
     settingsRuntime = settingsRuntime,
     settingsResult = settingsResult,
   }
