@@ -195,6 +195,7 @@ UI/Theme/FontColors.lua
 UI/Theme/GlyphCoverage.lua
 UI/Theme/FontResolve.lua
 UI/Theme/Fonts.lua
+UI/Theme/LookPreview.lua
 UI/Theme/Layout.lua
 UI/Theme/Textures.lua
 UI/Theme/Theme.lua
