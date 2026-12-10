@@ -208,10 +208,10 @@ return function()
   -- test_inherited_font_look_leaves_caption_and_times_on_the_small_font
   do
     local card = newCard().card
-    local timeFS = FindUI.text(card.frame, "14:30")
-    card.render(setmetatable({ font = { object = _G.GameFontHighlight } }, { __index = LOOK }))
+    local timeFS = assert(FindUI.text(card.frame, "14:30"), "incoming time")
+    card.render(setmetatable({ font = { object = rawget(_G, "GameFontHighlight") } }, { __index = LOOK }))
     assert(timeFS.font == nil, "path face dropped")
-    assert(timeFS:GetFontObject() ~= _G.GameFontHighlight, "not the bubble's full-size object")
+    assert(timeFS:GetFontObject() ~= rawget(_G, "GameFontHighlight"), "not the bubble's full-size object")
   end
 
   -- test_bubble_text_stays_on_one_line
