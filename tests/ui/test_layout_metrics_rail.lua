@@ -56,10 +56,10 @@ return function()
     assert(m.optionsContentWidth == (900 - 20) - 300 - Theme.DIVIDER_THICKNESS, "settings content sits beside the expanded nav")
   end
 
-  -- test_settings_open_lay_a_collapsed_pane_out_at_the_nav_width
+  -- test_collapsed_layout_is_the_rail_whatever_settings_do
   do
     local m = Metrics.CalculateRelayout({ contactsCollapsed = true, optionsVisible = true }, 400, 560, 300, Theme)
-    assert(m.contactsWidth == m.optionsMenuWidth, "pane matches the settings nav, got " .. tostring(m.contactsWidth))
+    assert(m.contactsWidth == railWidth, "the rail stays, got " .. tostring(m.contactsWidth))
     assert(m.expandedContactsWidth == 300, "a narrow window still keeps the expanded width, got " .. tostring(m.expandedContactsWidth))
   end
 

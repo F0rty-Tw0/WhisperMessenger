@@ -13,13 +13,13 @@ local NO_TAB = {
 }
 
 -- Builds the addon-panel host and the window visibility controller that
--- switches between the panes, the options pane and a panel.
+-- switches between the panes and a panel. Settings live in their own window
+-- and only light the gear here.
 function PanelWiring.Create(options)
   local frame = options.frame
   local layout = options.layout
   local chrome = options.chrome
   local tabToggle = options.tabToggle
-  local getContactsRail = options.getContactsRail
   local onPanelShown = options.onPanelShown
   local onCoverChanged = options.onCoverChanged or function(_covered) end
 
@@ -65,13 +65,6 @@ function PanelWiring.Create(options)
     onNavTargetsChanged = options.onNavTargetsChanged,
     onOptionsVisibilityChanged = function(visible)
       chrome.setOptionsActive(visible)
-      local contactsRail = getContactsRail()
-      if contactsRail then
-        contactsRail.setOptionsVisible(visible)
-      end
-      if tabToggle then
-        tabToggle.setOptionsShown(visible)
-      end
     end,
   })
 

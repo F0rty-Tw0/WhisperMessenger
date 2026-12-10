@@ -114,6 +114,7 @@ return function()
     click(window.optionsButton)
     assert(window.getVisiblePanel() == "ca", "panel stays open under the gear")
     assert(window.tabToggle.getSelectedPanel() == "ca", "panel tab stays selected")
+    assert(window.tabToggle.frame:IsShown(), "strip stays with settings open")
     window.setOptionsVisible(false)
     assert(window.getVisiblePanel() == "ca", "panel stays open after settings close")
   end

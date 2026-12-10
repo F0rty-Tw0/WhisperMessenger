@@ -53,11 +53,11 @@ return function()
   window.frame:GetScript("OnSizeChanged")(window.frame, 900, 560)
   assert(window.tabToggle.frame:GetFrameLevel() == 41, "strip one level above the pane, got " .. tostring(window.tabToggle.frame:GetFrameLevel()))
 
-  -- test_options_page_hides_the_strip
+  -- test_settings_leave_the_strip
   window.optionsButton.scripts.OnClick(window.optionsButton)
-  assert(window.tabToggle.frame:IsShown() == false, "options page hides the strip")
+  assert(window.tabToggle.frame:IsShown() == true, "settings leave the strip")
   window.setOptionsVisible(false)
-  assert(window.tabToggle.frame:IsShown() == true, "closing options shows the strip again")
+  assert(window.tabToggle.frame:IsShown() == true, "closing settings keeps the strip")
 
   _G.UIParent = savedUIParent
 end

@@ -19,7 +19,9 @@ local function build(noTabToggle, onPanelShown, onConversationUncovered)
   }
   local chrome = {
     setBackVisible = noop,
-    setOptionsActive = noop,
+    setOptionsActive = function(active)
+      env.gearLit = active
+    end,
   }
   local rail = {
     setOptionsVisible = function(visible)
@@ -76,11 +78,12 @@ return function()
   local w = build().wiring
   assert(type(w.panelHost.register) == "function" and type(w.windowVisibility.setPanelVisible) == "function")
 
-  -- test_options_visibility_reaches_tab_toggle_and_rail
+  -- test_settings_reach_only_the_gear
   local env = build()
   env.wiring.windowVisibility.setOptionsVisible(true)
-  assert(env.optionsShown[#env.optionsShown] == true, "tab toggle saw options shown")
-  assert(env.railSeen[#env.railSeen] == true, "rail saw options shown")
+  assert(env.gearLit == true, "gear lit with settings open")
+  assert(#env.optionsShown == 0, "tab strip not told about settings")
+  assert(#env.railSeen == 0, "rail not told about settings")
 
   -- test_hook_window_hide_closes_the_panel_only_on_a_real_hide
   env = build()

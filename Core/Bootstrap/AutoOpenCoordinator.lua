@@ -109,10 +109,6 @@ function AutoOpenCoordinator.Attach(options)
       if window and window.hidePanel then
         window.hidePanel(true)
       end
-      local coveredByOptions = window and window.isConversationPaneShown and not window.isConversationPaneShown()
-      if coveredByOptions and window.setOptionsVisible then
-        window.setOptionsVisible(false, true)
-      end
     end,
     setTabMode = function(mode)
       local window = runtime.window

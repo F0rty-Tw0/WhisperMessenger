@@ -25,27 +25,6 @@ return function()
       toggle.addPanelTab("ca", "Alerts", noop)
       assert(toggle.frame:IsShown() == true, label .. ": Whispers + addon tab shows the strip")
     end
-
-    -- test_options_hide_the_strip
-    do
-      local toggle = build(native)
-      toggle.setModes({ "whispers", "groups" })
-      toggle.setOptionsShown(true)
-      assert(toggle.frame:IsShown() == false, label .. ": options page hides the strip")
-      toggle.setOptionsShown(false)
-      assert(toggle.frame:IsShown() == true, label .. ": closing options shows it again")
-    end
-
-    -- test_add_panel_tab_while_options_shown_keeps_strip_hidden
-    do
-      local toggle = build(native)
-      toggle.setModes({ "whispers" })
-      toggle.setOptionsShown(true)
-      toggle.addPanelTab("ca", "Alerts", noop)
-      assert(toggle.frame:IsShown() == false, label .. ": a new tab under options keeps the strip hidden")
-      toggle.setOptionsShown(false)
-      assert(toggle.frame:IsShown() == true, label .. ": shown once options close")
-    end
   end
 
   -- test_shown_goes_through_the_skin_clamp

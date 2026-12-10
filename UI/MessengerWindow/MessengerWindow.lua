@@ -96,9 +96,6 @@ function MessengerWindow.Create(factory, options)
     onPanesShown = function()
       compactMode.onPanesShown()
     end,
-    getContactsRail = function()
-      return contactsRail
-    end,
     tabToggle = contactsRuntime.tabToggle,
     onNavTargetsChanged = gamepadWiring.refresh,
   })
