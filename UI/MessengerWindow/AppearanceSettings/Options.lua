@@ -8,13 +8,15 @@ local Fonts = ns.ThemeFonts or require("WhisperMessenger.UI.Theme.Fonts")
 local SettingsControls = ns.SettingsControls or require("WhisperMessenger.UI.Shared.SettingsControls")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 local Hud = ns.Hud or require("WhisperMessenger.UI.Theme.Hud")
+local Presets = ns.ThemePresets or require("WhisperMessenger.UI.Theme.Presets")
+local BubbleColors = ns.ThemeBubbleColors or require("WhisperMessenger.UI.Theme.BubbleColors")
 
 local Options = {}
 
 local OUTLINE_OPTION_SPECS = {
-  { key = "NONE", label = "None", tooltip = "No outline on text." },
-  { key = "OUTLINE", label = "Outline", tooltip = "Thin outline for readability." },
-  { key = "THICKOUTLINE", label = "Thick", tooltip = "Thick outline for maximum contrast." },
+  { key = "NONE", label = "None", tooltip = "No outline on text.", fontFlags = "" },
+  { key = "OUTLINE", label = "Outline", tooltip = "Thin outline for readability.", fontFlags = "OUTLINE" },
+  { key = "THICKOUTLINE", label = "Thick", tooltip = "Thick outline for maximum contrast.", fontFlags = "THICKOUTLINE" },
 }
 
 -- Theme preset display labels are branding (Midnight, Shadowlands, Draenor,
@@ -70,9 +72,15 @@ local function localizeOptionSpecs(specs)
       key = spec.key,
       label = Localization.Text(spec.label),
       tooltip = Localization.Text(spec.tooltip),
+      fontFlags = spec.fontFlags,
     }
   end
   return localized
+end
+
+-- The active theme's palette: "default" bubble and text swatches follow it, not Theme.COLORS.
+local function activePalette()
+  return Presets.Get(Theme.GetPreset()) or Presets.Get(Presets.WOW_DEFAULT)
 end
 
 function Options.BuildFontOptions()
@@ -93,12 +101,14 @@ end
 
 function Options.BuildFontColorOptions()
   local presets = Fonts.ListFontColorPresets and Fonts.ListFontColorPresets() or {}
+  local palette = activePalette()
   local result = {}
   for _, p in ipairs(presets) do
     result[#result + 1] = {
       key = p.key,
       label = Localization.Text(p.label),
       tooltip = p.rgba and (Localization.Text(p.label) .. Localization.Text(" text color")) or Localization.Text("Use theme colors"),
+      swatches = { p.rgba or palette.text_received },
     }
   end
   return result
@@ -125,16 +135,29 @@ end
 
 function Options.BuildThemePresetOptions()
   local keys = Theme.ListPresets and Theme.ListPresets() or { "wow_default", "elvui_dark", "plumber_warm" }
-  return SettingsControls.ProjectLabeledOptions(keys, PRESET_LABELS, function(key)
+  local options = SettingsControls.ProjectLabeledOptions(keys, PRESET_LABELS, function(key)
     return { label = key, tooltip = "Theme preset" }
   end, Localization.Text)
+  for _, option in ipairs(options) do
+    local palette = Presets.Get(option.key)
+    if palette then
+      option.swatches = { palette.bg_primary, palette.accent, palette.bg_bubble_out }
+    end
+  end
+  return options
 end
 
 function Options.BuildBubbleColorOptions()
   local keys = Theme.ListBubblePresets and Theme.ListBubblePresets() or { "default" }
-  return SettingsControls.ProjectLabeledOptions(keys, BUBBLE_COLOR_LABELS, function(key)
+  local options = SettingsControls.ProjectLabeledOptions(keys, BUBBLE_COLOR_LABELS, function(key)
     return { label = key, tooltip = "Bubble color preset" }
   end, Localization.Text)
+  local palette = activePalette()
+  for _, option in ipairs(options) do
+    local colors = BubbleColors.GetPresetColors(option.key) or palette
+    option.swatches = { colors.bg_bubble_in, colors.bg_bubble_out }
+  end
+  return options
 end
 
 -- Slider value labels: 0.7 → "70%", 12 → "12px".

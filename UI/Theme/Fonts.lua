@@ -75,7 +75,8 @@ end
 -- One resolver for real text and previews. Returns path, size, flags, or
 -- nil, nil, nil, inheritedObject when a multi-script chain must stay whole;
 -- the 5th value is the game font object the path came from, if any.
-local function resolveFont(mode, size, outline, gameFont)
+-- `themeFont` is the theme's font path, or nil for none.
+local function resolveFont(mode, size, outline, gameFont, themeFont)
   local inherited = FontResolve.InheritedSource(currentLanguage)
   if inherited then
     return nil, nil, nil, inherited
@@ -84,7 +85,7 @@ local function resolveFont(mode, size, outline, gameFont)
   local path = FontFamilies.FetchPath(mode)
   -- The theme's font may lack CJK or Cyrillic glyphs: those clients keep the game's locale font.
   if path == nil and not FontResolve.IsMultiScript(FontResolve.ClientLocale()) then
-    path = themeFontPath
+    path = themeFont
   end
   if path then
     return path, size, flags
@@ -107,7 +108,7 @@ local function applyFonts()
       fontObj = CreateFont(wmName)
     end
 
-    local path, _, _, inherited, gameSource = resolveFont(currentMode, size, currentOutline, gameFont)
+    local path, _, _, inherited, gameSource = resolveFont(currentMode, size, currentOutline, gameFont, themeFontPath)
     if inherited then
       -- Inherit the multi-script FontFamily chain so the engine can fall
       -- back to a glyph file that covers the locale's script. Calling
@@ -140,9 +141,13 @@ function Fonts.Revision()
 end
 
 -- What applyFonts would set for these inputs, without touching any font object.
--- `size` already includes the font's size offset.
-function Fonts.ResolveFor(mode, size, outline, gameFont)
-  local path, resolvedSize, flags, inherited = resolveFont(mode, size, outline, gameFont)
+-- `size` already includes the font's size offset. `themeFont`: a theme font
+-- path, false for none, nil for the active theme's.
+function Fonts.ResolveFor(mode, size, outline, gameFont, themeFont)
+  if themeFont == nil then
+    themeFont = themeFontPath
+  end
+  local path, resolvedSize, flags, inherited = resolveFont(mode, size, outline, gameFont, themeFont or nil)
   return path, resolvedSize, flags, inherited
 end
 

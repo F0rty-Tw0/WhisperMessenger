@@ -12,8 +12,7 @@ local Options = ns.AppearanceSettingsOptions or require("WhisperMessenger.UI.Mes
 local WindowStyleSpecs = ns.AppearanceSettingsWindowStyleSpecs or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.WindowStyleSpecs")
 local ScreenEdgeRows = ns.AppearanceSettingsScreenEdgeRows or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.ScreenEdgeRows")
 local LookRows = ns.AppearanceSettingsLookRows or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.LookRows")
-local PreviewCard = ns.AppearanceSettingsPreviewCard or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.PreviewCard")
-local LookPreview = ns.LookPreview or require("WhisperMessenger.UI.Theme.LookPreview")
+local PreviewRow = ns.AppearanceSettingsPreviewRow or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.PreviewRow")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 local Hud = ns.Hud or require("WhisperMessenger.UI.Theme.Hud")
 
@@ -47,48 +46,17 @@ local DEFAULTS = {
 
 local pctFormat = Options.PercentLabel
 
--- Settings the preview card draws; the page keeps their saved values itself.
-local LOOK_KEYS = { themePreset = true, bubbleColorPreset = true, fontFamily = true, fontSize = true, fontOutline = true, fontColor = true }
--- Matches ButtonSelector's label block above its buttons.
-local PREVIEW_LABEL_HEIGHT = 20
-
--- The look as saved when the page opens; config is not read again for the card.
-local function initialLook(config)
-  local saved = {}
-  for key in pairs(LOOK_KEYS) do
-    local default = key == "themePreset" and Hud.DefaultPreset() or DEFAULTS[key]
-    saved[key] = config[key] or default
-  end
-  return saved
-end
-
--- "Preview" label with the sample chat card under it.
-local function buildPreviewRow(factory, frame, anchor, gap, saved)
-  local spacing = Theme.LAYOUT.SETTINGS_LABEL_SPACING
-  local row = factory.CreateFrame("Frame", nil, frame)
-  row:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, gap)
-  local label = row:CreateFontString(nil, "OVERLAY", Theme.FONTS.icon_label)
-  label:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
-  label:SetText(text("Preview"))
-  local card = PreviewCard.Create(factory, row, {
-    width = Theme.LAYOUT.SETTINGS_CONTROL_WIDTH,
-    getSaved = function()
-      return saved
-    end,
-    resolve = LookPreview.Resolve,
-  })
-  card.frame:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -spacing)
-  row:SetSize(Theme.LAYOUT.SETTINGS_CONTROL_WIDTH, PREVIEW_LABEL_HEIGHT + spacing + card.height)
-  return { row = row, label = label, card = card }
-end
+local LOOK_KEYS = PreviewRow.LOOK_KEYS
+-- Changes that move the option swatches (default colors) or outline faces (font).
+local VISUAL_KEYS = { themePreset = true, fontFamily = true, fontSize = true }
 
 function AppearanceSettings.Create(factory, parent, config, options)
   local saveSetting = options.onChange or function(...)
     local _ = ...
   end
   local screenEdgeRows
-  local saved = initialLook(config)
-  local preview
+  local saved = PreviewRow.InitialLook(config, DEFAULTS)
+  local preview, rows
   -- Every Compact window change (its toggle, Reset to Defaults) shows or hides the edge rows.
   -- A look change (click, slider, Reset to Defaults) redraws the preview card.
   local function onChange(key, value)
@@ -99,6 +67,9 @@ function AppearanceSettings.Create(factory, parent, config, options)
       saved[key] = value
     end
     saveSetting(key, value)
+    if VISUAL_KEYS[key] and rows then
+      rows.refreshOptionVisuals()
+    end
     if LOOK_KEYS[key] then
       preview.card.refresh()
     end
@@ -116,7 +87,7 @@ function AppearanceSettings.Create(factory, parent, config, options)
   local selectorColors = SettingsControls.SelectorColors(Theme)
   local gap = -Theme.LAYOUT.SETTINGS_SLIDER_ROW_SPACING
   local panel = SettingsControls.NewPanelRegistry()
-  preview = buildPreviewRow(factory, frame, hint, gap, saved)
+  preview = PreviewRow.Build(factory, frame, hint, gap, saved)
 
   local function sel(labelText, opts, fallback, initial, onCh, extra)
     local spec = {
@@ -151,7 +122,7 @@ function AppearanceSettings.Create(factory, parent, config, options)
   end
 
   local hudDefault = Hud.DefaultStyle()
-  local rows = LookRows.Build(frame, preview.row, {
+  rows = LookRows.Build(frame, preview.row, {
     factory = factory,
     panel = panel,
     sel = sel,
@@ -237,6 +208,7 @@ function AppearanceSettings.Create(factory, parent, config, options)
     activeTheme = activeTheme or Theme
     header.refreshTheme(activeTheme)
     panel:refreshTheme(activeTheme)
+    rows.refreshOptionVisuals()
     UIHelpers.setTextColor(preview.label, activeTheme.COLORS.text_primary)
     preview.card.refresh()
   end
