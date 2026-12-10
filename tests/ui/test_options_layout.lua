@@ -109,20 +109,16 @@ return function()
     assert(optionsMenuScrollView.scrollBar.shown == false, "580px-high options menu scrollbar should be hidden")
   end
 
-  -- test_options_menu_overflows_at_minimum_height_after_relayout
+  -- test_options_menu_viewport_ignores_a_messenger_relayout
 
   do
+    local optionsMenuScrollView = layout.optionsMenuScrollView
+    local viewportHeight = optionsMenuScrollView.scrollFrame:GetHeight()
     frame:SetSize(920, 320)
     LayoutBuilder.Relayout(layout, 920, 320)
 
-    local optionsMenuScrollView = layout.optionsMenuScrollView
-    assert(
-      optionsMenuScrollView.scrollFrame:GetHeight() < optionsMenuScrollView.content:GetHeight(),
-      "320px-high options menu viewport should be shorter than its content"
-    )
-    assert(optionsMenuScrollView.hasOverflow == true, "320px-high options menu should overflow")
-    assert(optionsMenuScrollView.scrollFrame:GetVerticalScrollRange() > 0, "320px-high options menu should be scrollable")
-    assert(optionsMenuScrollView.scrollBar.shown == true, "320px-high options menu scrollbar should be visible")
+    assert(optionsMenuScrollView.scrollFrame:GetHeight() == viewportHeight, "options menu viewport keeps its height after a messenger relayout")
+    assert(optionsMenuScrollView.hasOverflow == false, "options menu should not overflow after a messenger relayout")
   end
 
   -- test_options_content_pane_exists

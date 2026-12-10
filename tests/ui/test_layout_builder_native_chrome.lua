@@ -4,6 +4,7 @@ local Theme = require("WhisperMessenger.UI.Theme")
 local NativeArt = require("WhisperMessenger.UI.Helpers.NativeArt")
 local ChromeBuilder = require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder")
 local LayoutBuilder = require("WhisperMessenger.UI.MessengerWindow.LayoutBuilder")
+local Metrics = require("WhisperMessenger.UI.MessengerWindow.LayoutBuilder.Metrics")
 
 local function buildLayout(useNativeChrome, dropTemplateInset)
   local factory = FakeUI.NewFactory()
@@ -29,7 +30,6 @@ end
 return function()
   local L = Theme.LAYOUT
   local hudExtra = L.HUD_INSET_BOTTOM + L.HUD_CONTENT_INSET + L.HUD_CONTENT_TOP_INSET
-  local hudExtraWidth = L.HUD_INSET_LEFT + L.HUD_INSET_RIGHT + 2 * L.HUD_CONTENT_INSET
 
   -- test_native_chrome_panes_live_in_content_area_without_template_inset
   do
@@ -125,15 +125,14 @@ return function()
     local tl, br = pane.points[1], pane.points[2]
     assert(tl[5] == 0, "HUD: options content pane top gap should be 0, got " .. tostring(tl[5]))
     assert(br[4] == -Theme.LAYOUT.HUD_PANEL_PADDING and br[5] == 0, "HUD: options content pane clears the right border, got x=" .. tostring(br[4]))
-    local buildWidth = 920 - hudExtraWidth - layout.contactsWidth - Theme.DIVIDER_THICKNESS - Theme.LAYOUT.HUD_PANEL_PADDING
+    local buildWidth = Metrics.CalculateRelayout({ nativeChrome = true }, 720, 580, 220, Theme).optionsContentWidth
     assert(pane.width == buildWidth, "HUD build: options pane width should be " .. buildWidth .. ", got " .. tostring(pane.width))
     assert(layout.optionsScrollView.totalWidth == buildWidth, "HUD build: options scroll width should fill the pane")
-    local result = LayoutBuilder.Relayout(layout, 800, 500)
-    local width = 800 - hudExtraWidth - result.contactsWidth - Theme.DIVIDER_THICKNESS - Theme.LAYOUT.HUD_PANEL_PADDING
-    assert(pane.width == width, "HUD relayout: options pane width should be " .. width .. ", got " .. tostring(pane.width))
+    LayoutBuilder.Relayout(layout, 800, 500)
+    assert(pane.width == buildWidth, "HUD: options pane width unchanged after a messenger relayout, got " .. tostring(pane.width))
     assert(
-      layout.optionsScrollView.totalWidth == width,
-      "HUD relayout: options scroll width should fill the pane, got " .. tostring(layout.optionsScrollView.totalWidth)
+      layout.optionsScrollView.totalWidth == buildWidth,
+      "HUD: options scroll width unchanged after a messenger relayout, got " .. tostring(layout.optionsScrollView.totalWidth)
     )
     assert(frame.contentArea ~= nil, "HUD: content area expected")
   end
@@ -152,14 +151,13 @@ return function()
     )
     assert(layout.optionsMenuScrollView.viewportHeight == buildExpected, "HUD build: settings menu viewport should fit the panel")
     LayoutBuilder.Relayout(layout, 800, 500)
-    local expected = 500 - Theme.TOP_BAR_HEIGHT - hudExtra - panelPad
-    assert(layout.optionsContentPane.height == expected, "HUD relayout: options content pane should fit the panel")
+    assert(layout.optionsContentPane.height == buildExpected, "HUD: options content pane height unchanged after a messenger relayout")
     assert(
-      osv.scrollFrame.height == expected,
-      "HUD relayout: options viewport should be " .. expected .. ", got " .. tostring(osv.scrollFrame.height)
+      osv.scrollFrame.height == buildExpected,
+      "HUD: options viewport unchanged after a messenger relayout, got " .. tostring(osv.scrollFrame.height)
     )
-    assert(osv.viewportHeight == expected, "HUD relayout: options viewportHeight should match")
-    assert(osv.scrollBar.height == expected, "HUD relayout: options scrollbar height should match")
+    assert(osv.viewportHeight == buildExpected, "HUD: options viewportHeight unchanged after a messenger relayout")
+    assert(osv.scrollBar.height == buildExpected, "HUD: options scrollbar height unchanged after a messenger relayout")
   end
 
   -- test_modern_chrome_options_unchanged
@@ -169,16 +167,16 @@ return function()
     assert(tl[2] == frame and tl[4] == 0 and tl[5] == -20, "modern: options panel TOPLEFT unchanged")
     assert(br[2] == frame and br[4] == 0 and br[5] == 5, "modern: options panel BOTTOMRIGHT unchanged")
     local osv = layout.optionsScrollView
-    assert(osv.scrollFrame.height == 580 - Theme.TOP_BAR_HEIGHT - 28 - 2, "modern build: options viewport unchanged")
-    assert(osv.totalWidth == 920 - layout.contactsWidth - Theme.DIVIDER_THICKNESS - 4, "modern build: options content width unchanged")
+    local width = (720 - 20) - 220 - Theme.DIVIDER_THICKNESS
+    assert(osv.scrollFrame.height == 580 - Theme.TOP_BAR_HEIGHT, "modern build: options viewport at the settings window height")
+    assert(osv.totalWidth == width, "modern build: options content width at the settings window width")
     LayoutBuilder.Relayout(layout, 800, 500)
-    assert(osv.scrollFrame.height == 500 - Theme.TOP_BAR_HEIGHT, "modern relayout: options viewport unchanged")
-    assert(osv.viewportHeight == 500 - Theme.TOP_BAR_HEIGHT, "modern relayout: options viewportHeight unchanged")
+    assert(osv.scrollFrame.height == 580 - Theme.TOP_BAR_HEIGHT, "modern: options viewport unchanged after a messenger relayout")
+    assert(osv.viewportHeight == 580 - Theme.TOP_BAR_HEIGHT, "modern: options viewportHeight unchanged after a messenger relayout")
     local pane = layout.optionsContentPane
     assert(pane.points[1][5] == -2, "modern: options content pane top gap unchanged")
     assert(pane.points[2][4] == -4 and pane.points[2][5] == 0, "modern: options content pane BOTTOMRIGHT unchanged")
-    local width = (800 - 20) - layout.contactsWidth - Theme.DIVIDER_THICKNESS
-    assert(pane.width == width and osv.totalWidth == width, "modern relayout: options content width unchanged")
+    assert(pane.width == width and osv.totalWidth == width, "modern: options content width unchanged after a messenger relayout")
   end
 
   -- test_modern_chrome_layout_unchanged

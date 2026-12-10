@@ -60,7 +60,7 @@ local function hasBubble(window)
 end
 
 local function hasTemplate(window, template)
-  return FindUI.find(window.frame, function(node)
+  return FindUI.find(window.optionsPanel, function(node)
     return node.template == template
   end) ~= nil
 end
@@ -94,7 +94,7 @@ return function()
     assert(window.composer.emojiPicker.frame.template == "TooltipBackdropTemplate", "HUD window: emoji picker panel")
     assert(hasTemplate(window, "UICheckButtonTemplate"), "HUD window: options toggles are checkboxes")
     assert(hasTemplate(window, "OptionsSliderTemplate"), "HUD window: options sliders are Blizzard sliders")
-    assert(FindUI.selectorButtons(window.frame, "Time Format")[1].template == "UIPanelButtonTemplate", "HUD window: choice buttons")
+    assert(FindUI.selectorButtons(window.optionsPanel, "Time Format")[1].template == "UIPanelButtonTemplate", "HUD window: choice buttons")
     local tabPoint = window.tabToggle.frame.points[1]
     assert(tabPoint[2] == window.frame and tabPoint[3] == "BOTTOMLEFT", "HUD window: tabs hang below the window")
     local listBottom = bottomAnchorY(window.contacts.scrollFrame)
@@ -121,7 +121,7 @@ return function()
     assert(window.composer.emojiPicker.frame.template == nil, "modern window: emoji picker panel")
     assert(not hasTemplate(window, "UICheckButtonTemplate"), "modern window: options toggles stay switches")
     assert(not hasTemplate(window, "OptionsSliderTemplate"), "modern window: options sliders keep the custom skin")
-    assert(FindUI.selectorButtons(window.frame, "Time Format")[1].template == nil, "modern window: choice buttons")
+    assert(FindUI.selectorButtons(window.optionsPanel, "Time Format")[1].template == nil, "modern window: choice buttons")
     assert(window.conversation.transcript.scrollBar.thumb.texturePath == nil, "modern window: transcript scrollbar stays a flat bar")
     assert(not hasTexture(window.composer.sendButton, ICON_GLOW), "modern window: send button keeps the hover circle")
     assert(not hasSizeGrabber(window), "modern window: resize corner keeps the dotted grip")

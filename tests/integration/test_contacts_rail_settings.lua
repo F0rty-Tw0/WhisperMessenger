@@ -49,14 +49,11 @@ local function closeSettings(window)
 end
 
 local function checkSkin(label, window, saved)
-  -- test_settings_lay_the_pane_out_at_the_nav_width
+  -- test_settings_lay_the_pane_out_at_the_expanded_width
   openSettings(window)
   assert(window.optionsPanel.shown == true, label .. ": settings open")
-  assert(
-    window.contactsPane.width == window.optionsMenu.width,
-    label .. ": pane matches the settings nav, got " .. tostring(window.contactsPane.width)
-  )
-  assert(window.optionsMenu.width == 280, label .. ": nav keeps the expanded width")
+  assert(window.contactsPane.width == 280, label .. ": pane lays out at the expanded width, got " .. tostring(window.contactsPane.width))
+  assert(window.optionsMenu.width == Theme.LAYOUT.SETTINGS_NAV_WIDTH, label .. ": nav keeps the fixed nav width")
   assert(saved.state == nil or saved.state.contactsCollapsed ~= false, label .. ": collapsed state not saved as expanded")
 
   -- test_handle_drag_in_settings_cannot_expand_or_collapse
@@ -70,14 +67,14 @@ local function checkSkin(label, window, saved)
   cursorX = 20
   window.frame.scripts.OnUpdate(window.frame, 0)
   handle.scripts.OnMouseUp(handle, "LeftButton")
-  assert(window.contactsPane.width == window.optionsMenu.width, label .. ": a drag in settings leaves the layout")
+  assert(window.contactsPane.width == 280, label .. ": a drag in settings leaves the layout")
 
   -- test_closing_settings_brings_the_rail_back
   closeSettings(window)
   assert(window.contactsPane.width == RAIL, label .. ": rail again, got " .. tostring(window.contactsPane.width))
   assert(window.contacts.rows[1]._wmCompact == true, label .. ": rows icon-only again")
   assert(saved.state == nil or saved.state.contactsCollapsed == true, label .. ": still saved collapsed")
-  assert(window.optionsMenu.width == 280, label .. ": expanded width kept, got " .. tostring(window.optionsMenu.width))
+  assert(window.optionsMenu.width == Theme.LAYOUT.SETTINGS_NAV_WIDTH, label .. ": nav width kept, got " .. tostring(window.optionsMenu.width))
 end
 
 return function()

@@ -154,19 +154,34 @@ function Apply.Relayout(layout, relayout, theme)
     Metrics.RefreshMetrics(cv, cv.content.rowsHeight or sizeValue(cv.content, "GetHeight", "height", contactsListHeight))
   end
 
-  -- Resize options overlay to match new window dimensions. optionsPanel's
-  -- size is fully driven by its dual-anchor (TOPLEFT + BOTTOMRIGHT to
-  -- parent) — DON'T call SetSize on it, that would override the anchor
-  -- with the outer windowWidth (which is wider than Inset under the HUD)
-  -- and overflow the gold border.
+  return {
+    contactsWidth = contactsWidth,
+    expandedContactsWidth = layout.expandedContactsWidth,
+    contentWidth = contentWidth,
+    contactsHeight = contactsHeight,
+    contactsListHeight = contactsListHeight,
+    contentHeight = contentHeight,
+    threadHeight = threadHeight,
+  }
+end
+
+-- Sizes the options pane once, at build: it lives in the fixed-size settings
+-- window, so a messenger resize leaves it alone. optionsPanel's size is fully
+-- driven by its dual-anchor (TOPLEFT + BOTTOMRIGHT to parent) — DON'T call
+-- SetSize on it, that would override the anchor with the outer width (which
+-- is wider than Inset under the HUD) and overflow the gold border.
+-- sizing: { optionsMenuWidth, optionsContentWidth, contactsHeight }
+function Apply.SizeOptions(layout, sizing, theme)
+  local resolvedTheme = theme or Theme
+  local layoutTheme = resolvedTheme.LAYOUT or {}
+  local contactsHeight = sizing.contactsHeight
   -- The HUD options panel sits HUD_PANEL_PADDING inside the content area at
   -- top and bottom; a taller viewport would hang over the window border.
   local optionsHeight = layout.nativeChrome and (contactsHeight - 2 * resolvedTheme.LAYOUT.HUD_PANEL_PADDING) or contactsHeight
   -- Inner content width (Metrics): options panel width minus the menu
   -- column + divider.
-  local optionsContentWidth = relayout.optionsContentWidth
-  -- The settings nav keeps the expanded width while the contacts pane is the rail.
-  local optionsMenuWidth = relayout.optionsMenuWidth or contactsWidth
+  local optionsContentWidth = sizing.optionsContentWidth
+  local optionsMenuWidth = sizing.optionsMenuWidth
   layout.optionsMenu:SetSize(optionsMenuWidth, optionsHeight)
   layout.optionsMenuDivider:SetSize(resolvedTheme.DIVIDER_THICKNESS, optionsHeight)
   layout.optionsContentPane:SetSize(optionsContentWidth, optionsHeight)
@@ -207,16 +222,6 @@ function Apply.Relayout(layout, relayout, theme)
     Metrics.Resize(osv, optionsContentWidth, optionsHeight)
     Metrics.RefreshMetrics(osv, sizeValue(osv.content, "GetHeight", "height", layout.optionsContentHeight or 420))
   end
-
-  return {
-    contactsWidth = contactsWidth,
-    expandedContactsWidth = layout.expandedContactsWidth,
-    contentWidth = contentWidth,
-    contactsHeight = contactsHeight,
-    contactsListHeight = contactsListHeight,
-    contentHeight = contentHeight,
-    threadHeight = threadHeight,
-  }
 end
 
 ns.MessengerWindowLayoutApply = Apply
