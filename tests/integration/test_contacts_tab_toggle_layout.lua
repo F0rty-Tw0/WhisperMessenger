@@ -56,7 +56,7 @@ return function()
   -- test_options_page_hides_the_strip
   window.optionsButton.scripts.OnClick(window.optionsButton)
   assert(window.tabToggle.frame:IsShown() == false, "options page hides the strip")
-  window.backButton.scripts.OnClick(window.backButton)
+  window.setOptionsVisible(false)
   assert(window.tabToggle.frame:IsShown() == true, "closing options shows the strip again")
 
   _G.UIParent = savedUIParent

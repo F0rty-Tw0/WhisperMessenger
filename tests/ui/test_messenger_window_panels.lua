@@ -120,16 +120,16 @@ local function runStyle(label, expectHostParent)
     assert(not window.optionsPanel:IsShown(), label .. ": options close with the window")
   end
 
-  -- test_gear_closes_the_panel (Review Focus 4)
+  -- test_gear_and_panel_coexist
   do
     local window = build()
     local button, seen = register(window)
     click(button)
     click(window.optionsButton)
     assert(window.optionsPanel:IsShown(), label .. ": gear opens options")
-    assert(seen.hides == 1 and window.getVisiblePanel() == nil, label .. ": gear closes the panel once")
+    assert(seen.hides == 0 and window.getVisiblePanel() == "ca", label .. ": gear and panel coexist")
     click(button)
-    assert(not window.optionsPanel:IsShown() and window.getVisiblePanel() == "ca", label .. ": panel tab closes options")
+    assert(window.optionsPanel:IsShown() and window.getVisiblePanel() == "ca", label .. ": panel tab keeps both")
   end
 
   -- test_refresh_panel_badge_reaches_the_host

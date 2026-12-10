@@ -45,7 +45,7 @@ local function openSettings(window)
 end
 
 local function closeSettings(window)
-  window.backButton.scripts.OnClick(window.backButton)
+  window.setOptionsVisible(false)
 end
 
 local function checkSkin(label, window, saved)

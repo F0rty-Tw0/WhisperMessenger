@@ -107,16 +107,15 @@ return function()
     assert(window.tabToggle.getSelectedPanel() == "two", "second tab selected")
   end
 
-  -- test_gear_closes_panel_and_hides_strip
+  -- test_gear_keeps_the_panel
   do
     local window = build()
     click(tab(window, "ca"))
     click(window.optionsButton)
-    assert(not window.tabToggle.frame:IsShown(), "strip hidden under options")
-    assert(window.getVisiblePanel() == nil, "panel closed by the gear")
-    click(window.backButton)
-    assert(window.tabToggle.frame:IsShown(), "strip back after options close")
-    assert(window.tabToggle.getSelectedPanel() == nil, "mode tab selected again")
+    assert(window.getVisiblePanel() == "ca", "panel stays open under the gear")
+    assert(window.tabToggle.getSelectedPanel() == "ca", "panel tab stays selected")
+    window.setOptionsVisible(false)
+    assert(window.getVisiblePanel() == "ca", "panel stays open after settings close")
   end
 
   -- test_back_and_hide_panel_clear_selection
@@ -150,14 +149,13 @@ return function()
     assert(window.tabToggle.getSelectedPanel() == "ca", "panel stays selected")
   end
 
-  -- test_show_panel_over_options_shows_strip_and_selects
+  -- test_show_panel_with_settings_open_selects
   do
     local window = build()
     click(window.optionsButton)
-    assert(not window.tabToggle.frame:IsShown(), "strip hidden under options")
     window.showPanel("ca")
-    assert(window.tabToggle.frame:IsShown(), "strip back with the panel")
     assert(window.tabToggle.getSelectedPanel() == "ca", "panel tab selected")
+    assert(window.optionsPanel:IsShown(), "settings stay open")
   end
 
   -- test_every_panel_open_path_reports_to_on_panel_shown: tab click, API

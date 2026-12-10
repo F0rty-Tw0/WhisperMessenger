@@ -207,23 +207,22 @@ function ChromeBuilder.Build(factory, parent, initialState, options)
   end
 
   applyTheme(Theme)
-  -- Back shows for settings, an addon panel, or the compact layout's open chat.
+  -- Back shows for an addon panel or the compact layout's open chat.
   local backForCover = false
   local inCompactChat = false
   local markAllReadWanted = false
   local deleteAllWanted = false
 
-  -- Delete all gives way to a cover and to the compact chat view; in compact,
+  -- Delete all gives way to a panel and to the compact chat view; in compact,
   -- Back takes its spot left of the gear.
   local function refreshBack()
     back.button:SetShown(backForCover or inCompactChat)
     deleteAll.setShown(deleteAllWanted and not inCompactChat and not backForCover)
   end
 
+  -- Only paints the gear: settings never cover the window.
   local function setOptionsActive(active)
     options_.setActive(active)
-    backForCover = active == true
-    refreshBack()
   end
 
   -- Back for an addon panel; the gear keeps its resting paint.

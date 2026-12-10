@@ -21,8 +21,6 @@ function WindowVisibility.Create(options)
   local settingsWindow = options.settingsWindow
   local openPanel = nil
   local closing = false
-  local pendingQuiet = nil
-  local switchingToPanel = false
 
   -- True while the selected chat's panes are on screen: no addon panel covers
   -- them. Settings never do.
@@ -82,7 +80,6 @@ function WindowVisibility.Create(options)
   end
 
   local function applyOptionsVisible(nextVisible)
-    closeOpenPanel()
     if nextVisible then
       optionsPanel:Show()
     else
@@ -95,27 +92,18 @@ function WindowVisibility.Create(options)
 
   -- The settings frame's OnShow/OnHide is the one reporter: the options pane
   -- mirrors the frame, whoever showed or hid it (gear, ESC, its close button).
-  -- While a panel replaces settings, the hide only takes the pane down.
+  -- Settings leave any open panel and the chat alone, so they never uncover.
   local function onSettingsShown(shown)
-    if switchingToPanel then
-      optionsPanel:Hide()
-      if onOptionsVisibilityChanged then
-        onOptionsVisibilityChanged(false)
-      end
-      return
-    end
-    local wasCovered = not isConversationPaneShown()
     applyOptionsVisible(shown)
-    reportIfUncovered(wasCovered, pendingQuiet)
     reportNavTargetsChanged()
   end
   settingsWindow.onVisibilityChanged(onSettingsShown)
 
-  -- quiet: as for setPanelVisible. A frame already in the asked state fires
-  -- no OnShow/OnHide, so the pane syncs and reports here instead.
-  local function setOptionsVisible(nextVisible, quiet)
+  -- quiet is accepted for callers and ignored: settings never uncover. A
+  -- frame already in the asked state fires no OnShow/OnHide, so the pane syncs
+  -- and reports here instead.
+  local function setOptionsVisible(nextVisible, _quiet)
     local visible = nextVisible == true
-    pendingQuiet = quiet
     if settingsWindow.isShown() == visible then
       onSettingsShown(visible)
     elseif visible then
@@ -123,23 +111,17 @@ function WindowVisibility.Create(options)
     else
       settingsWindow.hide()
     end
-    pendingQuiet = nil
   end
 
-  -- key opens that panel (closing options or another panel first); nil
-  -- closes the open one. Nil with nothing open touches nothing, so a window
-  -- hide leaves the options pane as it was.
+  -- key opens that panel (closing another panel first; settings stay open);
+  -- nil closes the open one. Nil with nothing open touches nothing, so a
+  -- window hide leaves the options pane as it was.
   local function applyPanelVisible(key)
     if key == nil then
       return closeOpenPanel()
     end
     if panelHost == nil then
       return false
-    end
-    if settingsWindow.isShown() then
-      switchingToPanel = true
-      settingsWindow.hide()
-      switchingToPanel = false
     end
     if openPanel ~= nil and openPanel ~= key then
       closeOpenPanel()
@@ -188,6 +170,7 @@ function WindowVisibility.Create(options)
     closing = true
     local ok, err = pcall(function()
       setOptionsVisible(false)
+      setPanelVisible(nil)
       if options.onClose then
         options.onClose()
       elseif options.frame and options.frame.Hide then
