@@ -179,6 +179,23 @@ return function()
     assert(-y > captionHeight + inB:GetHeight(), "below the incoming bubble")
   end
 
+  -- test_content_fits_the_card_at_font_size_17
+  do
+    local card = newCard().card
+    local inB, outB = bubble(card, INCOMING), bubble(card, OUTGOING)
+    local outTime = FindUI.text(card.frame, "14:31")
+    -- Size 17 text; times and caption use the small font, 2 smaller.
+    inB._textFS.lineHeight, outB._textFS.lineHeight = 17, 17
+    for _, text in ipairs({ CAPTION, "14:30", "14:31" }) do
+      FindUI.text(card.frame, text).lineHeight = 15
+    end
+    card.refresh()
+    assert(inB:GetHeight() > 17 and outB:GetHeight() > 17, "bubbles fit their text plus padding")
+    local outTop = -select(5, outB:GetPoint(1))
+    local bottom = outTop + outB:GetHeight() - select(5, outTime:GetPoint(1)) + outTime:GetStringHeight()
+    assert(bottom <= card.height, "content ends inside the card, got " .. bottom)
+  end
+
   -- test_bubble_text_stays_on_one_line
   do
     local card = newCard().card
