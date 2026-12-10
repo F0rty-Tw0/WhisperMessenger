@@ -64,7 +64,7 @@ end
 -- Card top to the bottom of the outgoing time.
 local function contentBottom(card)
   local outB = bubble(card, OUTGOING)
-  local outTime = FindUI.text(card.frame, "14:31")
+  local outTime = assert(FindUI.text(card.frame, "14:31"), "outgoing time not found")
   local outTop = -select(5, outB:GetPoint(1))
   return outTop + outB:GetHeight() - select(5, outTime:GetPoint(1)) + outTime:GetStringHeight()
 end
