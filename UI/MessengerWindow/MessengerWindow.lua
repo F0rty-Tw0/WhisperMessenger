@@ -276,6 +276,7 @@ function MessengerWindow.Create(factory, options)
     applySavedState = applySavedState,
     applyScreenEdge = edge.applyLive,
     edge = edge,
+    peekInactiveOpacity = windowAlpha.peekInactive,
   })
 end
 

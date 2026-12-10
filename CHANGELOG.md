@@ -7,6 +7,9 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 ## [Unreleased]
 
 - Settings now open in their own window next to the chat window, so the chat window no longer moves or hides your chats while you change settings.
+- The Appearance settings now show a sample chat at the top, drawn in your current theme, bubble colors and font. Point at a theme, bubble color, font, outline or text color to see it on the sample before you pick it.
+- Theme, bubble color and text color buttons now show small color dots, each outline button is drawn in its outline, and each font in the font list is drawn in that font.
+- Moving the "Window Opacity (Inactive)" slider now dims the chat window for a moment, so you can see the new opacity right away.
 
 ## [2.2.2] - 2026-12-10
 
