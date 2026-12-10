@@ -202,4 +202,40 @@ return function()
     assert(not popup:IsShown(), "fake frames start hidden")
     assert(PopupEscape.HideShownEscapeFrame() == false, "nothing shown, nothing hidden")
   end)
+
+  local OPTED = "WhisperMessengerTestSettingsWindow"
+
+  -- test_gamepad_opt_out_reaches_the_escape_handler_only
+  withPopup(function(_popup, seen, hooks)
+    local frame = FakeUI.NewFactory().CreateFrame("Frame", OPTED, nil)
+    local escape = {}
+    PopupEscape.SetEscapeFrameShownHandler(function(shown)
+      table.insert(escape, shown)
+    end)
+    PopupEscape.SetGamepadPopupHooks(hooks.shown, hooks.hidden)
+    PopupEscape.RegisterEscape(OPTED, frame, { gamepadPopup = false, hideFromMessenger = false })
+    frame:Show()
+    frame:Hide()
+    assert(#seen == 0, "the messenger's pad nav must not treat settings as its popup")
+    assert(#escape == 1 and escape[1] == frame, "ESC order still hears settings open")
+  end)
+
+  -- test_hide_from_messenger_opt_out_is_skipped_by_hide_shown_escape_frame
+  withPopup(function()
+    while PopupEscape.HideShownEscapeFrame() do
+    end
+    local frame = FakeUI.NewFactory().CreateFrame("Frame", OPTED, nil)
+    PopupEscape.RegisterEscape(OPTED, frame, { gamepadPopup = false, hideFromMessenger = false })
+    frame:Show()
+    assert(PopupEscape.HideShownEscapeFrame() == false and frame:IsShown(), "messenger pad B must not close settings")
+    frame:Hide()
+  end)
+
+  -- test_opted_out_frame_stays_an_escape_frame
+  withPopup(function()
+    local frame = FakeUI.NewFactory().CreateFrame("Frame", OPTED, nil)
+    PopupEscape.RegisterEscape(OPTED, frame, { gamepadPopup = false, hideFromMessenger = false })
+    assert(PopupEscape.IsEscapeFrame(frame), "a click on settings still counts as an escape frame")
+    assert(_G.UISpecialFrames[1] == OPTED, "ESC closes it")
+  end)
 end

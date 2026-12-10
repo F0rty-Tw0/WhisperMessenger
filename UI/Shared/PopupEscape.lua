@@ -16,6 +16,10 @@ local shownSerial = setmetatable({}, { __mode = "k" })
 local shownCounter = 0
 -- Second listener, for the WoW: Forever gamepad UI (GamepadWiring).
 local gamepadShown, gamepadHidden = nil, nil
+-- Frames registered with opts.gamepadPopup = false / opts.hideFromMessenger
+-- = false (a window of its own, like settings).
+local notGamepadPopup = setmetatable({}, { __mode = "k" })
+local notHiddenByMessenger = setmetatable({}, { __mode = "k" })
 
 local function reportEscapeFrameShown(popup)
   shownCounter = shownCounter + 1
@@ -23,13 +27,13 @@ local function reportEscapeFrameShown(popup)
   if escapeFrameShownHandler then
     escapeFrameShownHandler(popup)
   end
-  if gamepadShown then
+  if gamepadShown and not notGamepadPopup[popup] then
     gamepadShown(popup)
   end
 end
 
 local function reportEscapeFrameHidden(popup)
-  if gamepadHidden then
+  if gamepadHidden and not notGamepadPopup[popup] then
     gamepadHidden(popup)
   end
 end
@@ -49,8 +53,14 @@ end
 
 -- Escape closes the named frame. Pass `frame` to report its opening to the
 -- handler set with SetEscapeFrameShownHandler (and its opening and closing
--- to the gamepad hooks).
-function PopupEscape.RegisterEscape(frameName, frame)
+-- to the gamepad hooks). opts.gamepadPopup = false keeps the frame from the
+-- gamepad hooks; opts.hideFromMessenger = false keeps HideShownEscapeFrame
+-- off it. Either way ESC still closes it and it still reports its opening.
+function PopupEscape.RegisterEscape(frameName, frame, opts)
+  if frame and opts then
+    notGamepadPopup[frame] = opts.gamepadPopup == false or nil
+    notHiddenByMessenger[frame] = opts.hideFromMessenger == false or nil
+  end
   if frame and not hookedEscapeFrames[frame] and type(frame.HookScript) == "function" then
     hookedEscapeFrames[frame] = true
     frame:HookScript("OnShow", reportEscapeFrameShown)
@@ -75,12 +85,13 @@ function PopupEscape.RegisterEscape(frameName, frame)
 end
 
 -- Hides the most recently opened popup registered with its frame.
--- Returns false when none is shown.
+-- Returns false when none is shown. Skips frames registered with
+-- opts.hideFromMessenger = false.
 function PopupEscape.HideShownEscapeFrame()
   local top, topSerial = nil, -1
   for frame in pairs(hookedEscapeFrames) do
     local serial = shownSerial[frame] or 0
-    if frame:IsShown() and serial > topSerial then
+    if not notHiddenByMessenger[frame] and frame:IsShown() and serial > topSerial then
       top, topSerial = frame, serial
     end
   end
