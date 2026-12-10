@@ -1,0 +1,172 @@
+local FakeUI = require("tests.helpers.fake_ui")
+local FindUI = require("tests.helpers.find_ui")
+local PreviewCard = require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.PreviewCard")
+local Theme = require("WhisperMessenger.UI.Theme")
+local Hud = require("WhisperMessenger.UI.Theme.Hud")
+local TimeFormat = require("WhisperMessenger.Util.TimeFormat")
+
+-- TimeFormat reads the game's date global; plain Lua has only os.date.
+_G.date = _G.date or os.date
+
+local INCOMING, OUTGOING = "Ready for the raid tonight?", "On my way!"
+local CAPTION = "Hover an option to preview it."
+local LOOK = {
+  surface = { 0.11, 0.12, 0.13, 1 },
+  bubbleIn = { 0.21, 0.31, 0.41, 0.9 },
+  bubbleOut = { 0.51, 0.61, 0.71, 0.8 },
+  textIn = { 0.91, 0.92, 0.93, 1 },
+  textOut = { 0.81, 0.82, 0.83, 1 },
+  meta = { 0.61, 0.62, 0.63, 1 },
+  font = { path = "Fonts\\FRIZQT__.TTF", size = 13, flags = "OUTLINE" },
+}
+
+local function sameColor(got, want)
+  if type(got) ~= "table" then
+    return false
+  end
+  for i = 1, 4 do
+    if math.abs((got[i] or 1) - (want[i] or 1)) > 1e-6 then
+      return false
+    end
+  end
+  return true
+end
+
+local function newCard(hudStyle)
+  Hud.Configure(hudStyle or "off")
+  local factory = FakeUI.NewFactory()
+  local parent = factory.CreateFrame("Frame", "UIParent", nil)
+  local case = { calls = {}, saved = { themePreset = "wow_default" } }
+  case.card = PreviewCard.Create(factory, parent, {
+    width = Theme.LAYOUT.SETTINGS_CONTROL_WIDTH,
+    getSaved = function()
+      return case.saved
+    end,
+    resolve = function(saved, overrides)
+      case.calls[#case.calls + 1] = { saved = saved, overrides = overrides }
+      return LOOK
+    end,
+  })
+  Hud.Configure("off")
+  case.last = function()
+    return case.calls[#case.calls]
+  end
+  return case
+end
+
+local function bubble(card, text)
+  return FindUI.text(card.frame, text).parent
+end
+
+local function hasSurfaceFill(card)
+  return FindUI.find(card.frame, function(node)
+    return node.frameType == "Texture" and sameColor(node.color, LOOK.surface)
+  end) ~= nil
+end
+
+return function()
+  TimeFormat.Configure({ timeFormat = "24h", timeSource = "local" })
+
+  -- test_card_is_the_layout_height_and_given_width
+  do
+    local card = newCard().card
+    assert(Theme.LAYOUT.PREVIEW_CARD_HEIGHT == 112, "layout constant")
+    assert(card.height == 112 and card.frame:GetHeight() == 112, "card height")
+    assert(card.frame:GetWidth() == Theme.LAYOUT.SETTINGS_CONTROL_WIDTH, "card width")
+  end
+
+  -- test_create_shows_caption_both_bubbles_and_their_times
+  do
+    local case = newCard()
+    for _, text in ipairs({ CAPTION, INCOMING, OUTGOING, "14:30", "14:31" }) do
+      assert(FindUI.text(case.card.frame, text) ~= nil, "shows " .. text)
+    end
+    assert(#case.calls == 1 and case.last().saved == case.saved, "rendered once from saved")
+    assert(next(case.last().overrides) == nil, "no override at build")
+  end
+
+  -- test_render_paints_bubbles_text_font_meta_and_surface
+  do
+    local card = newCard().card
+    local inB, outB = bubble(card, INCOMING), bubble(card, OUTGOING)
+    assert(sameColor(inB._bgFills[1].color, LOOK.bubbleIn) and sameColor(outB._bgFills[1].color, LOOK.bubbleOut), "fills")
+    assert(sameColor(inB._textFS.textColor, LOOK.textIn) and sameColor(outB._textFS.textColor, LOOK.textOut), "text colors")
+    local path, size, flags = inB._textFS:GetFont()
+    assert(path == LOOK.font.path and size == 13 and flags == "OUTLINE", "incoming font")
+    assert(select(2, outB._textFS:GetFont()) == 13, "outgoing font")
+    for _, text in ipairs({ CAPTION, "14:30", "14:31" }) do
+      assert(sameColor(FindUI.text(card.frame, text).textColor, LOOK.meta), text .. " in meta color")
+    end
+    assert(hasSurfaceFill(card), "rounded surface in look.surface")
+  end
+
+  -- test_render_uses_an_inherited_font_object
+  do
+    local card = newCard().card
+    local inherited = { tag = "inherited font" }
+    card.render({
+      surface = LOOK.surface,
+      bubbleIn = LOOK.bubbleIn,
+      bubbleOut = LOOK.bubbleOut,
+      textIn = LOOK.textIn,
+      textOut = LOOK.textOut,
+      meta = LOOK.meta,
+      font = { object = inherited },
+    })
+    assert(bubble(card, INCOMING)._textFS.fontObject == inherited, "incoming inherits")
+    assert(bubble(card, OUTGOING)._textFS.fontObject == inherited, "outgoing inherits")
+  end
+
+  -- test_set_hover_keeps_exactly_one_override
+  do
+    local case = newCard()
+    case.card.setHover("themePreset", "jade_dark")
+    assert(case.last().overrides.themePreset == "jade_dark" and case.last().saved == case.saved, "theme hover on saved")
+    case.card.setHover("fontOutline", "OUTLINE")
+    local o = case.last().overrides
+    assert(o.fontOutline == "OUTLINE" and o.themePreset == nil, "the font hover replaces the theme hover")
+  end
+
+  -- test_clear_hover_renders_saved
+  do
+    local case = newCard()
+    case.card.setHover("bubbleColorPreset", "ember")
+    case.card.clearHover()
+    assert(next(case.last().overrides) == nil, "back to saved")
+  end
+
+  -- test_refresh_rereads_saved_and_keeps_the_hover
+  do
+    local case = newCard()
+    case.card.setHover("fontColor", "gold")
+    case.saved = { themePreset = "elvui_dark" }
+    case.card.refresh()
+    assert(case.last().saved == case.saved and case.last().overrides.fontColor == "gold", "hover on the new saved")
+  end
+
+  -- test_hiding_the_card_clears_the_hover
+  do
+    local case = newCard()
+    case.card.setHover("themePreset", "jade_dark")
+    case.card.frame:Hide()
+    assert(next(case.last().overrides) == nil, "page hidden clears hover")
+  end
+
+  -- test_hud_on_uses_the_bubble_backdrop_and_no_surface_fill
+  do
+    local card = newCard("classic").card
+    local inB = bubble(card, INCOMING)
+    assert(inB._nativeBackdrop ~= nil and sameColor(inB._nativeBackdrop.backdropColor, LOOK.bubbleIn), "HUD bubble")
+    assert(not hasSurfaceFill(card), "no rounded surface under the HUD")
+  end
+
+  -- test_the_card_takes_no_pad_focus
+  do
+    local card = newCard().card
+    assert(FindUI.find(card.frame, function(node)
+      return node.frameType == "Button"
+    end) == nil, "no buttons in the card")
+  end
+
+  TimeFormat.Configure({ timeFormat = "12h", timeSource = "local" })
+end
