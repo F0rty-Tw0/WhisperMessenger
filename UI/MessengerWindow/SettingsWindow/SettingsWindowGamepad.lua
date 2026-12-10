@@ -80,8 +80,9 @@ function SettingsWindowGamepad.Attach(win, opts)
   local messengerFrame, messengerNav = opts.messengerFrame, opts.messengerNav
   local nav = opts.nav or GamepadNav.New(win.frame)
 
-  -- A messenger closing hides settings while its frame is already hidden:
-  -- its nav stays paused, and its own OnHide finds it unregistered.
+  -- A messenger closing hides settings while its frame is already hidden,
+  -- and Alt+Z hides both while they stay shown: either way its nav stays
+  -- paused, and its own OnHide finds it unregistered.
   win.onVisibilityChanged(function(shown)
     if shown then
       messengerNav.onHide()
@@ -91,8 +92,15 @@ function SettingsWindowGamepad.Attach(win, opts)
       return
     end
     nav.onHide()
-    if messengerFrame:IsShown() then
+    if messengerFrame:IsVisible() then
       messengerNav.onShow()
+    end
+  end)
+  -- The messenger's own OnShow hook registers it; when Alt+Z brings both
+  -- windows back, settings keep the pad. Hooked after it, so runs after it.
+  messengerFrame:HookScript("OnShow", function()
+    if win.isShown() then
+      messengerNav.onHide()
     end
   end)
   nav.setCloseHandler(function()

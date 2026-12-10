@@ -26,6 +26,7 @@ local function build()
   local savedUIParent = _G.UIParent
   _G.UIParent = factory.CreateFrame("Frame", "UIParent", nil)
   _G.UIParent:SetSize(1280, 720)
+  _G.UIParent:Show()
   local window = MessengerWindow.Create(factory, {})
   _G.UIParent = savedUIParent
   return window
