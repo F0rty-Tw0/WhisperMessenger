@@ -100,11 +100,11 @@ end
 
 -- factory: CreateFrame host (not a pool). opts.width: card width;
 -- opts.getSaved() -> the page's saved look settings; opts.resolve(saved,
--- overrides) -> look (LookPreview.Resolve).
+-- overrides) -> look (LookPreview.Resolve); opts.onResize(height), optional,
+-- after a saved look change resizes the card.
 function PreviewCard.Create(factory, parent, opts)
-  local height = Theme.LAYOUT.PREVIEW_CARD_HEIGHT
   local frame = factory.CreateFrame("Frame", nil, parent)
-  frame:SetSize(opts.width, height)
+  frame:SetWidth(opts.width)
 
   -- Under the HUD the page's native panel shows through; otherwise the card
   -- gets its own rounded surface.
@@ -133,7 +133,24 @@ function PreviewCard.Create(factory, parent, opts)
   local maxTextWidth = math.floor(opts.width * BUBBLE_MAX_WIDTH_PCT) - BUBBLE_PAD_H * 2
   local override
 
-  local card = { frame = frame, height = height }
+  local card = { frame = frame }
+
+  -- Fits the card to the saved look's content. Hover never calls this, so a
+  -- hovered option never moves the rows below; a slightly taller hovered
+  -- face may overhang into the row gap.
+  local function fitHeight()
+    local _, _, _, _, outTop = outBubble:GetPoint(1)
+    local height = math.ceil(-outTop + outBubble:GetHeight() + TIME_GAP + outTime:GetStringHeight() + PAD)
+    if height == card.height then
+      return
+    end
+    local first = card.height == nil
+    card.height = height
+    frame:SetHeight(height)
+    if not first and opts.onResize then
+      opts.onResize(height)
+    end
+  end
 
   function card.render(look)
     if surface then
@@ -158,6 +175,9 @@ function PreviewCard.Create(factory, parent, opts)
   -- The saved look with the hovered option, if any, on top.
   local function draw()
     card.render(opts.resolve(opts.getSaved(), override or NO_OVERRIDES))
+    if not override then
+      fitHeight()
+    end
   end
 
   function card.refresh()
