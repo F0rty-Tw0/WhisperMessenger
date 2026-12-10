@@ -205,6 +205,13 @@ local Layout = {
   SETTINGS_LABEL_SPACING = 6,
   SETTINGS_SLIDER_ROW_SPACING = 32,
   SETTINGS_TOGGLE_ROW_SPACING = 16,
+  -- The standalone settings window: fixed size, its nav column, the level it
+  -- keeps in either strata, and its gap from the messenger.
+  SETTINGS_WINDOW_WIDTH = 720,
+  SETTINGS_WINDOW_HEIGHT = 580,
+  SETTINGS_NAV_WIDTH = 220,
+  SETTINGS_WINDOW_FRAME_LEVEL = 3000,
+  SETTINGS_WINDOW_GAP = 12,
 
   -- Misc
   MESSAGE_TIMESTAMP_GAP = 6,

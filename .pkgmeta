@@ -28,6 +28,7 @@ ignore:
   - UI/ContactsList/init.lua
   - UI/ConversationPane/init.lua
   - UI/MessengerWindow/init.lua
+  - UI/MessengerWindow/SettingsWindow/init.lua
   - UI/ScrollView/init.lua
   - UI/Theme/init.lua
   - UI/ToggleIcon/init.lua
