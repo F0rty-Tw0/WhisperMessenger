@@ -495,6 +495,7 @@ UI/MessengerWindow/FiltersSettings.lua
 UI/MessengerWindow/NotificationSettings/SoundSelector.lua
 UI/MessengerWindow/NotificationSettings.lua
 UI/MessengerWindow/IconSettings/WidgetSample.lua
+UI/MessengerWindow/IconSettings/WidgetPreview.lua
 UI/MessengerWindow/IconSettings/UnreadRows.lua
 UI/MessengerWindow/IconSettings/LookRows.lua
 UI/MessengerWindow/IconSettings.lua
