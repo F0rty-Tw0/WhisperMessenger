@@ -8,10 +8,10 @@ local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
 local SettingsControls = ns.SettingsControls or require("WhisperMessenger.UI.Shared.SettingsControls")
 
 local ButtonSelector = ns.MessengerWindowButtonSelector or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.ButtonSelector")
-local DropdownSelector = ns.MessengerWindowDropdownSelector or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.DropdownSelector")
 local Options = ns.AppearanceSettingsOptions or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.Options")
 local WindowStyleSpecs = ns.AppearanceSettingsWindowStyleSpecs or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.WindowStyleSpecs")
 local ScreenEdgeRows = ns.AppearanceSettingsScreenEdgeRows or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.ScreenEdgeRows")
+local LookRows = ns.AppearanceSettingsLookRows or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.LookRows")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 local Hud = ns.Hud or require("WhisperMessenger.UI.Theme.Hud")
 
@@ -43,7 +43,7 @@ local DEFAULTS = {
   showTwitchEmotes = true,
 }
 
-local pctFormat, pxFormat = Options.PercentLabel, Options.PixelLabel
+local pctFormat = Options.PercentLabel
 
 function AppearanceSettings.Create(factory, parent, config, options)
   local saveSetting = options.onChange or function(...)
@@ -104,14 +104,27 @@ function AppearanceSettings.Create(factory, parent, config, options)
   end
 
   local hudDefault = Hud.DefaultStyle()
-  local presetDefault = Hud.DefaultPreset()
+  local rows = LookRows.Build(frame, hint, {
+    factory = factory,
+    panel = panel,
+    sel = sel,
+    slider = slider,
+    config = config,
+    onChange = onChange,
+    text = text,
+    gap = gap,
+    colors = selectorColors,
+    defaults = DEFAULTS,
+    presetDefault = Hud.DefaultPreset(),
+  })
+
   local hudStyleSelector = panel:bind(
     sel(text("Native WoW HUD"), Options.BuildHudStyleOptions(), hudDefault, config.hudStyle or hudDefault, function(v)
       onChange("hudStyle", v)
     end),
     { type = "selector", key = "hudStyle", default = hudDefault }
   )
-  hudStyleSelector.row:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", 0, gap)
+  hudStyleSelector.row:SetPoint("TOPLEFT", rows.lastRow, "BOTTOMLEFT", 0, gap)
 
   local windowStyleSpecs = WindowStyleSpecs.Build(config, onChange, text, gap)
   local windowStyleToggles = SettingsControls.BuildToggleList(factory, frame, hudStyleSelector.row, windowStyleSpecs)
@@ -119,80 +132,13 @@ function AppearanceSettings.Create(factory, parent, config, options)
 
   screenEdgeRows = ScreenEdgeRows.Create(sel, panel, config, onChange, windowStyleToggles, gap, options.onLayoutChanged)
 
-  local themePresetSelector = panel:bind(
-    sel(text("Theme Preset"), Options.BuildThemePresetOptions(), presetDefault, config.themePreset or presetDefault, function(v)
-      onChange("themePreset", v)
-    end),
-    { type = "selector", key = "themePreset", default = presetDefault }
-  )
-  themePresetSelector.row:SetPoint("TOPLEFT", windowStyleToggles[#windowStyleToggles].row, "BOTTOMLEFT", 0, gap)
-
   local windowScaleRow = panel:bind(
     slider(text("Window Scale"), 0.75, 1.50, 0.05, config.windowScale or DEFAULTS.windowScale, pctFormat, function(v)
       onChange("windowScale", v)
     end, true),
     { type = "slider", key = "windowScale", default = DEFAULTS.windowScale }
   )
-  windowScaleRow.row:SetPoint("TOPLEFT", themePresetSelector.row, "BOTTOMLEFT", 0, gap)
-
-  local fontSelector = panel:bind(
-    DropdownSelector.Create(factory, frame, {
-      labelText = text("Font Family"),
-      optionsList = Options.BuildFontOptions(),
-      getOptions = Options.BuildFontOptions,
-      fallbackKey = DEFAULTS.fontFamily,
-      initial = config.fontFamily or DEFAULTS.fontFamily,
-      colors = selectorColors,
-      onChange = function(v)
-        onChange("fontFamily", v)
-      end,
-      rowWidth = Theme.LAYOUT.SETTINGS_CONTROL_WIDTH,
-      labelSpacing = Theme.LAYOUT.SETTINGS_LABEL_SPACING,
-      buttonHeight = 26,
-      menuHeight = 156,
-    }),
-    { type = "selector", key = "fontFamily", default = DEFAULTS.fontFamily }
-  )
-  fontSelector.row:SetPoint("TOPLEFT", windowScaleRow.row, "BOTTOMLEFT", 0, gap)
-
-  local fontSizeRow = panel:bind(
-    slider(text("Font Size"), 9, 17, 1, config.fontSize or DEFAULTS.fontSize, pxFormat, function(v)
-      onChange("fontSize", v)
-    end),
-    { type = "slider", key = "fontSize", default = DEFAULTS.fontSize }
-  )
-  fontSizeRow.row:SetPoint("TOPLEFT", fontSelector.row, "BOTTOMLEFT", 0, gap)
-
-  local fontOutlineSelector = panel:bind(
-    sel(text("Font Outline"), Options.BuildOutlineOptions(), DEFAULTS.fontOutline, config.fontOutline or DEFAULTS.fontOutline, function(v)
-      onChange("fontOutline", v)
-    end),
-    { type = "selector", key = "fontOutline", default = DEFAULTS.fontOutline }
-  )
-  fontOutlineSelector.row:SetPoint("TOPLEFT", fontSizeRow.row, "BOTTOMLEFT", 0, gap)
-
-  local fontColorSelector = panel:bind(
-    sel(text("Chat Font Color"), Options.BuildFontColorOptions(), DEFAULTS.fontColor, config.fontColor or DEFAULTS.fontColor, function(v)
-      onChange("fontColor", v)
-    end, { maxPerRow = 3 }),
-    { type = "selector", key = "fontColor", default = DEFAULTS.fontColor }
-  )
-  fontColorSelector.row:SetPoint("TOPLEFT", fontOutlineSelector.row, "BOTTOMLEFT", 0, gap)
-
-  local bubbleColorSelector = panel:bind(
-    sel(
-      text("Bubble Colors"),
-      Options.BuildBubbleColorOptions(),
-      DEFAULTS.bubbleColorPreset,
-      config.bubbleColorPreset or DEFAULTS.bubbleColorPreset,
-      function(v)
-        onChange("bubbleColorPreset", v)
-      end,
-      { maxPerRow = 3 }
-    ),
-    { type = "selector", key = "bubbleColorPreset", default = DEFAULTS.bubbleColorPreset }
-  )
-  bubbleColorSelector.row:SetPoint("TOPLEFT", fontColorSelector.row, "BOTTOMLEFT", 0, gap)
+  windowScaleRow.row:SetPoint("TOPLEFT", windowStyleToggles[#windowStyleToggles].row, "BOTTOMLEFT", 0, gap)
 
   local opacityInactiveRow = panel:bind(
     slider(text("Window Opacity (Inactive)"), 0.3, 1.0, 0.05, config.windowOpacityInactive or DEFAULTS.windowOpacityInactive, pctFormat, function(v)
@@ -200,7 +146,7 @@ function AppearanceSettings.Create(factory, parent, config, options)
     end),
     { type = "slider", key = "windowOpacityInactive", default = DEFAULTS.windowOpacityInactive }
   )
-  opacityInactiveRow.row:SetPoint("TOPLEFT", bubbleColorSelector.row, "BOTTOMLEFT", 0, gap)
+  opacityInactiveRow.row:SetPoint("TOPLEFT", windowScaleRow.row, "BOTTOMLEFT", 0, gap)
 
   local opacityActiveRow = panel:bind(
     slider(text("Window Opacity (Active)"), 0.5, 1.0, 0.05, config.windowOpacityActive or DEFAULTS.windowOpacityActive, pctFormat, function(v)
@@ -245,18 +191,18 @@ function AppearanceSettings.Create(factory, parent, config, options)
     hudStyleSelector.setOptionsList(Options.BuildHudStyleOptions())
     SettingsControls.RelabelToggles(windowStyleToggles, windowStyleSpecs, text)
     screenEdgeRows.setLanguage()
-    themePresetSelector.label:SetText(text("Theme Preset"))
-    themePresetSelector.setOptionsList(Options.BuildThemePresetOptions())
+    rows.themeSelector.label:SetText(text("Theme Preset"))
+    rows.themeSelector.setOptionsList(Options.BuildThemePresetOptions())
+    rows.bubbleSelector.label:SetText(text("Bubble Colors"))
+    rows.bubbleSelector.setOptionsList(Options.BuildBubbleColorOptions())
+    rows.fontFamilySelector.label:SetText(text("Font Family"))
+    rows.fontFamilySelector.setOptionsList(Options.BuildFontOptions())
+    rows.fontSizeSlider.label:SetText(text("Font Size"))
+    rows.fontOutlineSelector.label:SetText(text("Font Outline"))
+    rows.fontOutlineSelector.setOptionsList(Options.BuildOutlineOptions())
+    rows.fontColorSelector.label:SetText(text("Chat Font Color"))
+    rows.fontColorSelector.setOptionsList(Options.BuildFontColorOptions())
     windowScaleRow.label:SetText(text("Window Scale"))
-    fontSelector.label:SetText(text("Font Family"))
-    fontSelector.setOptionsList(Options.BuildFontOptions())
-    fontSizeRow.label:SetText(text("Font Size"))
-    fontOutlineSelector.label:SetText(text("Font Outline"))
-    fontOutlineSelector.setOptionsList(Options.BuildOutlineOptions())
-    fontColorSelector.label:SetText(text("Chat Font Color"))
-    fontColorSelector.setOptionsList(Options.BuildFontColorOptions())
-    bubbleColorSelector.label:SetText(text("Bubble Colors"))
-    bubbleColorSelector.setOptionsList(Options.BuildBubbleColorOptions())
     opacityInactiveRow.label:SetText(text("Window Opacity (Inactive)"))
     opacityActiveRow.label:SetText(text("Window Opacity (Active)"))
     resetButton.label:SetText(text("Reset to Defaults"))
