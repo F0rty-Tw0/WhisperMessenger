@@ -56,13 +56,37 @@ end
 function LookRows.Build(parent, anchor, ctx)
   local defaults = ctx.defaults
   local rows = {}
-  rows.themeSelector = bindSelector(ctx, "Theme Preset", Options.BuildThemePresetOptions(), "themePreset", ctx.presetDefault)
-  rows.bubbleSelector =
-    bindSelector(ctx, "Bubble Colors", Options.BuildBubbleColorOptions(), "bubbleColorPreset", defaults.bubbleColorPreset, { maxPerRow = 3 })
+  local hover = ctx.previewHover
+  rows.themeSelector =
+    bindSelector(ctx, "Theme Preset", Options.BuildThemePresetOptions(), "themePreset", ctx.presetDefault, { onHover = hover("themePreset") })
+  rows.bubbleSelector = bindSelector(
+    ctx,
+    "Bubble Colors",
+    Options.BuildBubbleColorOptions(),
+    "bubbleColorPreset",
+    defaults.bubbleColorPreset,
+    { maxPerRow = 3, onHover = hover("bubbleColorPreset") }
+  )
   rows.fontFamilySelector = buildFontFamily(parent, ctx)
   rows.fontSizeSlider = buildFontSize(ctx)
-  rows.fontOutlineSelector = bindSelector(ctx, "Font Outline", Options.BuildOutlineOptions(), "fontOutline", defaults.fontOutline)
-  rows.fontColorSelector = bindSelector(ctx, "Chat Font Color", Options.BuildFontColorOptions(), "fontColor", defaults.fontColor, { maxPerRow = 3 })
+  rows.fontOutlineSelector =
+    bindSelector(ctx, "Font Outline", Options.BuildOutlineOptions(), "fontOutline", defaults.fontOutline, { onHover = hover("fontOutline") })
+  rows.fontColorSelector = bindSelector(
+    ctx,
+    "Chat Font Color",
+    Options.BuildFontColorOptions(),
+    "fontColor",
+    defaults.fontColor,
+    { maxPerRow = 3, onHover = hover("fontColor") }
+  )
+
+  -- Swatches and outline faces depend on the active theme and font: rebuild them after a change.
+  function rows.refreshOptionVisuals()
+    rows.themeSelector.setOptionsList(Options.BuildThemePresetOptions())
+    rows.bubbleSelector.setOptionsList(Options.BuildBubbleColorOptions())
+    rows.fontColorSelector.setOptionsList(Options.BuildFontColorOptions())
+    rows.fontOutlineSelector.setOptionsList(Options.BuildOutlineOptions())
+  end
 
   local order =
     { rows.themeSelector, rows.bubbleSelector, rows.fontFamilySelector, rows.fontSizeSlider, rows.fontOutlineSelector, rows.fontColorSelector }

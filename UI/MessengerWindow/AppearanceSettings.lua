@@ -47,6 +47,8 @@ local DEFAULTS = {
 local pctFormat = Options.PercentLabel
 
 local LOOK_KEYS = PreviewRow.LOOK_KEYS
+-- Changes that move the option swatches (default colors) or outline faces (font).
+local VISUAL_KEYS = { themePreset = true, fontFamily = true, fontSize = true }
 
 function AppearanceSettings.Create(factory, parent, config, options)
   local saveSetting = options.onChange or function(...)
@@ -54,7 +56,7 @@ function AppearanceSettings.Create(factory, parent, config, options)
   end
   local screenEdgeRows
   local saved = PreviewRow.InitialLook(config, DEFAULTS)
-  local preview
+  local preview, rows
   -- Every Compact window change (its toggle, Reset to Defaults) shows or hides the edge rows.
   -- A look change (click, slider, Reset to Defaults) redraws the preview card.
   local function onChange(key, value)
@@ -65,6 +67,9 @@ function AppearanceSettings.Create(factory, parent, config, options)
       saved[key] = value
     end
     saveSetting(key, value)
+    if VISUAL_KEYS[key] and rows then
+      rows.refreshOptionVisuals()
+    end
     if LOOK_KEYS[key] then
       preview.card.refresh()
     end
@@ -117,7 +122,7 @@ function AppearanceSettings.Create(factory, parent, config, options)
   end
 
   local hudDefault = Hud.DefaultStyle()
-  local rows = LookRows.Build(frame, preview.row, {
+  rows = LookRows.Build(frame, preview.row, {
     factory = factory,
     panel = panel,
     sel = sel,
@@ -203,6 +208,7 @@ function AppearanceSettings.Create(factory, parent, config, options)
     activeTheme = activeTheme or Theme
     header.refreshTheme(activeTheme)
     panel:refreshTheme(activeTheme)
+    rows.refreshOptionVisuals()
     UIHelpers.setTextColor(preview.label, activeTheme.COLORS.text_primary)
     preview.card.refresh()
   end
