@@ -12,6 +12,7 @@ local Localization = ns.Localization or require("WhisperMessenger.Locale.Localiz
 local Options = ns.IconSettingsOptions or require("WhisperMessenger.UI.MessengerWindow.IconSettings.Options")
 local UnreadRows = ns.IconSettingsUnreadRows or require("WhisperMessenger.UI.MessengerWindow.IconSettings.UnreadRows")
 local LookRows = ns.IconSettingsLookRows or require("WhisperMessenger.UI.MessengerWindow.IconSettings.LookRows")
+local WidgetPreview = ns.IconSettingsWidgetPreview or require("WhisperMessenger.UI.MessengerWindow.IconSettings.WidgetPreview")
 
 local IconSettings = {}
 
@@ -44,6 +45,15 @@ function IconSettings.Create(factory, parent, config, options)
   })
   local hint = header.hint
 
+  local preview = WidgetPreview.Create(factory, frame, config)
+  preview.row:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", 0, -24)
+
+  -- Every save also redraws the sample widgets.
+  local function changed(key, value)
+    preview.onChange(key, value)
+    onChange(key, value)
+  end
+
   local toggleColors = SettingsControls.ToggleColors(Theme)
   local toggleLayout = { width = Theme.LAYOUT.SETTINGS_CONTROL_WIDTH, height = 24 }
   local selectorColors = SettingsControls.SelectorColors(Theme)
@@ -59,12 +69,12 @@ function IconSettings.Create(factory, parent, config, options)
       initial = config.iconSize or DEFAULTS.iconSize,
       formatFn = Options.PxFormat,
       onChange = function(value)
-        onChange("iconSize", value)
+        changed("iconSize", value)
       end,
     }),
     { type = "slider", key = "iconSize", default = DEFAULTS.iconSize }
   )
-  iconSizeRow.row:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", 0, -24)
+  iconSizeRow.row:SetPoint("TOPLEFT", preview.row, "BOTTOMLEFT", 0, -24)
 
   local iconDesaturatedToggle = panel:bind(
     UIHelpers.createToggleRow(
@@ -75,7 +85,7 @@ function IconSettings.Create(factory, parent, config, options)
       toggleColors,
       toggleLayout,
       function(value)
-        onChange("iconDesaturated", value)
+        changed("iconDesaturated", value)
       end,
       {
         text("Desaturate icon when idle"),
@@ -85,13 +95,15 @@ function IconSettings.Create(factory, parent, config, options)
     { type = "toggle", key = "iconDesaturated", default = DEFAULTS.iconDesaturated }
   )
   iconDesaturatedToggle.row:SetPoint("TOPLEFT", iconSizeRow.row, "BOTTOMLEFT", 0, rowSpacing)
+  WidgetPreview.HoverToggle(iconDesaturatedToggle, "iconDesaturated", preview)
 
-  local lookRows = LookRows.Create(factory, frame, panel, config, onChange, {
+  local lookRows = LookRows.Create(factory, frame, panel, config, changed, {
     toggleColors = toggleColors,
     toggleLayout = toggleLayout,
     selectorColors = selectorColors,
     rowSpacing = rowSpacing,
     anchor = iconDesaturatedToggle.row,
+    preview = preview,
   })
 
   local initialWidgetTransparency = tonumber(config.widgetTransparency)
@@ -111,7 +123,7 @@ function IconSettings.Create(factory, parent, config, options)
       initial = initialWidgetTransparency,
       formatFn = Options.PercentFormat,
       onChange = function(value)
-        onChange("widgetTransparency", value)
+        changed("widgetTransparency", value)
       end,
     }),
     { type = "slider", key = "widgetTransparency", default = DEFAULTS.widgetTransparency }
@@ -120,7 +132,7 @@ function IconSettings.Create(factory, parent, config, options)
 
   local lockToggleIconToggle = panel:bind(
     UIHelpers.createToggleRow(factory, frame, text("Lock icon position"), config.lockToggleIcon == true, toggleColors, toggleLayout, function(value)
-      onChange("lockToggleIcon", value)
+      changed("lockToggleIcon", value)
     end, {
       text("Lock icon position"),
       text("Prevents the chat icon from being dragged. A small padlock appears on the icon while locked."),
@@ -137,7 +149,7 @@ function IconSettings.Create(factory, parent, config, options)
       initial = config.widgetStrata or DEFAULTS.widgetStrata,
       colors = selectorColors,
       onChange = function(value)
-        onChange("widgetStrata", value)
+        changed("widgetStrata", value)
       end,
       rowWidth = Theme.LAYOUT.SETTINGS_CONTROL_WIDTH,
       labelSpacing = Theme.LAYOUT.SETTINGS_LABEL_SPACING,
@@ -159,7 +171,7 @@ function IconSettings.Create(factory, parent, config, options)
       toggleColors,
       toggleLayout,
       function(value)
-        onChange("shareWidgetPosition", value)
+        changed("shareWidgetPosition", value)
       end,
       {
         text("Same position on every character"),
@@ -178,7 +190,7 @@ function IconSettings.Create(factory, parent, config, options)
       initial = config.iconMode or DEFAULTS.iconMode,
       colors = selectorColors,
       onChange = function(value)
-        onChange("iconMode", value)
+        changed("iconMode", value)
       end,
       rowWidth = Theme.LAYOUT.SETTINGS_CONTROL_WIDTH,
       labelSpacing = Theme.LAYOUT.SETTINGS_LABEL_SPACING,
@@ -191,12 +203,13 @@ function IconSettings.Create(factory, parent, config, options)
   )
   iconModeSelector.row:SetPoint("TOPLEFT", shareWidgetPositionToggle.row, "BOTTOMLEFT", 0, rowSpacing)
 
-  local unreadRows = UnreadRows.Create(factory, frame, panel, config, onChange, {
+  local unreadRows = UnreadRows.Create(factory, frame, panel, config, changed, {
     toggleColors = toggleColors,
     toggleLayout = toggleLayout,
     selectorColors = selectorColors,
     rowSpacing = rowSpacing,
     anchor = iconModeSelector.row,
+    preview = preview,
   })
 
   local resetButton = PageFooter.CreateResetButton(factory, frame, panel, text("Reset to Defaults"), function()
@@ -210,6 +223,7 @@ function IconSettings.Create(factory, parent, config, options)
     header.refreshTheme(activeTheme)
     panel:refreshTheme(activeTheme)
     lookRows.refreshAvailability()
+    preview.refreshTheme()
   end
 
   refreshTheme(Theme)
@@ -217,6 +231,7 @@ function IconSettings.Create(factory, parent, config, options)
   local function setLanguage()
     header.title:SetText(text("Widget"))
     header.hint:SetText(text("Configure icon and widget settings."))
+    preview.setLanguage()
     iconSizeRow.label:SetText(text("Icon Size"))
     iconDesaturatedToggle.label:SetText(text("Desaturate icon when idle"))
     lookRows.setLanguage()
@@ -245,6 +260,7 @@ function IconSettings.Create(factory, parent, config, options)
     refreshTheme = refreshTheme,
     refreshLayout = refreshLayout,
     setLanguage = setLanguage,
+    preview = preview,
   }
 end
 
