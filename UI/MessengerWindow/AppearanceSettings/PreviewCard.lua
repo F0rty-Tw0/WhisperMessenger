@@ -63,6 +63,19 @@ local function applyFont(fs, font)
   end
 end
 
+-- Caption and times: the look's face at the small size, as message_time is
+-- to message_text. An inherited multi-script chain has no size to shrink, so
+-- they keep the live small font then.
+local META_SIZE_DROP = 2
+
+local function applyMetaFont(fs, font)
+  if font.object ~= nil then
+    UIHelpers.setFontObject(fs, Theme.FONTS.message_time)
+  else
+    fs:SetFont(font.path, font.size - META_SIZE_DROP, font.flags)
+  end
+end
+
 -- Sizes a bubble to its text: one column up to maxTextWidth wide, as
 -- BubbleFrame measures real bubbles.
 local function fitBubble(bubble, maxTextWidth)
@@ -129,6 +142,7 @@ function PreviewCard.Create(factory, parent, opts)
     paintBubble(inBubble, look.bubbleIn, look.textIn, look.font)
     paintBubble(outBubble, look.bubbleOut, look.textOut, look.font)
     for _, fs in ipairs(metas) do
+      applyMetaFont(fs, look.font)
       UIHelpers.setTextColor(fs, look.meta)
     end
     fitBubble(inBubble, maxTextWidth)

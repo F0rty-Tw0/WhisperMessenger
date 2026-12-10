@@ -185,6 +185,22 @@ function DropdownSkin.ScrollRows(menu, rows, rowHeight, offset)
   showRowsInView(menu, rows, rowHeight)
 end
 
+-- Opens at the top unless the selected row sits below the first page;
+-- then the selected row leads the view (clamped at the bottom).
+function DropdownSkin.ScrollToSelected(menu, optionButtons, buttonHeight, selectedKey)
+  local offset = 0
+  for i, optionButton in ipairs(optionButtons) do
+    if optionButton._key == selectedKey and not optionButton._header then
+      local rowTop = (i - 1) * buttonHeight
+      if rowTop + buttonHeight > menu:GetHeight() then
+        offset = math.min(rowTop, menu:GetVerticalScrollRange())
+      end
+      break
+    end
+  end
+  DropdownSkin.ScrollRows(menu, optionButtons, buttonHeight, offset)
+end
+
 -- The controller's D-pad scrolls the menu itself, to centre the row it goes
 -- to: that lands on whole rows too (except at the list's end) and the rows
 -- in view follow it.
