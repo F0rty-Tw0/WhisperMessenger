@@ -11,10 +11,10 @@ local GamepadSettingsRows = ns.MessengerWindowGamepadSettingsRows
   or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadSettingsRows")
 
 -- The settings pages' part of the WoW: Forever gamepad UI. The right stick
--- scrolls the open page while settings show, the chat otherwise. Widgets
--- the settings builders tagged with _wmPadButton (a − / + or ▲ / ▼ pad
--- button) go to the nav once each as a D-pad stop; ones tagged with
--- _wmPadStep (a slider) go once each as skipped.
+-- scrolls the open page. Widgets the settings builders tagged with
+-- _wmPadButton (a − / + or ▲ / ▼ pad button) go to the nav once each as a
+-- D-pad stop; ones tagged with _wmPadStep (a slider) go once each as
+-- skipped.
 -- The D-pad on the page follows its rows (GamepadSettingsRows), re-read on
 -- the frame after anything may have moved; while a drop-down list is open
 -- it is the game's, so DOWN enters the list. The Native-look dropdowns
@@ -35,12 +35,7 @@ local function followSettingsPane(nav, settings, scheduleRows)
   local function follow()
     DropdownSwap.Refresh()
     PadButtons.Refresh()
-    local target
-    if optionsPanel:IsShown() then
-      target = scrollFrameOf(settings.contentScrollView)
-    else
-      target = settings.chatScrollFrame
-    end
+    local target = scrollFrameOf(settings.contentScrollView)
     if target then
       nav.setScrollFrame(target)
     end
@@ -133,8 +128,7 @@ local function newRowScheduler(nav, settings)
   end
 end
 
--- settings (all optional): contentScrollView, chatScrollFrame,
--- menuScrollView (the page list), activeTab() -> the open page's tab or nil,
+-- settings (all optional): contentScrollView, menuScrollView (the page list), activeTab() -> the open page's tab or nil,
 -- optionsPanel, panels (the settings pages; false = not built yet),
 -- createFrame() -> event frame for the pad UI toggle, after(delay, fn),
 -- isMenuOpen() -> a drop-down list of WM's own is open.

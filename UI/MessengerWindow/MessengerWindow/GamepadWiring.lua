@@ -3,21 +3,18 @@ if type(ns) ~= "table" then
   ns = {}
 end
 
-local GamepadDeps = ns.MessengerWindowGamepadDeps or require("WhisperMessenger.UI.MessengerWindow.WindowScripts.Frame.GamepadDeps")
 local GamepadNav = ns.MessengerWindowGamepadNav or require("WhisperMessenger.UI.MessengerWindow.WindowScripts.Frame.GamepadNav")
 local GamepadCloseOrder = ns.MessengerWindowGamepadCloseOrder or require("WhisperMessenger.UI.MessengerWindow.WindowScripts.Frame.GamepadCloseOrder")
 local PopupEscape = ns.PopupEscape or require("WhisperMessenger.UI.Shared.PopupEscape")
-local DropdownSelector = ns.MessengerWindowDropdownSelector or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.DropdownSelector")
-local GamepadSettings = ns.MessengerWindowGamepadSettings or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadSettings")
 local GamepadTranscript = ns.MessengerWindowGamepadTranscript or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadTranscript")
 local GamepadComposer = ns.MessengerWindowGamepadComposer or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadComposer")
 local GamepadMenuButton = ns.MessengerWindowGamepadMenuButton or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadMenuButton")
 
 -- The messenger window's part of the WoW: Forever gamepad UI: register on
--- show, B closes the topmost layer, the right stick scrolls the chat (the
--- settings page while settings show), the D-pad skips grips and the
--- composer padding, stops on each message, reaches every settings control,
--- and walks the top bar and the tabs in on-screen order. Our popups
+-- show, B closes the topmost layer, the right stick scrolls the chat, the
+-- D-pad skips grips and the composer padding, stops on each message, and
+-- walks the top bar and the contact tabs in on-screen order. The settings
+-- window is a pad frame of its own (SettingsWindowGamepad). Our popups
 -- take pad focus while open; B closes them and the composer pickers first.
 -- X opens the right-click menu of the contact, message or header in focus.
 -- On a client without the gamepad UI API the nav does nothing, so neither
@@ -54,8 +51,7 @@ local function composerPickers(composer)
 end
 
 -- clearComposerFocus: GamepadComposer.Attach's result, nil = no such step.
--- layout: the shell's layout; its options pane mirrors the settings window.
-local function buildCloseHandler(frame, refs, clearComposerFocus, layout)
+local function buildCloseHandler(frame, refs, clearComposerFocus)
   local visibility = refs.windowVisibility
   return GamepadCloseOrder.Build({
     isWindowShown = function()
@@ -71,51 +67,15 @@ local function buildCloseHandler(frame, refs, clearComposerFocus, layout)
       end
       return false
     end,
-    closeOpenDropdown = DropdownSelector.HideShownMenu,
     clearComposerFocus = clearComposerFocus,
     -- Read at press time: compact mode replaces the hook after the build.
     compactBack = function()
       return refs.compactMode.onBack()
     end,
-    isOptionsVisible = function()
-      return layout.optionsPanel ~= nil and layout.optionsPanel:IsShown()
-    end,
-    setOptionsVisible = visibility.setOptionsVisible,
     getVisiblePanel = visibility.getVisiblePanel,
     setPanelVisible = visibility.setPanelVisible,
     closeWindow = visibility.closeWindow,
   })
-end
-
--- Pages built before attach (General) are scanned now; later ones when
--- SettingsTabs reports through onNavTargetsChanged. An inactive nav
--- (no gamepad UI API) gets no walk: every mark would be a no-op.
-local function attachSettings(nav, shell, transcript)
-  local settingsPanels = shell.settingsRuntime and shell.settingsRuntime.settingsPanels
-  if not settingsPanels or not nav.isActive() then
-    return
-  end
-  local layout = shell.layout or {}
-  local onTargetsChanged, onMenuToggled = GamepadSettings.Attach(nav, {
-    contentScrollView = layout.optionsScrollView,
-    chatScrollFrame = transcript and transcript.scrollFrame,
-    optionsPanel = layout.optionsPanel,
-    panels = settingsPanels,
-    createFrame = GamepadDeps.defaultCreateFrame,
-    menuScrollView = layout.optionsMenuScrollView,
-    activeTab = function()
-      for _, tab in ipairs(layout.settingsTabs or {}) do
-        if tab._wmIsActiveTab then
-          return tab
-        end
-      end
-      return nil
-    end,
-    after = GamepadDeps.defaultAfter,
-    isMenuOpen = DropdownSelector.IsMenuShown,
-  })
-  settingsPanels.onNavTargetsChanged = onTargetsChanged
-  DropdownSelector.SetMenuToggledHook(onMenuToggled)
 end
 
 -- Our ESC-registered popups take pad focus while open; B hides the
@@ -137,13 +97,13 @@ end
 -- takes the first left slot while the left group hides.
 local TOP_BAR = { "newConversationButton", "patchNotesButton", "markAllReadButton", "deleteAllButton", "backButton", "optionsButton", "closeButton" }
 
--- The D-pad walks the top bar and the contact tabs left / right and the
--- settings tabs (a vertical list) up / down, in on-screen order. Each frame
--- seen gets an OnShow / OnHide hook once (memo `hooked`), so a button that
--- hides, such as Mark all read, re-chains at once; contact tabs shown later
--- re-chain through the toggle's tabs-changed handler (see attach).
+-- The D-pad walks the top bar and the contact tabs left / right, in
+-- on-screen order. Each frame seen gets an OnShow / OnHide hook once (memo
+-- `hooked`), so a button that hides, such as Mark all read, re-chains at
+-- once; contact tabs shown later re-chain through the toggle's
+-- tabs-changed handler (see attach).
 local function orderStops(nav, shell, refs, hooked, reorder)
-  local chrome, layout = shell.chrome or {}, shell.layout or {}
+  local chrome = shell.chrome or {}
   local bar = {}
   for _, name in ipairs(TOP_BAR) do
     bar[#bar + 1] = chrome[name]
@@ -152,7 +112,6 @@ local function orderStops(nav, shell, refs, hooked, reorder)
   local contactTabs = tabToggle and tabToggle.getTabButtons and tabToggle.getTabButtons() or {}
   local orders = {
     { "topBar", bar, "LEFT", "RIGHT" },
-    { "settingsTabs", layout.settingsTabs or {}, "UP", "DOWN" },
     { "contactTabs", contactTabs, "LEFT", "RIGHT" },
   }
   for _, order in ipairs(orders) do
@@ -202,7 +161,7 @@ function GamepadWiring.Create(shell, nav)
     -- No register here even if the frame is shown: the build hides it right
     -- after Create, and every real show arrives through the OnShow hook.
     local clearComposerFocus = GamepadComposer.Attach(nav, refs.composer)
-    nav.setCloseHandler(buildCloseHandler(frame, refs, clearComposerFocus, shell.layout or {}))
+    nav.setCloseHandler(buildCloseHandler(frame, refs, clearComposerFocus))
     attachPopups(nav)
     GamepadMenuButton.Attach(nav, frame)
     -- The pickers live inside the window: a re-scan makes their buttons
@@ -219,7 +178,6 @@ function GamepadWiring.Create(shell, nav)
       nav.setScrollFrame(transcript.scrollFrame)
     end
     ignoreDeadStops(nav, shell, refs)
-    attachSettings(nav, shell, transcript)
     -- A tab shown later (a mode turned on, an addon panel's tab) has no
     -- OnShow hook yet: the toggle reports the change instead.
     local tabToggle = refs.tabToggle
