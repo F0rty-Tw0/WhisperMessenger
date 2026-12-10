@@ -9,6 +9,7 @@ local ChromeBuilder = ns.MessengerWindowChromeBuilder or require("WhisperMesseng
 local PointerFocus = ns.MessengerWindowWindowScriptsFramePointerFocus
   or require("WhisperMessenger.UI.MessengerWindow.WindowScripts.Frame.PointerFocus")
 local PickerPopup = ns.PickerPopup or require("WhisperMessenger.UI.Shared.PickerPopup")
+local PopupEscape = ns.PopupEscape or require("WhisperMessenger.UI.Shared.PopupEscape")
 local SettingsWindowPlacement = ns.MessengerWindowSettingsWindowPlacement
   or require("WhisperMessenger.UI.MessengerWindow.SettingsWindow.SettingsWindowPlacement")
 
@@ -238,6 +239,10 @@ function SettingsWindow.Create(factory, opts)
   if chrome.closeButton then
     chrome.closeButton:SetScript("OnClick", win.hide)
   end
+
+  -- ESC closes settings before the messenger, whatever the messenger's ESC
+  -- setting; the messenger's pad nav and pad B leave it alone.
+  PopupEscape.RegisterEscape("WhisperMessengerSettingsWindow", frame, { gamepadPopup = false, hideFromMessenger = false })
 
   return win
 end
