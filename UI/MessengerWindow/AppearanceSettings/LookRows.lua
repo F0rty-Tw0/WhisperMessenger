@@ -34,6 +34,7 @@ local function buildFontFamily(parent, ctx)
       onChange = function(v)
         ctx.onChange("fontFamily", v)
       end,
+      onHover = ctx.previewHover("fontFamily"),
       rowWidth = Theme.LAYOUT.SETTINGS_CONTROL_WIDTH,
       labelSpacing = Theme.LAYOUT.SETTINGS_LABEL_SPACING,
       buttonHeight = 26,

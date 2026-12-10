@@ -10,6 +10,7 @@ local Localization = ns.Localization or require("WhisperMessenger.Locale.Localiz
 local Hud = ns.Hud or require("WhisperMessenger.UI.Theme.Hud")
 local Presets = ns.ThemePresets or require("WhisperMessenger.UI.Theme.Presets")
 local BubbleColors = ns.ThemeBubbleColors or require("WhisperMessenger.UI.Theme.BubbleColors")
+local FontFamilies = ns.ThemeFontFamilies or require("WhisperMessenger.UI.Theme.FontFamilies")
 
 local Options = {}
 
@@ -90,6 +91,7 @@ function Options.BuildFontOptions()
     result[#result + 1] = {
       key = family.key,
       label = family.key == "default" and Localization.Text(family.label) or family.label,
+      fontPath = FontFamilies.FetchPath(family.key),
     }
   end
   return result
