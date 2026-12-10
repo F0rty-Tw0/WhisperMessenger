@@ -183,7 +183,7 @@ return function()
   do
     local card = newCard().card
     local inB, outB = bubble(card, INCOMING), bubble(card, OUTGOING)
-    local outTime = FindUI.text(card.frame, "14:31")
+    local outTime = assert(FindUI.text(card.frame, "14:31"), "outgoing time")
     -- Size 17 text; times and caption use the small font, 2 smaller.
     inB._textFS.lineHeight, outB._textFS.lineHeight = 17, 17
     for _, text in ipairs({ CAPTION, "14:30", "14:31" }) do
@@ -202,8 +202,12 @@ return function()
     for _, text in ipairs({ INCOMING, OUTGOING }) do
       local fs = bubble(card, text)._textFS
       assert(fs.wordWrap == false, text .. " does not wrap")
-      assert(fs:GetWidth() <= Theme.LAYOUT.SETTINGS_CONTROL_WIDTH * 0.75, text .. " within three quarters of the card")
     end
+    -- A long translation is cut to the cap, not drawn across the card.
+    local fs = bubble(card, INCOMING)._textFS
+    fs:SetText(string.rep("Bereit für den Schlachtzug ", 3))
+    card.render(LOOK)
+    assert(fs:GetWidth() <= Theme.LAYOUT.SETTINGS_CONTROL_WIDTH * 0.75, "long text within three quarters of the card")
   end
 
   TimeFormat.Configure({ timeFormat = "12h", timeSource = "local" })
