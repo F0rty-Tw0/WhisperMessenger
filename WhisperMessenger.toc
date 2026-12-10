@@ -504,6 +504,8 @@ UI/MessengerWindow/MessengerWindow/WindowGeometry.lua
 UI/MessengerWindow/MessengerWindow/PanelHost.lua
 UI/MessengerWindow/MessengerWindow/WindowVisibility.lua
 UI/MessengerWindow/MessengerWindow/PanelWiring.lua
+UI/MessengerWindow/SettingsWindow/SettingsWindowPlacement.lua
+UI/MessengerWindow/SettingsWindow/SettingsWindow.lua
 UI/MessengerWindow/MessengerWindow/WindowAlpha.lua
 UI/MessengerWindow/MessengerWindow/RelayoutController.lua
 UI/MessengerWindow/MessengerWindow/LifecycleWiring.lua
