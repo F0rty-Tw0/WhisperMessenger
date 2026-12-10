@@ -32,7 +32,8 @@ end
 
 -- Addon panel entry points: registerPanel, showPanel, hidePanel(quiet),
 -- setOptionsVisible(visible, quiet), getVisiblePanel, refreshPanelBadge, and
--- isConversationPaneShown (false only while a panel covers the chat). quiet
+-- isConversationPaneShown (false only while a panel covers the chat),
+-- isChatReadable (also false while settings show). quiet
 -- closes without reporting the chat uncovered, for callers that select a chat
 -- themselves right after.
 local function addPanelFields(window, panelHost, windowVisibility)
@@ -44,6 +45,7 @@ local function addPanelFields(window, panelHost, windowVisibility)
   window.setOptionsVisible = windowVisibility.setOptionsVisible
   window.getVisiblePanel = windowVisibility.getVisiblePanel
   window.isConversationPaneShown = windowVisibility.isConversationPaneShown
+  window.isChatReadable = windowVisibility.isChatReadable
   window.refreshPanelBadge = panelHost.refreshBadge
 end
 

@@ -65,8 +65,8 @@ return function()
     click(gear)
     assert(not win.isShown() and not optionsPanel:IsShown(), "second gear click hides settings")
     assert(
-      table.concat(log, ",") == "options:true,options:false",
-      "one report per change; settings never uncover the chat, got " .. table.concat(log, ",")
+      table.concat(log, ",") == "options:true,options:false,uncovered",
+      "one report per change; closing settings makes the chat readable, got " .. table.concat(log, ",")
     )
   end
 
@@ -82,7 +82,7 @@ return function()
     log = {}
     win.frame:Hide()
     assert(not optionsPanel:IsShown(), "pane follows the frame")
-    assert(table.concat(log, ",") == "options:false", "frame OnHide is the reporter, got " .. table.concat(log, ","))
+    assert(table.concat(log, ",") == "options:false,uncovered", "frame OnHide is the reporter, got " .. table.concat(log, ","))
   end
 
   -- test_setOptionsVisible_true_reports_once
@@ -98,7 +98,7 @@ return function()
     assert(#log == 1 and log[1] == "options:true", "no double report")
   end
 
-  -- test_settings_hide_never_reports_an_uncover
+  -- test_settings_hide_reports_an_uncover_unless_quiet
   do
     local log = {}
     local env = build(function(entry)
@@ -113,7 +113,7 @@ return function()
     v.setOptionsVisible(true)
     log = {}
     v.setOptionsVisible(false)
-    assert(table.concat(log, ",") == "options:false", "not quiet: no uncover, got " .. table.concat(log, ","))
+    assert(table.concat(log, ",") == "options:false,uncovered", "not quiet: uncover, got " .. table.concat(log, ","))
   end
 
   -- test_panel_open_leaves_settings_shown

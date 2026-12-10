@@ -69,12 +69,23 @@ return function()
     assert(env.uncovered == 1, "panel close uncovers once, got " .. env.uncovered)
   end
 
-  -- test_opening_and_closing_settings_report_nothing
+  -- test_closing_settings_makes_the_chat_readable_again
   do
     local env = build()
     env.v.setOptionsVisible(true)
+    assert(env.v.isChatReadable() == false, "settings may sit over the chat")
+    assert(env.uncovered == 0, "opening settings uncovers nothing")
     env.v.setOptionsVisible(false)
-    assert(env.uncovered == 0, "the chat never left the screen, got " .. env.uncovered)
+    assert(env.v.isChatReadable() == true, "settings closed: readable")
+    assert(env.uncovered == 1, "settings close uncovers once, got " .. env.uncovered)
+  end
+
+  -- test_quiet_settings_close_reports_nothing
+  do
+    local env = build()
+    env.v.setOptionsVisible(true)
+    env.v.setOptionsVisible(false, true)
+    assert(env.uncovered == 0, "quiet close, got " .. env.uncovered)
   end
 
   -- test_closing_with_nothing_open_reports_nothing

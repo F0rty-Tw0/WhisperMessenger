@@ -21,20 +21,28 @@ function WindowVisibility.Create(options)
   local settingsWindow = options.settingsWindow
   local openPanel = nil
   local closing = false
+  local hidingQuietly = false
 
-  -- True while the selected chat's panes are on screen: no addon panel covers
-  -- them. Settings never do.
+  -- True while the selected chat's panes are up: no addon panel replaces
+  -- them. Settings never do (layout, Back, compact width).
   local function isConversationPaneShown()
     return openPanel == nil
   end
 
-  -- The chat just came back on screen (a panel closed). Not while the window
-  -- itself closes, and not when one panel only replaced another.
+  -- True while a whisper to the selected chat counts as read. The settings
+  -- window can sit over the chat when there is no room beside the messenger,
+  -- so settings hold read state as a panel does.
+  local function isChatReadable()
+    return openPanel == nil and not optionsPanel:IsShown()
+  end
+
+  -- The chat just became readable (a panel or settings closed). Not while the
+  -- window itself closes, and not when one cover only replaced another.
   local function reportIfUncovered(wasCovered, quiet)
     if not wasCovered or quiet or closing or not onConversationUncovered then
       return
     end
-    if isConversationPaneShown() then
+    if isChatReadable() then
       onConversationUncovered()
     end
   end
@@ -92,24 +100,33 @@ function WindowVisibility.Create(options)
 
   -- The settings frame's OnShow/OnHide is the one reporter: the options pane
   -- mirrors the frame, whoever showed or hid it (gear, ESC, its close button).
-  -- Settings leave any open panel and the chat alone, so they never uncover.
+  -- Settings leave any open panel and the chat panes alone; closing them makes
+  -- the chat readable again.
   local function onSettingsShown(shown)
+    local wasCovered = not isChatReadable()
     applyOptionsVisible(shown)
+    reportIfUncovered(wasCovered, hidingQuietly)
     reportNavTargetsChanged()
   end
   settingsWindow.onVisibilityChanged(onSettingsShown)
 
-  -- quiet is accepted for callers and ignored: settings never uncover. A
-  -- frame already in the asked state fires no OnShow/OnHide, so the pane syncs
-  -- and reports here instead.
-  local function setOptionsVisible(nextVisible, _quiet)
+  -- quiet: hide without the uncover report. A frame already in the asked state
+  -- fires no OnShow/OnHide, so the pane syncs and reports here instead.
+  local function setOptionsVisible(nextVisible, quiet)
     local visible = nextVisible == true
-    if settingsWindow.isShown() == visible then
-      onSettingsShown(visible)
-    elseif visible then
-      settingsWindow.show()
-    else
-      settingsWindow.hide()
+    hidingQuietly = quiet == true
+    local ok, err = pcall(function()
+      if settingsWindow.isShown() == visible then
+        onSettingsShown(visible)
+      elseif visible then
+        settingsWindow.show()
+      else
+        settingsWindow.hide()
+      end
+    end)
+    hidingQuietly = false
+    if not ok then
+      error(err, 0)
     end
   end
 
@@ -188,6 +205,7 @@ function WindowVisibility.Create(options)
     setPanelVisible = setPanelVisible,
     getVisiblePanel = getVisiblePanel,
     isConversationPaneShown = isConversationPaneShown,
+    isChatReadable = isChatReadable,
     closeWindow = closeWindow,
   }
 end
