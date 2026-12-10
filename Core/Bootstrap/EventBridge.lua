@@ -8,6 +8,8 @@ local AlertPolicy = ns.AlertPolicy or require("WhisperMessenger.Model.AlertPolic
 local LivePresence = ns.LivePresence or require("WhisperMessenger.Model.LivePresence")
 local AddonComm = ns.AddonComm or require("WhisperMessenger.Transport.AddonComm")
 local PendingOutgoing = ns.EventRouterPendingOutgoing or require("WhisperMessenger.Core.EventRouter.PendingOutgoing")
+local Store = ns.ConversationStore or require("WhisperMessenger.Model.ConversationStore")
+local GameWhisperTab = ns.BootstrapWindowRuntimeGameWhisperTab or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GameWhisperTab")
 
 
 -- stylua: ignore start
@@ -70,6 +72,29 @@ local function scheduleTypingExpiry(runtime, refreshWindow, conversationKey)
   end
   runtime.typingExpiryPending[conversationKey] = true
   timer.After(LivePresence.TYPING_TTL + TYPING_EXPIRY_GRACE, fire)
+end
+
+-- With the game's "New Whispers: New Tab" option the game opens a temporary
+-- whisper tab for the partner (and selects it for a sent whisper). While we
+-- hide whispers from the game chat that tab stays blank, so close it. The
+-- next-frame timer runs after the game's chat manager made the tab, whatever
+-- order the event frames ran in. A character line merged into a Battle.net
+-- chat still opened a character tab, so that one is closed by name.
+local function closeBlankGameWhisperTab(runtime, conversationKey, characterName)
+  local timer = _G.C_Timer
+  if type(runtime.isHidingWhispers) ~= "function" or not runtime.isHidingWhispers() then
+    return
+  end
+  if timer == nil or type(timer.After) ~= "function" then
+    return
+  end
+  timer.After(0, function()
+    local conversation = Store.Find(runtime.store, conversationKey)
+    GameWhisperTab.CloseFor(conversationKey, conversation)
+    if characterName ~= nil and not (type(conversation) == "table" and conversation.channel == "WOW") then
+      GameWhisperTab.CloseForCharacter(characterName)
+    end
+  end)
 end
 
 local function applyIncomingEffects(runtime, result)
@@ -148,6 +173,11 @@ function EventBridge.RouteLiveEvent(runtime, refreshWindow, eventName, ...)
     and ((INCOMING_WHISPER_EVENTS[eventName] and not convertedReactionControl) or (convertedReactionControl and changedSetReaction))
   if shouldApplyIncomingEffects then
     applyIncomingEffects(runtime, result)
+  end
+  if (INCOMING_WHISPER_EVENTS[eventName] or OUTGOING_WHISPER_EVENTS[eventName]) and result and result.conversationKey then
+    local _, name = ...
+    local isCharacterLine = eventName == "CHAT_MSG_WHISPER" or eventName == "CHAT_MSG_WHISPER_INFORM"
+    closeBlankGameWhisperTab(runtime, result.conversationKey, isCharacterLine and name or nil)
   end
   if OUTGOING_WHISPER_EVENTS[eventName] and result and result.conversationKey then
     -- Unlike incoming whispers (which stay quiet to avoid yanking the user off
