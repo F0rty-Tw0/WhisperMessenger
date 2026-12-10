@@ -36,6 +36,7 @@ local function buildOwn(factory, parent, options)
   local initial = options.initial
   local colors = options.colors or {}
   local onChange = options.onChange
+  local onHover = options.onHover or function(_) end
   local rowWidth = options.rowWidth or 280
   local labelSpacing = options.labelSpacing or 6
   local buttonHeight = options.buttonHeight or DEFAULT_BUTTON_HEIGHT
@@ -69,7 +70,10 @@ local function buildOwn(factory, parent, options)
     menuToggled()
   end
   menu:SetScript("OnShow", onMenuShownOrHidden)
-  menu:SetScript("OnHide", onMenuShownOrHidden)
+  menu:SetScript("OnHide", function()
+    onMenuShownOrHidden()
+    onHover(nil)
+  end)
 
   local optionButtons = {}
   local buttonPool = {}
@@ -118,7 +122,7 @@ local function buildOwn(factory, parent, options)
   end
 
   local function createOptionButton()
-    local optionButton = DropdownOptionRow.Create(factory, content, palette, getSelected, pickOption, menuSkin.native)
+    local optionButton = DropdownOptionRow.Create(factory, content, palette, getSelected, pickOption, menuSkin.native, options.onHover)
     buttonPool[#buttonPool + 1] = optionButton
     return optionButton
   end
@@ -159,43 +163,9 @@ local function buildOwn(factory, parent, options)
     end
 
     optionsList = nextOptions
-    local previousCount = #optionButtons
-    for i, option in ipairs(optionsList) do
-      local optionButton = buttonPool[i] or createOptionButton()
-      optionButton._key = option.key
-      -- In the list, though ScrollRows may hide it while scrolled out.
-      optionButton._listed = true
-      optionButton._header = option.header == true
-      optionButton._hovered = false
-      optionButton.label:SetText(option.label)
-      optionButtons[i] = optionButton
-    end
-    for i = #optionsList + 1, previousCount do
-      optionButtons[i] = nil
-    end
-    for i = #optionsList + 1, #buttonPool do
-      buttonPool[i]._listed = false
-      buttonPool[i]:Hide()
-    end
-
+    DropdownOptionRow.FillList(optionButtons, buttonPool, optionsList, createOptionButton)
     layoutOptions()
     updateSelection(requested)
-  end
-
-  -- Opens at the top unless the selected row sits below the first page;
-  -- then the selected row leads the view (clamped at the bottom).
-  local function scrollToSelected()
-    local offset = 0
-    for i, optionButton in ipairs(optionButtons) do
-      if optionButton._key == selected and not optionButton._header then
-        local rowTop = (i - 1) * buttonHeight
-        if rowTop + buttonHeight > menu:GetHeight() then
-          offset = math.min(rowTop, menu:GetVerticalScrollRange())
-        end
-        break
-      end
-    end
-    DropdownSkin.ScrollRows(menu, optionButtons, buttonHeight, offset)
   end
 
   DropdownSkin.FollowScroll(menu, optionButtons, buttonHeight)
@@ -218,7 +188,7 @@ local function buildOwn(factory, parent, options)
       end
     end
     DropdownPlacement.Place(menu, button, menuSkin.inset, buttonHeight, listHeight())
-    scrollToSelected()
+    DropdownSkin.ScrollToSelected(menu, optionButtons, buttonHeight, selected)
     DropdownSkin.RaiseMenu(menu, menuSkin)
     menu:Show()
   end)
@@ -241,6 +211,7 @@ local function buildOwn(factory, parent, options)
       -- The menu is already invisible here, so WoW fires no OnHide for it:
       -- sync the native panel by hand.
       DropdownSkin.SyncPanel(menu, menuSkin)
+      onHover(nil)
     end)
   end
 
