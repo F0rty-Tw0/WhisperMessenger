@@ -133,7 +133,7 @@ return function()
       local dot, ring = btn.swatchDots[i], btn.swatchRings and btn.swatchRings[i]
       assert(ring and ring.shown == true and ring.width == ringSize and ring.height == ringSize, "ring " .. i .. " shown, wider than its dot")
       assert(ring.point[1] == "CENTER" and ring.point[2] == dot, "ring " .. i .. " centred on its dot")
-      assert(ring.drawSublevel < dot.drawSublevel, "ring " .. i .. " drawn under its dot")
+      assert(ring.drawLayer == dot.drawLayer and ring.drawSublevel < dot.drawSublevel, "ring " .. i .. " drawn under its dot")
       local c = ring.vertexColor
       assert(c[1] == 1 and c[2] == 1 and c[3] == 1 and c[4] > 0, "ring " .. i .. " light")
     end
