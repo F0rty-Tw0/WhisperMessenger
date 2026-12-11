@@ -11,7 +11,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 - Theme, bubble color and text color buttons now show small color dots with a light ring, so even dark colors stand out on red buttons, each outline button is drawn in its outline, and each font in the font list is drawn in that font.
 - Moving the "Window Opacity (Inactive)" slider now dims the chat window for a moment, so you can see the new opacity right away.
 - The Widget settings page shows two sample widgets at the top, one idle and one with unread messages. They follow your choices, and hovering a shape or a switch previews it before you click.
-- Fixed: with the game's "New Whispers" option set to New Tab, the game's chat no longer jumps to an empty whisper tab when you whisper someone, and those empty tabs no longer pile up: they close by themselves.
+- Fixed: with the game's "New Whispers" option set to New Tab, the game's chat no longer jumps to an empty whisper tab when you whisper someone (it stays on the chat tab you had open), and those empty tabs no longer pile up: they close by themselves.
 
 ## [2.2.2] - 2026-12-10
 

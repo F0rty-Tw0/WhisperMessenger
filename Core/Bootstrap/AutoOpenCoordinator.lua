@@ -9,6 +9,7 @@ local Identity = ns.Identity or require("WhisperMessenger.Model.Identity")
 local ConversationOps = ns.BootstrapAutoOpenConversationOps or require("WhisperMessenger.Core.Bootstrap.AutoOpenCoordinator.ConversationOps")
 local Poller = ns.BootstrapAutoOpenPoller or require("WhisperMessenger.Core.Bootstrap.AutoOpenCoordinator.Poller")
 local GameChatRead = ns.BootstrapGameChatRead or require("WhisperMessenger.Core.Bootstrap.GameChatRead")
+local GameWhisperTab = ns.BootstrapWindowRuntimeGameWhisperTab or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GameWhisperTab")
 local WhoLookup = ns.WhoLookup or require("WhisperMessenger.Transport.WhoLookup")
 local RestrictedActions = ns.BootstrapRestrictedActions or require("WhisperMessenger.Core.Bootstrap.RestrictedActions")
 -- stylua: ignore end
@@ -125,6 +126,7 @@ function AutoOpenCoordinator.Attach(options)
   function controller.installPoller()
     local isSuspended = options.isSuspended or RestrictedActions.IsSuspended
     GameChatRead.InstallTabHook(runtime, isSuspended)
+    GameWhisperTab.TrackDockSelection()
     return Poller.Install(runtime, autoOpenHooks, {
       identity = identity,
       isSuspended = isSuspended,

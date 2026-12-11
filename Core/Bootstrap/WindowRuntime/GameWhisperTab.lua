@@ -7,7 +7,8 @@ local Identity = ns.Identity or require("WhisperMessenger.Model.Identity")
 local CharacterMergeMap = ns.CharacterMergeMap or require("WhisperMessenger.Model.CharacterMergeMap")
 local SecretValue = ns.SecretValue or require("WhisperMessenger.Util.SecretValue")
 
--- Closes the game's own temporary whisper tab for a conversation. The game
+-- Closes the game's own temporary whisper tab for a conversation or for a
+-- whisper line's sender, keeping the player's selected chat tab. The game
 -- opens one per whisper partner when whispers pop out into new tabs; such a
 -- frame has isTemporary, chatType WHISPER / BN_WHISPER and chatTarget = the
 -- partner (character name, or the Battle.net account name for BN).
@@ -67,6 +68,36 @@ local function isOpenWhisperTab(frame, chatType)
   return frame.isTemporary == true and frame.inUse ~= false and frame.chatType == chatType
 end
 
+-- The main dock's selected tab and the one selected before it, kept by a
+-- post-hook on the game's tab selection (TrackDockSelection).
+local dockSelection = { tracking = false }
+
+local function isDocked(dock, frame)
+  for _, docked in ipairs(type(dock.DOCKED_CHAT_FRAMES) == "table" and dock.DOCKED_CHAT_FRAMES or {}) do
+    if docked == frame then
+      return true
+    end
+  end
+  return false
+end
+
+-- Closing the selected tab makes the game select its first docked tab. When
+-- the closed tab was selected, the player goes back to the tab they had
+-- before it, if that one is still docked.
+local function closeKeepingSelection(close, frame)
+  local dock = _G.GENERAL_CHAT_DOCK
+  local wasSelected = type(dock) == "table" and dock.selected == frame
+  local previous = dockSelection.previous
+  pcall(close, frame)
+  local selectFrame = _G.FCF_SelectDockFrame
+  if not wasSelected or previous == nil or previous == frame or type(selectFrame) ~= "function" then
+    return
+  end
+  if isDocked(dock, previous) then
+    pcall(selectFrame, previous)
+  end
+end
+
 local function closeTabs(chatType, targets)
   local frameNames = _G.CHAT_FRAMES
   -- The game's own Close for whisper tabs is PopIn: it also lets the main
@@ -83,10 +114,27 @@ local function closeTabs(chatType, targets)
     if isOpenWhisperTab(frame, chatType) then
       local target = comparable(frame.chatTarget)
       if target and targets[target] then
-        pcall(close, frame)
+        closeKeepingSelection(close, frame)
       end
     end
   end
+end
+
+-- Post-hooks the game's dock tab selection to remember the tab the player had
+-- before the game selected a new whisper tab. Installs once.
+function GameWhisperTab.TrackDockSelection()
+  if dockSelection.tracking or type(_G.hooksecurefunc) ~= "function" or type(_G.FCFDock_SelectWindow) ~= "function" then
+    return
+  end
+  local dock = _G.GENERAL_CHAT_DOCK
+  dockSelection.current = type(dock) == "table" and dock.selected or nil
+  dockSelection.tracking = pcall(_G.hooksecurefunc, "FCFDock_SelectWindow", function(selectedDock, frame)
+    if selectedDock ~= _G.GENERAL_CHAT_DOCK or frame == dockSelection.current then
+      return
+    end
+    dockSelection.previous = dockSelection.current
+    dockSelection.current = frame
+  end)
 end
 
 function GameWhisperTab.CloseFor(conversationKey, conversation)
