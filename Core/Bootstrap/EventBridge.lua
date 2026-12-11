@@ -86,17 +86,21 @@ local GAME_TAB_CHAT_TYPE = {
 -- While we hide whispers from the game chat that tab stays blank, so close
 -- it, whether or not the line is stored (a hidden addon greeting is not).
 -- The next-frame timer runs after the game's chat manager made the tab,
--- whatever order the event frames ran in.
+-- whatever order the event frames ran in. It asks again: once the game chat
+-- shows whispers again, the tab is the player's.
+local function isHidingWhispers(runtime)
+  return type(runtime.isHidingWhispers) == "function" and runtime.isHidingWhispers()
+end
+
 local function closeBlankGameWhisperTab(runtime, chatType, sender)
   local timer = _G.C_Timer
-  if type(runtime.isHidingWhispers) ~= "function" or not runtime.isHidingWhispers() then
-    return
-  end
-  if timer == nil or type(timer.After) ~= "function" then
+  if not isHidingWhispers(runtime) or timer == nil or type(timer.After) ~= "function" then
     return
   end
   timer.After(0, function()
-    GameWhisperTab.CloseForSender(chatType, sender)
+    if isHidingWhispers(runtime) then
+      GameWhisperTab.CloseForSender(chatType, sender)
+    end
   end)
 end
 

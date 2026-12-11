@@ -68,6 +68,9 @@ local function route(eventName, args, options)
   end
   local ok, err = pcall(EventBridge.RouteLiveEvent, runtime, nil, eventName, unpackArgs(args))
   local countBeforeFlush = #poppedIn
+  if options.beforeFlush then
+    options.beforeFlush()
+  end
   if options.queue then
     for _, callback in ipairs(options.queue) do
       callback()
@@ -107,6 +110,18 @@ return function()
     local poppedIn, countBeforeFlush = route("CHAT_MSG_WHISPER_INFORM", WHISPER_ARGS, { frame = frame, hiding = true, queue = {} })
     assert(countBeforeFlush == 0, "nothing closes during the event, got " .. countBeforeFlush)
     assert(#poppedIn == 1 and poppedIn[1] == frame, "the timer closes the tab, got " .. #poppedIn)
+  end
+
+  -- test_tab_stays_when_hiding_stops_before_the_next_frame
+  -- e.g. a Mythic+ run starts: the game chat shows whispers again, so its
+  -- whisper tab is the player's to keep.
+  do
+    local options = { frame = whisperTab("WHISPER", "Arthas", true), hiding = true, queue = {} }
+    function options.beforeFlush()
+      options.hiding = false
+    end
+    local poppedIn = route("CHAT_MSG_WHISPER_INFORM", WHISPER_ARGS, options)
+    assert(#poppedIn == 0, "tab may show the whisper, so it stays, got " .. #poppedIn)
   end
 
   -- test_whisper_the_router_drops_still_closes_its_blank_tab
