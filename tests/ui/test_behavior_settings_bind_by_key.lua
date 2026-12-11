@@ -34,4 +34,21 @@ return function()
     local autoFocus = FindUI.toggle(result.frame, "Auto-focus chat input")
     assert(FindUI.isToggleOn(autoFocus) == false, "reset must turn auto-focus off (its own default)")
   end)
+
+  -- test_send_quick_reply_on_pick_is_listed_and_defaults_off
+  do
+    assert(ToggleSpecs.DEFAULTS.sendQuickReplyOnPick == false, "sending on pick is opt-in")
+    local factory = FakeUI.NewFactory()
+    local parent = factory.CreateFrame("Frame", "UIParent", nil)
+    local changes = {}
+    local result = BehaviorSettings.Create(factory, parent, { sendQuickReplyOnPick = true }, {
+      onChange = function(key, value)
+        changes[key] = value
+      end,
+    })
+    local toggle = FindUI.toggle(result.frame, "Send quick replies right away")
+    assert(FindUI.isToggleOn(toggle) == true, "the toggle shows the saved value")
+    FindUI.click(FindUI.byLabel(result.frame, "Reset to Defaults"))
+    assert(changes.sendQuickReplyOnPick == false, "Reset to Defaults turns it off")
+  end
 end
