@@ -97,14 +97,14 @@ function GameWhisperTab.CloseFor(conversationKey, conversation)
   closeTabs(chatType, targetsFor(conversationKey, conversation))
 end
 
--- Closes the game's temporary whisper tab for one character, by name. A
--- character merged into a Battle.net chat still gets a character tab.
-function GameWhisperTab.CloseForCharacter(characterName)
-  local target = comparable(characterName)
+-- Closes the game's temporary whisper tab a whisper line opened: the game
+-- keys it by the line's chat type (WHISPER / BN_WHISPER) and sender name.
+function GameWhisperTab.CloseForSender(chatType, sender)
+  local target = comparable(sender)
   if target == nil then
     return
   end
-  closeTabs(CHAT_TYPE_BY_CHANNEL.WOW, { [target] = true })
+  closeTabs(chatType, { [target] = true })
 end
 
 -- The key of the conversation a game whisper tab belongs to, or nil. The tab's

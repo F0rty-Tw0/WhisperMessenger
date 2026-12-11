@@ -58,9 +58,9 @@ return function()
 
   check("test_prefers_pop_in_so_main_chat_shows_the_player_again", function(closed)
     local poppedIn = {}
-    _G.FCF_PopInWindow = function(frame)
+    rawset(_G, "FCF_PopInWindow", function(frame)
       poppedIn[#poppedIn + 1] = frame
-    end
+    end)
     local frame = chatFrame("ChatFrame11", { isTemporary = true, chatType = "WHISPER", chatTarget = "Arthas-Stormrage" })
     GameWhisperTab.CloseFor("wow::WOW::arthas", { channel = "WOW" })
     assert(#poppedIn == 1 and poppedIn[1] == frame, "FCF_PopInWindow gets the frame, as the game's own Close does")
@@ -137,21 +137,28 @@ return function()
     assert(#closed == 0, "a secret name is never compared")
   end)
 
-  check("test_close_for_character_closes_only_its_character_tab", function(closed)
+  check("test_close_for_sender_closes_only_the_character_tab", function(closed)
     local frame = chatFrame("ChatFrame11", { isTemporary = true, chatType = "WHISPER", chatTarget = "Arthas" })
     chatFrame("ChatFrame12", { isTemporary = true, chatType = "BN_WHISPER", chatTarget = "Arthas" })
-    GameWhisperTab.CloseForCharacter("Arthas-Stormrage")
+    GameWhisperTab.CloseForSender("WHISPER", "Arthas-Stormrage")
     assert(#closed == 1 and closed[1] == frame, "only the character's whisper tab closes")
   end)
 
-  check("test_close_for_character_skips_secret_name", function(closed)
+  check("test_close_for_sender_closes_the_battle_net_tab", function(closed)
+    chatFrame("ChatFrame11", { isTemporary = true, chatType = "WHISPER", chatTarget = "|Kq7|k" })
+    local frame = chatFrame("ChatFrame12", { isTemporary = true, chatType = "BN_WHISPER", chatTarget = "|Kq7|k" })
+    GameWhisperTab.CloseForSender("BN_WHISPER", "|Kq7|k")
+    assert(#closed == 1 and closed[1] == frame, "only the Battle.net whisper tab closes")
+  end)
+
+  check("test_close_for_sender_skips_secret_name", function(closed)
     local savedIsSecret = _G.issecretvalue
-    _G.issecretvalue = function(value)
+    rawset(_G, "issecretvalue", function(value)
       return value == "Arthas-Stormrage"
-    end
+    end)
     chatFrame("ChatFrame11", { isTemporary = true, chatType = "WHISPER", chatTarget = "Arthas" })
-    GameWhisperTab.CloseForCharacter("Arthas-Stormrage")
-    _G.issecretvalue = savedIsSecret
+    GameWhisperTab.CloseForSender("WHISPER", "Arthas-Stormrage")
+    rawset(_G, "issecretvalue", savedIsSecret)
     assert(#closed == 0, "a secret name is never compared")
   end)
 
