@@ -151,6 +151,38 @@ return function()
     assert(#closed == 1 and closed[1] == frame, "only the Battle.net whisper tab closes")
   end)
 
+  -- e.g. whispers shown there while our filters were off (Mythic+): closing
+  -- the tab would lose those lines, the main chat no longer holds them.
+  check("test_close_for_sender_keeps_a_tab_that_holds_lines", function(closed)
+    local withLine = { isTemporary = true, chatType = "WHISPER", chatTarget = "Arthas" }
+    function withLine.GetNumMessages()
+      return 1
+    end
+    chatFrame("ChatFrame11", withLine)
+    GameWhisperTab.CloseForSender("WHISPER", "Arthas")
+    assert(#closed == 0, "a tab with lines stays")
+  end)
+
+  check("test_deleting_the_chat_closes_a_tab_that_holds_lines", function(closed)
+    local withLine = { isTemporary = true, chatType = "WHISPER", chatTarget = "Arthas" }
+    function withLine.GetNumMessages()
+      return 1
+    end
+    local frame = chatFrame("ChatFrame11", withLine)
+    GameWhisperTab.CloseFor("wow::WOW::arthas", { channel = "WOW" })
+    assert(#closed == 1 and closed[1] == frame, "the player asked, so the tab closes")
+  end)
+
+  check("test_close_for_sender_closes_an_empty_tab", function(closed)
+    local empty = { isTemporary = true, chatType = "WHISPER", chatTarget = "Arthas" }
+    function empty.GetNumMessages()
+      return 0
+    end
+    local frame = chatFrame("ChatFrame11", empty)
+    GameWhisperTab.CloseForSender("WHISPER", "Arthas")
+    assert(#closed == 1 and closed[1] == frame, "an empty tab closes")
+  end)
+
   check("test_close_for_sender_skips_secret_name", function(closed)
     local savedIsSecret = _G.issecretvalue
     rawset(_G, "issecretvalue", function(value)

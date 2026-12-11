@@ -98,7 +98,26 @@ local function closeKeepingSelection(close, frame)
   end
 end
 
-local function closeTabs(chatType, targets)
+-- A temporary tab gets lines while the game chat shows whispers (our
+-- filters off), and the game moves that partner's older lines from the main
+-- chat into it. Closing it would lose them.
+local function holdsLines(frame)
+  if type(frame.GetNumMessages) ~= "function" then
+    return false
+  end
+  local ok, count = pcall(frame.GetNumMessages, frame)
+  if not ok then
+    return false
+  end
+  if SecretValue.Is(count) then
+    return true
+  end
+  return type(count) == "number" and count > 0
+end
+
+-- keepLines: leave a tab that holds lines. A whisper line closes only a
+-- blank tab; deleting the chat (the player asked) closes it either way.
+local function closeTabs(chatType, targets, keepLines)
   local frameNames = _G.CHAT_FRAMES
   -- The game's own Close for whisper tabs is PopIn: it also lets the main
   -- chat show that player's whispers again. FCF_Close is the fallback.
@@ -113,7 +132,7 @@ local function closeTabs(chatType, targets)
     local frame = _G[frameName]
     if isOpenWhisperTab(frame, chatType) then
       local target = comparable(frame.chatTarget)
-      if target and targets[target] then
+      if target and targets[target] and not (keepLines and holdsLines(frame)) then
         closeKeepingSelection(close, frame)
       end
     end
@@ -145,14 +164,14 @@ function GameWhisperTab.CloseFor(conversationKey, conversation)
   closeTabs(chatType, targetsFor(conversationKey, conversation))
 end
 
--- Closes the game's temporary whisper tab a whisper line opened: the game
--- keys it by the line's chat type (WHISPER / BN_WHISPER) and sender name.
+-- Closes the game's blank temporary whisper tab a whisper line opened: the
+-- game keys it by the line's chat type (WHISPER / BN_WHISPER) and sender name.
 function GameWhisperTab.CloseForSender(chatType, sender)
   local target = comparable(sender)
   if target == nil then
     return
   end
-  closeTabs(chatType, { [target] = true })
+  closeTabs(chatType, { [target] = true }, true)
 end
 
 -- The key of the conversation a game whisper tab belongs to, or nil. The tab's
