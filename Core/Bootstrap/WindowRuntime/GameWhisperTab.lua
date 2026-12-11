@@ -90,7 +90,7 @@ local function closeKeepingSelection(close, frame)
   local previous = dockSelection.previous
   pcall(close, frame)
   local selectFrame = _G.FCF_SelectDockFrame
-  if not wasSelected or previous == nil or previous == frame or type(selectFrame) ~= "function" then
+  if not wasSelected or previous == nil or type(selectFrame) ~= "function" then
     return
   end
   if isDocked(dock, previous) then

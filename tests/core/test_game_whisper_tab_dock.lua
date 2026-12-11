@@ -90,6 +90,26 @@ return function()
       assert(dock.selected == guild, "Guild stays selected, got " .. tostring(dock.selected and dock.selected.name))
     end
 
+    -- test_closing_unselected_whisper_tab_never_goes_back_a_tab
+    do
+      local dock, general, guild = newDock()
+      _G.FCF_SelectDockFrame(general)
+      _G.FCF_SelectDockFrame(guild)
+      GameWhisperTab.CloseForSender("WHISPER", "Arthas")
+      assert(dock.selected == guild, "Guild stays selected, got " .. tostring(dock.selected and dock.selected.name))
+    end
+
+    -- test_reselecting_the_whisper_tab_keeps_the_players_tab
+    -- The game selects the whisper tab again on each sent whisper.
+    do
+      local dock, _, guild, whisper = newDock()
+      _G.FCF_SelectDockFrame(guild)
+      _G.FCF_SelectDockFrame(whisper)
+      _G.FCF_SelectDockFrame(whisper)
+      GameWhisperTab.CloseForSender("WHISPER", "Arthas")
+      assert(dock.selected == guild, "back on Guild, got " .. tostring(dock.selected and dock.selected.name))
+    end
+
     -- test_previous_tab_no_longer_docked_leaves_the_games_choice
     do
       local dock, general, guild, whisper = newDock()
