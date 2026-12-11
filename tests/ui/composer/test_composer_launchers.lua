@@ -2,6 +2,7 @@
 -- when the "Send quick replies right away" setting is on.
 local Composer = require("WhisperMessenger.UI.Composer")
 local FakeUI = require("tests.helpers.fake_ui")
+local TextLimits = require("WhisperMessenger.Util.TextLimits")
 
 -- options.sendOnPick: the setting. options.result: what onSend returns.
 local function build(options)
@@ -64,5 +65,15 @@ return function()
     pickQuickReply(composer)
     assert(#sends == 1, "the send was tried")
     assert(composer.input:GetText() == "brb", "a refused send leaves the reply in the box")
+  end
+
+  -- test_reply_that_does_not_fit_sends_nothing
+  do
+    local composer, sends = build({ sendOnPick = true })
+    local typed = string.rep("a", TextLimits.LONG_MESSAGE_MAX_BYTES - 2)
+    composer.input:SetText(typed)
+    pickQuickReply(composer)
+    assert(#sends == 0, "a reply that does not fit must not send the typed text without it, sent " .. #sends)
+    assert(composer.input:GetText() == typed, "the typed text stays in the box")
   end
 end

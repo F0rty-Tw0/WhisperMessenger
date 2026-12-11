@@ -14,7 +14,8 @@ local ComposerLayout = ns.ComposerLayout or require("WhisperMessenger.UI.Compose
 
 -- The composer's picker buttons (quick replies, emoji) and their pickers.
 -- Picks are inserted at the input's cursor. A quick reply is also sent
--- right away (through options.submit) when getSendQuickReplyOnPick() is true.
+-- right away (through options.submit) when getSendQuickReplyOnPick() is true
+-- and the reply fit in the box.
 local ComposerLaunchers = {}
 
 local function quickReplyIconColor()
@@ -55,17 +56,20 @@ function ComposerLaunchers.Create(factory, pane, input, options)
   quickReplyButton.icon:SetTexture(Theme.TEXTURES.quick_reply_icon)
   UIHelpers.applyVertexColor(quickReplyButton.icon, quickReplyIconColor())
 
-  -- Insert only when the whole text still fits the current cap.
+  -- Insert only when the whole text still fits the current cap. Returns
+  -- whether the text was inserted.
   local function insertAtCursor(text)
     if not enabled then
-      return
+      return false
     end
-    if #(input:GetText() or "") + #text <= options.getMaxBytes() then
+    local fits = #(input:GetText() or "") + #text <= options.getMaxBytes()
+    if fits then
       input:Insert(text)
     end
     if input.SetFocus then
       input:SetFocus()
     end
+    return fits
   end
 
   emojiPicker = EmojiPicker.Create(factory, pane, emojiButton, function(key)
@@ -74,7 +78,9 @@ function ComposerLaunchers.Create(factory, pane, input, options)
   quickReplyPicker = QuickReplyPicker.Create(factory, pane, quickReplyButton, function()
     return QuickReplies.List(options.getQuickReplies and options.getQuickReplies() or nil)
   end, function(text)
-    insertAtCursor(text)
+    if not insertAtCursor(text) then
+      return
+    end
     if options.getSendQuickReplyOnPick and options.getSendQuickReplyOnPick() then
       options.submit()
     end
