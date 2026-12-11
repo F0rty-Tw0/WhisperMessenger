@@ -29,8 +29,9 @@ local function configure(active)
     filters = { ignored = {}, rules = {} },
   }
   local Bootstrap = {}
-  ChatFilters.Configure(Bootstrap, accountState, { accountState = accountState, localPlayerGuid = "Player-1-SELF" })
-  return Bootstrap
+  local runtime = { accountState = accountState, localPlayerGuid = "Player-1-SELF" }
+  ChatFilters.Configure(Bootstrap, accountState, runtime)
+  return Bootstrap, runtime
 end
 
 return function()
@@ -101,6 +102,18 @@ return function()
       Bootstrap.syncChatFilters()
       RestrictionState.SetSuspended(false)
       assert(next(active) == nil, "the Mythic+ suspend keeps every filter off on its own")
+    end
+
+    -- test_runtime_reports_whisper_hiding_while_whisper_filters_are_on
+    do
+      apiActive = {}
+      local Bootstrap, runtime = configure({})
+      Bootstrap.syncChatFilters()
+      assert(runtime.isHidingWhispers() == true, "whispers hidden while the filters are on")
+      RestrictionState.SetSuspended(true)
+      Bootstrap.syncChatFilters()
+      RestrictionState.SetSuspended(false)
+      assert(runtime.isHidingWhispers() == false, "whispers shown once the filters are off")
     end
   end)
 

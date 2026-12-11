@@ -4,7 +4,7 @@ local RestrictionPredicates = require("tests.helpers.restriction_predicates")
 -- Wires the game-chat "read" signals: the hooks' markRead dep and the game
 -- whisper tab hook that installPoller adds.
 return function()
-  local SAVED = { "hooksecurefunc", "FCF_Tab_OnClick", "ChatFrame3" }
+  local SAVED = { "hooksecurefunc", "FCF_Tab_OnClick", "ChatFrame3", "FCFDock_SelectWindow" }
   local saved = {}
   for _, key in ipairs(SAVED) do
     saved[key] = rawget(_G, key)
@@ -16,6 +16,7 @@ return function()
       hookedFns[name] = fn
     end)
     rawset(_G, "FCF_Tab_OnClick", function() end)
+    rawset(_G, "FCFDock_SelectWindow", function() end)
     rawset(_G, "ChatFrame3", { isTemporary = true, chatType = "WHISPER", chatTarget = "Thrall" })
     local hookDeps
     local runtime = {
@@ -39,6 +40,14 @@ return function()
     })
     controller.installPoller()
     return runtime, hookDeps, hookedFns
+  end
+
+  -- test_install_poller_tracks_the_game_dock_selection
+  -- Closing a blank whisper tab puts the player back on their previous tab.
+  -- First here: the dock hook installs once per session.
+  do
+    local _, _, hookedFns = attach()
+    assert(type(hookedFns.FCFDock_SelectWindow) == "function", "installPoller post-hooks FCFDock_SelectWindow")
   end
 
   -- test_mark_read_dep_clears_existing_unread_conversation

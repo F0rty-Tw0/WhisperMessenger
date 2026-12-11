@@ -210,6 +210,8 @@ function RuntimeFactory.CreateRuntimeState(accountState, characterState, localPr
     end,
     isCompetitiveContent = returnFalse,
     isChannelIngestSuspended = returnFalse,
+    -- ChatFilters.Configure: true while whispers are hidden from game chat.
+    isHidingWhispers = returnFalse,
 
     -- Window controller: does nothing until WindowRuntime binds it.
     toggle = noop,
