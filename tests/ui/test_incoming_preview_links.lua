@@ -2,6 +2,7 @@ local FakeUI = require("tests.helpers.fake_ui")
 local Hyperlinks = require("WhisperMessenger.UI.Hyperlinks")
 local LinkClicks = require("WhisperMessenger.UI.Hyperlinks.LinkClicks")
 local IncomingPreview = require("WhisperMessenger.UI.ToggleIcon.IncomingPreview")
+local ItemQualityStub = require("tests.helpers.item_quality_stub")
 
 local ITEM_LINK = "item:12345::"
 local ITEM_TEXT = "|cffa335ee|Hitem:12345::|h[Signet]|h|r"
@@ -188,7 +189,18 @@ return function()
     assert(string.find(shown, encoded, 1, true) ~= nil, "preview shows the player link encoded, got " .. tostring(shown))
   end
 
+  local function test_preview_message_label_colours_bare_item_link()
+    ItemQualityStub.WithRareItems(function()
+      local preview = build()
+      preview.setIncomingPreview("Friend", "|Hitem:123::::|h[Gloves]|h", "PALADIN", { sentAt = 1 })
+      local shown = tostring(preview.messageLabel:GetText())
+      local coloured = ItemQualityStub.RARE_HEX .. "|Hitem:123"
+      assert(string.find(shown, coloured, 1, true) ~= nil, "preview colours the item link, got " .. shown)
+    end)
+  end
+
   test_preview_message_label_encodes_player_links()
+  test_preview_message_label_colours_bare_item_link()
   test_preview_link_hover_shows_tooltip()
   test_ignored_mouse_up_neither_opens_nor_dismisses()
   test_unguarded_mouse_up_still_opens()

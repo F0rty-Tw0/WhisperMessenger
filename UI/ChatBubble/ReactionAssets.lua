@@ -5,6 +5,7 @@ end
 
 local Protocol = ns.MessageReactionProtocol or require("WhisperMessenger.Model.MessageReactionProtocol")
 local Fonts = ns.ThemeFonts or require("WhisperMessenger.UI.Theme.Fonts")
+local ItemLinkColor = ns.UIHyperlinksItemLinkColor or require("WhisperMessenger.UI.Hyperlinks.ItemLinkColor")
 
 local ReactionAssets = {}
 local KEYS = Protocol.REACTION_KEYS
@@ -65,9 +66,10 @@ function ReactionAssets.GetInlineTextureMarkup(key)
 end
 
 -- opts (maxWidth, animated) go to the Twitch emote pass unchanged. Markup
--- loads after this file in the TOC, so it is looked up per call.
+-- loads after this file in the TOC, so it is looked up per call. Item links
+-- without a colour (Battle.net whispers) get their quality colour back.
 function ReactionAssets.FormatTextForDisplay(text, opts)
-  local result = tostring(text or ""):gsub(":([%a%d_]+):", function(key)
+  local result = ItemLinkColor.Apply(tostring(text or "")):gsub(":([%a%d_]+):", function(key)
     return ReactionAssets.GetInlineTextureMarkup(key) or ":" .. key .. ":"
   end)
   local Markup = ns.TwitchEmoteMarkup or require("WhisperMessenger.UI.TwitchEmotes.Markup")
