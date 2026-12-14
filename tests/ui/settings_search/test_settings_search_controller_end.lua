@@ -181,6 +181,18 @@ local function test_attach_ends_the_search_when_the_window_hides()
   assert(fx.rows.scale:GetAlpha() == 1)
 end
 
+local function test_hiding_the_window_mid_build_stops_the_build()
+  local timer = Fixture.QueuedTimer()
+  local fx = Fixture.Build({ timer = timer })
+  local listeners = {}
+  local c = attachTo(fx, listeners)
+  c.setQuery("opacity")
+  listeners[1](false)
+  timer.Flush()
+  assert(fx.built[1] == 1 and fx.built[2] == 0, "no page built after the hide")
+  assert(#fx.selected == 0)
+end
+
 local function test_attach_without_a_search_box_returns_nil()
   assert(Controller.Attach({ layout = {}, settingsRuntime = {}, scriptResult = {} }) == nil)
 end
@@ -198,6 +210,7 @@ return function()
   test_refresh_reruns_the_query_over_new_text()
   test_refresh_when_idle_builds_nothing()
   test_attach_ends_the_search_when_the_window_hides()
+  test_hiding_the_window_mid_build_stops_the_build()
   test_attach_without_a_search_box_returns_nil()
   Fixture.RestoreTimer()
 end

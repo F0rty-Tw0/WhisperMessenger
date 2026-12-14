@@ -99,9 +99,17 @@ local function test_ending_the_search_drops_the_queued_scroll()
   assert(fx.scrolledTo == nil)
 end
 
+-- Pages already built: the first query runs at once instead of a page per frame.
+local function buildPages(fx)
+  for i = 1, 8 do
+    fx.getPanel(i)
+  end
+end
+
 local function test_unordered_page_retries_once_then_skips_the_scroll()
   local timer = Fixture.QueuedTimer()
   local fx, c = start({ timer = timer })
+  buildPages(fx)
   c.setQuery("opacity")
   assert(#timer.queue == 1, "one retry queued")
   timer.Flush()
@@ -111,6 +119,7 @@ end
 local function test_retry_scrolls_when_the_page_laid_out_meanwhile()
   local timer = Fixture.QueuedTimer()
   local fx, c = start({ timer = timer })
+  buildPages(fx)
   c.setQuery("opacity")
   Fixture.StubTop(fx.scrollView.content, 1000)
   Fixture.StubTop(fx.rows.opacity, 760)

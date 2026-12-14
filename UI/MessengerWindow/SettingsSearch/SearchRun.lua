@@ -31,6 +31,9 @@ function SearchRun.New(options)
   local searching = false
   -- True while a query runs, so the relayout hooks it triggers stay quiet.
   local running = false
+  -- True while the first run builds the pages; nextPage is the next one to build.
+  local building = false
+  local nextPage = 1
   local terms = nil
   -- Bumped by every run and by every stop, so a stale retry or scroll drops out.
   local generation = 0
@@ -113,31 +116,59 @@ function SearchRun.New(options)
 
   local function onRelayout(index)
     local shown = TabGrey.CurrentIndex(tabs) == index
-    if searching and not running and shown then
+    if searching and not running and not building and shown then
       dimWithRetry(index, generation, false, false)
     end
   end
 
+  -- Builds the page if it is new; true when that cost a build.
   local function hookPage(index)
     if index == skipIndex or options.getPanel == nil then
-      return
+      return false
     end
+    local wasBuilt = options.getSettings ~= nil and options.getSettings(index) ~= nil
     local wrapper = options.getPanel(index)
     if wrapper == nil then
-      return
+      return false
     end
     local function afterRelayout()
       onRelayout(index)
     end
     wrapper._wmAfterRelayout = afterRelayout
+    -- A page built off its tab would show over the current one until the next re-select.
+    if not wasBuilt and TabGrey.CurrentIndex(tabs) ~= index and type(wrapper.Hide) == "function" then
+      wrapper:Hide()
+    end
+
+    return not wasBuilt
   end
 
-  -- Builds every page so all can be counted, then re-selects the current one so the others hide again.
-  local function startSearch()
-    for index = 1, pageCount do
-      hookPage(index)
+  local runQuery
+
+  -- Builds one new page per frame (all at once without C_Timer), so the first
+  -- query doesn't freeze the game. Once every page is built it re-selects the
+  -- current one and runs the latest query; a stop drops the pending ticks.
+  local function buildNext(runId)
+    if not isLive(runId) then
+      return
     end
+    local after = afterFn()
+    while nextPage <= pageCount do
+      local index = nextPage
+      nextPage = nextPage + 1
+      if hookPage(index) and after then
+        local function nextTick()
+          buildNext(runId)
+        end
+        after(0, nextTick)
+
+        return
+      end
+    end
+    -- Still building, so the re-select's relayout hook stays quiet.
     selectTab(TabGrey.CurrentIndex(tabs))
+    building = false
+    runQuery()
   end
 
   local function countMatches()
@@ -153,17 +184,10 @@ function SearchRun.New(options)
     return counts
   end
 
-  local engine = {}
-
-  function engine.run(nextTerms)
-    terms = nextTerms
+  runQuery = function()
     generation = generation + 1
     local runId = generation
     running = true
-    if not searching then
-      searching = true
-      startSearch()
-    end
     restoreAll()
     local counts = countMatches()
     tabGrey.apply(counts)
@@ -176,6 +200,26 @@ function SearchRun.New(options)
     dimWithRetry(target, runId, true, false)
   end
 
+  local engine = {}
+
+  -- The first run builds every page first; a run while they build only swaps the terms.
+  function engine.run(nextTerms)
+    terms = nextTerms
+    if building then
+      return
+    end
+    if searching then
+      runQuery()
+
+      return
+    end
+    searching = true
+    building = true
+    nextPage = 1
+    generation = generation + 1
+    buildNext(generation)
+  end
+
   -- Runs the last query again while searching.
   function engine.refresh()
     if searching then
@@ -186,6 +230,7 @@ function SearchRun.New(options)
   -- Idle again with every page and tab as it was.
   function engine.stop()
     searching = false
+    building = false
     generation = generation + 1
     restoreAll()
   end
