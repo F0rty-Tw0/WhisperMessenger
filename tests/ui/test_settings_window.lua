@@ -168,6 +168,20 @@ return function()
     assert(sets == 0, "already HIGH 3000: no strata or level set, got " .. sets)
   end
 
+  -- test_a_click_puts_back_a_level_that_drifted
+  do
+    local win, _, _, factory = build(false)
+    local row = factory.CreateFrame("Button", nil, win.frame)
+    win.show()
+    win.frame:SetFrameLevel(3001)
+    withFocus(function()
+      return row
+    end, function()
+      click(win)
+    end)
+    assert(win.frame:GetFrameStrata() == "HIGH" and win.frame:GetFrameLevel() == 3000, "same strata, level back to 3000")
+  end
+
   -- test_drag_stop_saves_the_spot
   do
     local win, parent, moved = build(false)
