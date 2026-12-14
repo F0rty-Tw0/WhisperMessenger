@@ -61,6 +61,9 @@ function ComposerRuntime.Create(factory, options)
     getDeselectOnSend = function()
       return settingsConfig.deselectComposerOnSend == true
     end,
+    getSendQuickReplyOnPick = function()
+      return settingsConfig.sendQuickReplyOnPick == true
+    end,
     showEmojiButton = settingsConfig.showEmojiButton,
     onNavTargetsChanged = options.onNavTargetsChanged,
     getSentHistory = windowOptions.getSentHistory,

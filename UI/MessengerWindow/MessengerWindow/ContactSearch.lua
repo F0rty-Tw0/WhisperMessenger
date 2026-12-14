@@ -3,6 +3,8 @@ if type(ns) ~= "table" then
   ns = {}
 end
 
+local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
+
 local ContactSearch = {}
 
 local function buildSearchTerms(normalizedQuery)
@@ -94,6 +96,16 @@ local function searchItem(item, terms, unmatched, entry)
       entry.fields[index] = value
     end
     remaining = crossOffTerms(value, terms, unmatched, remaining)
+  end
+
+  -- factionName is the English token; the player also sees and searches
+  -- it in their own language.
+  local factionName = item.factionName
+  if type(factionName) == "string" then
+    local translated = Localization.Text(factionName)
+    if translated ~= factionName then
+      remaining = crossOffTerms(translated, terms, unmatched, remaining)
+    end
   end
 
   local matched, scanned = remaining == 0, 0

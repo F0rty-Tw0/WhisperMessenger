@@ -73,6 +73,7 @@ function SettingsPanels.Create(factory, options)
         dimWhenMoving = settingsConfig.dimWhenMoving,
         autoFocusComposer = settingsConfig.autoFocusComposer,
         deselectComposerOnSend = settingsConfig.deselectComposerOnSend,
+        sendQuickReplyOnPick = settingsConfig.sendQuickReplyOnPick,
         hideOnCombat = settingsConfig.hideOnCombat,
         escapeClosesWindow = settingsConfig.escapeClosesWindow,
         doubleEscapeToClose = settingsConfig.doubleEscapeToClose,

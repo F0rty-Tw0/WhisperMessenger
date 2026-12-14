@@ -3,7 +3,8 @@ if type(ns) ~= "table" then
   ns = {}
 end
 
-local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
+-- Returns English tokens, like UnitFactionGroup: callers compare them with the
+-- player's own faction and the faction icon; the UI translates them for display.
 local Factions = {}
 
 local ALLIANCE_RACES = {
@@ -44,13 +45,13 @@ function Factions.InferFaction(raceTag)
     return ALLIANCE_RACES[raceTag]
   end)
   if ok and isAlliance then
-    return Localization.Text("Alliance")
+    return "Alliance"
   end
   local ok2, isHorde = pcall(function()
     return HORDE_RACES[raceTag]
   end)
   if ok2 and isHorde then
-    return Localization.Text("Horde")
+    return "Horde"
   end
   -- Pandaren, Dracthyr, Earthen, unknown future neutral races, or tainted values.
   return nil
