@@ -122,7 +122,7 @@ local function buildOwn(factory, parent, options)
   end
 
   local function createOptionButton()
-    local optionButton = DropdownOptionRow.Create(factory, content, palette, getSelected, pickOption, menuSkin.native, options.onHover)
+    local optionButton = DropdownOptionRow.Create(factory, content, palette, getSelected, pickOption, menuSkin.native, onHover)
     buttonPool[#buttonPool + 1] = optionButton
     return optionButton
   end
