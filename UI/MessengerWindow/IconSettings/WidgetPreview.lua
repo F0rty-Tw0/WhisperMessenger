@@ -25,17 +25,7 @@ local SAMPLE_BOX = WidgetPreview.SAMPLE_BOX
 local CAPTION_GAP = WidgetPreview.CAPTION_GAP
 local LABEL_GAP = WidgetPreview.LABEL_GAP
 
-local LOOK_KEYS = {
-  "iconSize",
-  "iconDesaturated",
-  "widgetShape",
-  "iconBackground",
-  "iconBorder",
-  "iconBorderThemed",
-  "widgetTransparency",
-  "showUnreadBadge",
-  "badgePulse",
-}
+local LOOK_KEYS = Options.LOOK_KEYS
 
 local IS_LOOK_KEY = {}
 for _, key in ipairs(LOOK_KEYS) do

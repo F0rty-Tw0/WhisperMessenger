@@ -210,7 +210,7 @@ UI/Helpers/NavItem.lua
 UI/Helpers/ToggleSwitch.lua
 UI/Helpers/DisabledState.lua
 UI/Helpers/NativeControls.lua
-UI/Helpers/RowTooltip.lua
+UI/Helpers/SettingsRowTooltip.lua
 UI/Helpers/Controls.lua
 UI/Helpers.lua
 UI/LevelColor.lua
@@ -547,12 +547,13 @@ UI/MessengerWindow/MessengerWindow/GamepadTranscript.lua
 UI/MessengerWindow/MessengerWindow/GamepadComposer.lua
 UI/MessengerWindow/MessengerWindow/GamepadMenuButton.lua
 UI/MessengerWindow/MessengerWindow/GamepadWiring.lua
+UI/MessengerWindow/SettingsSearch/TabGrey.lua
 UI/MessengerWindow/SettingsWindow/SettingsWindowGamepad.lua
 UI/MessengerWindow/SettingsSearch/RowText.lua
 UI/MessengerWindow/SettingsSearch/PageRows.lua
 UI/MessengerWindow/SettingsSearch/PageDim.lua
-UI/MessengerWindow/SettingsSearch/TabGrey.lua
 UI/MessengerWindow/SettingsSearch/SearchBox.lua
+UI/MessengerWindow/SettingsSearch/SearchRun.lua
 UI/MessengerWindow/SettingsSearch/SettingsSearchController.lua
 UI/MessengerWindow/MessengerWindow.lua
 

@@ -95,9 +95,6 @@ function Metrics.CalculateRelayout(layoutState, width, height, requestedContacts
     resolvedTheme,
     collapsed
   )
-  -- Settings nav keeps the expanded width (as far as the window allows) so it
-  -- stays readable while the contacts pane is the rail.
-  local optionsMenuWidth = collapsed and Metrics.ClampContactsWidth(width, expandedContactsWidth, resolvedTheme) or expandedContactsWidth
   local contactsWidth = collapsed and Metrics.RailWidth(resolvedTheme) or expandedContactsWidth
   -- Native WoW HUD content area is smaller than the frame by the template
   -- border and title bar (single-anchored divider/handle take this height).
@@ -113,11 +110,10 @@ function Metrics.CalculateRelayout(layoutState, width, height, requestedContacts
     -- The HUD conversation pane sits inside the template border too, so the
     -- transcript and composer lay out at the pane's real width.
     contentWidth = contentWidth - hudInsets.left - hudInsets.right
-    -- The options page also clears the panel's right border (and sits
-    -- beside the settings nav, which is wider than the rail).
-    optionsContentWidth = contentWidth - (optionsMenuWidth - contactsWidth) - (layout.HUD_PANEL_PADDING or 0)
+    -- The options page also clears the panel's right border.
+    optionsContentWidth = contentWidth - (layout.HUD_PANEL_PADDING or 0)
   else
-    optionsContentWidth = (width - 20) - optionsMenuWidth - resolvedTheme.DIVIDER_THICKNESS
+    optionsContentWidth = (width - 20) - contactsWidth - resolvedTheme.DIVIDER_THICKNESS
   end
   -- Compact layout: list and chat each fill the window, side by side in the
   -- strip. While wide for an addon panel the classic numbers above apply.
@@ -142,7 +138,6 @@ function Metrics.CalculateRelayout(layoutState, width, height, requestedContacts
     windowWidth = width,
     contactsWidth = contactsWidth,
     expandedContactsWidth = expandedContactsWidth,
-    optionsMenuWidth = optionsMenuWidth,
     contactsHeight = contactsHeight,
     contentWidth = contentWidth,
     optionsContentWidth = optionsContentWidth,

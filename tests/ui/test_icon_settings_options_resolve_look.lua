@@ -79,6 +79,19 @@ return function()
     assertParity("test_icon_size_matches_the_widget", { iconSize = 30 })
   end
 
+  -- test_look_keys_are_the_keys_resolve_look_builds
+  do
+    local look = Options.ResolveLook({}, nil)
+    local listed = {}
+    for _, key in ipairs(Options.LOOK_KEYS) do
+      assert(look[key] ~= nil, "test_look_keys_are_the_keys_resolve_look_builds: " .. key .. " missing")
+      listed[key] = true
+    end
+    for key in pairs(look) do
+      assert(listed[key], "test_look_keys_are_the_keys_resolve_look_builds: " .. key .. " not listed")
+    end
+  end
+
   -- test_override_wins_over_the_saved_value
   do
     local look = Options.ResolveLook({ iconBorder = true }, { iconBorder = false })

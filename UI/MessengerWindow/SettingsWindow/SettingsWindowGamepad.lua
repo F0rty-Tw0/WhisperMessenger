@@ -8,6 +8,7 @@ local GamepadNav = ns.MessengerWindowGamepadNav or require("WhisperMessenger.UI.
 local GamepadSettings = ns.MessengerWindowGamepadSettings or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadSettings")
 local PopupEscape = ns.PopupEscape or require("WhisperMessenger.UI.Shared.PopupEscape")
 local DropdownSelector = ns.MessengerWindowDropdownSelector or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.DropdownSelector")
+local TabGrey = ns.SettingsSearchTabGrey or require("WhisperMessenger.UI.MessengerWindow.SettingsSearch.TabGrey")
 
 -- The settings window's part of the WoW: Forever gamepad UI. It is a pad
 -- frame of its own: while it shows, the messenger's nav pauses and the
@@ -20,12 +21,9 @@ local SettingsWindowGamepad = {}
 
 local function activeTabOf(layout)
   return function()
-    for _, tab in ipairs(layout.settingsTabs or {}) do
-      if tab._wmIsActiveTab then
-        return tab
-      end
-    end
-    return nil
+    local tabs = layout.settingsTabs or {}
+    local index = TabGrey.ActiveIndex(tabs)
+    return index and tabs[index] or nil
   end
 end
 
