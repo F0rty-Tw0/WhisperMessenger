@@ -323,6 +323,7 @@ local TraditionalChinese = {
   ["Copy name"] = "複製名字",
   ["Report"] = "檢舉",
   ["Search chats"] = "搜尋對話",
+  ["Search settings"] = "搜尋設定",
   ["No conversation selected"] = "未選擇對話",
   ["You"] = "你",
   ["via "] = "經由 ",

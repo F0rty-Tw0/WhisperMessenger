@@ -17,17 +17,38 @@ local function repaintPane(texture, color)
   end
 end
 
+-- Repaints a search box ({ input, placeholder, clearLabel, applySkin }).
+-- The Native WoW HUD box keeps Blizzard's own text colours.
+local function paintSearch(search, native, activeTheme)
+  if not native then
+    local input = search.input
+    if input and input.SetTextColor then
+      local textPrimary = activeTheme.COLORS.text_primary
+      input:SetTextColor(textPrimary[1], textPrimary[2], textPrimary[3], textPrimary[4] or 1)
+    end
+    setTextColor(search.placeholder, activeTheme.COLORS.text_secondary)
+    setTextColor(search.clearLabel, activeTheme.COLORS.text_secondary)
+  end
+  if search.applySkin then
+    search.applySkin(activeTheme)
+  end
+end
+
 function ThemeApply.Create(options)
   options = options or {}
 
   local fallbackTheme = options.theme or Theme
   local contactsPaneBg = options.contactsPaneBg
   local nativeChrome = options.nativeChrome == true
+  local contactsSearch = {
+    input = options.contactsSearchInput,
+    placeholder = options.contactsSearchPlaceholder,
+    clearLabel = options.contactsSearchClearLabel,
+    applySkin = options.applySearchSkin,
+  }
   local nativeSearch = options.nativeSearch == true
-  local contactsSearchInput = options.contactsSearchInput
-  local applySearchSkin = options.applySearchSkin
-  local contactsSearchPlaceholder = options.contactsSearchPlaceholder
-  local contactsSearchClearLabel = options.contactsSearchClearLabel
+  -- Optional: the settings sidebar's search box (a ContactsSearchUI result).
+  local settingsSearch = options.settingsSearch
   local contactsDivider = options.contactsDivider
   local optionsMenuBg = options.optionsMenuBg
   local optionsMenuDivider = options.optionsMenuDivider
@@ -67,24 +88,10 @@ function ThemeApply.Create(options)
     -- Native WoW HUD keeps the pane clear so the template texture shows
     -- through, unless the Retail HUD painted its panel art there.
     repaintPane(contactsPaneBg, nativeChrome and UIHelpers.TRANSPARENT or activeTheme.COLORS.bg_secondary)
-    -- Native WoW HUD search box keeps Blizzard's own text colours.
-    if not nativeSearch then
-      if contactsSearchInput.SetTextColor then
-        contactsSearchInput:SetTextColor(
-          activeTheme.COLORS.text_primary[1],
-          activeTheme.COLORS.text_primary[2],
-          activeTheme.COLORS.text_primary[3],
-          activeTheme.COLORS.text_primary[4] or 1
-        )
-      end
-
-      setTextColor(contactsSearchPlaceholder, activeTheme.COLORS.text_secondary)
-      setTextColor(contactsSearchClearLabel, activeTheme.COLORS.text_secondary)
-    end
+    paintSearch(contactsSearch, nativeSearch, activeTheme)
     applyColorTexture(contactsDivider, activeTheme.COLORS.contacts_divider or activeTheme.COLORS.divider)
-
-    if applySearchSkin then
-      applySearchSkin(activeTheme)
+    if settingsSearch then
+      paintSearch(settingsSearch, settingsSearch.native == true, activeTheme)
     end
 
     -- Native WoW HUD keeps the options panes clear, like the contacts pane;

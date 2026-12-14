@@ -148,6 +148,7 @@ function LayoutBuilder.Build(factory, frame, initialState, options)
     contactsSearchInput = contactsSearchInput,
     contactsSearchPlaceholder = contactsSearchPlaceholder,
     contactsSearchClearLabel = contactsSearchClearLabel,
+    settingsSearch = optionsPanelLayout.settingsSearch,
     contactsDivider = contactsDivider,
     optionsMenuBg = optionsMenuBg,
     optionsMenuDivider = optionsMenuDivider,
@@ -171,6 +172,7 @@ function LayoutBuilder.Build(factory, frame, initialState, options)
     if contactsSearch.setLanguage then
       contactsSearch.setLanguage()
     end
+    optionsPanelLayout.settingsSearch.setLanguage()
   end
 
   local layout = {
@@ -211,6 +213,8 @@ function LayoutBuilder.Build(factory, frame, initialState, options)
     optionsScrollView = optionsScrollView,
     optionsMenuScrollView = optionsMenuScrollView,
     refreshOptionsMenuScrollGeometry = refreshOptionsMenuScrollGeometry,
+    settingsSearch = optionsPanelLayout.settingsSearch,
+    settingsSearchBlockHeight = optionsPanelLayout.settingsSearchBlockHeight,
     generalTab = generalTab,
     appearanceTab = appearanceTab,
     behaviorTab = behaviorTab,
