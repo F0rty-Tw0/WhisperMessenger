@@ -1,5 +1,6 @@
 local DataBuilder = require("WhisperMessenger.UI.ContactsList.DataBuilder")
 local ContactSearch = require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.ContactSearch")
+local Localization = require("WhisperMessenger.Locale.Localization")
 
 return function()
   -- test_snapshot_and_empty_query_do_not_read_message_history
@@ -129,5 +130,21 @@ return function()
 
     assert(#visible == 0, "no term matches, so the contact stays hidden")
     assert(textLowers == 1, "a message text should be lowered once however many terms there are; lowered " .. textLowers .. " times")
+  end
+
+  -- test_search_matches_faction_in_the_players_language
+  do
+    local items = { { displayName = "Thrall", factionName = "Horde" } }
+    local function visibleFor(query)
+      return #ContactSearch.BuildVisibleContacts(items, ContactSearch.NormalizeSearchQuery(query))
+    end
+
+    Localization.Configure({ language = "ruRU" })
+    local translated = visibleFor("Орда")
+    local english = visibleFor("horde")
+    Localization.Configure({ language = "enUS" })
+
+    assert(translated == 1, "a ruRU player should find a Horde contact by the faction name they see")
+    assert(english == 1, "the English faction name should still match")
   end
 end
