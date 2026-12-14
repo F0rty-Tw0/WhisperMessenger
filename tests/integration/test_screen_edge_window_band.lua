@@ -64,12 +64,19 @@ return function()
     local paneHeight = case.frame:GetHeight() - Theme.TOP_BAR_HEIGHT - BAND
     assert(case.window.contactsPane.height == paneHeight, "panes laid out above the strip, got " .. tostring(case.window.contactsPane.height))
 
-    -- test_hidden_strip_lets_the_content_reach_the_bottom
+    -- test_settings_leave_the_strip_and_the_band
     case.window.setOptionsVisible(true)
-    assert(not strip:IsShown(), "settings hide the strip")
+    assert(strip:IsShown(), "settings leave the strip")
+    assert(band(case):IsShown(), "band stays with settings open")
+    assert(samePoint({ viewport:GetPoint() }, { "BOTTOMRIGHT", case.frame, "BOTTOMRIGHT", -1, 1 + BAND }), "band room kept with settings open")
+    case.window.setOptionsVisible(false)
+
+    -- test_hidden_strip_lets_the_content_reach_the_bottom
+    case.window.tabToggle.setModes({ "whispers" })
+    assert(not strip:IsShown(), "one tab hides the strip")
     assert(samePoint({ viewport:GetPoint() }, { "BOTTOMRIGHT", case.frame, "BOTTOMRIGHT", -1, 1 }), "content to the bottom")
     assert(not band(case):IsShown(), "no band without the strip")
-    case.window.setOptionsVisible(false)
+    case.window.tabToggle.setModes({ "whispers", "groups" })
     assert(samePoint({ viewport:GetPoint() }, { "BOTTOMRIGHT", case.frame, "BOTTOMRIGHT", -1, 1 + BAND }), "strip back, band room kept again")
 
     -- test_off_hangs_the_strip_below_the_window_again

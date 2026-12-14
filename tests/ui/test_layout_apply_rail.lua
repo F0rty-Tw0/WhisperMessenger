@@ -15,7 +15,10 @@ return function()
     assert(layout.contactsCollapsed == true, "layout remembers the collapsed state")
     assert(layout.contactsPane.width == RAIL, "pane builds at the rail width, got " .. tostring(layout.contactsPane.width))
     assert(layout.expandedContactsWidth == 280, "expanded width survives, got " .. tostring(layout.expandedContactsWidth))
-    assert(layout.optionsMenu.width == 280, "settings nav builds at the expanded width, got " .. tostring(layout.optionsMenu.width))
+    assert(
+      layout.optionsMenu.width == Theme.LAYOUT.SETTINGS_NAV_WIDTH,
+      "settings nav builds at the fixed nav width, got " .. tostring(layout.optionsMenu.width)
+    )
   end
 
   -- test_relayout_collapsed_keeps_settings_nav_expanded
@@ -25,7 +28,7 @@ return function()
     layout.contactsCollapsed = true
     local result = LayoutBuilder.Relayout(layout, 900, 560, 300)
     assert(layout.contactsPane.width == RAIL, "collapsed relayout shrinks the pane to the rail")
-    assert(layout.optionsMenu.width == 300, "settings nav keeps the expanded width")
+    assert(layout.optionsMenu.width == Theme.LAYOUT.SETTINGS_NAV_WIDTH, "settings nav keeps the fixed nav width")
     assert(result.expandedContactsWidth == 300, "relayout reports the expanded width")
     assert(layout.contactsView.totalWidth == RAIL, "contacts list follows the rail width")
   end

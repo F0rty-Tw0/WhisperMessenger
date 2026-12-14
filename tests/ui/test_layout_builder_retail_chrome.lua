@@ -21,7 +21,6 @@ end
 return function()
   local L = Theme.LAYOUT
   local extraHeight = L.RETAIL_HUD_INSET_TOP + L.RETAIL_HUD_INSET_BOTTOM
-  local extraWidth = L.RETAIL_HUD_INSET_LEFT + L.RETAIL_HUD_INSET_RIGHT
 
   -- test_retail_panes_live_in_the_content_area_not_the_inset
   RetailHud.With(function()
@@ -60,10 +59,10 @@ return function()
   -- test_retail_metrics_use_the_retail_insets
   RetailHud.With(function()
     local layout = buildLayout()
+    local width = layout.optionsContentPane.width
     local result = LayoutBuilder.Relayout(layout, 800, 500)
     local expected = 500 - extraHeight
     assert(result.contactsHeight == expected, "retail: contacts height " .. expected .. ", got " .. tostring(result.contactsHeight))
-    local width = 800 - extraWidth - result.contactsWidth - Theme.DIVIDER_THICKNESS - Theme.LAYOUT.HUD_PANEL_PADDING
     assert(layout.optionsContentPane.width == width, "retail: options width " .. width .. ", got " .. tostring(layout.optionsContentPane.width))
   end)
 

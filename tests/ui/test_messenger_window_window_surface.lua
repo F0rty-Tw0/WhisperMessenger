@@ -118,4 +118,12 @@ return function()
     parts.contactsRuntime.tabToggle = nil
     WindowSurface.Build(parts).setPanelTabShown("ca", true)
   end
+
+  -- test_surface_exposes_the_inactive_opacity_peek
+  do
+    local parts = makeParts()
+    local peek = function() end
+    parts.peekInactiveOpacity = peek
+    assert(WindowSurface.Build(parts).peekInactiveOpacity == peek, "surface exposes the opacity peek")
+  end
 end

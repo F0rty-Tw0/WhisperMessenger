@@ -1,4 +1,5 @@
 local FakeUI = require("tests.helpers.fake_ui")
+local SettingsWindowHelper = require("tests.helpers.settings_window")
 local Theme = require("WhisperMessenger.UI.Theme")
 local PanelWiring = require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.PanelWiring")
 
@@ -9,25 +10,20 @@ local function build(noTabToggle, onPanelShown, onConversationUncovered)
   local factory = FakeUI.NewFactory()
   local frame = factory.CreateFrame("Frame", "Window", nil)
   frame:Show()
-  local env = { frame = frame, optionsShown = {}, railSeen = {}, covers = {} }
+  local env = { frame = frame, covers = {} }
   local layout = {
+    settingsWindow = SettingsWindowHelper.New(factory, frame),
     optionsPanel = factory.CreateFrame("Frame", nil, frame),
     contactsPane = factory.CreateFrame("Frame", nil, frame),
     contentPane = factory.CreateFrame("Frame", nil, frame),
   }
   local chrome = {
     setBackVisible = noop,
-    setOptionsActive = noop,
-  }
-  local rail = {
-    setOptionsVisible = function(visible)
-      env.railSeen[#env.railSeen + 1] = visible
+    setOptionsActive = function(active)
+      env.gearLit = active
     end,
   }
   local tabToggle = {
-    setOptionsShown = function(visible)
-      env.optionsShown[#env.optionsShown + 1] = visible
-    end,
     addPanelTab = function()
       return { setBadge = noop }
     end,
@@ -48,9 +44,6 @@ local function build(noTabToggle, onPanelShown, onConversationUncovered)
     onClose = noop,
     onCoverChanged = function(covered)
       env.covers[#env.covers + 1] = covered
-    end,
-    getContactsRail = function()
-      return rail
     end,
     tabToggle = not noTabToggle and tabToggle or nil,
     onPanelShown = onPanelShown,
@@ -74,11 +67,10 @@ return function()
   local w = build().wiring
   assert(type(w.panelHost.register) == "function" and type(w.windowVisibility.setPanelVisible) == "function")
 
-  -- test_options_visibility_reaches_tab_toggle_and_rail
+  -- test_settings_reach_only_the_gear
   local env = build()
   env.wiring.windowVisibility.setOptionsVisible(true)
-  assert(env.optionsShown[#env.optionsShown] == true, "tab toggle saw options shown")
-  assert(env.railSeen[#env.railSeen] == true, "rail saw options shown")
+  assert(env.gearLit == true, "gear lit with settings open")
 
   -- test_hook_window_hide_closes_the_panel_only_on_a_real_hide
   env = build()
@@ -176,13 +168,15 @@ return function()
     assert(last(e.covers) == true, "ends covered: " .. tostring(last(e.covers)))
   end
 
-  -- test_settings_over_a_compact_panel_report_covered (row 5)
+  -- test_settings_never_report_a_cover (row 5)
   do
     local e = build()
     e.wiring.panelHost.register("slim", { title = "S", onShow = noop, compact = true })
     e.wiring.windowVisibility.setPanelVisible("slim")
     e.wiring.windowVisibility.setOptionsVisible(true)
-    assert(last(e.covers) == true, "settings cover: " .. tostring(last(e.covers)))
+    for i, covered in ipairs(e.covers) do
+      assert(covered == false, "report " .. i .. " is no cover: " .. tostring(covered))
+    end
   end
 
   -- test_a_compact_panel_over_settings_reports_uncovered (row 6)

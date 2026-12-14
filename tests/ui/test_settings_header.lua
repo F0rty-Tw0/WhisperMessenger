@@ -51,6 +51,17 @@ return function()
     assert(header.leftLine.shown == true and header.rightLine.shown == true, "azeroth: fading hairlines shown")
   end
 
+  -- test_modern_header_parts_are_kept_by_search
+  do
+    Theme.SetPreset("wow_default")
+    local header = build()
+    for _, key in ipairs({ "title", "hint", "leftLine", "rightLine", "banner" }) do
+      if header[key] then
+        assert(header[key]._wmSearchKeep == true, "modern: search keeps " .. key)
+      end
+    end
+  end
+
   Theme.SetPreset(previousPreset)
   print("PASS: test_settings_header")
 end

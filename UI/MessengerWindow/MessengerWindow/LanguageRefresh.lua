@@ -4,6 +4,7 @@ if type(ns) ~= "table" then
 end
 
 local ConversationPane = ns.ConversationPane or require("WhisperMessenger.UI.ConversationPane")
+local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 local SettingsPanels = ns.MessengerWindowSettingsPanels or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.SettingsPanels")
 
 local LanguageRefresh = {}
@@ -16,7 +17,7 @@ local LAST_SETTINGS_INDEX = SettingsPanels.PATCH_NOTES_INDEX
 -- active Localization catalog.
 -- options: layout, composer, settingsRuntime, settingsConfig,
 -- contactsRuntime, relayoutCurrentSize, conversation, scriptResult,
--- refreshContacts, getCurrentContacts, selectionController
+-- refreshContacts, getCurrentContacts, selectionController, settingsSearch
 function LanguageRefresh.Create(options)
   local layout = options.layout
   local composer = options.composer
@@ -41,6 +42,9 @@ function LanguageRefresh.Create(options)
     if layout.setLanguage then
       layout.setLanguage()
     end
+    if layout.settingsWindow and layout.settingsWindow.setTitle then
+      layout.settingsWindow.setTitle(Localization.Text("Settings"))
+    end
     if composer.setLanguage then
       composer.setLanguage()
     end
@@ -53,6 +57,10 @@ function LanguageRefresh.Create(options)
           settings.setLanguage()
         end
       end
+    end
+    -- Search again over the relabelled pages.
+    if options.settingsSearch then
+      options.settingsSearch.refresh()
     end
     if contactsRuntime and contactsRuntime.tabToggle and contactsRuntime.tabToggle.setLanguage then
       contactsRuntime.tabToggle.setLanguage()

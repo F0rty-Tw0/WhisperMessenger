@@ -119,21 +119,9 @@ function ContactsRail.Create(options)
     end
   end
 
-  -- Divider drag: no save mid-drag (the drag saves on release). Ignored
-  -- while settings are open: the pane is laid out at the nav width then.
+  -- Divider drag: no save mid-drag (the drag saves on release).
   local function snap(collapsed, pointerWidth)
-    if not layout.optionsVisible then
-      apply(collapsed, pointerWidth)
-    end
-  end
-
-  -- Settings lay a collapsed window out expanded and closing them brings the
-  -- rail back; the saved collapsed state never changes.
-  local function setOptionsVisible(visible)
-    layout.optionsVisible = visible == true
-    if layout.contactsCollapsed then
-      relayout()
-    end
+    apply(collapsed, pointerWidth)
   end
 
   local function openSearch()
@@ -157,7 +145,6 @@ function ContactsRail.Create(options)
   return {
     setCollapsed = setCollapsed,
     snap = snap,
-    setOptionsVisible = setOptionsVisible,
     isCollapsed = function()
       return layout.contactsCollapsed == true
     end,

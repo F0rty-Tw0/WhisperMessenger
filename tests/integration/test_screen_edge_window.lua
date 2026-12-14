@@ -92,11 +92,13 @@ return function()
     assert(select(1, case.frame:GetClampRectInsets()) == 0, "no clamp reach over the spot")
   end
 
-  -- test_settings_widening_on_the_right_edge_stays_at_the_edge
+  -- test_settings_leave_the_right_edge_window_alone
   do
     local case = shown("right")
+    local width = case.frame:GetWidth()
     case.window.setOptionsVisible(true)
-    assertEdge(case, "right", "wide")
+    assertEdge(case, "right", "settings open")
+    assert(case.frame:GetWidth() == width, "settings keep the width, got " .. tostring(case.frame:GetWidth()))
     case.window.setOptionsVisible(false)
     assertEdge(case, "right", "narrow")
   end
@@ -199,19 +201,19 @@ return function()
     case.window.setOptionsVisible(true)
     case.config.screenEdge = "left"
     case.window.applyScreenEdge(nil)
-    assertEdge(case, "left", "wide")
+    assertEdge(case, "left", "settings open")
     case.window.setOptionsVisible(false)
     assertEdge(case, "left", "narrow")
     assert(case.frame:GetWidth() == narrow, "compact width again")
   end
 
-  -- test_off_while_wide_waits_for_the_narrow_window
+  -- test_off_with_settings_open_applies_at_once
   do
     local case = shown("left")
     case.window.setOptionsVisible(true)
     case.config.screenEdge = "off"
     case.window.applyScreenEdge(savedSpot())
-    assert(select(4, case.frame:GetPoint()) ~= 50, "waits while wide")
+    assertSavedSpot(case, "with settings open")
     case.window.setOptionsVisible(false)
     assertSavedSpot(case, "after settings")
   end

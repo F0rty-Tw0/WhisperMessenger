@@ -1,4 +1,5 @@
 local FakeUI = require("tests.helpers.fake_ui")
+local SettingsWindowHelper = require("tests.helpers.settings_window")
 local WindowVisibility = require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.WindowVisibility")
 
 -- onUncovered counts how often the selected chat came back on screen.
@@ -15,6 +16,7 @@ local function build()
     hide = function() end,
   }
   env.v = WindowVisibility.Create({
+    settingsWindow = SettingsWindowHelper.New(factory, frame),
     optionsPanel = optionsPanel,
     contactsPane = factory.CreateFrame("Frame", nil, frame),
     contentPane = factory.CreateFrame("Frame", nil, frame),
@@ -49,13 +51,13 @@ return function()
     assert(env.v.isConversationPaneShown() == true, "panel closed: chat back")
   end
 
-  -- test_conversation_pane_hidden_under_options
+  -- test_settings_leave_the_conversation_pane_shown
   do
     local env = build()
     env.v.setOptionsVisible(true)
-    assert(env.v.isConversationPaneShown() == false, "options open: chat covered")
+    assert(env.v.isConversationPaneShown() == true, "settings open: chat still on screen")
     env.v.setOptionsVisible(false)
-    assert(env.v.isConversationPaneShown() == true, "options closed: chat back")
+    assert(env.v.isConversationPaneShown() == true, "settings closed: chat on screen")
   end
 
   -- test_closing_a_panel_reports_the_chat_uncovered
@@ -67,13 +69,23 @@ return function()
     assert(env.uncovered == 1, "panel close uncovers once, got " .. env.uncovered)
   end
 
-  -- test_closing_options_reports_the_chat_uncovered
+  -- test_closing_settings_makes_the_chat_readable_again
   do
     local env = build()
     env.v.setOptionsVisible(true)
-    assert(env.uncovered == 0, "opening options uncovers nothing")
+    assert(env.v.isChatReadable() == false, "settings may sit over the chat")
+    assert(env.uncovered == 0, "opening settings uncovers nothing")
     env.v.setOptionsVisible(false)
-    assert(env.uncovered == 1, "options close uncovers once, got " .. env.uncovered)
+    assert(env.v.isChatReadable() == true, "settings closed: readable")
+    assert(env.uncovered == 1, "settings close uncovers once, got " .. env.uncovered)
+  end
+
+  -- test_quiet_settings_close_reports_nothing
+  do
+    local env = build()
+    env.v.setOptionsVisible(true)
+    env.v.setOptionsVisible(false, true)
+    assert(env.uncovered == 0, "quiet close, got " .. env.uncovered)
   end
 
   -- test_closing_with_nothing_open_reports_nothing
@@ -84,11 +96,10 @@ return function()
     assert(env.uncovered == 0, "nothing was covered, got " .. env.uncovered)
   end
 
-  -- test_switching_between_panel_and_options_keeps_the_chat_covered
+  -- test_switching_between_panels_keeps_the_chat_covered
   do
     local env = build()
     env.v.setPanelVisible("ca")
-    env.v.setOptionsVisible(true)
     env.v.setPanelVisible("ca")
     env.v.setPanelVisible("two")
     assert(env.uncovered == 0, "chat never came back, got " .. env.uncovered)
@@ -124,7 +135,6 @@ return function()
   -- test_uncover_works_again_after_a_window_close
   do
     local env = build()
-    env.v.setOptionsVisible(true)
     env.v.closeWindow()
     env.v.setPanelVisible("ca")
     env.v.setPanelVisible(nil)
@@ -135,7 +145,6 @@ return function()
   do
     local env = build()
     env.closeError = "boom"
-    env.v.setOptionsVisible(true)
     local ok, err = pcall(env.v.closeWindow)
     assert(ok == false and err == "boom", "the error still surfaces, got " .. tostring(err))
     env.v.setPanelVisible("ca")

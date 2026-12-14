@@ -32,9 +32,10 @@ end
 
 -- Addon panel entry points: registerPanel, showPanel, hidePanel(quiet),
 -- setOptionsVisible(visible, quiet), getVisiblePanel, refreshPanelBadge, and
--- isConversationPaneShown (false while a panel or the options pane covers the
--- chat). quiet closes without reporting the chat uncovered, for callers that
--- select a chat themselves right after.
+-- isConversationPaneShown (false only while a panel covers the chat),
+-- isChatReadable (also false while settings show). quiet
+-- closes without reporting the chat uncovered, for callers that select a chat
+-- themselves right after.
 local function addPanelFields(window, panelHost, windowVisibility)
   window.registerPanel = panelHost.register
   window.showPanel = windowVisibility.setPanelVisible
@@ -44,6 +45,7 @@ local function addPanelFields(window, panelHost, windowVisibility)
   window.setOptionsVisible = windowVisibility.setOptionsVisible
   window.getVisiblePanel = windowVisibility.getVisiblePanel
   window.isConversationPaneShown = windowVisibility.isConversationPaneShown
+  window.isChatReadable = windowVisibility.isChatReadable
   window.refreshPanelBadge = panelHost.refreshBadge
 end
 
@@ -54,7 +56,8 @@ end
 -- relayoutCurrentSize, refreshLanguage, showWithoutComposerFocus, and
 -- optionally refreshEscapeSetting, panelHost + windowVisibility (addon panels),
 -- applySavedState(state) (moves the open window to a shared saved state),
--- edge (EdgeWiring hooks: the window's own close slides out at a screen edge).
+-- edge (EdgeWiring hooks: the window's own close slides out at a screen edge),
+-- peekInactiveOpacity() (shows the inactive opacity for a moment).
 function WindowSurface.Build(parts)
   local chrome = parts.chrome
   local layout = parts.layout
@@ -103,6 +106,8 @@ function WindowSurface.Build(parts)
     patchNotesSettings = settingsRuntime.getSettings(SettingsPanels.PATCH_NOTES_INDEX),
     optionsHint = layout.optionsHint,
     resetWindowButton = layout.resetWindowButton,
+    settingsWindow = layout.settingsWindow,
+    settingsSearch = layout.settingsSearch,
     resetIconButton = layout.resetIconButton,
     clearAllChatsButton = layout.clearAllChatsButton,
     contactsSearchInput = layout.contactsSearchInput,
@@ -138,6 +143,7 @@ function WindowSurface.Build(parts)
     refreshLanguage = parts.refreshLanguage,
     showWithoutComposerFocus = parts.showWithoutComposerFocus,
     refreshEscapeSetting = parts.refreshEscapeSetting,
+    peekInactiveOpacity = parts.peekInactiveOpacity,
     refreshTabToggleVisibility = contactsRuntime.refreshTabToggleVisibility,
     setTabMode = contactsRuntime.setTabMode,
     getTabMode = contactsRuntime.getTabMode,

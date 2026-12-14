@@ -173,6 +173,7 @@ function WindowRuntime.Create(options)
     PositionSlots.Reapply(positionSlots, {
       icon = surfaces.getIcon(),
       window = window,
+      settingsWindow = window and window.settingsWindow,
       compactLayoutActive = runtime.compactLayoutActive,
       minimap = surfaces.getMinimap(),
       detached = surfaces.getDetachedPreview(),

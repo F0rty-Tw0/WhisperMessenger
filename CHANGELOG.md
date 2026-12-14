@@ -6,6 +6,17 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 
 ## [Unreleased]
 
+- Settings now open in their own window next to the chat window, so the chat window no longer moves or hides your chats while you change settings. Closing the chat window leaves the settings open (they still close when a Mythic+ key starts).
+- The Appearance settings now show a sample chat at the top, drawn in your current theme, bubble colors and font. Point at a theme, bubble color, font, outline or text color to see it on the sample before you pick it.
+- Theme, bubble color and text color buttons now show small color dots with a light ring, so even dark colors stand out on red buttons, each outline button is drawn in its outline, and each font in the font list is drawn in that font.
+- Moving the "Window Opacity (Inactive)" slider now dims the chat window for a moment, so you can see the new opacity right away.
+- The Widget settings page shows two sample widgets at the top, one idle and one with unread messages. They follow your choices, and hovering a shape or a switch previews it before you click.
+- Fixed: with the game's "New Whispers" option set to New Tab, the game's chat no longer jumps to an empty whisper tab when you whisper someone (it stays on the chat tab you had open), and those empty tabs no longer pile up: they close by themselves.
+- New option in Behavior settings: send a quick reply the moment you pick it, without pressing Enter.
+- Fixed: items a Battle.net friend links now show their quality color in the message preview on the widget and in the chat list too, not only in the chat itself.
+- Fixed: players of your own faction no longer show as "Wrong Faction" or "X-Faction" when the game or the addon is set to a language other than English, and their faction icon shows again. Chats saved before this update are repaired when you log in.
+- The settings window has a search box: type a word and the matching options stand out while the rest fade; pages with no match grey out.
+
 ## [2.2.2] - 2026-12-10
 
 - Fixed: items linked by a Battle.net friend now show in their quality color (green, blue, purple…) instead of plain white.

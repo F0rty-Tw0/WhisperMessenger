@@ -79,6 +79,7 @@ function LifecycleWiring.Setup(options)
     getTabMode = options.getTabMode,
     onDeleteChats = options.onDeleteChats,
     setOptionsVisible = options.setOptionsVisible,
+    setPanelVisible = options.setPanelVisible,
     onBack = options.onBack,
     isShown = options.isShown,
     applyState = applyState,

@@ -81,10 +81,65 @@ function DropdownOptionRow.RepaintAll(optionButtons, palette, selectedKey)
   end
 end
 
+-- Draws the label in `fontPath` at the row font's size and flags. False when
+-- there is no face to draw or the game could not load the file.
+local function applyFace(label, fontPath, fontObject)
+  local object = _G[fontObject]
+  if type(fontPath) ~= "string" or not (object and object.GetFont) then
+    return false
+  end
+  local _, size, flags = object:GetFont()
+  return label:SetFont(fontPath, size, flags) ~= false
+end
+
+-- Puts one option on a pooled row. A row without a face goes back to its
+-- font object; the caller repaints colors afterwards, which undoes the font
+-- object's color.
+function DropdownOptionRow.Fill(optionButton, option)
+  optionButton._key = option.key
+  -- In the list, though ScrollRows may hide it while scrolled out.
+  optionButton._listed = true
+  optionButton._header = option.header == true
+  optionButton._hovered = false
+  local label = optionButton.label
+  label:SetText(option.label)
+  if not applyFace(label, option.fontPath, optionButton._fontObject) then
+    UIHelpers.setFontObject(label, optionButton._fontObject)
+  end
+end
+
+-- Fills a row per option (from the pool, else `createRow()`) and hides the
+-- pool's rows past the list's end.
+function DropdownOptionRow.FillList(optionButtons, buttonPool, optionsList, createRow)
+  local previousCount = #optionButtons
+  for i, option in ipairs(optionsList) do
+    local optionButton = buttonPool[i] or createRow()
+    DropdownOptionRow.Fill(optionButton, option)
+    optionButtons[i] = optionButton
+  end
+  for i = #optionsList + 1, previousCount do
+    optionButtons[i] = nil
+  end
+  for i = #optionsList + 1, #buttonPool do
+    buttonPool[i]._listed = false
+    buttonPool[i]:Hide()
+  end
+end
+
+-- Hover reports a choice's key on enter and nil on leave; headers stay silent.
+local function setHovered(optionButton, hovered, palette, getSelected, onHover)
+  optionButton._hovered = hovered
+  DropdownOptionRow.Paint(optionButton, palette, getSelected())
+  if onHover and not optionButton._header then
+    onHover(hovered and optionButton._key or nil)
+  end
+end
+
 -- `getSelected` is read on every hover so the row paints the live selection;
 -- `onPick(key)` runs on a click on a choice, never on a header. `native`
--- (optional) gives the row the Native WoW HUD look.
-function DropdownOptionRow.Create(factory, content, palette, getSelected, onPick, native)
+-- (optional) gives the row the Native WoW HUD look; `onHover(keyOrNil)`
+-- (optional) hears a choice's enter and leave.
+function DropdownOptionRow.Create(factory, content, palette, getSelected, onPick, native, onHover)
   local optionButton = factory.CreateFrame("Button", nil, content)
   local bg = optionButton:CreateTexture(nil, "BACKGROUND")
   bg:SetAllPoints(optionButton)
@@ -112,6 +167,7 @@ function DropdownOptionRow.Create(factory, content, palette, getSelected, onPick
 
   optionButton.bg = bg
   optionButton.label = optionLabel
+  optionButton._fontObject = fontObject
   optionButton._hovered = false
   setLabelInset(optionButton, optionButton._native and PickerPopup.CHECK_LABEL_PAD or LABEL_INSET)
 
@@ -122,12 +178,10 @@ function DropdownOptionRow.Create(factory, content, palette, getSelected, onPick
     onPick(optionButton._key)
   end)
   optionButton:SetScript("OnEnter", function()
-    optionButton._hovered = true
-    DropdownOptionRow.Paint(optionButton, palette, getSelected())
+    setHovered(optionButton, true, palette, getSelected, onHover)
   end)
   optionButton:SetScript("OnLeave", function()
-    optionButton._hovered = false
-    DropdownOptionRow.Paint(optionButton, palette, getSelected())
+    setHovered(optionButton, false, palette, getSelected, onHover)
   end)
 
   return optionButton

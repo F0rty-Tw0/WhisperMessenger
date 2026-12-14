@@ -47,6 +47,5 @@ return function()
     local wide = Metrics.CalculateRelayout({ compactLayout = true, compactWide = true }, 900, 640, 180, Theme)
     local classic = Metrics.CalculateRelayout({}, 900, 640, 180, Theme)
     assert(wide.optionsContentWidth == classic.optionsContentWidth, "settings keep their classic width")
-    assert(wide.optionsMenuWidth == classic.optionsMenuWidth, "settings nav keeps its classic width")
   end
 end

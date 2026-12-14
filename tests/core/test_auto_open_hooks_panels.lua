@@ -70,10 +70,24 @@ return function()
     assertChatOnScreen("outgoing", window, selected, hooks.onOutgoingWhisper("me::WOW::bob-realm"))
   end
 
-  local function test_send_tell_closes_the_options_pane()
+  local function test_send_tell_with_settings_open_shows_the_chat()
     local hooks, window, selected = build()
     window.setOptionsVisible(true)
     assertChatOnScreen("send tell over options", window, selected, hooks.onSendTell("Bob-Realm"))
+    assert(window.optionsPanel:IsShown(), "settings stay open")
+  end
+
+  local function test_auto_open_never_closes_settings()
+    local hooks, window = build()
+    local closes = 0
+    window.isConversationPaneShown = function()
+      return false
+    end
+    window.setOptionsVisible = function()
+      closes = closes + 1
+    end
+    assert(hooks.onSendTell("Bob-Realm") == true, "routed to the messenger")
+    assert(closes == 0, "settings left alone, got " .. closes)
   end
 
   local function test_incoming_whisper_leaves_the_open_panel()
@@ -87,6 +101,7 @@ return function()
   test_send_tell_closes_the_open_panel()
   test_reply_tell_closes_the_open_panel()
   test_outgoing_whisper_closes_the_open_panel()
-  test_send_tell_closes_the_options_pane()
+  test_send_tell_with_settings_open_shows_the_chat()
+  test_auto_open_never_closes_settings()
   test_incoming_whisper_leaves_the_open_panel()
 end

@@ -134,7 +134,7 @@ end
 --
 -- The strip is parented to `parent` (the window, so it stays up beside an
 -- addon panel). Returns the toggle TabLayout.BindController builds:
---   { frame, setMode, getMode, setModes, setShown, setOptionsShown,
+--   { frame, setMode, getMode, setModes, setShown,
 --     setUnreadCounts, setLanguage, addPanelTab, setSelectedPanel,
 --     getSelectedPanel, setModeClickHandler, setCurrentModeClickHandler }
 function TabToggle.Create(factory, parent, options)

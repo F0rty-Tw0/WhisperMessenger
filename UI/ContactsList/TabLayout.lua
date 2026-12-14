@@ -57,13 +57,12 @@ local NO_PANEL_TAB = {
 }
 
 -- Mode and unread controller shared by both tab skins. Sets setMode,
--- getMode, setModes, setShown, setOptionsShown, setUnreadCounts,
+-- getMode, setModes, setShown, setUnreadCounts,
 -- setLanguage, addPanelTab, setPanelTabShown, setSelectedPanel,
 -- getSelectedPanel, getTabButtons, setTabsChangedHandler, setModeClickHandler and setCurrentModeClickHandler on
 -- toggle, binds each tab's OnClick, and returns the paint function (for hover
--- handlers). The strip shows while more than one tab is visible and the
--- options page is closed; setModes, addPanelTab, setPanelTabShown and
--- setOptionsShown apply that through toggle.setShown.
+-- handlers). The strip shows while more than one tab is visible; setModes,
+-- addPanelTab and setPanelTabShown apply that through toggle.setShown.
 --
 -- tabsByMode: one tab per TabLayout.MODES entry; each tab has
 -- `.btn`, `.mode` and a writable `.unread`.
@@ -84,7 +83,6 @@ function TabLayout.BindController(toggle, frame, tabsByMode, opts)
   local selectedPanel = nil
   local modeClickHandler = nil
   local currentModeClickHandler = nil
-  local optionsShown = false
   local lastActive = nil
   local tabsChangedHandler = nil
   -- Set while a mode click's panel handler runs (see the tab OnClick).
@@ -117,7 +115,7 @@ function TabLayout.BindController(toggle, frame, tabsByMode, opts)
 
   -- Through toggle.setShown looked up now, so the skin's clamp wrapper runs.
   local function applyShown()
-    toggle.setShown(#visible > 1 and not optionsShown)
+    toggle.setShown(#visible > 1)
   end
 
   local function setMode(mode)
@@ -180,11 +178,6 @@ function TabLayout.BindController(toggle, frame, tabsByMode, opts)
   end
   toggle.setShown = function(shown)
     frame:SetShown(shown)
-  end
-  -- The options page covers the panes; the strip hides under it.
-  toggle.setOptionsShown = function(shown)
-    optionsShown = shown == true
-    applyShown()
   end
   toggle.setUnreadCounts = function(whispersCount, groupsCount, requestsCount, channelsCount)
     tabsByMode.whispers.unread = tonumber(whispersCount) or 0

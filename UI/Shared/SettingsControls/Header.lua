@@ -131,14 +131,7 @@ local function createRetail(frame, opts)
   }
 end
 
-function Header.Create(frame, opts)
-  opts = opts or {}
-  if Hud.IsRetail() then
-    return createRetail(frame, opts)
-  end
-  if Hud.IsOn() then
-    return createNative(frame, opts)
-  end
+local function createModern(frame, opts)
   local PADDING = Theme.CONTENT_PADDING
   local bandWidth = Theme.LAYOUT.SETTINGS_CONTROL_WIDTH
 
@@ -182,6 +175,27 @@ function Header.Create(frame, opts)
       applyTheme(Theme)
     end),
   }
+end
+
+-- Header parts settings search never dims and never counts as a row.
+local KEPT_PARTS = { "title", "hint", "leftLine", "rightLine", "banner" }
+
+function Header.Create(frame, opts)
+  opts = opts or {}
+  local header
+  if Hud.IsRetail() then
+    header = createRetail(frame, opts)
+  elseif Hud.IsOn() then
+    header = createNative(frame, opts)
+  else
+    header = createModern(frame, opts)
+  end
+  for _, key in ipairs(KEPT_PARTS) do
+    if header[key] then
+      header[key]._wmSearchKeep = true
+    end
+  end
+  return header
 end
 
 ns.SettingsControlsHeader = Header

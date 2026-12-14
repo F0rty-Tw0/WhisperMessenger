@@ -22,6 +22,10 @@ local function createRetail(frame, text)
   end
   banner.label:SetText(text or "")
   banner.applyTheme(Theme)
+  -- Settings search reads the section name through the banner, not the label.
+  banner.texture._wmSearchSection = true
+  banner.texture._wmSearchLabel = banner.label
+  banner.label._wmSearchIgnore = true
   return {
     label = banner.label,
     region = banner.texture,
@@ -42,6 +46,7 @@ function SectionLabel.Create(frame, text)
 
   local label = frame:CreateFontString(nil, "OVERLAY", Theme.FONTS.system_text)
   label:SetText(text or "")
+  label._wmSearchSection = true
 
   local function refreshTheme(activeTheme)
     UIHelpers.setTextColor(label, (activeTheme or Theme).COLORS.text_secondary)

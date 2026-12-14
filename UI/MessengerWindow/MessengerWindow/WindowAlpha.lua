@@ -5,6 +5,9 @@ end
 
 local WindowAlpha = {}
 
+-- How long a move of the inactive-opacity slider shows that opacity.
+local PEEK_SECONDS = 1.5
+
 function WindowAlpha.Create(options)
   options = options or {}
 
@@ -29,11 +32,34 @@ function WindowAlpha.Create(options)
     return alphaSettings
   end
 
+  -- While a peek runs the window shows the inactive opacity, whatever focus
+  -- and movement say; the ticker ends it once PEEK_SECONDS pass.
+  local peekUntil = nil
+  local peekConfig = {}
+
   local function refreshWindowAlpha(forceOpaque)
     if held then
       return
     end
+    if peekUntil ~= nil then
+      if _G.GetTime() < peekUntil then
+        peekConfig.active = settingsConfig.windowOpacityActive
+        peekConfig.inactive = settingsConfig.windowOpacityInactive
+        alphaController.applyWindowAlpha(frame, true, windowState, peekConfig)
+        return
+      end
+      peekUntil = nil
+    end
     alphaController.refreshWindowAlpha(frame, composerInput, windowState, forceOpaque, getAlphaSettings())
+  end
+
+  local function peekInactive()
+    local getTime = _G.GetTime
+    if type(getTime) ~= "function" then
+      return
+    end
+    peekUntil = getTime() + PEEK_SECONDS
+    refreshWindowAlpha()
   end
 
   alphaController.hookScript(composerInput, "OnEditFocusGained", function()
@@ -46,6 +72,7 @@ function WindowAlpha.Create(options)
 
   return {
     refreshWindowAlpha = refreshWindowAlpha,
+    peekInactive = peekInactive,
     setHeld = function(nextHeld)
       held = nextHeld == true
     end,

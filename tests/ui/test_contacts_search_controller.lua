@@ -102,6 +102,9 @@ local function withFakeTimer(fn)
 end
 
 return function()
+  -- test_debounce_is_exported
+  assert(ContactsSearchController.DEBOUNCE_SECONDS == 0.15, "debounce must be exported as 0.15")
+
   -- test_fast_typing_runs_one_filter_pass
   withFakeTimer(function(fake)
     local h = buildHarness()

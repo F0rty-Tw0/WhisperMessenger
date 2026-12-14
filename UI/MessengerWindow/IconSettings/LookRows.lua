@@ -8,6 +8,7 @@ local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
 local ButtonSelector = ns.MessengerWindowButtonSelector or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.ButtonSelector")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 local Options = ns.IconSettingsOptions or require("WhisperMessenger.UI.MessengerWindow.IconSettings.Options")
+local WidgetPreview = ns.IconSettingsWidgetPreview or require("WhisperMessenger.UI.MessengerWindow.IconSettings.WidgetPreview")
 
 -- The Icons panel rows for how the icons look: the widget shape, the button
 -- background and the two border toggles.
@@ -30,6 +31,11 @@ local function createShapeSelector(factory, frame, panel, config, controls, chan
       colors = controls.selectorColors,
       onChange = function(value)
         changed("widgetShape", value)
+      end,
+      onHover = function(optionKey)
+        if controls.preview then
+          controls.preview.hoverOption("widgetShape", optionKey)
+        end
       end,
       rowWidth = Theme.LAYOUT.SETTINGS_CONTROL_WIDTH,
       labelSpacing = Theme.LAYOUT.SETTINGS_LABEL_SPACING,
@@ -93,8 +99,9 @@ local function createToggleRows(toggleRow, aboveRow, config, rowSpacing)
   return backgroundToggle, borderToggle, borderThemedToggle
 end
 
--- controls: toggleColors, toggleLayout, selectorColors, rowSpacing, and
--- anchor (the row the shape selector hangs below).
+-- controls: toggleColors, toggleLayout, selectorColors, rowSpacing, anchor
+-- (the row the shape selector hangs below), and optional preview (the
+-- sample widgets that hovering the shape or a toggle previews).
 function LookRows.Create(factory, frame, panel, config, onChange, controls)
   local borderOn = config.iconBorder ~= false
   local refreshAvailability
@@ -111,6 +118,11 @@ function LookRows.Create(factory, frame, panel, config, onChange, controls)
   local toggleRow = toggleRowMaker(factory, frame, panel, controls, changed)
   local shapeSelector = createShapeSelector(factory, frame, panel, config, controls, changed)
   local backgroundToggle, borderToggle, borderThemedToggle = createToggleRows(toggleRow, shapeSelector.row, config, controls.rowSpacing)
+  if controls.preview then
+    WidgetPreview.HoverToggle(backgroundToggle, "iconBackground", controls.preview)
+    WidgetPreview.HoverToggle(borderToggle, "iconBorder", controls.preview)
+    WidgetPreview.HoverToggle(borderThemedToggle, "iconBorderThemed", controls.preview)
+  end
 
   -- Always shown, but only usable while the border is on; keeps its value meanwhile.
   local themedAvailability = UIHelpers.attachDisabledState(factory, borderThemedToggle.row)

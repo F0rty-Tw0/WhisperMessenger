@@ -49,24 +49,17 @@ return function()
     assert(m.expandedContactsWidth == 260, "a resize keeps the stored expanded width, got " .. tostring(m.expandedContactsWidth))
   end
 
-  -- test_settings_nav_keeps_the_expanded_width_while_collapsed
+  -- test_collapsed_layout_is_the_rail_in_a_narrow_window
   do
-    local m = Metrics.CalculateRelayout({ contactsCollapsed = true }, 900, 560, 300, Theme)
-    assert(m.optionsMenuWidth == 300, "settings nav uses the expanded width, got " .. tostring(m.optionsMenuWidth))
-    assert(m.optionsContentWidth == (900 - 20) - 300 - Theme.DIVIDER_THICKNESS, "settings content sits beside the expanded nav")
-  end
-
-  -- test_settings_open_lay_a_collapsed_pane_out_at_the_nav_width
-  do
-    local m = Metrics.CalculateRelayout({ contactsCollapsed = true, optionsVisible = true }, 400, 560, 300, Theme)
-    assert(m.contactsWidth == m.optionsMenuWidth, "pane matches the settings nav, got " .. tostring(m.contactsWidth))
+    local m = Metrics.CalculateRelayout({ contactsCollapsed = true }, 400, 560, 300, Theme)
+    assert(m.contactsWidth == railWidth, "the rail stays, got " .. tostring(m.contactsWidth))
     assert(m.expandedContactsWidth == 300, "a narrow window still keeps the expanded width, got " .. tostring(m.expandedContactsWidth))
   end
 
   -- test_expanded_layout_is_unchanged
   do
     local m = Metrics.CalculateRelayout({}, 900, 560, 300, Theme)
-    assert(m.contactsWidth == 300 and m.expandedContactsWidth == 300 and m.optionsMenuWidth == 300, "expanded widths all match")
+    assert(m.contactsWidth == 300 and m.expandedContactsWidth == 300, "expanded widths all match")
   end
 
   -- test_clamp_skips_the_window_limit_while_collapsed

@@ -22,6 +22,9 @@ local DockWiring = ns.MessengerWindowDockWiring or require("WhisperMessenger.UI.
 local EdgeWiring = ns.MessengerWindowEdgeWiring or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.EdgeWiring")
 local SavedStateApply = ns.MessengerWindowSavedStateApply or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.SavedStateApply")
 local GamepadWiring = ns.MessengerWindowGamepadWiring or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadWiring")
+local SettingsWindowGamepad = ns.MessengerWindowSettingsWindowGamepad
+  or require("WhisperMessenger.UI.MessengerWindow.SettingsWindow.SettingsWindowGamepad")
+local SettingsSearchController = ns.SettingsSearchController or require("WhisperMessenger.UI.MessengerWindow.SettingsSearch.SettingsSearchController")
 
 local MessengerWindow = {}
 
@@ -96,9 +99,6 @@ function MessengerWindow.Create(factory, options)
     onPanesShown = function()
       compactMode.onPanesShown()
     end,
-    getContactsRail = function()
-      return contactsRail
-    end,
     tabToggle = contactsRuntime.tabToggle,
     onNavTargetsChanged = gamepadWiring.refresh,
   })
@@ -153,6 +153,12 @@ function MessengerWindow.Create(factory, options)
     windowVisibility = windowVisibility,
     tabToggle = contactsRuntime.tabToggle,
   })
+  SettingsWindowGamepad.Attach(layout.settingsWindow, {
+    layout = layout,
+    settingsPanels = settingsRuntime and settingsRuntime.settingsPanels,
+    messengerFrame = frame,
+    messengerNav = gamepadWiring.nav,
+  })
   EdgeWiring.Attach(edge, {
     factory = factory,
     frame = frame,
@@ -183,6 +189,7 @@ function MessengerWindow.Create(factory, options)
     setOptionsVisible = setOptionsVisible,
     scriptResult = scriptResult,
   })
+  local settingsSearch = SettingsSearchController.Attach({ layout = layout, settingsRuntime = settingsRuntime, scriptResult = scriptResult })
 
   local windowSizing = WindowSizing.Create({
     frame = frame,
@@ -243,6 +250,7 @@ function MessengerWindow.Create(factory, options)
     refreshContacts = refreshContacts,
     getCurrentContacts = getCurrentContacts,
     selectionController = selectionController,
+    settingsSearch = settingsSearch,
   })
 
   return WindowSurface.Build({
@@ -271,6 +279,7 @@ function MessengerWindow.Create(factory, options)
     applySavedState = applySavedState,
     applyScreenEdge = edge.applyLive,
     edge = edge,
+    peekInactiveOpacity = windowAlpha.peekInactive,
   })
 end
 

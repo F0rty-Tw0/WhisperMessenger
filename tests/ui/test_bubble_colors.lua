@@ -161,5 +161,31 @@ return function()
     BubbleColors.SetPreset("default")
   end
 
+  -- test_get_preset_colors_returns_set_colors
+  do
+    local colors = BubbleColors.GetPresetColors("ember")
+    assert(type(colors) == "table", "test_get_preset_colors: expected a table for ember")
+    assert(colorsMatch(colors.bg_bubble_in, { 0.24, 0.18, 0.14, 0.90 }), "test_get_preset_colors: ember bg_bubble_in")
+    assert(colorsMatch(colors.bg_bubble_out, { 0.55, 0.30, 0.18, 0.84 }), "test_get_preset_colors: ember bg_bubble_out")
+  end
+
+  -- test_get_preset_colors_nil_for_default_and_unknown
+  do
+    assert(BubbleColors.GetPresetColors("default") == nil, "test_get_preset_colors: default must be nil")
+    assert(BubbleColors.GetPresetColors("nope") == nil, "test_get_preset_colors: unknown must be nil")
+  end
+
+  -- test_get_preset_colors_returns_copies_and_reads_only
+  do
+    BubbleColors.SetPreset("default")
+    local live = Theme.COLORS.bg_bubble_in
+    local themeInBefore = { live[1], live[2], live[3], live[4] }
+    local first = BubbleColors.GetPresetColors("ember")
+    first.bg_bubble_in[1] = 9
+    assert(BubbleColors.GetPresetColors("ember").bg_bubble_in[1] == 0.24, "test_get_preset_colors: result must be a copy")
+    assert(BubbleColors.GetPreset() == "default", "test_get_preset_colors: must not change the active set")
+    assert(colorsMatch(Theme.COLORS.bg_bubble_in, themeInBefore), "test_get_preset_colors: must not touch Theme.COLORS")
+  end
+
   print("  All bubble color tests passed")
 end

@@ -76,6 +76,7 @@ local function buildWindowOptions(options, parts)
     conversation = parts.selectedState.conversation,
     status = parts.selectedState.status,
     state = options.positionSlots.read(parts.compactLayout and "compactWindow" or "window"),
+    settingsWindowState = options.positionSlots.read("settingsWindow"),
     compactLayout = parts.compactLayout,
     getDockIcon = options.surfaces.getWidgetIcon,
     getGrowSource = growSource.getGrowSource,

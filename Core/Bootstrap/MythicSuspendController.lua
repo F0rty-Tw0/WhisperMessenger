@@ -30,6 +30,18 @@ function MythicSuspendController.Attach(runtime, deps)
   end
   local getNumChatWindows = deps.getNumChatWindows
   local getEditBox = deps.getEditBox
+  local getWindow = deps.getWindow or function()
+    return nil
+  end
+
+  -- Settings outlive a messenger hide, so close them here: their window and
+  -- its mouse handler stay quiet for the whole key. Quiet = no uncover report.
+  local function closeSettings()
+    local window = getWindow()
+    if window and window.setOptionsVisible then
+      window.setOptionsVisible(false, true)
+    end
+  end
 
   runtime.suspend = function()
     runtime.messagingNotice = deps.mythicPauseNotice or L(DEFAULT_MYTHIC_PAUSE_NOTICE_KEY)
@@ -64,6 +76,9 @@ function MythicSuspendController.Attach(runtime, deps)
     if runtime.syncReplyKey then
       runtime.syncReplyKey()
     end
+
+    -- Last, so an error while closing settings never skips the lockdown above.
+    closeSettings()
 
     -- No chat print: printing to the game's chat taints its line fading.
     -- The window notice and the icon say messages are paused.

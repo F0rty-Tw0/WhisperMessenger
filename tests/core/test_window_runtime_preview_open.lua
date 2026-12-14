@@ -10,6 +10,12 @@ local function build(overrides)
     setTabMode = function(mode)
       log[#log + 1] = "tab:" .. mode
     end,
+    isConversationPaneShown = function()
+      return not overrides.settingsOpen
+    end,
+    setOptionsVisible = function(visible)
+      log[#log + 1] = "options:" .. tostring(visible)
+    end,
   }
   local runtime
   runtime = {
@@ -92,7 +98,15 @@ return function()
     assert(open() == false, "no key and no preview reports failure")
   end
 
+  local function test_open_leaves_settings_alone()
+    local open, log = build({ preview = PREVIEW, settingsOpen = true })
+    open()
+    local expected = "ensureWindow,visible:true,hidePanel,tab:whispers,select:wow::jaina"
+    assert(table.concat(log, ",") == expected, "no settings close, got " .. table.concat(log, ","))
+  end
+
   test_opens_the_window_on_the_previewed_whisper()
+  test_open_leaves_settings_alone()
   test_competitive_content_refuses_to_open()
   test_mythic_lockdown_refuses_to_open()
   test_no_preview_at_click_time_opens_nothing()

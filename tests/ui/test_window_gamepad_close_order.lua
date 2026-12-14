@@ -47,20 +47,14 @@ end
 return function()
   -- test_b_hides_our_shown_popup_first
   do
-    local close, calls = build({ popup = true, compactChat = true, options = true })
+    local close, calls = build({ popup = true, compactChat = true })
     assert(close() == true and last(calls) == "hideShownPopup" and #calls == 1, "popup closes alone")
   end
 
   -- test_b_backs_out_of_the_compact_open_chat
   do
-    local close, calls = build({ compactChat = true, options = true })
+    local close, calls = build({ compactChat = true })
     assert(close() == true and last(calls) == "compactBack" and #calls == 3, "compact chat backs out, settings stay")
-  end
-
-  -- test_b_closes_the_settings_pane
-  do
-    local close, calls = build({ options = true, panel = "ca" })
-    assert(close() == true and last(calls) == "setOptionsVisible" and calls[#calls].args[1] == false, "settings close")
   end
 
   -- test_b_closes_the_open_panel
@@ -77,23 +71,13 @@ return function()
 
   -- test_b_on_a_hidden_window_does_nothing
   do
-    local close, calls = build({ shown = false, popup = true, options = true })
+    local close, calls = build({ shown = false, popup = true })
     assert(close() == true and #calls == 0, "hidden window: no action, still handled")
-  end
-
-  -- test_b_closes_an_open_settings_dropdown_before_settings
-  do
-    local close, calls = build({ dropdown = true, options = true })
-    assert(close() == true and last(calls) == "closeOpenDropdown", "dropdown closes first")
-    local close2, calls2 = build({ dropdown = false, options = true })
-    assert(close2() == true and last(calls2) == "setOptionsVisible", "next B closes settings")
-    local close3, calls3 = build({ popup = true, dropdown = true })
-    assert(close3() == true and #calls3 == 1 and last(calls3) == "hideShownPopup", "our popup still comes first")
   end
 
   -- test_b_closes_the_composer_popover_before_the_compact_chat
   do
-    local close, calls = build({ popover = true, compactChat = true, options = true })
+    local close, calls = build({ popover = true, compactChat = true })
     assert(close() == true and last(calls) == "hideComposerPopover", "picker closes, chat and settings stay")
     assert(not called(calls, "compactBack"), "no second layer closed")
   end
@@ -112,7 +96,7 @@ return function()
 
   -- test_b_takes_the_cursor_out_and_closes_nothing
   do
-    local close, calls = build({ cursor = true, compactChat = true, options = true })
+    local close, calls = build({ cursor = true, compactChat = true })
     assert(close() == true, "handled")
     assert(#calls == 3 and calls[1].name == "hideShownPopup" and calls[2].name == "hideComposerPopover", "upper layers asked first")
     assert(calls[3].name == "clearComposerFocus", "cursor leaves the box, nothing else closes")
@@ -128,12 +112,6 @@ return function()
   do
     local close, calls = build({ popup = true, cursor = true })
     assert(close() == true and not called(calls, "clearComposerFocus"), "popup first, cursor stays")
-  end
-
-  -- test_open_dropdown_closes_before_the_cursor_leaves
-  do
-    local close, calls = build({ dropdown = true, cursor = true })
-    assert(close() == true and not called(calls, "clearComposerFocus"), "dropdown first, cursor stays")
   end
 
   -- test_cursor_leaves_before_compact_back
@@ -169,5 +147,17 @@ return function()
     for i, name in ipairs(names) do
       assert(calls[i].name == name, "step " .. i .. " is " .. name)
     end
+  end
+
+  -- test_b_on_the_messenger_never_closes_settings
+  do
+    local close, calls = build({ options = true })
+    assert(close() == true and last(calls) == "closeWindow" and not called(calls, "setOptionsVisible"), "settings are not a messenger layer")
+  end
+
+  -- test_b_on_the_messenger_leaves_settings_dropdowns_to_settings
+  do
+    local close, calls = build({ dropdown = true })
+    assert(close() == true and not called(calls, "closeOpenDropdown") and last(calls) == "closeWindow", "the settings nav closes its dropdowns")
   end
 end

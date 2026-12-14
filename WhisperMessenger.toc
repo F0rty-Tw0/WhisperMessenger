@@ -41,6 +41,7 @@ Util/PerfCounters.lua
 Util/DisplayName.lua
 Util/Initials.lua
 Util/SecretValue.lua
+Util/Debounce.lua
 Model/ChannelMessageKey.lua
 Util/PlainText.lua
 Util/BindingKeys.lua
@@ -193,7 +194,9 @@ UI/Theme/BubbleColors.lua
 UI/Theme/FontFamilies.lua
 UI/Theme/FontColors.lua
 UI/Theme/GlyphCoverage.lua
+UI/Theme/FontResolve.lua
 UI/Theme/Fonts.lua
+UI/Theme/LookPreview.lua
 UI/Theme/Layout.lua
 UI/Theme/Textures.lua
 UI/Theme/Theme.lua
@@ -207,6 +210,7 @@ UI/Helpers/NavItem.lua
 UI/Helpers/ToggleSwitch.lua
 UI/Helpers/DisabledState.lua
 UI/Helpers/NativeControls.lua
+UI/Helpers/SettingsRowTooltip.lua
 UI/Helpers/Controls.lua
 UI/Helpers.lua
 UI/LevelColor.lua
@@ -385,6 +389,7 @@ UI/Shared/GlideClock.lua
 UI/ToggleIcon/IconRide.lua
 UI/MessengerWindow/IconSettings/Options.lua
 UI/ToggleIcon/IconLooks.lua
+UI/ToggleIcon/IconFace.lua
 UI/ToggleIcon/ToggleIcon.lua
 UI/MinimapIcon/IconTooltip.lua
 UI/MinimapIcon/MinimapIcon.lua
@@ -441,6 +446,7 @@ UI/MessengerWindow/WindowScripts/Frame.lua
 UI/MessengerWindow/AppearanceSettings/SelectorSkin.lua
 UI/MessengerWindow/AppearanceSettings/ButtonSelector.lua
 UI/MessengerWindow/AppearanceSettings/DropdownSkin.lua
+UI/MessengerWindow/AppearanceSettings/MenuRowFont.lua
 UI/MessengerWindow/AppearanceSettings/NativeDropdown.lua
 UI/MessengerWindow/AppearanceSettings/DropdownOptionRow.lua
 UI/MessengerWindow/AppearanceSettings/DropdownSwap.lua
@@ -465,6 +471,9 @@ UI/MessengerWindow/GeneralSettings.lua
 UI/MessengerWindow/AppearanceSettings/Options.lua
 UI/MessengerWindow/AppearanceSettings/ScreenEdgeRows.lua
 UI/MessengerWindow/AppearanceSettings/WindowStyleSpecs.lua
+UI/MessengerWindow/AppearanceSettings/PreviewCard.lua
+UI/MessengerWindow/AppearanceSettings/PreviewRow.lua
+UI/MessengerWindow/AppearanceSettings/LookRows.lua
 UI/MessengerWindow/AppearanceSettings.lua
 UI/MessengerWindow/QuickRepliesSettings.lua
 UI/MessengerWindow/BehaviorSettings/ToggleSpecs.lua
@@ -487,6 +496,8 @@ UI/MessengerWindow/FiltersSettings/RulesSection.lua
 UI/MessengerWindow/FiltersSettings.lua
 UI/MessengerWindow/NotificationSettings/SoundSelector.lua
 UI/MessengerWindow/NotificationSettings.lua
+UI/MessengerWindow/IconSettings/WidgetSample.lua
+UI/MessengerWindow/IconSettings/WidgetPreview.lua
 UI/MessengerWindow/IconSettings/UnreadRows.lua
 UI/MessengerWindow/IconSettings/LookRows.lua
 UI/MessengerWindow/IconSettings.lua
@@ -504,6 +515,8 @@ UI/MessengerWindow/MessengerWindow/WindowGeometry.lua
 UI/MessengerWindow/MessengerWindow/PanelHost.lua
 UI/MessengerWindow/MessengerWindow/WindowVisibility.lua
 UI/MessengerWindow/MessengerWindow/PanelWiring.lua
+UI/MessengerWindow/SettingsWindow/SettingsWindowPlacement.lua
+UI/MessengerWindow/SettingsWindow/SettingsWindow.lua
 UI/MessengerWindow/MessengerWindow/WindowAlpha.lua
 UI/MessengerWindow/MessengerWindow/RelayoutController.lua
 UI/MessengerWindow/MessengerWindow/LifecycleWiring.lua
@@ -534,11 +547,20 @@ UI/MessengerWindow/MessengerWindow/GamepadTranscript.lua
 UI/MessengerWindow/MessengerWindow/GamepadComposer.lua
 UI/MessengerWindow/MessengerWindow/GamepadMenuButton.lua
 UI/MessengerWindow/MessengerWindow/GamepadWiring.lua
+UI/MessengerWindow/SettingsSearch/TabGrey.lua
+UI/MessengerWindow/SettingsWindow/SettingsWindowGamepad.lua
+UI/MessengerWindow/SettingsSearch/RowText.lua
+UI/MessengerWindow/SettingsSearch/PageRows.lua
+UI/MessengerWindow/SettingsSearch/PageDim.lua
+UI/MessengerWindow/SettingsSearch/SearchBox.lua
+UI/MessengerWindow/SettingsSearch/SearchRun.lua
+UI/MessengerWindow/SettingsSearch/SettingsSearchController.lua
 UI/MessengerWindow/MessengerWindow.lua
 
 Core/Bootstrap/WindowRuntime/PanelRegistry.lua
 Core/Bootstrap/RuntimeFactory/OptionalFields.lua
 Core/Bootstrap/RuntimeFactory.lua
+Core/Bootstrap/WindowRuntime/GameWhisperTab.lua
 Core/Bootstrap/EventBridge/Registration.lua
 Core/Bootstrap/EventBridge/LivePayload.lua
 Core/Bootstrap/EventBridge/IncomingAlerts.lua
@@ -581,7 +603,6 @@ Core/Bootstrap/LifecycleHandlers/GroupMembership.lua
 Core/Bootstrap/LifecycleHandlers/RelationshipRefresh.lua
 Core/Bootstrap/LifecycleHandlers.lua
 Core/Bootstrap/AutoOpenHooks.lua
-Core/Bootstrap/WindowRuntime/GameWhisperTab.lua
 Core/Bootstrap/WindowRuntime/ChatRemoval.lua
 Core/Bootstrap/GameChatRead.lua
 Core/Bootstrap/AutoOpenCoordinator/ConversationOps.lua

@@ -39,14 +39,14 @@ return function()
     assert(cleared(case), "uncovered: the chat is left")
   end
 
-  -- test_current_mode_tap_under_the_options_pane_keeps_the_chat
+  -- test_current_mode_tap_with_settings_open_goes_back
   do
     local case, handler = buildCapturing()
     case.window.optionsButton.scripts.OnClick(case.window.optionsButton)
-    assert(case.window.isConversationPaneShown() == false, "options cover the chat")
-    assert(handler() == false, "nothing to go back from")
+    assert(case.window.isConversationPaneShown() == true, "settings leave the chat on screen")
+    assert(handler() == true, "the chat is left")
     CompactWindow.FinishSlide(case)
-    assert(not cleared(case), "the chat stays selected")
+    assert(cleared(case), "settings open: the chat is left")
   end
 
   -- test_current_mode_tap_under_a_wide_panel_keeps_the_chat

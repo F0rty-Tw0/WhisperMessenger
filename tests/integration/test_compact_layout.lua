@@ -10,7 +10,8 @@ local function savedSpotOn()
 end
 
 -- The compact layout end to end: list and chat in one narrow window, the slide
--- between them, the back button, settings widening, and the tie to the button.
+-- between them, the back button, settings leaving the window alone, and the tie
+-- to the button.
 
 return function()
   -- test_window_opens_narrow
@@ -209,28 +210,41 @@ return function()
     assert(case.window.frame:IsShown(), "minimap-only players still get the window")
   end
 
-  -- test_settings_widen_the_window_and_closing_restores_it
+  -- test_settings_near_the_right_screen_edge_leave_the_window_alone
   do
-    local case = build()
-    case.window.frame:Show()
-    case.window.setOptionsVisible(true)
-    assert(case.window.frame.width == Theme.WINDOW_WIDTH, "settings need room, got " .. tostring(case.window.frame.width))
-    assert(not case.window.contactsPane:IsShown(), "panes covered")
-    case.window.setOptionsVisible(false)
-    assert(case.window.frame.width == L.COMPACT_WINDOW_WIDTH, "back to compact size, got " .. tostring(case.window.frame.width))
-    assert(case.window.contactsPane:IsShown(), "list back")
-    assert(not case.window.contentPane:IsShown(), "only the resting pane returns")
-  end
-
-  -- test_wide_size_is_never_saved_as_the_compact_size
-  do
-    local case = build()
-    case.window.frame:Show()
-    case.window.setOptionsVisible(true)
-    case.saved.state = nil
+    local case = build({
+      isOpenAtSavedSpot = savedSpotOn,
+      state = { anchorPoint = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = 1920 - L.COMPACT_WINDOW_WIDTH - 4, y = 700 },
+    })
     local frame = case.window.frame
-    frame.scripts.OnDragStop(frame)
-    assert(case.saved.state == nil, "settings width stays out of the saved compact size")
+    frame:Show()
+    local function snapshot()
+      local points = {}
+      for i = 1, frame:GetNumPoints() do
+        points[i] = { frame:GetPoint(i) }
+      end
+      return { width = frame:GetWidth(), height = frame:GetHeight(), points = points }
+    end
+    local function assertSame(before, after, label)
+      assert(
+        after.width == before.width and after.height == before.height,
+        label .. ": size kept, got " .. tostring(after.width) .. "x" .. tostring(after.height)
+      )
+      assert(#after.points == #before.points, label .. ": same anchor count")
+      for i, point in ipairs(before.points) do
+        for part = 1, 5 do
+          assert(after.points[i][part] == point[part], label .. ": point " .. i .. " part " .. part .. " changed")
+        end
+      end
+    end
+    local before = snapshot()
+    case.window.optionsButton.scripts.OnClick(case.window.optionsButton)
+    assert(case.window.optionsPanel:IsShown(), "settings open")
+    assertSame(before, snapshot(), "open")
+    assert(case.window.contactsPane:IsShown(), "the list stays on screen")
+    case.window.setOptionsVisible(false)
+    assertSame(before, snapshot(), "closed")
+    assert(case.saved.state == nil, "nothing saved")
   end
 
   -- test_list_view_never_focuses_the_composer
@@ -264,6 +278,8 @@ return function()
     local case = build({ compactLayout = false })
     assert(case.window.frame.width == Theme.WINDOW_WIDTH, "classic size")
     assert(case.window.compactViewport == nil, "no viewport")
-    assert(case.window.contentPane:IsShown(), "side by side")
+    -- Fake frames start hidden (WoW's start shown), so check the anchor, not IsShown.
+    local point, relativeTo, relativePoint = case.window.contentPane:GetPoint(1)
+    assert(point == "TOPLEFT" and relativeTo == case.window.contactsPane and relativePoint == "TOPRIGHT", "side by side")
   end
 end

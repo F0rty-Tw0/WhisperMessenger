@@ -48,12 +48,14 @@ function LifecycleSetup.Run(shell, options, parts)
     initialStatus = options.status,
     refreshSelection = composerRuntime.refreshSelection,
     setOptionsVisible = windowVisibility.setOptionsVisible,
+    setPanelVisible = windowVisibility.setPanelVisible,
     chrome = shell.chrome,
     settingsPanels = shell.settingsRuntime.settingsPanels,
     closeWindow = windowVisibility.closeWindow,
     onResetWindowPosition = parts.onResetWindowPosition,
     onWindowMoved = function()
       dock.onWindowMoved()
+      shell.layout.settingsWindow.resetPosition(shell.frame)
     end,
     onResetIconPosition = options.onResetIconPosition,
     onClearAllChats = options.onClearAllChats,

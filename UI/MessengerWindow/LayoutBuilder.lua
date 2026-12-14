@@ -18,6 +18,7 @@ local OptionsPanelLayout = ns.MessengerWindowLayoutOptionsPanelLayout
 local CompactViewport = ns.MessengerWindowLayoutCompactViewport or require("WhisperMessenger.UI.MessengerWindow.LayoutBuilder.CompactViewport")
 local RetailChrome = ns.MessengerWindowChromeBuilderRetail or require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder.RetailChrome")
 local applyColorTexture = UIHelpers.applyColorTexture
+local L = Theme.LAYOUT
 
 local LayoutBuilder = {}
 
@@ -28,19 +29,21 @@ LayoutBuilder.ClampContactsWidth = LayoutMetrics.ClampContactsWidth
 -- factory      : frame factory
 -- frame        : the outer window frame (from ChromeBuilder)
 -- initialState : { width, height, contactsWidth? }
--- options      : { contactsWidth? }
+-- options      : { contactsWidth?, compactLayout?, optionsParent?, optionsHeight? }
+--                optionsParent defaults to the window's content area and
+--                optionsHeight to the fixed settings window's content height.
 --
 -- Returns:
 --   contactsPane, contactsDivider, contactsResizeHandle, contentPane, headerDivider,
 --   threadPane, composerPane, optionsPanel, optionsHint,
 --   resetWindowButton, resetIconButton, clearAllChatsButton, contactsView
-function LayoutBuilder.Build(factory, frame, initialState, _options)
-  _options = _options or {}
+function LayoutBuilder.Build(factory, frame, initialState, options)
+  options = options or {}
   local sizing = LayoutMetrics.CalculateRelayout(
-    { nativeChrome = frame.contentArea ~= nil, contactsCollapsed = initialState.contactsCollapsed == true, compactLayout = _options.compactLayout },
+    { nativeChrome = frame.contentArea ~= nil, contactsCollapsed = initialState.contactsCollapsed == true, compactLayout = options.compactLayout },
     initialState.width,
     initialState.height,
-    _options.contactsWidth or initialState.contactsWidth,
+    options.contactsWidth or initialState.contactsWidth,
     Theme
   )
   local contactsWidth = sizing.contactsWidth
@@ -51,7 +54,7 @@ function LayoutBuilder.Build(factory, frame, initialState, _options)
 
   local contentParent = frame.contentArea or frame
   local compactViewport = nil
-  if _options.compactLayout then
+  if options.compactLayout then
     compactViewport = CompactViewport.Build(factory, contentParent, frame.contentArea and 0 or -Theme.LAYOUT.TOP_BAR_HEIGHT, Theme)
   end
 
@@ -89,10 +92,18 @@ function LayoutBuilder.Build(factory, frame, initialState, _options)
     RetailChrome.AnchorInsets(frame, contactsPane, contentPane)
   end
 
-  local optionsPanelLayout = OptionsPanelLayout.Build(factory, contentParent, initialState, {
-    contactsWidth = sizing.optionsMenuWidth,
-    contactsHeight = sizing.contactsHeight,
-    optionsContentWidth = sizing.optionsContentWidth,
+  -- The options pane lives in the fixed-size settings window, so it is sized
+  -- from that window, never from the messenger.
+  local settingsWidth, settingsHeight, navWidth = L.SETTINGS_WINDOW_WIDTH, L.SETTINGS_WINDOW_HEIGHT, L.SETTINGS_NAV_WIDTH
+  local optionsSizing = LayoutMetrics.CalculateRelayout({ nativeChrome = frame.contentArea ~= nil }, settingsWidth, settingsHeight, navWidth, Theme)
+  local optionsHeight = options.optionsHeight or optionsSizing.contactsHeight
+  local optionsPanelLayout = OptionsPanelLayout.Build(factory, options.optionsParent or contentParent, {
+    width = settingsWidth,
+    height = settingsHeight,
+  }, {
+    contactsWidth = navWidth,
+    contactsHeight = optionsHeight,
+    optionsContentWidth = optionsSizing.optionsContentWidth,
     nativeChrome = contactsSection.nativeChrome,
     theme = Theme,
     scrollView = ScrollView,
@@ -112,7 +123,7 @@ function LayoutBuilder.Build(factory, frame, initialState, _options)
 
   local optionsMenuButtons = OptionsMenuButtons.Build(factory, optionsMenuScrollView.content, {
     menuPadding = menuPadding,
-    contactsWidth = sizing.optionsMenuWidth,
+    contactsWidth = navWidth,
     nativeChrome = contactsSection.nativeChrome,
     theme = Theme,
   })
@@ -137,6 +148,7 @@ function LayoutBuilder.Build(factory, frame, initialState, _options)
     contactsSearchInput = contactsSearchInput,
     contactsSearchPlaceholder = contactsSearchPlaceholder,
     contactsSearchClearLabel = contactsSearchClearLabel,
+    settingsSearch = optionsPanelLayout.settingsSearch,
     contactsDivider = contactsDivider,
     optionsMenuBg = optionsMenuBg,
     optionsMenuDivider = optionsMenuDivider,
@@ -160,10 +172,11 @@ function LayoutBuilder.Build(factory, frame, initialState, _options)
     if contactsSearch.setLanguage then
       contactsSearch.setLanguage()
     end
+    optionsPanelLayout.settingsSearch.setLanguage()
   end
 
-  return {
-    compactLayout = _options.compactLayout == true,
+  local layout = {
+    compactLayout = options.compactLayout == true,
     compactViewport = compactViewport,
     compactProgress = 0,
     contactsPane = contactsPane,
@@ -200,6 +213,8 @@ function LayoutBuilder.Build(factory, frame, initialState, _options)
     optionsScrollView = optionsScrollView,
     optionsMenuScrollView = optionsMenuScrollView,
     refreshOptionsMenuScrollGeometry = refreshOptionsMenuScrollGeometry,
+    settingsSearch = optionsPanelLayout.settingsSearch,
+    settingsSearchBlockHeight = optionsPanelLayout.settingsSearchBlockHeight,
     generalTab = generalTab,
     appearanceTab = appearanceTab,
     behaviorTab = behaviorTab,
@@ -217,6 +232,12 @@ function LayoutBuilder.Build(factory, frame, initialState, _options)
     applyTheme = applyTheme,
     setLanguage = setLanguage,
   }
+  LayoutApply.SizeOptions(layout, {
+    optionsMenuWidth = navWidth,
+    optionsContentWidth = optionsSizing.optionsContentWidth,
+    contactsHeight = optionsHeight,
+  }, Theme)
+  return layout
 end
 
 -- Recalculate all pane sizes after a frame resize.

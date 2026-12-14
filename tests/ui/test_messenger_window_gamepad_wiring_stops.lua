@@ -95,7 +95,7 @@ end
 return function()
   Localization.Configure({ language = "enUS" })
 
-  -- test_attach_orders_top_bar_settings_tabs_and_contact_tabs
+  -- test_attach_orders_the_top_bar_and_the_contact_tabs
   do
     local t = setup()
     local orders = t.nav.calls("setOrder")
@@ -103,10 +103,9 @@ return function()
     for _, name in ipairs(TOP_BAR) do
       bar[#bar + 1] = t.chrome[name]
     end
-    assert(#orders == 3, "three chains")
+    assert(#orders == 2, "two chains")
     assertOrder(orders[1], "topBar", bar, "LEFT", "RIGHT")
-    assertOrder(orders[2], "settingsTabs", t.tabs, "UP", "DOWN")
-    assertOrder(orders[3], "contactTabs", t.contactTabs, "LEFT", "RIGHT")
+    assertOrder(orders[2], "contactTabs", t.contactTabs, "LEFT", "RIGHT")
   end
 
   -- test_refresh_reorders_before_the_rescan
@@ -118,7 +117,7 @@ return function()
     for _, s in ipairs(t.nav.seen) do
       names[#names + 1] = s.name
     end
-    assert(table.concat(names, ",") == "setOrder,setOrder,setOrder,refresh", "chains first, then the re-scan")
+    assert(table.concat(names, ",") == "setOrder,setOrder,refresh", "chains first, then the re-scan")
   end
 
   -- test_hiding_a_top_bar_button_reorders
@@ -137,7 +136,7 @@ return function()
     t.wiring.refresh()
     t.nav.seen = {}
     t.chrome.closeButton:Hide()
-    assert(#t.nav.calls("setOrder") == 3, "one reorder per hide, however many refreshes ran")
+    assert(#t.nav.calls("setOrder") == 2, "one reorder per hide, however many refreshes ran")
   end
 
   -- test_contact_tabs_are_never_ignored

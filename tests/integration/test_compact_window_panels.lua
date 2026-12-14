@@ -50,14 +50,14 @@ return function()
     assert(window.frame.width == Theme.WINDOW_WIDTH, "got " .. window.frame.width)
   end
 
-  -- test_settings_over_a_compact_panel_widen_and_closing_restores (row 5)
+  -- test_settings_over_a_compact_panel_keep_it_narrow (row 5)
   do
     local window, narrow = build()
     window.showPanel("slim")
     window.setOptionsVisible(true)
-    assert(window.frame.width == Theme.WINDOW_WIDTH, "settings widen, got " .. window.frame.width)
+    assert(window.frame.width == narrow, "settings keep the window narrow, got " .. window.frame.width)
     window.setOptionsVisible(false)
-    assert(window.frame.width == narrow, "back to the pre-widen size, got " .. window.frame.width)
+    assert(window.frame.width == narrow, "still narrow after settings close, got " .. window.frame.width)
   end
 
   -- test_a_compact_panel_over_settings_narrows (row 6)

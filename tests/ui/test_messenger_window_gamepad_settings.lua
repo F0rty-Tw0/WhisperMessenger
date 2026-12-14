@@ -79,21 +79,20 @@ return function()
   local function fakeSettings()
     return {
       contentScrollView = { scrollFrame = factory.CreateFrame("ScrollFrame", nil, parent) },
-      chatScrollFrame = factory.CreateFrame("ScrollFrame", nil, parent),
       optionsPanel = factory.CreateFrame("Frame", nil, parent),
       panels = { false },
     }
   end
 
-  -- test_right_stick_follows_the_settings_pane
+  -- test_right_stick_always_scrolls_the_settings_page
   do
     local nav, s = fakeNav(), fakeSettings()
     GamepadSettings.Attach(nav, s)
-    assert(nav.last("setScrollFrame")[1] == s.chatScrollFrame, "settings hidden: chat")
+    assert(nav.last("setScrollFrame")[1] == s.contentScrollView.scrollFrame, "page at attach")
     s.optionsPanel:Show()
     assert(nav.last("setScrollFrame")[1] == s.contentScrollView.scrollFrame, "settings shown: page")
     s.optionsPanel:Hide()
-    assert(nav.last("setScrollFrame")[1] == s.chatScrollFrame, "settings closed: chat again")
+    assert(nav.last("setScrollFrame")[1] == s.contentScrollView.scrollFrame, "settings hidden: still the page")
   end
 
   -- test_targets_changed_rescans_once_per_call

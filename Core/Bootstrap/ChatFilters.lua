@@ -33,6 +33,13 @@ function ChatFilters.Configure(Bootstrap, accountState, runtime)
 
   Bootstrap._filtersRegistered = false
 
+  -- The event bridge closes the game's blank whisper tabs while this holds.
+  if runtime then
+    runtime.isHidingWhispers = function()
+      return Bootstrap._filtersRegistered == true
+    end
+  end
+
   -- Channel, say, yell and emote filters; never on whisper events.
   local conditional = runtime and ConditionalFilters.New(runtime) or nil
 

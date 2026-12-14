@@ -37,6 +37,16 @@ return function()
   Theme.SetPreset("wow_default")
   local padding = Theme.CONTENT_PADDING
 
+  -- test_hud_header_parts_are_kept_by_search
+  do
+    local header = build()
+    for _, key in ipairs({ "title", "hint", "leftLine", "rightLine", "banner" }) do
+      if header[key] then
+        assert(header[key]._wmSearchKeep == true, "HUD: search keeps " .. key)
+      end
+    end
+  end
+
   -- test_hud_title_is_left_aligned_large_game_font
   do
     local header, frame = build()

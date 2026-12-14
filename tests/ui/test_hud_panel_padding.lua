@@ -5,6 +5,7 @@ local FakeUI = require("tests.helpers.fake_ui")
 local Theme = require("WhisperMessenger.UI.Theme")
 local ChromeBuilder = require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder")
 local LayoutBuilder = require("WhisperMessenger.UI.MessengerWindow.LayoutBuilder")
+local Metrics = require("WhisperMessenger.UI.MessengerWindow.LayoutBuilder.Metrics")
 local ScrollView = require("WhisperMessenger.UI.ScrollView")
 
 local function buildLayout(useNativeChrome)
@@ -83,8 +84,7 @@ return function()
   -- test_hud_options_page_width_leaves_the_right_padding
   do
     local layout = buildLayout(true)
-    local sizes = LayoutBuilder.Relayout(layout, 900, 500)
-    local expected = sizes.contentWidth - padding()
+    local expected = Metrics.CalculateRelayout({ nativeChrome = true }, 720, 580, 220, Theme).optionsContentWidth
     assert(
       layout.optionsContentPane:GetWidth() == expected,
       "HUD: page width matches its padded anchors, got " .. tostring(layout.optionsContentPane:GetWidth())

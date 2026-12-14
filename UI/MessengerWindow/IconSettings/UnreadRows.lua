@@ -9,6 +9,7 @@ local SettingsControls = ns.SettingsControls or require("WhisperMessenger.UI.Sha
 local ButtonSelector = ns.MessengerWindowButtonSelector or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.ButtonSelector")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 local Options = ns.IconSettingsOptions or require("WhisperMessenger.UI.MessengerWindow.IconSettings.Options")
+local WidgetPreview = ns.IconSettingsWidgetPreview or require("WhisperMessenger.UI.MessengerWindow.IconSettings.WidgetPreview")
 
 -- The Icons panel rows for how unread whispers show on the widget: badge,
 -- badge pulse, the message preview's auto-dismiss delay and its position.
@@ -21,8 +22,9 @@ local function text(key)
   return Localization.Text(key)
 end
 
--- controls: toggleColors, toggleLayout, selectorColors, rowSpacing, and
--- anchor (the row the first unread row hangs below).
+-- controls: toggleColors, toggleLayout, selectorColors, rowSpacing, anchor
+-- (the row the first unread row hangs below), and optional preview (the
+-- sample widgets that hovering the badge toggles previews).
 function UnreadRows.Create(factory, frame, panel, config, onChange, controls)
   local toggleColors = controls.toggleColors
   local toggleLayout = controls.toggleLayout
@@ -50,6 +52,10 @@ function UnreadRows.Create(factory, frame, panel, config, onChange, controls)
     { type = "toggle", key = "badgePulse", default = DEFAULTS.badgePulse }
   )
   badgePulseToggle.row:SetPoint("TOPLEFT", showBadgeToggle.row, "BOTTOMLEFT", 0, rowSpacing)
+  if controls.preview then
+    WidgetPreview.HoverToggle(showBadgeToggle, "showUnreadBadge", controls.preview)
+    WidgetPreview.HoverToggle(badgePulseToggle, "badgePulse", controls.preview)
+  end
 
   local initialAutoDismiss = tonumber(config.widgetPreviewAutoDismissSeconds)
   if initialAutoDismiss == nil then

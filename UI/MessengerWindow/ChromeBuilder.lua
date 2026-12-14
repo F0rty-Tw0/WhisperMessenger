@@ -45,26 +45,26 @@ end
 
 -- Retail HUD: ButtonFrameTemplate. A client that can't build it drops the
 -- session to the Classic HUD so every metric matches the frame on screen.
-local function createRetailFrame(factory, parent)
-  local frame = UIHelpers.createTemplatedFrame(factory, "Frame", "WhisperMessengerWindow", parent, "ButtonFrameTemplate")
+local function createRetailFrame(factory, parent, frameName)
+  local frame = UIHelpers.createTemplatedFrame(factory, "Frame", frameName, parent, "ButtonFrameTemplate")
   if not frame then
     Hud.Configure("classic")
   end
   return frame
 end
 
-local function createWindowFrame(factory, parent, useBlizzardChrome)
+function ChromeBuilder.CreateWindowFrame(factory, parent, useBlizzardChrome, frameName)
   if not useBlizzardChrome then
     -- BackdropTemplate mixin makes :SetBackdrop available on Retail 9.0+
     -- (the modern path doesn't use SetBackdrop today, but keeping the mixin
     -- lets us paint a backdrop later without recreating the frame).
-    return factory.CreateFrame("Frame", "WhisperMessengerWindow", parent, "BackdropTemplate"), ModernChrome
+    return factory.CreateFrame("Frame", frameName, parent, "BackdropTemplate"), ModernChrome
   end
-  local retailFrame = Hud.IsRetail() and createRetailFrame(factory, parent)
+  local retailFrame = Hud.IsRetail() and createRetailFrame(factory, parent, frameName)
   if retailFrame then
     return retailFrame, RetailChrome
   end
-  return factory.CreateFrame("Frame", "WhisperMessengerWindow", parent, "BasicFrameTemplateWithInset"), BlizzardChrome
+  return factory.CreateFrame("Frame", frameName, parent, "BasicFrameTemplateWithInset"), BlizzardChrome
 end
 
 -- ChromeBuilder builds the messenger window with one of three chrome paths,
@@ -98,7 +98,7 @@ function ChromeBuilder.Build(factory, parent, initialState, options)
   -- back to false (modern chrome) if the caller didn't pass it.
   local useBlizzardChrome = options.useNativeChrome == true
 
-  local frame, chromeBranch = createWindowFrame(factory, parent, useBlizzardChrome)
+  local frame, chromeBranch = ChromeBuilder.CreateWindowFrame(factory, parent, useBlizzardChrome, "WhisperMessengerWindow")
   frame:SetScale(normalizedWindowScale)
 
   frame:SetSize(initialState.width or Theme.WINDOW_WIDTH, initialState.height or Theme.WINDOW_HEIGHT)
@@ -207,23 +207,17 @@ function ChromeBuilder.Build(factory, parent, initialState, options)
   end
 
   applyTheme(Theme)
-  -- Back shows for settings, an addon panel, or the compact layout's open chat.
+  -- Back shows for an addon panel or the compact layout's open chat.
   local backForCover = false
   local inCompactChat = false
   local markAllReadWanted = false
   local deleteAllWanted = false
 
-  -- Delete all gives way to a cover and to the compact chat view; in compact,
+  -- Delete all gives way to a panel and to the compact chat view; in compact,
   -- Back takes its spot left of the gear.
   local function refreshBack()
     back.button:SetShown(backForCover or inCompactChat)
     deleteAll.setShown(deleteAllWanted and not inCompactChat and not backForCover)
-  end
-
-  local function setOptionsActive(active)
-    options_.setActive(active)
-    backForCover = active == true
-    refreshBack()
   end
 
   -- Back for an addon panel; the gear keeps its resting paint.
@@ -280,7 +274,8 @@ function ChromeBuilder.Build(factory, parent, initialState, options)
     applyTheme = applyTheme,
     refreshScale = refreshScale,
     setContactsCollapsed = setContactsCollapsed,
-    setOptionsActive = setOptionsActive,
+    -- Only paints the gear: settings never cover the window.
+    setOptionsActive = options_.setActive,
     setBackVisible = setBackVisible,
     setPatchNotesGlow = patchNotes.setGlowing,
     setMarkAllReadShown = setMarkAllReadShown,

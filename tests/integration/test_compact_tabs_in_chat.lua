@@ -73,11 +73,12 @@ return function()
     assert(case.window.getVisiblePanel() == "ca" and case.window.tabToggle.frame:IsShown())
   end
 
-  -- test_settings_hide_the_strip_in_a_chat
+  -- test_settings_leave_the_strip_in_a_chat
   do
     local case = inChat()
+    local before = case.window.tabToggle.frame:IsShown()
     click(case.window.optionsButton)
-    assert(not case.window.tabToggle.frame:IsShown())
+    assert(case.window.tabToggle.frame:IsShown() == before, "settings leave the strip as it was")
   end
 
   -- test_current_tab_tap_on_the_list_does_nothing

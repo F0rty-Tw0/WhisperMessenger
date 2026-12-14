@@ -48,6 +48,9 @@ local function createSettingsPanel(factory, parent, createSettingsView, config, 
       if panel._wmRemeasure then
         panel._wmRemeasure()
       end
+      if panel._wmAfterRelayout then
+        panel._wmAfterRelayout()
+      end
     end,
   }
   for key, value in pairs(extraOptions or {}) do

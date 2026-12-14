@@ -38,7 +38,7 @@ local NATIVE_SEARCH_HEIGHT = 20
 -- button and Instructions text). Child keys are optional on some clients, so
 -- missing ones fall back to an own placeholder / no clear button. Returns nil
 -- when the template is unavailable so the caller builds the modern field.
-local function buildNative(factory, contactsSearchFrame, theme, uiHelpers)
+local function buildNative(factory, contactsSearchFrame, theme, uiHelpers, placeholderKey)
   local input = UIHelpers.createTemplatedFrame(factory, "EditBox", nil, contactsSearchFrame, "SearchBoxTemplate")
   if input == nil then
     return nil
@@ -57,7 +57,7 @@ local function buildNative(factory, contactsSearchFrame, theme, uiHelpers)
     placeholder:SetPoint("LEFT", input, "LEFT", 16, 0)
     uiHelpers.setTextColor(placeholder, theme.COLORS.text_secondary)
   end
-  placeholder:SetText(Localization.Text("Search chats"))
+  placeholder:SetText(Localization.Text(placeholderKey))
 
   return {
     frame = contactsSearchFrame,
@@ -68,7 +68,7 @@ local function buildNative(factory, contactsSearchFrame, theme, uiHelpers)
     -- Blizzard art: theme presets never repaint it.
     applySkin = function(_activeTheme) end,
     setLanguage = function()
-      placeholder:SetText(Localization.Text("Search chats"))
+      placeholder:SetText(Localization.Text(placeholderKey))
     end,
   }
 end
@@ -82,6 +82,8 @@ function ContactsSearchUI.Build(factory, contactsPane, options)
   local searchClearButtonSize = options.searchClearButtonSize
   local theme = options.theme or Theme
   local uiHelpers = options.uiHelpers or UIHelpers
+  -- Localization key of the empty-box hint.
+  local placeholderKey = options.placeholderKey or "Search chats"
 
   local contactsSearchFrame = factory.CreateFrame("Frame", nil, contactsPane)
   local insetX = theme.LAYOUT.CONTACT_SEARCH_INSET_X or searchMargin
@@ -89,7 +91,7 @@ function ContactsSearchUI.Build(factory, contactsPane, options)
   contactsSearchFrame:SetPoint("TOPLEFT", contactsPane, "TOPLEFT", insetX, -searchMargin)
 
   if options.nativeChrome then
-    local native = buildNative(factory, contactsSearchFrame, theme, uiHelpers)
+    local native = buildNative(factory, contactsSearchFrame, theme, uiHelpers, placeholderKey)
     if native then
       return native
     end
@@ -117,7 +119,7 @@ function ContactsSearchUI.Build(factory, contactsPane, options)
 
   local contactsSearchPlaceholder = contactsSearchFrame:CreateFontString(nil, "OVERLAY", theme.FONTS.contact_preview)
   contactsSearchPlaceholder:SetPoint("LEFT", contactsSearchInput, "LEFT", 0, 0)
-  contactsSearchPlaceholder:SetText(Localization.Text("Search chats"))
+  contactsSearchPlaceholder:SetText(Localization.Text(placeholderKey))
   uiHelpers.setTextColor(contactsSearchPlaceholder, theme.COLORS.text_secondary)
 
   local roundedBg = UIHelpers.createRoundedBackground(contactsSearchFrame, FIELD_RADIUS)
@@ -143,7 +145,7 @@ function ContactsSearchUI.Build(factory, contactsPane, options)
   contactsSearchClearButton:Hide()
 
   local function setLanguage()
-    contactsSearchPlaceholder:SetText(Localization.Text("Search chats"))
+    contactsSearchPlaceholder:SetText(Localization.Text(placeholderKey))
   end
 
   return {

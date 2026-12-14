@@ -105,11 +105,11 @@ return function()
     chrome.setDeleteAllShown(true)
     assert(button:IsShown() == true, case.name .. ": shown when wanted")
 
-    -- test_settings_cover_hides_delete_all
+    -- test_settings_leave_delete_all
     chrome.setOptionsActive(true)
-    assert(button:IsShown() == false, case.name .. ": hidden behind Settings")
+    assert(button:IsShown() == true, case.name .. ": shown with Settings open")
     chrome.setOptionsActive(false)
-    assert(button:IsShown() == true, case.name .. ": shown again when Settings closes")
+    assert(button:IsShown() == true, case.name .. ": shown after Settings close")
 
     -- test_addon_panel_cover_hides_delete_all
     chrome.setBackVisible(true)
