@@ -41,6 +41,7 @@ Util/PerfCounters.lua
 Util/DisplayName.lua
 Util/Initials.lua
 Util/SecretValue.lua
+Util/Debounce.lua
 Model/ChannelMessageKey.lua
 Util/PlainText.lua
 Util/BindingKeys.lua
@@ -209,6 +210,7 @@ UI/Helpers/NavItem.lua
 UI/Helpers/ToggleSwitch.lua
 UI/Helpers/DisabledState.lua
 UI/Helpers/NativeControls.lua
+UI/Helpers/RowTooltip.lua
 UI/Helpers/Controls.lua
 UI/Helpers.lua
 UI/LevelColor.lua
@@ -546,6 +548,12 @@ UI/MessengerWindow/MessengerWindow/GamepadComposer.lua
 UI/MessengerWindow/MessengerWindow/GamepadMenuButton.lua
 UI/MessengerWindow/MessengerWindow/GamepadWiring.lua
 UI/MessengerWindow/SettingsWindow/SettingsWindowGamepad.lua
+UI/MessengerWindow/SettingsSearch/RowText.lua
+UI/MessengerWindow/SettingsSearch/PageRows.lua
+UI/MessengerWindow/SettingsSearch/PageDim.lua
+UI/MessengerWindow/SettingsSearch/TabGrey.lua
+UI/MessengerWindow/SettingsSearch/SearchBox.lua
+UI/MessengerWindow/SettingsSearch/SettingsSearchController.lua
 UI/MessengerWindow/MessengerWindow.lua
 
 Core/Bootstrap/WindowRuntime/PanelRegistry.lua
