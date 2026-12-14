@@ -21,9 +21,6 @@ local function build(onNavTargetsChanged)
     chrome = { setBackVisible = noop, setOptionsActive = noop },
     theme = Theme,
     onClose = noop,
-    getContactsRail = function()
-      return nil
-    end,
     onNavTargetsChanged = onNavTargetsChanged,
   })
 end

@@ -30,9 +30,6 @@ return function()
     layout = layout,
     chrome = chrome,
     theme = Theme,
-    getContactsRail = function()
-      return nil
-    end,
     onConversationUncovered = function()
       uncovered = uncovered + 1
     end,

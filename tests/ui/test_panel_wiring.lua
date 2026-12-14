@@ -10,7 +10,7 @@ local function build(noTabToggle, onPanelShown, onConversationUncovered)
   local factory = FakeUI.NewFactory()
   local frame = factory.CreateFrame("Frame", "Window", nil)
   frame:Show()
-  local env = { frame = frame, optionsShown = {}, railSeen = {}, covers = {} }
+  local env = { frame = frame, covers = {} }
   local layout = {
     settingsWindow = SettingsWindowHelper.New(factory, frame),
     optionsPanel = factory.CreateFrame("Frame", nil, frame),
@@ -23,15 +23,7 @@ local function build(noTabToggle, onPanelShown, onConversationUncovered)
       env.gearLit = active
     end,
   }
-  local rail = {
-    setOptionsVisible = function(visible)
-      env.railSeen[#env.railSeen + 1] = visible
-    end,
-  }
   local tabToggle = {
-    setOptionsShown = function(visible)
-      env.optionsShown[#env.optionsShown + 1] = visible
-    end,
     addPanelTab = function()
       return { setBadge = noop }
     end,
@@ -52,9 +44,6 @@ local function build(noTabToggle, onPanelShown, onConversationUncovered)
     onClose = noop,
     onCoverChanged = function(covered)
       env.covers[#env.covers + 1] = covered
-    end,
-    getContactsRail = function()
-      return rail
     end,
     tabToggle = not noTabToggle and tabToggle or nil,
     onPanelShown = onPanelShown,
@@ -82,8 +71,6 @@ return function()
   local env = build()
   env.wiring.windowVisibility.setOptionsVisible(true)
   assert(env.gearLit == true, "gear lit with settings open")
-  assert(#env.optionsShown == 0, "tab strip not told about settings")
-  assert(#env.railSeen == 0, "rail not told about settings")
 
   -- test_hook_window_hide_closes_the_panel_only_on_a_real_hide
   env = build()
