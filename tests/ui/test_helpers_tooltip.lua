@@ -61,4 +61,17 @@ return function()
     UIHelpers.attachTooltip(row, nil)
     assert(row:GetScript("OnEnter") == nil and row:GetScript("OnLeave") == nil, "no tooltip, no hover scripts")
   end
+
+  -- test_attach_tooltip_records_search_text
+  do
+    local row = newRow()
+    UIHelpers.attachTooltip(row, { "Title", "Body line" })
+    assert(row._wmSearchText == "Title Body line", "every tooltip line is searchable text")
+    local single = newRow()
+    UIHelpers.attachTooltip(single, "Only")
+    assert(single._wmSearchText == "Only", "a lone string is the searchable text")
+    local none = newRow()
+    UIHelpers.attachTooltip(none, nil)
+    assert(none._wmSearchText == nil, "no tooltip, no searchable text")
+  end
 end

@@ -28,6 +28,7 @@ function PageFooter.CreateResetButton(factory, frame, panel, label, onClick)
     { type = "optionButton" }
   )
   button:SetScript("OnClick", onClick)
+  button._wmSearchKeep = true
   return button
 end
 
@@ -38,6 +39,7 @@ function PageFooter.AddBottomMarker(factory, frame, anchor)
   local spacer = factory.CreateFrame("Frame", nil, frame)
   spacer:SetSize(1, Theme.CONTENT_PADDING)
   spacer:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, 0)
+  spacer._wmSearchKeep = true
   frame._wmBottomMarker = spacer
   return spacer
 end

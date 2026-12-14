@@ -10,6 +10,7 @@ local NavItem = ns.UIHelpersNavItem or require("WhisperMessenger.UI.Helpers.NavI
 local ToggleSwitch = ns.UIHelpersToggleSwitch or require("WhisperMessenger.UI.Helpers.ToggleSwitch")
 local NativeControls = ns.UIHelpersNativeControls or require("WhisperMessenger.UI.Helpers.NativeControls")
 local Hud = ns.Hud or require("WhisperMessenger.UI.Theme.Hud")
+local RowTooltip = ns.UIHelpersRowTooltip or require("WhisperMessenger.UI.Helpers.RowTooltip")
 
 local Controls = {}
 
@@ -153,31 +154,8 @@ function Controls.createOptionButton(factory, parent, label, colors, layout)
   return button
 end
 
--- Hover tooltip for a settings row. tooltip: one line (string) or an array
--- of lines; the first is the title. nil sets no scripts.
-function Controls.attachTooltip(row, tooltip)
-  if not tooltip or not row.SetScript then
-    return
-  end
-  local lines = type(tooltip) == "table" and tooltip or { tooltip }
-  row:SetScript("OnEnter", function()
-    if _G.GameTooltip and _G.GameTooltip.SetOwner then
-      _G.GameTooltip:SetOwner(row, "ANCHOR_TOP")
-      _G.GameTooltip:SetText(lines[1])
-      for i = 2, #lines do
-        if _G.GameTooltip.AddLine then
-          pcall(_G.GameTooltip.AddLine, _G.GameTooltip, lines[i], 1, 1, 1)
-        end
-      end
-      _G.GameTooltip:Show()
-    end
-  end)
-  row:SetScript("OnLeave", function()
-    if _G.GameTooltip and _G.GameTooltip.Hide then
-      _G.GameTooltip:Hide()
-    end
-  end)
-end
+-- Hover tooltip for a settings row (see RowTooltip.Attach).
+Controls.attachTooltip = RowTooltip.Attach
 
 function Controls.createToggleRow(factory, parent, label, initial, colors, layout, onChange, tooltip)
   local toggleWidth = layout.width or 280

@@ -198,10 +198,12 @@ function AppearanceSettings.Create(factory, parent, config, options)
   resetButton:SetScript("OnClick", function()
     panel:reset(onChange)
   end)
+  resetButton._wmSearchKeep = true
 
   local bottomSpacer = factory.CreateFrame("Frame", nil, frame)
   bottomSpacer:SetSize(1, PADDING)
   bottomSpacer:SetPoint("TOPLEFT", resetButton, "BOTTOMLEFT", 0, 0)
+  bottomSpacer._wmSearchKeep = true
   frame._wmBottomMarker = bottomSpacer
 
   local function refreshTheme(activeTheme)

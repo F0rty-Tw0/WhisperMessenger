@@ -32,6 +32,7 @@ end
 function PreviewRow.Build(factory, frame, anchor, gap, saved, onLayoutChanged)
   local spacing = Theme.LAYOUT.SETTINGS_LABEL_SPACING
   local row = factory.CreateFrame("Frame", nil, frame)
+  row._wmSearchIgnore = true
   row:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, gap)
   local label = row:CreateFontString(nil, "OVERLAY", Theme.FONTS.icon_label)
   label:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)

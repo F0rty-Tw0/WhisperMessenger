@@ -73,6 +73,20 @@ return function()
     assertPlain(section, frame, "Classic HUD")
   end
 
+  -- test_modern_section_label_is_marked_for_search
+  do
+    local section = SettingsControls.CreateSectionLabel(newFrame(), "Privacy")
+    assert(section.region._wmSearchSection == true, "modern: the label is a search section")
+  end
+
+  -- test_retail_section_banner_is_marked_for_search
+  do
+    local section = buildRetail()
+    assert(section.region._wmSearchSection == true, "Retail: the banner is a search section")
+    assert(section.region._wmSearchLabel == section.label, "Retail: the banner names its label")
+    assert(section.label._wmSearchIgnore == true, "Retail: the label is read through the banner only")
+  end
+
   -- test_retail_section_label_sits_centred_on_a_banner
   do
     local section = buildRetail()

@@ -53,6 +53,17 @@ return function()
   Theme.SetPreset("wow_default")
   local padding = Theme.CONTENT_PADDING
 
+  -- test_retail_header_parts_are_kept_by_search
+  do
+    local header = build()
+    assert(header.banner, "Retail: header has a banner")
+    for _, key in ipairs({ "title", "hint", "leftLine", "rightLine", "banner" }) do
+      if header[key] then
+        assert(header[key]._wmSearchKeep == true, "Retail: search keeps " .. key)
+      end
+    end
+  end
+
   -- test_retail_title_sits_on_the_character_info_banner
   do
     local header, frame = build()
