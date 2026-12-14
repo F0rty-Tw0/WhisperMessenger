@@ -1,7 +1,7 @@
 local FakeUI = require("tests.helpers.fake_ui")
 local SettingsTabs = require("WhisperMessenger.UI.MessengerWindow.WindowScripts.Buttons.SettingsTabs")
 
--- Runs fn(panel, timers, state) on one wired page with a fake C_Timer.
+-- Runs fn(panel, timers, state, tab) on one wired page with a fake C_Timer.
 local function withPage(fn)
   local savedTimer = rawget(_G, "C_Timer")
   local timers = {}
@@ -30,7 +30,7 @@ local function withPage(fn)
       timers[index] = nil
     end
     state.measures = 0
-    fn(panel, timers, state)
+    fn(panel, timers, state, tab)
   end)
   rawset(_G, "C_Timer", savedTimer)
   assert(ok, err)
@@ -52,5 +52,15 @@ return function()
     assert(#timers == 2, "a later ask gets its own timer, got " .. #timers)
     timers[2]()
     assert(state.measures == 2, "each run measures, got " .. state.measures)
+  end)
+
+  -- test_select_tab_runs_the_page_after_relayout_hook
+  withPage(function(panel, _timers, _state, tab)
+    local calls = 0
+    panel._wmAfterRelayout = function()
+      calls = calls + 1
+    end
+    tab.scripts.OnClick(tab)
+    assert(calls == 1, "selecting a tab re-runs the page hook once, got " .. calls)
   end)
 end
