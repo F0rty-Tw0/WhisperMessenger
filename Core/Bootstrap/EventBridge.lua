@@ -8,6 +8,7 @@ local AlertPolicy = ns.AlertPolicy or require("WhisperMessenger.Model.AlertPolic
 local LivePresence = ns.LivePresence or require("WhisperMessenger.Model.LivePresence")
 local AddonComm = ns.AddonComm or require("WhisperMessenger.Transport.AddonComm")
 local PendingOutgoing = ns.EventRouterPendingOutgoing or require("WhisperMessenger.Core.EventRouter.PendingOutgoing")
+local GameWhisperTab = ns.BootstrapWindowRuntimeGameWhisperTab or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GameWhisperTab")
 
 
 -- stylua: ignore start
@@ -70,6 +71,37 @@ local function scheduleTypingExpiry(runtime, refreshWindow, conversationKey)
   end
   runtime.typingExpiryPending[conversationKey] = true
   timer.After(LivePresence.TYPING_TTL + TYPING_EXPIRY_GRACE, fire)
+end
+
+-- The game's temporary whisper tab type for each whisper event.
+local GAME_TAB_CHAT_TYPE = {
+  CHAT_MSG_WHISPER = "WHISPER",
+  CHAT_MSG_WHISPER_INFORM = "WHISPER",
+  CHAT_MSG_BN_WHISPER = "BN_WHISPER",
+  CHAT_MSG_BN_WHISPER_INFORM = "BN_WHISPER",
+}
+
+-- With the game's "New Whispers: New Tab" option the game opens a temporary
+-- whisper tab keyed by the line's sender (and selects it for a sent whisper).
+-- While we hide whispers from the game chat that tab stays blank, so close
+-- it, whether or not the line is stored (a hidden addon greeting is not).
+-- The next-frame timer runs after the game's chat manager made the tab,
+-- whatever order the event frames ran in. It asks again: once the game chat
+-- shows whispers again, the tab is the player's.
+local function isHidingWhispers(runtime)
+  return type(runtime.isHidingWhispers) == "function" and runtime.isHidingWhispers()
+end
+
+local function closeBlankGameWhisperTab(runtime, chatType, sender)
+  local timer = _G.C_Timer
+  if not isHidingWhispers(runtime) or timer == nil or type(timer.After) ~= "function" then
+    return
+  end
+  timer.After(0, function()
+    if isHidingWhispers(runtime) then
+      GameWhisperTab.CloseForSender(chatType, sender)
+    end
+  end)
 end
 
 local function applyIncomingEffects(runtime, result)
@@ -139,6 +171,11 @@ function EventBridge.RouteLiveEvent(runtime, refreshWindow, eventName, ...)
     if refreshWindow and degradedConversation.conversationKey then
       refreshWindow(degradedConversation.conversationKey)
     end
+  end
+
+  if GAME_TAB_CHAT_TYPE[eventName] then
+    local _, sender = ...
+    closeBlankGameWhisperTab(runtime, GAME_TAB_CHAT_TYPE[eventName], sender)
   end
 
   local result, resultMeta = EventRouter.HandleEvent(runtime, eventName, payload)

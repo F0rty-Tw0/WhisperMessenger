@@ -551,6 +551,7 @@ UI/MessengerWindow/MessengerWindow.lua
 Core/Bootstrap/WindowRuntime/PanelRegistry.lua
 Core/Bootstrap/RuntimeFactory/OptionalFields.lua
 Core/Bootstrap/RuntimeFactory.lua
+Core/Bootstrap/WindowRuntime/GameWhisperTab.lua
 Core/Bootstrap/EventBridge/Registration.lua
 Core/Bootstrap/EventBridge/LivePayload.lua
 Core/Bootstrap/EventBridge/IncomingAlerts.lua
@@ -593,7 +594,6 @@ Core/Bootstrap/LifecycleHandlers/GroupMembership.lua
 Core/Bootstrap/LifecycleHandlers/RelationshipRefresh.lua
 Core/Bootstrap/LifecycleHandlers.lua
 Core/Bootstrap/AutoOpenHooks.lua
-Core/Bootstrap/WindowRuntime/GameWhisperTab.lua
 Core/Bootstrap/WindowRuntime/ChatRemoval.lua
 Core/Bootstrap/GameChatRead.lua
 Core/Bootstrap/AutoOpenCoordinator/ConversationOps.lua
