@@ -57,6 +57,7 @@ return function()
     dimWhenMoving = false,
     autoFocusComposer = true,
     deselectComposerOnSend = true,
+    sendQuickReplyOnPick = true,
     hideFromDefaultChat = true,
     closeGameWhisperTab = true,
     autoOpenIncoming = true,
@@ -150,6 +151,7 @@ return function()
   assert(behaviorCapture.config.quickReplies == settingsConfig.quickReplies, "behavior config should carry quickReplies")
   assert(behaviorCapture.config.allowAddonIntegration == false, "behavior config should carry allowAddonIntegration")
   assert(behaviorCapture.config.deselectComposerOnSend == true, "behavior config should carry deselectComposerOnSend")
+  assert(behaviorCapture.config.sendQuickReplyOnPick == true, "behavior config should carry sendQuickReplyOnPick")
   assert(behaviorCapture.config.escapeClosesWindow == false, "behavior config should carry escapeClosesWindow")
   assert(behaviorCapture.config.hideFromDefaultChat == nil, "whisper keys moved off the Behavior page")
   assert(behaviorCapture.config.showGroupChats == nil, "group chat key moved off the Behavior page")
