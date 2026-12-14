@@ -8,15 +8,20 @@ local DisabledState = ns.UIHelpersDisabledState or require("WhisperMessenger.UI.
 -- Greys the settings tabs whose page has no search match, and picks the page a search jumps to.
 local TabGrey = {}
 
--- Index of the active tab, 1 when none is.
-function TabGrey.CurrentIndex(tabs)
+-- Index of the active tab, nil when none is.
+function TabGrey.ActiveIndex(tabs)
   for index, tab in ipairs(tabs) do
     if tab._wmIsActiveTab == true then
       return index
     end
   end
 
-  return 1
+  return nil
+end
+
+-- Index of the active tab, 1 when none is.
+function TabGrey.CurrentIndex(tabs)
+  return TabGrey.ActiveIndex(tabs) or 1
 end
 
 -- The current page when it has a match and isn't skipIndex, else the first page with one, else the current page.

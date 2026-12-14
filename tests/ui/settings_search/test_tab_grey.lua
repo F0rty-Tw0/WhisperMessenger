@@ -21,6 +21,11 @@ local function test_current_index_is_1_without_an_active_tab()
   assert(TabGrey.CurrentIndex(makeTabs(3, nil)) == 1)
 end
 
+local function test_active_index_is_nil_without_an_active_tab()
+  assert(TabGrey.ActiveIndex(makeTabs(3, nil)) == nil)
+  assert(TabGrey.ActiveIndex(makeTabs(3, 3)) == 3)
+end
+
 local function test_pick_target_keeps_a_current_page_with_a_match()
   assert(TabGrey.PickTarget({ 1, 0, 2 }, 3, 9) == 3)
 end
@@ -57,6 +62,7 @@ end
 return function()
   test_current_index_is_the_active_tab()
   test_current_index_is_1_without_an_active_tab()
+  test_active_index_is_nil_without_an_active_tab()
   test_pick_target_keeps_a_current_page_with_a_match()
   test_pick_target_leaves_the_skipped_page_for_the_first_match()
   test_pick_target_stays_when_nothing_matches()
