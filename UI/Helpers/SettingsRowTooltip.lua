@@ -3,12 +3,12 @@ if type(ns) ~= "table" then
   ns = {}
 end
 
-local RowTooltip = {}
+local SettingsRowTooltip = {}
 
 -- Hover tooltip for a settings row. tooltip: one line (string) or an array
 -- of lines; the first is the title. nil sets no scripts. The lines also
 -- become the row's searchable text (row._wmSearchText) for settings search.
-function RowTooltip.Attach(row, tooltip)
+function SettingsRowTooltip.Attach(row, tooltip)
   if not tooltip or not row.SetScript then
     return
   end
@@ -33,6 +33,6 @@ function RowTooltip.Attach(row, tooltip)
   end)
 end
 
-ns.UIHelpersRowTooltip = RowTooltip
+ns.UIHelpersSettingsRowTooltip = SettingsRowTooltip
 
-return RowTooltip
+return SettingsRowTooltip

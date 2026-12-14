@@ -10,7 +10,7 @@ local NavItem = ns.UIHelpersNavItem or require("WhisperMessenger.UI.Helpers.NavI
 local ToggleSwitch = ns.UIHelpersToggleSwitch or require("WhisperMessenger.UI.Helpers.ToggleSwitch")
 local NativeControls = ns.UIHelpersNativeControls or require("WhisperMessenger.UI.Helpers.NativeControls")
 local Hud = ns.Hud or require("WhisperMessenger.UI.Theme.Hud")
-local RowTooltip = ns.UIHelpersRowTooltip or require("WhisperMessenger.UI.Helpers.RowTooltip")
+local SettingsRowTooltip = ns.UIHelpersSettingsRowTooltip or require("WhisperMessenger.UI.Helpers.SettingsRowTooltip")
 
 local Controls = {}
 
@@ -154,8 +154,8 @@ function Controls.createOptionButton(factory, parent, label, colors, layout)
   return button
 end
 
--- Hover tooltip for a settings row (see RowTooltip.Attach).
-Controls.attachTooltip = RowTooltip.Attach
+-- Hover tooltip for a settings row (see SettingsRowTooltip.Attach).
+Controls.attachTooltip = SettingsRowTooltip.Attach
 
 function Controls.createToggleRow(factory, parent, label, initial, colors, layout, onChange, tooltip)
   local toggleWidth = layout.width or 280
