@@ -29,6 +29,19 @@ Options.DEFAULTS = {
 -- Largest Icon Size the slider allows; the preview's sample box fits it.
 Options.ICON_SIZE_MAX = 64
 
+-- The keys of the look ResolveLook builds.
+Options.LOOK_KEYS = {
+  "iconSize",
+  "iconDesaturated",
+  "widgetShape",
+  "iconBackground",
+  "iconBorder",
+  "iconBorderThemed",
+  "widgetTransparency",
+  "showUnreadBadge",
+  "badgePulse",
+}
+
 -- The widget look from saved settings, with override keys (a hovered option)
 -- on top. Same rules as the real widget's getters: toggles are on unless false.
 function Options.ResolveLook(settings, override)
