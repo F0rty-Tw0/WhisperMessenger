@@ -553,6 +553,7 @@ UI/MessengerWindow/SettingsSearch/RowText.lua
 UI/MessengerWindow/SettingsSearch/PageRows.lua
 UI/MessengerWindow/SettingsSearch/PageDim.lua
 UI/MessengerWindow/SettingsSearch/SearchBox.lua
+UI/MessengerWindow/SettingsSearch/SearchRun.lua
 UI/MessengerWindow/SettingsSearch/SettingsSearchController.lua
 UI/MessengerWindow/MessengerWindow.lua
 
