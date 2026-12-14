@@ -101,6 +101,23 @@ local function test_a_stale_tick_drops_after_a_restart()
   assert(#fx.selected == 1, "the stale tick ran no second search")
 end
 
+local function test_a_run_reads_each_row_once_when_it_stays_on_the_page()
+  local RowText = require("WhisperMessenger.UI.MessengerWindow.SettingsSearch.RowText")
+  local fx = Fixture.Build()
+  local engine = SearchRun.New(fx.options)
+  engine.run({ "opacity" })
+  local collect = RowText.Collect
+  local calls = 0
+  RowText.Collect = function(row)
+    calls = calls + 1
+    return collect(row)
+  end
+  engine.run({ "scale" })
+  RowText.Collect = collect
+  assert(fx.selected[#fx.selected] == 2 and fx.rows.opacity:GetAlpha() == PageDim.DIM_ALPHA)
+  assert(calls == 10, "10 rows over pages 1-8, read " .. calls .. " times")
+end
+
 return function()
   test_run_jumps_and_dims_then_stop_restores()
   test_refresh_reruns_the_last_terms_only_while_searching()
@@ -109,5 +126,6 @@ return function()
   test_stop_mid_build_stops_further_builds()
   test_a_query_typed_mid_build_applies_once_built()
   test_a_stale_tick_drops_after_a_restart()
+  test_a_run_reads_each_row_once_when_it_stays_on_the_page()
   Fixture.RestoreTimer()
 end

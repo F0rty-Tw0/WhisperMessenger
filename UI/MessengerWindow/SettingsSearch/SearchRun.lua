@@ -53,14 +53,15 @@ function SearchRun.New(options)
     return runId == generation and searching
   end
 
-  local function dimPage(index)
+  -- scan: this run's count of the page, reused while its rows can't have changed.
+  local function dimPage(index, scan)
     local frame = pageFrame(index)
     if frame == nil then
       return nil
     end
     dims[index] = dims[index] or PageDim.New()
 
-    return dims[index].apply(frame, terms)
+    return dims[index].apply(frame, terms, scan)
   end
 
   local function restoreAll()
@@ -91,8 +92,8 @@ function SearchRun.New(options)
   -- re-marks the tab, since rows a page adds on show can give it its first
   -- match or take its last. Rows without a layout yet can't be ordered: dim
   -- again once, a frame later, while the run is live and the page still shown.
-  local function dimWithRetry(index, runId, jump, retried)
-    local result = dimPage(index)
+  local function dimWithRetry(index, runId, jump, retried, scan)
+    local result = dimPage(index, scan)
     if result == nil then
       return
     end
@@ -172,16 +173,16 @@ function SearchRun.New(options)
   end
 
   local function countMatches()
-    local counts = {}
+    local counts, scans = {}, {}
     for index = 1, pageCount do
       local frame = pageFrame(index)
       counts[index] = 0
       if frame then
-        counts[index] = PageDim.CountMatches(frame, terms)
+        counts[index], scans[index] = PageDim.CountMatches(frame, terms)
       end
     end
 
-    return counts
+    return counts, scans
   end
 
   runQuery = function()
@@ -189,15 +190,18 @@ function SearchRun.New(options)
     local runId = generation
     running = true
     restoreAll()
-    local counts = countMatches()
+    local counts, scans = countMatches()
     tabGrey.apply(counts)
     local current = TabGrey.CurrentIndex(tabs)
     local target = TabGrey.PickTarget(counts, current, skipIndex)
+    -- Showing another page can add rows to it, so only the current page reuses its scan.
+    local scan = scans[target]
     if target ~= current then
       selectTab(target)
+      scan = nil
     end
     running = false
-    dimWithRetry(target, runId, true, false)
+    dimWithRetry(target, runId, true, false, scan)
   end
 
   local engine = {}
