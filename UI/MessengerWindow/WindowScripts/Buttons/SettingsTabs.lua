@@ -242,6 +242,9 @@ function SettingsTabs.Wire(options)
         end)
       end
     end
+    if visiblePanel and visiblePanel._wmAfterRelayout then
+      visiblePanel._wmAfterRelayout()
+    end
     notifyNavTargets()
   end
 

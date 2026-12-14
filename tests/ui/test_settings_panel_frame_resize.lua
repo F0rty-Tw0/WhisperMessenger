@@ -9,7 +9,8 @@ local function build()
   local parent = factory.CreateFrame("Frame", nil, nil)
   parent:SetSize(OUTER_WIDTH, 400)
   local state = { layouts = 0 }
-  local panel = SettingsPanelFrame.Create(factory, parent, function()
+  local panel = SettingsPanelFrame.Create(factory, parent, function(_factory, _panel, _config, viewOptions)
+    state.viewOptions = viewOptions
     return {
       refreshLayout = function()
         state.layouts = state.layouts + 1
@@ -53,5 +54,16 @@ return function()
     state.resize(OUTER_WIDTH + 0.4, 400)
     state.resize(OUTER_WIDTH + 0.8, 400)
     assert(state.layouts == 1, "drift is measured from the last layout, got " .. state.layouts)
+  end
+
+  -- test_layout_changed_runs_the_after_relayout_hook
+  do
+    local state = build()
+    local calls = 0
+    state.panel._wmAfterRelayout = function()
+      calls = calls + 1
+    end
+    state.viewOptions.onLayoutChanged()
+    assert(calls == 1, "a page relayout re-runs the page hook once, got " .. calls)
   end
 end

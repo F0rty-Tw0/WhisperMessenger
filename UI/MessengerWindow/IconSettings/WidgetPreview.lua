@@ -81,6 +81,7 @@ function WidgetPreview.Create(factory, parent, config)
   end
 
   local row = factory.CreateFrame("Frame", nil, parent)
+  row._wmSearchIgnore = true
 
   local caption = newText(row, true)
   caption:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)

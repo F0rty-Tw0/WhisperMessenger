@@ -323,6 +323,7 @@ local Spanish = {
   ["Copy name"] = "Copiar nombre",
   ["Report"] = "Denunciar",
   ["Search chats"] = "Buscar chats",
+  ["Search settings"] = "Buscar ajustes",
   ["No conversation selected"] = "Sin conversación seleccionada",
   ["You"] = "Tú",
   ["via "] = "vía ",

@@ -323,6 +323,7 @@ local Korean = {
   ["Copy name"] = "이름 복사",
   ["Report"] = "신고",
   ["Search chats"] = "채팅 검색",
+  ["Search settings"] = "설정 검색",
   ["No conversation selected"] = "선택된 대화 없음",
   ["You"] = "나",
   ["via "] = "경로 ",

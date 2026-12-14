@@ -323,6 +323,7 @@ local French = {
   ["Copy name"] = "Copier le nom",
   ["Report"] = "Signaler",
   ["Search chats"] = "Rechercher des chats",
+  ["Search settings"] = "Rechercher dans les paramètres",
   ["No conversation selected"] = "Aucune conversation sélectionnée",
   ["You"] = "Vous",
   ["via "] = "via ",

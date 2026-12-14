@@ -24,6 +24,7 @@ local SavedStateApply = ns.MessengerWindowSavedStateApply or require("WhisperMes
 local GamepadWiring = ns.MessengerWindowGamepadWiring or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.GamepadWiring")
 local SettingsWindowGamepad = ns.MessengerWindowSettingsWindowGamepad
   or require("WhisperMessenger.UI.MessengerWindow.SettingsWindow.SettingsWindowGamepad")
+local SettingsSearchController = ns.SettingsSearchController or require("WhisperMessenger.UI.MessengerWindow.SettingsSearch.SettingsSearchController")
 
 local MessengerWindow = {}
 
@@ -188,6 +189,7 @@ function MessengerWindow.Create(factory, options)
     setOptionsVisible = setOptionsVisible,
     scriptResult = scriptResult,
   })
+  local settingsSearch = SettingsSearchController.Attach({ layout = layout, settingsRuntime = settingsRuntime, scriptResult = scriptResult })
 
   local windowSizing = WindowSizing.Create({
     frame = frame,
@@ -248,6 +250,7 @@ function MessengerWindow.Create(factory, options)
     refreshContacts = refreshContacts,
     getCurrentContacts = getCurrentContacts,
     selectionController = selectionController,
+    settingsSearch = settingsSearch,
   })
 
   return WindowSurface.Build({

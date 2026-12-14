@@ -323,6 +323,7 @@ local SimplifiedChinese = {
   ["Copy name"] = "复制名字",
   ["Report"] = "举报",
   ["Search chats"] = "搜索对话",
+  ["Search settings"] = "搜索设置",
   ["No conversation selected"] = "未选择对话",
   ["You"] = "你",
   ["via "] = "经由 ",

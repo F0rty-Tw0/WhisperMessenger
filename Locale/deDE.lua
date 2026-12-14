@@ -323,6 +323,7 @@ local German = {
   ["Copy name"] = "Namen kopieren",
   ["Report"] = "Melden",
   ["Search chats"] = "Chats durchsuchen",
+  ["Search settings"] = "Einstellungen durchsuchen",
   ["No conversation selected"] = "Keine Unterhaltung ausgewählt",
   ["You"] = "Du",
   ["via "] = "über ",

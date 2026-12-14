@@ -57,11 +57,14 @@ return function()
     end
   end
 
+  -- The fixed search box sits above the tab list; the viewport is the rest.
+  local block = layout.settingsSearchBlockHeight
+
   -- test_options_menu_uses_live_height_when_options_panel_shows
 
   do
     local optionsMenuScrollView = layout.optionsMenuScrollView
-    layout.optionsMenu:SetHeight(540)
+    layout.optionsMenu:SetHeight(540 + block)
     layout.optionsPanel:Show()
 
     assert(optionsMenuScrollView.scrollFrame:GetHeight() == 540, "540px live options menu should set a 540px scroll viewport")
@@ -73,7 +76,7 @@ return function()
 
   do
     local optionsMenuScrollView = layout.optionsMenuScrollView
-    layout.optionsMenu:SetHeight(213)
+    layout.optionsMenu:SetHeight(213 + block)
     layout.optionsPanel:Hide()
     layout.optionsPanel:Show()
 
@@ -93,7 +96,7 @@ return function()
 
   do
     local optionsMenuScrollView = layout.optionsMenuScrollView
-    layout.optionsMenu:SetHeight(540)
+    layout.optionsMenu:SetHeight(540 + block)
     layout.optionsPanel:Hide()
     layout.optionsPanel:Show()
 

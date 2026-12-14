@@ -323,6 +323,7 @@ local Italian = {
   ["Copy name"] = "Copia nome",
   ["Report"] = "Segnala",
   ["Search chats"] = "Cerca chat",
+  ["Search settings"] = "Cerca impostazioni",
   ["No conversation selected"] = "Nessuna conversazione selezionata",
   ["You"] = "Tu",
   ["via "] = "tramite ",

@@ -15,6 +15,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 - New option in Behavior settings: send a quick reply the moment you pick it, without pressing Enter.
 - Fixed: items a Battle.net friend links now show their quality color in the message preview on the widget and in the chat list too, not only in the chat itself.
 - Fixed: players of your own faction no longer show as "Wrong Faction" or "X-Faction" when the game or the addon is set to a language other than English, and their faction icon shows again. Chats saved before this update are repaired when you log in.
+- The settings window has a search box: type a word and the matching options stand out while the rest fade; pages with no match grey out.
 
 ## [2.2.2] - 2026-12-10
 

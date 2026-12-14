@@ -203,6 +203,12 @@ return function()
     assert(height == preview.height, "test_row_takes_the_preview_height: got " .. tostring(height))
   end
 
+  -- test_row_is_ignored_by_search
+  do
+    local preview = build({})
+    assert(preview.row._wmSearchIgnore == true, "test_row_is_ignored_by_search: samples are not searchable rows")
+  end
+
   -- test_sample_box_fits_the_largest_icon_with_its_rim
   do
     local rimSide = Options.ICON_SIZE_MAX * IconBorder.RIM_SCALE

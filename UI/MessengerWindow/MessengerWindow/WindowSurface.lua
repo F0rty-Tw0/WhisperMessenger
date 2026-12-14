@@ -107,6 +107,7 @@ function WindowSurface.Build(parts)
     optionsHint = layout.optionsHint,
     resetWindowButton = layout.resetWindowButton,
     settingsWindow = layout.settingsWindow,
+    settingsSearch = layout.settingsSearch,
     resetIconButton = layout.resetIconButton,
     clearAllChatsButton = layout.clearAllChatsButton,
     contactsSearchInput = layout.contactsSearchInput,

@@ -149,7 +149,10 @@ return function()
       osv.scrollFrame.height == buildExpected,
       "HUD build: options viewport should be " .. buildExpected .. ", got " .. tostring(osv.scrollFrame.height)
     )
-    assert(layout.optionsMenuScrollView.viewportHeight == buildExpected, "HUD build: settings menu viewport should fit the panel")
+    assert(
+      layout.optionsMenuScrollView.viewportHeight == buildExpected - layout.settingsSearchBlockHeight,
+      "HUD build: settings menu viewport should fit the panel below the search box"
+    )
     LayoutBuilder.Relayout(layout, 800, 500)
     assert(layout.optionsContentPane.height == buildExpected, "HUD: options content pane height unchanged after a messenger relayout")
     assert(

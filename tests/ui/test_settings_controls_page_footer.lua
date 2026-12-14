@@ -56,6 +56,16 @@ return function()
     assert(point and point[1] == "TOPLEFT" and point[3] == "BOTTOMLEFT", "the marker hangs under the anchor")
   end
 
+  -- test_footer_parts_are_kept_by_search
+  do
+    local factory, frame, anchor = newPage()
+    local panel = SettingsControls.NewPanelRegistry()
+    local button = PageFooter.CreateResetButton(factory, frame, panel, "Reset to Defaults", function() end)
+    local marker = PageFooter.AddBottomMarker(factory, frame, anchor)
+    assert(button._wmSearchKeep == true, "search keeps the reset button")
+    assert(marker._wmSearchKeep == true, "search keeps the bottom marker")
+  end
+
   -- test_clamp_panel_width
   do
     local maxWidth = Theme.LAYOUT.SETTINGS_CONTROL_WIDTH

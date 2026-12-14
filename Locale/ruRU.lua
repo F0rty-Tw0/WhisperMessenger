@@ -323,6 +323,7 @@ local Russian = {
   ["Copy name"] = "Копировать имя",
   ["Report"] = "Пожаловаться",
   ["Search chats"] = "Поиск чатов",
+  ["Search settings"] = "Поиск настроек",
   ["No conversation selected"] = "Переписка не выбрана",
   ["You"] = "Вы",
   ["via "] = "через ",

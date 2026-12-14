@@ -17,7 +17,7 @@ local LAST_SETTINGS_INDEX = SettingsPanels.PATCH_NOTES_INDEX
 -- active Localization catalog.
 -- options: layout, composer, settingsRuntime, settingsConfig,
 -- contactsRuntime, relayoutCurrentSize, conversation, scriptResult,
--- refreshContacts, getCurrentContacts, selectionController
+-- refreshContacts, getCurrentContacts, selectionController, settingsSearch
 function LanguageRefresh.Create(options)
   local layout = options.layout
   local composer = options.composer
@@ -57,6 +57,10 @@ function LanguageRefresh.Create(options)
           settings.setLanguage()
         end
       end
+    end
+    -- Search again over the relabelled pages.
+    if options.settingsSearch then
+      options.settingsSearch.refresh()
     end
     if contactsRuntime and contactsRuntime.tabToggle and contactsRuntime.tabToggle.setLanguage then
       contactsRuntime.tabToggle.setLanguage()
