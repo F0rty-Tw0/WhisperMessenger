@@ -157,7 +157,12 @@ function SearchRun.New(options)
     while nextPage <= pageCount do
       local index = nextPage
       nextPage = nextPage + 1
-      if hookPage(index) and after then
+      -- Off while the page builds: an error there must not leave every later
+      -- query waiting on a build that stopped. The error still reaches the game.
+      building = false
+      local costly = hookPage(index)
+      building = true
+      if costly and after then
         local function nextTick()
           buildNext(runId)
         end

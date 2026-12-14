@@ -118,6 +118,29 @@ local function test_a_run_reads_each_row_once_when_it_stays_on_the_page()
   assert(calls == 10, "10 rows over pages 1-8, read " .. calls .. " times")
 end
 
+local function test_a_page_that_fails_to_build_does_not_stall_later_queries()
+  local fx, timer, engine = startQueued()
+  local getPanel = fx.options.getPanel
+  local failed = false
+  fx.options.getPanel = function(index)
+    if index == 3 and not failed then
+      failed = true
+      error("page 3 broke")
+    end
+
+    return getPanel(index)
+  end
+  engine = SearchRun.New(fx.options)
+  engine.run({ "opacity" })
+  tick(timer)
+  assert(not pcall(tick, timer), "the build error still surfaces")
+  assert(#timer.queue == 0)
+  engine.run({ "scale" })
+  timer.Flush()
+  assert(fx.selected[#fx.selected] == 2, "the later query jumps to its match")
+  assert(fx.rows.opacity:GetAlpha() == PageDim.DIM_ALPHA, "and dims the rows that miss")
+end
+
 return function()
   test_run_jumps_and_dims_then_stop_restores()
   test_refresh_reruns_the_last_terms_only_while_searching()
@@ -127,5 +150,6 @@ return function()
   test_a_query_typed_mid_build_applies_once_built()
   test_a_stale_tick_drops_after_a_restart()
   test_a_run_reads_each_row_once_when_it_stays_on_the_page()
+  test_a_page_that_fails_to_build_does_not_stall_later_queries()
   Fixture.RestoreTimer()
 end
