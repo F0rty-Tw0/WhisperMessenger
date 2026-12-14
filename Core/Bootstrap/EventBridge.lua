@@ -81,6 +81,10 @@ local GAME_TAB_CHAT_TYPE = {
   CHAT_MSG_BN_WHISPER_INFORM = "BN_WHISPER",
 }
 
+local function isHidingWhispers(runtime)
+  return type(runtime.isHidingWhispers) == "function" and runtime.isHidingWhispers()
+end
+
 -- With the game's "New Whispers: New Tab" option the game opens a temporary
 -- whisper tab keyed by the line's sender (and selects it for a sent whisper).
 -- While we hide whispers from the game chat that tab stays blank, so close
@@ -88,10 +92,6 @@ local GAME_TAB_CHAT_TYPE = {
 -- The next-frame timer runs after the game's chat manager made the tab,
 -- whatever order the event frames ran in. It asks again: once the game chat
 -- shows whispers again, the tab is the player's.
-local function isHidingWhispers(runtime)
-  return type(runtime.isHidingWhispers) == "function" and runtime.isHidingWhispers()
-end
-
 local function closeBlankGameWhisperTab(runtime, chatType, sender)
   local timer = _G.C_Timer
   if not isHidingWhispers(runtime) or timer == nil or type(timer.After) ~= "function" then
