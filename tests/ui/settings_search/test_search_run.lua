@@ -172,7 +172,7 @@ local function test_a_page_shown_by_the_jump_dims_the_rows_it_adds()
 end
 
 local function test_a_page_that_fails_to_build_does_not_stall_later_queries()
-  local fx, timer, engine = startQueued()
+  local fx, timer = startQueued()
   local getPanel = fx.options.getPanel
   local failed = false
   fx.options.getPanel = function(index)
@@ -183,7 +183,7 @@ local function test_a_page_that_fails_to_build_does_not_stall_later_queries()
 
     return getPanel(index)
   end
-  engine = SearchRun.New(fx.options)
+  local engine = SearchRun.New(fx.options)
   engine.run({ "opacity" })
   tick(timer)
   assert(not pcall(tick, timer), "the build error still surfaces")
