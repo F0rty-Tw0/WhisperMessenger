@@ -35,7 +35,7 @@ function SearchRun.New(options)
   local building = false
   local nextPage = 1
   local terms = nil
-  -- Bumped by every run and by every stop, so a stale retry or scroll drops out.
+  -- Bumped by every run, so a stale retry or scroll drops out.
   local generation = 0
   local dims = {}
 
@@ -49,6 +49,7 @@ function SearchRun.New(options)
     return settings and settings.frame or nil
   end
 
+  -- A stop drops pending work through searching; the next run bumps generation.
   local function isLive(runId)
     return runId == generation and searching
   end
@@ -240,7 +241,6 @@ function SearchRun.New(options)
   function engine.stop()
     searching = false
     building = false
-    generation = generation + 1
     restoreAll()
   end
 

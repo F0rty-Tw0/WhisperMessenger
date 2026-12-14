@@ -118,6 +118,41 @@ local function test_a_run_reads_each_row_once_when_it_stays_on_the_page()
   assert(calls == 10, "10 rows over pages 1-8, read " .. calls .. " times")
 end
 
+-- A queued timer and every page built up front, so a run applies at once.
+local function startBuilt()
+  local timer = Fixture.QueuedTimer()
+  local fx = Fixture.Build({ timer = timer })
+  for i = 1, 8 do
+    fx.getPanel(i)
+  end
+
+  return fx, timer
+end
+
+local function test_stop_drops_a_queued_retry()
+  local fx, timer = startBuilt()
+  local engine = SearchRun.New(fx.options)
+  engine.run({ "opacity" })
+  assert(#timer.queue == 1, "the unordered page queues a retry")
+  engine.stop()
+  timer.Flush()
+  assert(engine.isSearching() == false)
+  assert(fx.rows.scale:GetAlpha() == 1, "the retry queued before the stop dims nothing")
+end
+
+local function test_stop_drops_a_queued_scroll()
+  local fx, timer = startBuilt()
+  Fixture.StubTop(fx.rows.opacity, 880)
+  Fixture.StubTop(fx.rows.scale, 860)
+  Fixture.StubTop(fx.scrollView.content, 900)
+  local engine = SearchRun.New(fx.options)
+  engine.run({ "opacity" })
+  assert(#timer.queue == 1, "the scroll waits a frame")
+  engine.stop()
+  timer.Flush()
+  assert(fx.scrolledTo == nil, "no scroll after the stop")
+end
+
 local function test_a_page_that_fails_to_build_does_not_stall_later_queries()
   local fx, timer, engine = startQueued()
   local getPanel = fx.options.getPanel
@@ -150,6 +185,8 @@ return function()
   test_a_query_typed_mid_build_applies_once_built()
   test_a_stale_tick_drops_after_a_restart()
   test_a_run_reads_each_row_once_when_it_stays_on_the_page()
+  test_stop_drops_a_queued_retry()
+  test_stop_drops_a_queued_scroll()
   test_a_page_that_fails_to_build_does_not_stall_later_queries()
   Fixture.RestoreTimer()
 end
