@@ -3,17 +3,13 @@ if type(ns) ~= "table" then
   ns = {}
 end
 
+local SecretValue = ns.SecretValue or require("WhisperMessenger.Util.SecretValue")
+
 -- Reads the searchable text of one settings row and matches it against query terms.
 local RowText = {}
 
-local function isSecret(value)
-  local issecretvalue = _G.issecretvalue
-
-  return type(issecretvalue) == "function" and issecretvalue(value) and true or false
-end
-
 local function addText(parts, text)
-  if type(text) ~= "string" or isSecret(text) or text == "" then
+  if type(text) ~= "string" or SecretValue.Is(text) or text == "" then
     return
   end
   parts[#parts + 1] = text
