@@ -32,6 +32,15 @@ local function test_escape_with_text_ends_the_search_and_keeps_focus()
   assert(fx.rows.scale:GetAlpha() == 1)
 end
 
+local function test_erasing_the_query_ends_the_search()
+  local fx, c = start()
+  Fixture.Type(fx, "opacity")
+  assert(fx.rows.scale:GetAlpha() == PageDim.DIM_ALPHA)
+  Fixture.Type(fx, "  ")
+  assert(not c.isSearching())
+  assert(fx.rows.scale:GetAlpha() == 1)
+end
+
 local function test_typing_waits_for_the_debounce()
   local timer = Fixture.QueuedTimer()
   local fx, c = start({ timer = timer })
@@ -181,6 +190,18 @@ local function test_attach_ends_the_search_when_the_window_hides()
   assert(fx.rows.scale:GetAlpha() == 1)
 end
 
+local function test_hiding_the_window_mid_build_stops_the_build()
+  local timer = Fixture.QueuedTimer()
+  local fx = Fixture.Build({ timer = timer })
+  local listeners = {}
+  local c = attachTo(fx, listeners)
+  c.setQuery("opacity")
+  listeners[1](false)
+  timer.Flush()
+  assert(fx.built[1] == 1 and fx.built[2] == 0, "no page built after the hide")
+  assert(#fx.selected == 0)
+end
+
 local function test_attach_without_a_search_box_returns_nil()
   assert(Controller.Attach({ layout = {}, settingsRuntime = {}, scriptResult = {} }) == nil)
 end
@@ -188,6 +209,7 @@ end
 return function()
   test_clear_button_restores_rows_and_tabs()
   test_escape_with_text_ends_the_search_and_keeps_focus()
+  test_erasing_the_query_ends_the_search()
   test_typing_waits_for_the_debounce()
   test_clearing_cancels_the_pending_search()
   test_after_relayout_dims_rows_added_while_searching()
@@ -198,6 +220,7 @@ return function()
   test_refresh_reruns_the_query_over_new_text()
   test_refresh_when_idle_builds_nothing()
   test_attach_ends_the_search_when_the_window_hides()
+  test_hiding_the_window_mid_build_stops_the_build()
   test_attach_without_a_search_box_returns_nil()
   Fixture.RestoreTimer()
 end

@@ -19,10 +19,11 @@ local function near(frame)
   return math.abs(frame:GetAlpha() - DIM_ALPHA) < NEAR
 end
 
+-- Keyed by entry, so a later sort keeps each entry's match.
 local function ownMatches(entries, terms)
   local own = {}
-  for index, entry in ipairs(entries) do
-    own[index] = entry.kind ~= "keep" and RowText.Matches(RowText.Collect(entry.frame), terms)
+  for _, entry in ipairs(entries) do
+    own[entry] = entry.kind ~= "keep" and RowText.Matches(RowText.Collect(entry.frame), terms)
   end
 
   return own
@@ -34,22 +35,22 @@ local function judgeBySection(entries, own)
   local sectionOf = {}
   local rowLit = {}
   local section = nil
-  for index, entry in ipairs(entries) do
+  for _, entry in ipairs(entries) do
     if entry.kind == "section" then
-      section = index
+      section = entry
     elseif entry.kind == "row" then
-      sectionOf[index] = section
-      if section and own[index] then
+      sectionOf[entry] = section
+      if section and own[entry] then
         rowLit[section] = true
       end
     end
   end
-  for index, entry in ipairs(entries) do
+  for _, entry in ipairs(entries) do
     if entry.kind == "section" then
-      bright[index] = own[index] or rowLit[index] == true
+      bright[entry] = own[entry] or rowLit[entry] == true
     elseif entry.kind == "row" then
-      local owner = sectionOf[index]
-      bright[index] = own[index] or (owner ~= nil and own[owner])
+      local owner = sectionOf[entry]
+      bright[entry] = own[entry] or (owner ~= nil and own[owner])
     end
   end
 
@@ -85,14 +86,22 @@ function PageDim.New()
   local saved = {}
   local dim = {}
 
-  function dim.apply(rowParent, terms)
-    local entries, ordered = PageRows.List(rowParent)
-    local own = ownMatches(entries, terms)
+  -- scan: CountMatches' second result for this page and terms, so its rows
+  -- aren't listed and read again; nil lists them now.
+  function dim.apply(rowParent, terms, scan)
+    local entries, own, ordered
+    if scan then
+      entries, own = scan.entries, scan.own
+      ordered = PageRows.Sort(entries)
+    else
+      entries, ordered = PageRows.List(rowParent)
+      own = ownMatches(entries, terms)
+    end
     local bright = ordered and judgeBySection(entries, own) or own
     local result = { matches = 0, first = nil, ordered = ordered }
-    for index, entry in ipairs(entries) do
+    for _, entry in ipairs(entries) do
       if entry.kind ~= "keep" then
-        if bright[index] then
+        if bright[entry] then
           result.matches = result.matches + 1
           if ordered and result.first == nil then
             result.first = entry.frame
@@ -119,17 +128,19 @@ function PageDim.New()
   return dim
 end
 
--- Number of non-keep entries whose own text matches, ignoring sections.
+-- Number of non-keep entries whose own text matches, ignoring sections and
+-- screen order, plus the scan dim.apply can reuse for the same terms.
 function PageDim.CountMatches(rowParent, terms)
-  local entries = PageRows.List(rowParent)
+  local entries = PageRows.Entries(rowParent)
+  local own = ownMatches(entries, terms)
   local count = 0
-  for _, matched in ipairs(ownMatches(entries, terms)) do
-    if matched then
+  for _, entry in ipairs(entries) do
+    if own[entry] then
       count = count + 1
     end
   end
 
-  return count
+  return count, { entries = entries, own = own }
 end
 
 ns.SettingsSearchPageDim = PageDim

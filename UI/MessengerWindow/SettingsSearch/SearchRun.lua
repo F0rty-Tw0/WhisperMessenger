@@ -31,8 +31,11 @@ function SearchRun.New(options)
   local searching = false
   -- True while a query runs, so the relayout hooks it triggers stay quiet.
   local running = false
+  -- True while the first run builds the pages; nextPage is the next one to build.
+  local building = false
+  local nextPage = 1
   local terms = nil
-  -- Bumped by every run and by every stop, so a stale retry or scroll drops out.
+  -- Bumped by every run, so a stale retry or scroll drops out.
   local generation = 0
   local dims = {}
 
@@ -46,18 +49,20 @@ function SearchRun.New(options)
     return settings and settings.frame or nil
   end
 
+  -- A stop drops pending work through searching; the next run bumps generation.
   local function isLive(runId)
     return runId == generation and searching
   end
 
-  local function dimPage(index)
+  -- scan: this run's count of the page, reused while its rows can't have changed.
+  local function dimPage(index, scan)
     local frame = pageFrame(index)
     if frame == nil then
       return nil
     end
     dims[index] = dims[index] or PageDim.New()
 
-    return dims[index].apply(frame, terms)
+    return dims[index].apply(frame, terms, scan)
   end
 
   local function restoreAll()
@@ -88,8 +93,8 @@ function SearchRun.New(options)
   -- re-marks the tab, since rows a page adds on show can give it its first
   -- match or take its last. Rows without a layout yet can't be ordered: dim
   -- again once, a frame later, while the run is live and the page still shown.
-  local function dimWithRetry(index, runId, jump, retried)
-    local result = dimPage(index)
+  local function dimWithRetry(index, runId, jump, retried, scan)
+    local result = dimPage(index, scan)
     if result == nil then
       return
     end
@@ -113,67 +118,116 @@ function SearchRun.New(options)
 
   local function onRelayout(index)
     local shown = TabGrey.CurrentIndex(tabs) == index
-    if searching and not running and shown then
+    if searching and not running and not building and shown then
       dimWithRetry(index, generation, false, false)
     end
   end
 
+  -- Builds the page if it is new; true when that cost a build.
   local function hookPage(index)
     if index == skipIndex or options.getPanel == nil then
-      return
+      return false
     end
+    local wasBuilt = options.getSettings ~= nil and options.getSettings(index) ~= nil
     local wrapper = options.getPanel(index)
     if wrapper == nil then
-      return
+      return false
     end
     local function afterRelayout()
       onRelayout(index)
     end
     wrapper._wmAfterRelayout = afterRelayout
+    -- A page built off its tab would show over the current one until the next re-select.
+    if not wasBuilt and TabGrey.CurrentIndex(tabs) ~= index and type(wrapper.Hide) == "function" then
+      wrapper:Hide()
+    end
+
+    return not wasBuilt
   end
 
-  -- Builds every page so all can be counted, then re-selects the current one so the others hide again.
-  local function startSearch()
-    for index = 1, pageCount do
-      hookPage(index)
+  local runQuery
+
+  -- Builds one new page per frame (all at once without C_Timer), so the first
+  -- query doesn't freeze the game. Once every page is built it re-selects the
+  -- current one and runs the latest query; a stop drops the pending ticks.
+  local function buildNext(runId)
+    if not isLive(runId) then
+      return
     end
+    local after = afterFn()
+    while nextPage <= pageCount do
+      local index = nextPage
+      nextPage = nextPage + 1
+      -- Off while the page builds: an error there must not leave every later
+      -- query waiting on a build that stopped. The error still reaches the game.
+      building = false
+      local costly = hookPage(index)
+      building = true
+      if costly and after then
+        local function nextTick()
+          buildNext(runId)
+        end
+        after(0, nextTick)
+
+        return
+      end
+    end
+    -- Still building, so the re-select's relayout hook stays quiet.
     selectTab(TabGrey.CurrentIndex(tabs))
+    building = false
+    runQuery()
   end
 
   local function countMatches()
-    local counts = {}
+    local counts, scans = {}, {}
     for index = 1, pageCount do
       local frame = pageFrame(index)
       counts[index] = 0
       if frame then
-        counts[index] = PageDim.CountMatches(frame, terms)
+        counts[index], scans[index] = PageDim.CountMatches(frame, terms)
       end
     end
 
-    return counts
+    return counts, scans
+  end
+
+  runQuery = function()
+    generation = generation + 1
+    local runId = generation
+    running = true
+    restoreAll()
+    local counts, scans = countMatches()
+    tabGrey.apply(counts)
+    local current = TabGrey.CurrentIndex(tabs)
+    local target = TabGrey.PickTarget(counts, current, skipIndex)
+    -- Showing another page can add rows to it, so only the current page reuses its scan.
+    local scan = scans[target]
+    if target ~= current then
+      selectTab(target)
+      scan = nil
+    end
+    running = false
+    dimWithRetry(target, runId, true, false, scan)
   end
 
   local engine = {}
 
+  -- The first run builds every page first; a run while they build only swaps the terms.
   function engine.run(nextTerms)
     terms = nextTerms
+    if building then
+      return
+    end
+    if searching then
+      runQuery()
+
+      return
+    end
+    searching = true
+    building = true
+    nextPage = 1
     generation = generation + 1
-    local runId = generation
-    running = true
-    if not searching then
-      searching = true
-      startSearch()
-    end
-    restoreAll()
-    local counts = countMatches()
-    tabGrey.apply(counts)
-    local current = TabGrey.CurrentIndex(tabs)
-    local target = TabGrey.PickTarget(counts, current, skipIndex)
-    if target ~= current then
-      selectTab(target)
-    end
-    running = false
-    dimWithRetry(target, runId, true, false)
+    buildNext(generation)
   end
 
   -- Runs the last query again while searching.
@@ -186,7 +240,7 @@ function SearchRun.New(options)
   -- Idle again with every page and tab as it was.
   function engine.stop()
     searching = false
-    generation = generation + 1
+    building = false
     restoreAll()
   end
 

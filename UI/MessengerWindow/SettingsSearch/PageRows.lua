@@ -39,16 +39,22 @@ function PageRows.TopOf(frame)
   return top
 end
 
--- Returns entries ({ frame, kind }) and whether they are sorted top-down.
-function PageRows.List(rowParent)
+-- The page's shown entries ({ frame, kind }), children before regions, no layout read.
+function PageRows.Entries(rowParent)
   local entries = {}
   addShown(entries, { rowParent:GetChildren() })
   addShown(entries, { rowParent:GetRegions() })
+
+  return entries
+end
+
+-- Sorts entries top-down in place; false, order untouched, while one has no layout.
+function PageRows.Sort(entries)
   local tops, order = {}, {}
   for index, entry in ipairs(entries) do
     local top = PageRows.TopOf(entry.frame)
     if top == nil then
-      return entries, false
+      return false
     end
     tops[entry] = top
     order[entry] = index
@@ -63,7 +69,14 @@ function PageRows.List(rowParent)
   end
   table.sort(entries, byTop)
 
-  return entries, true
+  return true
+end
+
+-- Returns entries ({ frame, kind }) and whether they are sorted top-down.
+function PageRows.List(rowParent)
+  local entries = PageRows.Entries(rowParent)
+
+  return entries, PageRows.Sort(entries)
 end
 
 ns.SettingsSearchPageRows = PageRows

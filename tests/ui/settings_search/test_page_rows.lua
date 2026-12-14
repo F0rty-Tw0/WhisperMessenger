@@ -73,4 +73,23 @@ return function()
     assert(unordered == false)
     assert(#looseEntries == 2)
   end
+
+  -- test_entries_lists_without_reading_any_top
+  do
+    local page2 = buildPage()
+    for _, node in ipairs({ page2:GetChildren() }) do
+      rawset(node, "GetTop", function()
+        error("GetTop read")
+      end)
+    end
+    assert(#PageRows.Entries(page2) == 4)
+  end
+
+  -- test_sort_orders_entries_top_down_in_place
+  do
+    local page3, parts3 = buildPage()
+    local listed = PageRows.Entries(page3)
+    assert(PageRows.Sort(listed) == true)
+    assert(listed[1].frame == parts3.header and listed[4].frame == parts3.rowB)
+  end
 end

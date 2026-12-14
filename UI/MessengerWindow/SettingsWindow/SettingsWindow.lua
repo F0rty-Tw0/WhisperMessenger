@@ -81,7 +81,11 @@ end
 -- A click on the window, its children or one of our registered popups keeps
 -- it in front; any other click sends it back behind other HIGH panels.
 local function attachClickStrata(frame, level)
+  -- Every click in the game lands here, so skip the sets when nothing changes.
   local function setStrata(strata)
+    if frame:GetFrameStrata() == strata and frame:GetFrameLevel() == level then
+      return
+    end
     frame:SetFrameStrata(strata)
     frame:SetFrameLevel(level)
   end

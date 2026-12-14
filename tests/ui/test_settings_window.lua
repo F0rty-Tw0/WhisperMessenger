@@ -145,6 +145,43 @@ return function()
     end)
   end
 
+  -- test_a_click_that_keeps_the_strata_sets_nothing
+  do
+    local win, _, _, factory = build(false)
+    local row = factory.CreateFrame("Button", nil, win.frame)
+    win.show()
+    local sets = 0
+    local setStrata, setLevel = win.frame.SetFrameStrata, win.frame.SetFrameLevel
+    rawset(win.frame, "SetFrameStrata", function(self, strata)
+      sets = sets + 1
+      return setStrata(self, strata)
+    end)
+    rawset(win.frame, "SetFrameLevel", function(self, level)
+      sets = sets + 1
+      return setLevel(self, level)
+    end)
+    withFocus(function()
+      return row
+    end, function()
+      click(win)
+    end)
+    assert(sets == 0, "already HIGH 3000: no strata or level set, got " .. sets)
+  end
+
+  -- test_a_click_puts_back_a_level_that_drifted
+  do
+    local win, _, _, factory = build(false)
+    local row = factory.CreateFrame("Button", nil, win.frame)
+    win.show()
+    win.frame:SetFrameLevel(3001)
+    withFocus(function()
+      return row
+    end, function()
+      click(win)
+    end)
+    assert(win.frame:GetFrameStrata() == "HIGH" and win.frame:GetFrameLevel() == 3000, "same strata, level back to 3000")
+  end
+
   -- test_drag_stop_saves_the_spot
   do
     local win, parent, moved = build(false)

@@ -175,4 +175,31 @@ return function()
     assert(PageDim.CountMatches(page9, RowText.Terms("zzz")) == 0)
     assert(PageDim.CountMatches(page9, RowText.Terms("appearance")) == 0)
   end
+
+  -- test_count_matches_reads_no_top
+  do
+    local page10, q = build()
+    rawset(q.rowB, "GetTop", function()
+      error("GetTop read")
+    end)
+    assert(PageDim.CountMatches(page10, RowText.Terms("opacity")) == 1)
+  end
+
+  -- test_apply_with_the_count_scan_reads_no_row_text_again
+  do
+    local page11, q = build()
+    local terms = RowText.Terms("opacity")
+    local count, scan = PageDim.CountMatches(page11, terms)
+    local collect = RowText.Collect
+    local calls = 0
+    RowText.Collect = function(row)
+      calls = calls + 1
+      return collect(row)
+    end
+    local r11 = PageDim.New().apply(page11, terms, scan)
+    RowText.Collect = collect
+    assert(calls == 0, "row text read again " .. calls .. " times")
+    assert(count == 1 and r11.matches == 2 and r11.first == q.privacy)
+    assert(isDim(q.rowA) and q.rowB:GetAlpha() == 1)
+  end
 end
