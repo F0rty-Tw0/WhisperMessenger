@@ -220,11 +220,6 @@ function ChromeBuilder.Build(factory, parent, initialState, options)
     deleteAll.setShown(deleteAllWanted and not inCompactChat and not backForCover)
   end
 
-  -- Only paints the gear: settings never cover the window.
-  local function setOptionsActive(active)
-    options_.setActive(active)
-  end
-
   -- Back for an addon panel; the gear keeps its resting paint.
   local function setBackVisible(visible)
     backForCover = visible == true
@@ -279,7 +274,8 @@ function ChromeBuilder.Build(factory, parent, initialState, options)
     applyTheme = applyTheme,
     refreshScale = refreshScale,
     setContactsCollapsed = setContactsCollapsed,
-    setOptionsActive = setOptionsActive,
+    -- Only paints the gear: settings never cover the window.
+    setOptionsActive = options_.setActive,
     setBackVisible = setBackVisible,
     setPatchNotesGlow = patchNotes.setGlowing,
     setMarkAllReadShown = setMarkAllReadShown,
