@@ -32,6 +32,15 @@ local function test_escape_with_text_ends_the_search_and_keeps_focus()
   assert(fx.rows.scale:GetAlpha() == 1)
 end
 
+local function test_erasing_the_query_ends_the_search()
+  local fx, c = start()
+  Fixture.Type(fx, "opacity")
+  assert(fx.rows.scale:GetAlpha() == PageDim.DIM_ALPHA)
+  Fixture.Type(fx, "  ")
+  assert(not c.isSearching())
+  assert(fx.rows.scale:GetAlpha() == 1)
+end
+
 local function test_typing_waits_for_the_debounce()
   local timer = Fixture.QueuedTimer()
   local fx, c = start({ timer = timer })
@@ -200,6 +209,7 @@ end
 return function()
   test_clear_button_restores_rows_and_tabs()
   test_escape_with_text_ends_the_search_and_keeps_focus()
+  test_erasing_the_query_ends_the_search()
   test_typing_waits_for_the_debounce()
   test_clearing_cancels_the_pending_search()
   test_after_relayout_dims_rows_added_while_searching()

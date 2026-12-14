@@ -153,6 +153,24 @@ local function test_stop_drops_a_queued_scroll()
   assert(fx.scrolledTo == nil, "no scroll after the stop")
 end
 
+local function test_a_page_shown_by_the_jump_dims_the_rows_it_adds()
+  local fx = Fixture.Build()
+  local selectTab = fx.options.selectTab
+  local added
+  fx.options.selectTab = function(index)
+    if index == 2 and added == nil then
+      added = fx.settings[2].frame:CreateFontString(nil, "OVERLAY")
+      added:SetText("Fade delay")
+      added:Show()
+    end
+    selectTab(index)
+  end
+  local engine = SearchRun.New(fx.options)
+  engine.run({ "opacity" })
+  assert(fx.selected[#fx.selected] == 2)
+  assert(added:GetAlpha() == PageDim.DIM_ALPHA, "a row added on show is dimmed too")
+end
+
 local function test_a_page_that_fails_to_build_does_not_stall_later_queries()
   local fx, timer, engine = startQueued()
   local getPanel = fx.options.getPanel
@@ -187,6 +205,7 @@ return function()
   test_a_run_reads_each_row_once_when_it_stays_on_the_page()
   test_stop_drops_a_queued_retry()
   test_stop_drops_a_queued_scroll()
+  test_a_page_shown_by_the_jump_dims_the_rows_it_adds()
   test_a_page_that_fails_to_build_does_not_stall_later_queries()
   Fixture.RestoreTimer()
 end
