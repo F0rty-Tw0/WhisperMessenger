@@ -94,6 +94,9 @@ function IconSurfaces.Update(contacts, surfaces)
   local icon = surfaces.getIcon()
   local minimap = surfaces.getMinimapIcon()
   IconSurfaces.ShowCounts(total, unread, icon, minimap, surfaces.getLdbObject())
+  if surfaces.guildWidget then
+    surfaces.guildWidget.refresh()
+  end
   setCount(surfaces.getCompartment and surfaces.getCompartment(), total, unread)
   setCount(surfaces.getEdgeSurface and surfaces.getEdgeSurface(), total, unread)
   local detachedCard = surfaces.getDetachedPreview and surfaces.getDetachedPreview() or nil

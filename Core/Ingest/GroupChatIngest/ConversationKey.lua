@@ -3,6 +3,8 @@ if type(ns) ~= "table" then
   ns = {}
 end
 
+local ConversationMerge = ns.ConversationMerge or require("WhisperMessenger.Model.ConversationMerge")
+local StoreRetention = ns.ConversationStoreRetention or require("WhisperMessenger.Model.ConversationStore.StoreRetention")
 local Identity = ns.Identity or require("WhisperMessenger.Model.Identity")
 local ChannelType = ns.ChannelType or require("WhisperMessenger.Model.Identity.ChannelType")
 
@@ -68,6 +70,74 @@ function ConversationKey.Resolve(state, channel)
     conversationKey = Identity.BuildConversationKey(state.localProfileId, contactKeyPrefix)
   end
   return conversationKey, groupCategory, partyGUID, guildName
+end
+
+-- A guild line can arrive before GetGuildInfo resolves at login. Only a
+-- fresh thread from this session is safe to move. Older per-character
+-- history may belong to a different guild, even on the same character.
+local function pendingKey(store, fallback)
+  if store.pendingGuildKey then
+    return store.pendingGuildKey
+  end
+  local key = fallback
+  local index = 0
+  while store.conversations[key] do
+    index = index + 1
+    key = fallback .. "::pending" .. index
+  end
+  store.pendingGuildKey = key
+  return key
+end
+
+local function finishPending(state, key, name)
+  local store = state.store
+  local oldKey = store.pendingGuildKey
+  store.pendingGuildKey = nil
+  local pending = store.conversations[oldKey]
+  if not pending then
+    return
+  end
+  ConversationMerge.Rekey(store.conversations, oldKey, key, store.config.maxMessagesPerConversation, store.messageRetentionAt)
+  local guild = store.conversations[key]
+  guild.hasUnreadMention = guild.hasUnreadMention or pending.hasUnreadMention
+  if name then
+    guild.guildName = name
+    guild.ownerProfileId = state.localProfileId
+  end
+  if state.activeConversationKey == oldKey then
+    state.activeConversationKey = key
+  end
+  if state.characterState and state.characterState.activeConversationKey == oldKey then
+    state.characterState.activeConversationKey = key
+  end
+  if state.unreadDivider and state.unreadDivider.conversationKey == oldKey then
+    state.unreadDivider.conversationKey = key
+  end
+  StoreRetention.EvictOldest(store, key)
+end
+
+-- On leave or logout keep any still-unidentified lines under the original
+-- character key. A later guild must never claim them.
+function ConversationKey.RefreshGuild(state, loggingOut)
+  if not (state and state.store and state.store.pendingGuildKey) then
+    return
+  end
+  local key, _, _, name = ConversationKey.Resolve(state, ChannelType.GUILD)
+  if name or loggingOut or (type(_G.IsInGuild) == "function" and _G.IsInGuild() == false) then
+    finishPending(state, key, name)
+  end
+end
+
+function ConversationKey.ForMessage(state, channel)
+  local key, category, guid, name = ConversationKey.Resolve(state, channel)
+  if channel == ChannelType.GUILD then
+    if name and state.store.pendingGuildKey then
+      finishPending(state, key, name)
+    elseif not name and type(_G.GetGuildInfo) == "function" then
+      key = pendingKey(state.store, key)
+    end
+  end
+  return key, category, guid, name
 end
 
 ns.GroupChatIngestConversationKey = ConversationKey

@@ -35,6 +35,7 @@ function IncomingPreview.Create(factory, frame, options)
   local lastPreviewSenderName = nil
   local lastPreviewMessageText = nil
   local lastPreviewClassTag = nil
+  local lastLineID = nil
   -- A preview another addon put here; its callbacks come pre-wrapped.
   local externalEntry = nil
   local suppressed = false
@@ -161,7 +162,7 @@ function IncomingPreview.Create(factory, frame, options)
     if classIconPath then
       previewClassIcon:SetTexture(classIconPath)
     else
-      previewClassIcon:SetTexture(theme.TEXTURES.bnet_icon)
+      previewClassIcon:SetTexture(options.fallbackIcon or theme.TEXTURES.bnet_icon)
     end
     previewClassIconFrame:Show()
 
@@ -176,7 +177,7 @@ function IncomingPreview.Create(factory, frame, options)
     classIconAnchor = PreviewMetrics.AnchorClassIcon(previewClassIconFrame, previewFrame, replyHeight, classIconAnchor)
   end
 
-  -- meta (optional) = { conversationKey, sentAt, channel } for the reply row.
+  -- Optional meta identifies the reply target or a distinct line with repeated text.
   local function setIncomingPreview(senderName, messageText, classTag, meta)
     local hadExternal = externalEntry ~= nil
     local hasMessage = type(messageText) == "string" and messageText ~= ""
@@ -196,7 +197,9 @@ function IncomingPreview.Create(factory, frame, options)
     renderContent(senderName, messageText, classTag)
     previewFrame:Show()
 
-    if not isSameContent then
+    local lineID = meta and meta.lineID
+    if not isSameContent or lineID ~= lastLineID then
+      lastLineID = lineID
       lastPreviewSenderName = senderName
       lastPreviewMessageText = messageText
       lastPreviewClassTag = classTag

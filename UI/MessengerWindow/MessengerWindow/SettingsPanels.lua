@@ -142,6 +142,8 @@ function SettingsPanels.Create(factory, options)
       config = {
         badgePulse = settingsConfig.badgePulse,
         showUnreadBadge = settingsConfig.showUnreadBadge,
+        showGuildWidget = settingsConfig.showGuildWidget,
+        showGuildPreview = settingsConfig.showGuildPreview,
         iconSize = settingsConfig.iconSize,
         iconDesaturated = settingsConfig.iconDesaturated,
         iconBackground = settingsConfig.iconBackground,

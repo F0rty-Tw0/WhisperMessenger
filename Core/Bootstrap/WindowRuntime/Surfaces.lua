@@ -5,6 +5,7 @@ end
 
 local IconMode = ns.BootstrapWindowRuntimeIconMode or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.IconMode")
 local IconRuntime = ns.BootstrapWindowRuntimeIconRuntime or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.IconRuntime")
+local GuildWidgetRuntime = ns.BootstrapWindowRuntimeGuildWidgetRuntime or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GuildWidgetRuntime")
 local MinimapIconRuntime = ns.BootstrapWindowRuntimeMinimapIconRuntime or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.MinimapIconRuntime")
 local IconSurfaces = ns.BootstrapWindowCoordinatorIconSurfaces or require("WhisperMessenger.Core.Bootstrap.WindowCoordinator.IconSurfaces")
 local EdgeWiring = ns.MessengerWindowEdgeWiring or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.EdgeWiring")
@@ -17,14 +18,6 @@ local DetachedPreviewRuntime = ns.BootstrapWindowRuntimeDetachedPreviewRuntime
 -- entry. Each is built on first need and once. The icon mode decides which
 -- one a caller gets; the built ones stay, hidden, when the mode leaves them.
 local Surfaces = {}
-
-local function showsWidget(mode)
-  return mode == "widget" or mode == "both"
-end
-
-local function showsMinimap(mode)
-  return mode == "minimap" or mode == "both"
-end
 
 local function repaint(surface)
   if surface and surface.refreshTheme then
@@ -99,6 +92,9 @@ function Surfaces.Create(options)
   -- Left nil until then, so a surface built too early raises instead of
   -- getting no handlers.
   local handlers
+  runtime.guildWidget = GuildWidgetRuntime.Create(options, function(key)
+    handlers.selectConversation(key)
+  end)
   local icon
   local minimapRuntime
   local minimapIcon
@@ -123,11 +119,11 @@ function Surfaces.Create(options)
   end
 
   local function getWidgetIcon()
-    return showsWidget(resolveIconMode()) and icon or nil
+    return IconMode.ShowsWidget(resolveIconMode()) and icon or nil
   end
 
   local function getMinimapIcon()
-    return showsMinimap(resolveIconMode()) and minimapIcon or nil
+    return IconMode.ShowsMinimap(resolveIconMode()) and minimapIcon or nil
   end
 
   local function getLdbObject()
@@ -170,6 +166,7 @@ function Surfaces.Create(options)
   -- startup and whenever the setting changes.
   local function applyIconMode()
     IconMode.Apply(resolveIconMode(), modeSurfaces)
+    runtime.guildWidget.refresh()
   end
 
   -- The entry exists in every icon mode; nil where the game has no compartment.
@@ -216,6 +213,7 @@ function Surfaces.Create(options)
   -- theme picked while it was away.
   local function refreshTheme()
     repaint(icon)
+    repaint(runtime.guildWidget)
     repaint(minimapIcon)
     repaint(detachedPreview)
     repaint(edgeSurface)

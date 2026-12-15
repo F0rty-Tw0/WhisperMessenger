@@ -17,6 +17,10 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 - Fixed: items a Battle.net friend links now show their quality color in the message preview on the widget and in the chat list too, not only in the chat itself.
 - Fixed: players of your own faction no longer show as "Wrong Faction" or "X-Faction" when the game or the addon is set to a language other than English, and their faction icon shows again. Chats saved before this update are repaired when you log in.
 - The settings window has a search box: type a word and the matching options stand out while the rest fade; pages with no match grey out.
+- Turn on “Show separate guild widget” in Settings → Widget for a movable button with your guild’s unread count. Click to open Guild in the messenger, or Shift-click to mark just your current guild chat as read.
+- Press Ctrl+G to open or close Guild. You can change the shortcut under Key Bindings → Whisper Messenger.
+- The guild widget can show the sender and latest message. Click the preview to open Guild or right-click to dismiss it without marking it read. Turn previews off separately in Settings → Widget.
+- Fixed: guild messages received while logging in now appear in the right chat and unread count once the game reports your guild name.
 
 ## [2.2.2] - 2026-12-10
 

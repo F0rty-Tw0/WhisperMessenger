@@ -19,10 +19,10 @@ local WindowActions = {}
 local function createSetWindowVisible(options)
   local runtime = options.runtime
   return function(nextVisible, showOptions)
-    -- Acknowledge on both open and close: a whisper that arrived while the
-    -- window was open was already on screen, so closing must not let the
-    -- next background refresh pop it on the widget as if it were new.
-    options.acknowledgeLatestWidgetPreview(options.buildContacts())
+    -- A Guild-only open/close never showed the pending whisper.
+    if not (runtime.guildWidget and runtime.guildWidget.keepsWhisperPreview()) then
+      options.acknowledgeLatestWidgetPreview(options.buildContacts())
+    end
     -- Reopening shows the "New messages" divider again only if new
     -- whispers arrived meanwhile.
     if not nextVisible then

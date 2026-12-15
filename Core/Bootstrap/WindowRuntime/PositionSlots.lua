@@ -21,6 +21,7 @@ end
 -- markerWhenMissing = true: no character spot reads as the default marker {}.
 local SLOTS = {
   icon = { character = "icon", account = "sharedWidgetPosition" },
+  guildIcon = { character = "guildIcon", account = "sharedGuildWidgetPosition" },
   detachedPreview = { character = "detachedPreview", account = "sharedDetachedPreview" },
   minimapIcon = { character = "minimapIcon", account = "sharedMinimapIcon" },
   window = { character = "window", account = "sharedWindow", fields = true },
@@ -159,11 +160,24 @@ function PositionSlots.Create(options)
   return slots
 end
 
+-- Clear the saved Guild override even if its button has not been created yet.
+function PositionSlots.ResetIcons(slots, defaultIcon, surfaces)
+  local home = slots.reset("icon", defaultIcon)
+  slots.reset("guildIcon", {})
+  if surfaces.guildWidget then
+    surfaces.guildWidget.applySavedSpot()
+  end
+  return IconPosition.Apply(surfaces.icon, home, surfaces.uiParent)
+end
+
 -- Moves every created surface to its slot's spot. Each surface may be nil
 -- (the widget, minimap button and preview are created lazily).
 function PositionSlots.Reapply(slots, surfaces)
   if surfaces.icon then
     IconPosition.Apply(surfaces.icon, slots.read("icon"), surfaces.uiParent)
+  end
+  if surfaces.guildWidget then
+    surfaces.guildWidget.applySavedSpot()
   end
   if surfaces.window then
     local windowSlot = surfaces.compactLayoutActive and "compactWindow" or "window"

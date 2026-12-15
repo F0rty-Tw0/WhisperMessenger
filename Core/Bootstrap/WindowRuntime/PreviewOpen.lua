@@ -3,6 +3,7 @@ if type(ns) ~= "table" then
   ns = {}
 end
 
+local ChatCover = ns.BootstrapWindowCoordinatorChatCover or require("WhisperMessenger.Core.Bootstrap.WindowCoordinator.ChatCover")
 local Guards = ns.PublicApiGuards or require("WhisperMessenger.Core.PublicApi.Guards")
 local WhoTriggers = ns.BootstrapWindowRuntimeWhoTriggers or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.WhoTriggers")
 
@@ -38,13 +39,7 @@ function PreviewOpen.Create(options)
     WhoTriggers.AskFor(runtime, conversationKey)
     runtime.ensureWindow()
     runtime.setWindowVisible(true)
-    local window = runtime.window
-    if window and window.hidePanel then
-      window.hidePanel(true)
-    end
-    if window and window.setTabMode then
-      window.setTabMode("whispers")
-    end
+    ChatCover.ShowTab(runtime.window, "whispers")
     selectConversation(conversationKey)
     return true
   end

@@ -13,11 +13,19 @@ function IconMode.Resolve(settings)
   return "widget"
 end
 
+function IconMode.ShowsWidget(mode)
+  return mode == "widget" or mode == "both"
+end
+
+function IconMode.ShowsMinimap(mode)
+  return mode == "minimap" or mode == "both"
+end
+
 -- Creates the surfaces the mode needs and shows or hides them. Getters, not
 -- values: the widget and minimap button are assigned by ensureIcon/ensureMinimap.
 function IconMode.Apply(mode, surfaces)
-  local showWidget = mode == "widget" or mode == "both"
-  local showMinimap = mode == "minimap" or mode == "both"
+  local showWidget = IconMode.ShowsWidget(mode)
+  local showMinimap = IconMode.ShowsMinimap(mode)
 
   if showWidget then
     surfaces.ensureIcon()
