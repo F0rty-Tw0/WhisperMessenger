@@ -222,6 +222,26 @@ local function test_is_shared_reads_a_swapped_settings_table()
 end
 
 return function()
+  -- test_reset_also_forgets_the_guild_position_before_either_button_is_created
+  do
+    local slots = makeSlots(false, {}, { icon = spot(25), guildIcon = spot(50) })
+    PositionSlots.ResetIcons(slots, spot(0), {})
+    assertSameSpot(slots.read("icon"), spot(0), "default whisper spot")
+    assertSameSpot(slots.read("guildIcon"), {}, "guild follows the default again")
+  end
+
+  -- test_changing_shared_positions_repositions_the_guild_widget
+  do
+    local moved = false
+    local guildWidget = {
+      applySavedSpot = function()
+        moved = true
+      end,
+    }
+    PositionSlots.Reapply(makeSlots(false, {}, {}), { guildWidget = guildWidget })
+    assert(moved)
+  end
+
   test_login_with_sharing_uses_the_account_spot_for_a_new_character()
   test_login_with_sharing_seeds_a_missing_account_spot_from_this_character()
   test_login_with_sharing_and_no_preview_spot_seeds_the_default_marker()

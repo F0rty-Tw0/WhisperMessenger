@@ -207,7 +207,13 @@ Download the latest ZIP from [GitHub Releases](https://github.com/F0rty-Tw0/Whis
 
 ## Configuration
 
-Open or close the messenger with **CTRL-O** (change it in the game's Key Bindings menu).
+Press **Ctrl+O** to toggle the messenger or **Ctrl+G** to toggle guild chat. Change either shortcut in the game's **Key Bindings → Whisper Messenger** menu.
+
+To add a guild circle, turn on **Settings → Chats → Show group chats**. Under **Settings → Widget**, set **Icon Mode** to **Widget** or **Both** and enable **Show separate guild widget**. The circle follows your current guild and disappears when you leave it.
+
+Drag the circle to move it independently. Click it to open Guild or Shift-click it to mark only your current guild chat as read. Shift-clicking the original messenger button still marks all conversations as read. The badge shows **99+** for larger counts. Hover to see the exact number.
+
+**Show guild message preview** is on by default with the guild circle. Click the preview to open Guild, or right-click to hide it and keep the unread count. The guild and whisper previews share the auto-dismiss delay and position settings. If you detach the whisper preview, guild messages still appear to the right of the guild circle.
 
 Open settings with the gear icon in the messenger window, or type:
 

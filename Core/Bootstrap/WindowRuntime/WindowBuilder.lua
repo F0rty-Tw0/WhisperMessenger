@@ -53,13 +53,13 @@ local function createSettingsHandler(options, settingsState)
   })
 end
 
-local function createGrowSource(options, settingsState)
+local function createGrowSource(options, settingsState, getDockIcon)
   local accountState = options.accountState
   return GrowSource.Create({
     resolveIconMode = function()
       return IconMode.Resolve(accountState.settings)
     end,
-    getWidgetIcon = options.surfaces.getWidgetIcon,
+    getWidgetIcon = getDockIcon,
     getMinimapIcon = options.surfaces.getMinimap,
     settings = settingsState,
   })
@@ -69,7 +69,12 @@ end
 local function buildWindowOptions(options, parts)
   local runtime = options.runtime
   local settingsState = parts.settingsState
-  local growSource = createGrowSource(options, settingsState)
+  -- Only the animation and dock follow the opener. Whisper alerts keep their own button.
+  local function getDockIcon()
+    local guild = runtime.guildWidget
+    return (guild and guild.openingIcon()) or options.surfaces.getWidgetIcon()
+  end
+  local growSource = createGrowSource(options, settingsState, getDockIcon)
   local windowOptions = {
     contacts = parts.contacts,
     selectedContact = parts.selectedState.selectedContact,
@@ -78,7 +83,7 @@ local function buildWindowOptions(options, parts)
     state = options.positionSlots.read(parts.compactLayout and "compactWindow" or "window"),
     settingsWindowState = options.positionSlots.read("settingsWindow"),
     compactLayout = parts.compactLayout,
-    getDockIcon = options.surfaces.getWidgetIcon,
+    getDockIcon = getDockIcon,
     getGrowSource = growSource.getGrowSource,
     isGrowAnimationOn = growSource.isGrowAnimationOn,
     isIconDockOn = growSource.isIconDockOn,
@@ -127,7 +132,13 @@ local function hideAndHook(window, options)
   -- the widget after the window closes.
   if window.frame.HookScript then
     window.frame:HookScript("OnHide", function()
-      options.acknowledgeLatestWidgetPreview(options.buildContacts())
+      local guild = options.runtime.guildWidget
+      if not (guild and guild.keepsWhisperPreview()) then
+        options.acknowledgeLatestWidgetPreview(options.buildContacts())
+      end
+      if guild and not options.isWindowVisible() then
+        guild.onWindowHidden()
+      end
       refreshEdgeSurface()
     end)
     window.frame:HookScript("OnShow", refreshEdgeSurface)

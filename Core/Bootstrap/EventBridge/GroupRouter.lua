@@ -210,6 +210,9 @@ function GroupRouter.RouteGroupEvent(runtime, eventName, ...)
 
   runtime.onGroupReactionFallbackDegraded = function(conversation)
     pcall(function()
+      if conversation and conversation.channel == "GUILD" and runtime.guildWidget then
+        runtime.guildWidget.refresh()
+      end
       if conversation == nil then
         return
       end
@@ -223,9 +226,8 @@ function GroupRouter.RouteGroupEvent(runtime, eventName, ...)
     end)
   end
 
-  local handled, conv, meta = GroupChatIngest.HandleEvent(runtime, eventName, payload)
-  -- Only a line naming the player alerts in group chats (sound + flash, no
-  -- popup or auto-open), even when the chat is muted.
+  local handled, conv, meta, incoming = GroupChatIngest.HandleEvent(runtime, eventName, payload)
+  -- Only a mention triggers sound and flash in group chats, even when muted.
   if meta and meta.mention then
     IncomingAlerts.Notify(runtime.accountState and runtime.accountState.settings, "mention")
   end
@@ -234,6 +236,10 @@ function GroupRouter.RouteGroupEvent(runtime, eventName, ...)
   -- count on the icons.
   if handled then
     PerfCounters.Increment("groupLines")
+    -- The normal group refresh sleeps while hidden. Read just the guild record.
+    if eventName == "CHAT_MSG_GUILD" and runtime.guildWidget then
+      runtime.guildWidget.refresh(conv and conv.conversationKey, incoming)
+    end
     if type(runtime.scheduleIncomingRefresh) == "function" then
       runtime.scheduleIncomingRefresh(conv and conv.conversationKey)
     end

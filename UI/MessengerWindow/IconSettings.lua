@@ -203,12 +203,36 @@ function IconSettings.Create(factory, parent, config, options)
   )
   iconModeSelector.row:SetPoint("TOPLEFT", shareWidgetPositionToggle.row, "BOTTOMLEFT", 0, rowSpacing)
 
+  local guildLabel = "Show separate guild widget"
+  local guildToggle = panel:bind(
+    UIHelpers.createToggleRow(factory, frame, text(guildLabel), config.showGuildWidget == true, toggleColors, toggleLayout, function(value)
+      changed("showGuildWidget", value)
+    end, {
+      text(guildLabel),
+      text("Shows unread guild messages on a movable button. Click it to open guild chat. Requires group chats and a visible widget."),
+    }),
+    { type = "toggle", key = "showGuildWidget", default = DEFAULTS.showGuildWidget }
+  )
+  guildToggle.row:SetPoint("TOPLEFT", iconModeSelector.row, "BOTTOMLEFT", 0, rowSpacing)
+
+  local previewLabel = "Show guild message preview"
+  local guildPreview = panel:bind(
+    UIHelpers.createToggleRow(factory, frame, text(previewLabel), config.showGuildPreview ~= false, toggleColors, toggleLayout, function(value)
+      changed("showGuildPreview", value)
+    end, {
+      text(previewLabel),
+      text("Show the sender and latest incoming message beside the guild widget. Dismissing the preview leaves the message unread."),
+    }),
+    { type = "toggle", key = "showGuildPreview", default = DEFAULTS.showGuildPreview }
+  )
+  guildPreview.row:SetPoint("TOPLEFT", guildToggle.row, "BOTTOMLEFT", 0, rowSpacing)
+
   local unreadRows = UnreadRows.Create(factory, frame, panel, config, changed, {
     toggleColors = toggleColors,
     toggleLayout = toggleLayout,
     selectorColors = selectorColors,
     rowSpacing = rowSpacing,
-    anchor = iconModeSelector.row,
+    anchor = guildPreview.row,
     preview = preview,
   })
 
@@ -242,6 +266,8 @@ function IconSettings.Create(factory, parent, config, options)
     shareWidgetPositionToggle.label:SetText(text("Same position on every character"))
     iconModeSelector.label:SetText(text("Icon Mode"))
     iconModeSelector.setOptionsList(Options.BuildIconModeOptions())
+    guildToggle.label:SetText(text(guildLabel))
+    guildPreview.label:SetText(text(previewLabel))
     unreadRows.setLanguage()
     resetButton.label:SetText(text("Reset to Defaults"))
   end

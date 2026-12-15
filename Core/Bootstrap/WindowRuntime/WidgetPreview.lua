@@ -27,9 +27,8 @@ function WidgetPreview.Create(options)
 
     for _, item in ipairs(contacts or {}) do
       local conversation = savedConversations[item.conversationKey] or storeConversations[item.conversationKey]
-      -- Group chats never produce a widget preview — per user requirement,
-      -- the popup is reserved for whispers. Muted whispers and message requests
-      -- never pop it either.
+      -- Only whispers share this acknowledgement timestamp. Guild previews
+      -- are driven by live lines and never enter the whisper queue.
       if not badgeFilter.IsGroupChannel(item.channel) and (includeQuiet or AlertPolicy.ShouldAlert(conversation, accountState.settings)) then
         local sentAt = conversation and tonumber(conversation.lastIncomingAt) or nil
         local messageText = conversation and conversation.lastIncomingPreview or nil

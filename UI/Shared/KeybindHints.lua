@@ -47,7 +47,17 @@ function KeybindHints.AddToTooltip(tooltip, includeReply)
   end
 end
 
--- Shift-clicking either icon marks every conversation read.
+function KeybindHints.AddGuildHints(tooltip)
+  if type(tooltip.AddLine) ~= "function" then
+    return
+  end
+  if type(_G.GetBindingKey) == "function" then
+    addHint(tooltip, "Open/close: %s", "WHISPERMESSENGER_TOGGLE_GUILD")
+  end
+  tooltip:AddLine(Localization.Text("Shift-click: mark guild chat as read"), HINT_GREY, HINT_GREY, HINT_GREY)
+end
+
+-- Shift-clicking the whisper or minimap icon marks every conversation read.
 function KeybindHints.AddClickHint(tooltip)
   if tooltip == nil or type(tooltip.AddLine) ~= "function" then
     return
