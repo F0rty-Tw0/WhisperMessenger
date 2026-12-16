@@ -1,6 +1,6 @@
-## Interface: 120107, 16002
+## Interface: 120107, 16001
 ## Interface-Mainline: 120107
-## Interface-Forever: 16002
+## Interface-Forever: 16001
 ## Interface-Vanilla: 11509
 ## Interface-Classic: 11509
 ## Interface-TBC: 20506
