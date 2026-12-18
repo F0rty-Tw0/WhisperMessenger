@@ -203,14 +203,14 @@ function WindowCoordinator.Create(options)
     isWindowVisible = coordinator.isWindowVisible,
     buildMessagePreview = buildMessagePreview,
     getIcon = getIcon,
+    guildWidget = runtime.guildWidget,
     getMinimapIcon = getMinimapIcon,
     getLdbObject = getLdbObject,
     getCompartment = options.getCompartment,
     getEdgeSurface = options.getEdgeSurface,
     getDetachedPreview = options.getDetachedPreview,
     previewDetached = options.previewDetached,
-    -- The registry, not the window: counts before the window is built.
-    getPanelRegistry = function()
+    getPanelRegistry = function() -- Counts are available before the window is built.
       return runtime.panelRegistry
     end,
   }

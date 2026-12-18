@@ -1,0 +1,236 @@
+local CompactRuntime = require("tests.helpers.compact_runtime")
+local FindUI = require("tests.helpers.find_ui")
+local EventBridge = require("WhisperMessenger.Core.Bootstrap.EventBridge")
+local Theme = require("WhisperMessenger.UI.Theme")
+
+local function receive(runtime, text, id, sender, event)
+  EventBridge.RouteGroupEvent(runtime, event or "CHAT_MSG_GUILD", text, sender or "Jaina-Area52", "", "", "", "", 0, 0, "", 0, id, "Player-1-JAINA")
+end
+
+local function widget()
+  return assert(FindUI.find(_G.UIParent, function(frame)
+    return frame.name == "WhisperMessengerGuildWidget"
+  end))
+end
+
+local function card(text)
+  local label = FindUI.text(widget(), text)
+  return label and label.parent:IsVisible() and label.parent or nil
+end
+
+return function()
+  local original = rawget(_G, "GetGuildInfo")
+  rawset(_G, "GetGuildInfo", function()
+    return "Knights"
+  end)
+
+  -- test_incoming_line_shows_sender_and_message_beside_guild_only
+  CompactRuntime.Run({ showGuildWidget = true, showGuildPreview = true }, function(runtime)
+    receive(runtime, "Dungeon tonight?", 1)
+    local preview = assert(card("Dungeon tonight?"), "a new message should pop up beside the Guild circle")
+    assert(FindUI.text(preview, "Jaina-Area52"), "show the sender")
+    local crest = FindUI.find(preview, function(node)
+      return node.texturePath == Theme.ChannelIcon("GUILD")
+    end)
+    assert(crest, "a sender with unknown class uses the guild icon")
+    local point, anchor, target = preview:GetPoint()
+    assert(point == "LEFT" and anchor == widget() and target == "RIGHT", "default to the right of Guild")
+    assert(not runtime.window and not runtime.icon.previewFrame:IsShown(), "keep the window closed and whispers separate")
+  end)
+
+  -- test_newest_line_replaces_the_preview_and_expires_without_clearing_unread
+  CompactRuntime.Run({ showGuildWidget = true, showGuildPreview = true, widgetPreviewAutoDismissSeconds = 5 }, function(runtime)
+    local timers = {}
+    local originalTimer = _G.C_Timer
+    rawset(_G, "C_Timer", {
+      NewTimer = function(seconds, expire)
+        if seconds == 5 then
+          table.insert(timers, expire)
+        end
+        return {}
+      end,
+    })
+    receive(runtime, "First", 1)
+    receive(runtime, "Second", 2, "Thrall-Area52")
+    receive(runtime, "Second", 3, "Thrall-Area52")
+    rawset(_G, "C_Timer", originalTimer)
+    assert(#timers == 3, "even identical new lines get a full display time")
+    timers[1]()
+    timers[2]()
+    local preview = assert(card("Second"))
+    assert(not card("First") and FindUI.text(preview, "Thrall-Area52"), "a newer sender replaces the old card")
+    timers[3]()
+    runtime.updateIconSurfaces()
+    assert(not card("Second") and FindUI.text(widget(), "3"), "expiry hides only the card and a refresh does not replay it")
+  end)
+
+  -- test_opening_the_card_goes_to_guild_and_clears_both_surfaces
+  CompactRuntime.Run({ showGuildWidget = true, showGuildPreview = true }, function(runtime)
+    receive(runtime, "Meet at the bank", 1)
+    local preview = assert(card("Meet at the bank"))
+    preview:GetScript("OnMouseUp")(preview, "LeftButton")
+    assert(runtime.isWindowVisible() and runtime.activeConversationKey == "guild::knights", "click the card to read Guild")
+    assert(not preview:IsShown() and not FindUI.text(widget(), "1"), "reading clears the card and badge")
+    CompactRuntime.FinishSlide(runtime)
+    receive(runtime, "Already here", 2)
+    assert(not card("Already here"), "no preview for a visible guild line")
+  end)
+
+  -- test_dismissing_a_card_does_not_read_it_or_allow_old_lines_to_pop_up_again
+  CompactRuntime.Run({ showGuildWidget = true, showGuildPreview = true }, function(runtime)
+    receive(runtime, "Still unread", 1)
+    local preview = assert(card("Still unread"))
+    preview:GetScript("OnMouseUp")(preview, "RightButton")
+    assert(not preview:IsShown() and FindUI.text(widget(), "1") and not runtime.window)
+    receive(runtime, "New line", 2)
+    assert(card("New line"), "a new incoming line is eligible again")
+  end)
+
+  -- test_officer_chat_does_not_replay_a_dismissed_guild_line
+  CompactRuntime.Run({ showGuildWidget = true }, function(runtime)
+    receive(runtime, "Guild only", 1)
+    local preview = assert(card("Guild only"))
+    preview:GetScript("OnMouseUp")(preview, "RightButton")
+    receive(runtime, "Officer only", 2, nil, "CHAT_MSG_OFFICER")
+    assert(not preview:IsShown() and FindUI.text(widget(), "1"))
+  end)
+
+  -- test_my_own_replies_do_not_replace_a_preview
+  CompactRuntime.Run({ showGuildWidget = true }, function(runtime)
+    receive(runtime, "Still here", 1)
+    runtime.localPlayerGuid = "Player-1-JAINA"
+    receive(runtime, "My own reply", 2)
+    assert(card("Still here") and FindUI.text(widget(), "1"))
+  end)
+
+  -- test_shift_click_also_dismisses_the_guild_preview
+  CompactRuntime.Run({ showGuildWidget = true }, function(runtime)
+    receive(runtime, "Guild news", 1)
+    local preview = assert(card("Guild news"))
+    local saved = _G.IsShiftKeyDown
+    rawset(_G, "IsShiftKeyDown", function()
+      return true
+    end)
+    FindUI.click(widget())
+    rawset(_G, "IsShiftKeyDown", saved)
+    assert(not preview:IsShown() and not runtime.window, "Shift-click clears the popup too")
+  end)
+
+  -- test_preview_follows_position_settings_but_stays_with_guild_when_whispers_detach
+  for _, position in ipairs({ "left", "detached" }) do
+    CompactRuntime.Run({ showGuildWidget = true, showGuildPreview = true, widgetPreviewPosition = position }, function(runtime)
+      receive(runtime, "Ready?", 1)
+      local preview = assert(card("Ready?"))
+      local _, anchor, target = preview:GetPoint()
+      local expected = position == "left" and "LEFT" or "RIGHT"
+      assert(anchor == widget() and target == expected, "guild position for " .. position)
+      runtime.toggle()
+      runtime.window.setOptionsVisible(true)
+      FindUI.click(runtime.window.iconsTab)
+      local positions = FindUI.selectorButtons(runtime.window.iconSettings.frame, "Widget preview position")
+      FindUI.click(positions[3])
+      assert(select(3, preview:GetPoint()) == "TOP", "a live change should reposition the card")
+    end)
+  end
+
+  -- test_guild_preview_can_be_disabled_independently_without_losing_unread
+  CompactRuntime.Run({ showGuildWidget = true, showWidgetMessagePreview = false }, function(runtime)
+    receive(runtime, "Before", 1)
+    assert(card("Before"), "the Guild circle has its own preview preference")
+    runtime.toggle()
+    runtime.window.setOptionsVisible(true)
+    FindUI.click(runtime.window.iconsTab)
+    local toggle = FindUI.toggle(runtime.window.iconSettings.frame, "Show guild message preview")
+    assert(FindUI.isToggleOn(toggle), "default on with the Guild circle")
+    FindUI.click(toggle)
+    assert(not card("Before"), "stop showing the current message immediately")
+    receive(runtime, "While off", 2)
+    assert(not card("While off") and FindUI.text(widget(), "2"))
+    FindUI.click(toggle)
+    assert(not card("While off"), "do not replay old messages when turned back on")
+    receive(runtime, "After", 3)
+    assert(card("After") and runtime.accountState.settings.showWidgetMessagePreview == false)
+  end)
+
+  -- test_hiding_guild_and_returning_never_reveals_a_previous_card
+  CompactRuntime.Run({ showGuildWidget = true }, function(runtime)
+    receive(runtime, "Private line", 1)
+    local preview = assert(card("Private line"))
+    runtime.toggle()
+    runtime.window.setOptionsVisible(true)
+    FindUI.click(runtime.window.iconsTab)
+    local toggle = FindUI.toggle(runtime.window.iconSettings.frame, "Show separate guild widget")
+    FindUI.click(toggle)
+    FindUI.click(toggle)
+    assert(not preview:IsShown() and FindUI.text(widget(), "1"), "re-enable the badge without resurfacing the old message")
+  end)
+
+  -- test_only_the_line_mentioning_me_can_break_through_a_muted_guild
+  CompactRuntime.Run({ showGuildWidget = true }, function(runtime)
+    FindUI.click(widget())
+    CompactRuntime.FinishSlide(runtime)
+    runtime.toggle()
+    local guild = runtime.store.conversations["guild::knights"]
+    guild.muted = true
+    receive(runtime, "Quiet", 1)
+    assert(not card("Quiet"))
+    local savedName = _G.UnitName
+    rawset(_G, "UnitName", function()
+      return "Arthas"
+    end)
+    receive(runtime, "Arthas, ready?", 2)
+    rawset(_G, "UnitName", savedName)
+    assert(card("Arthas, ready?"), "a direct mention can alert")
+    receive(runtime, "No mention", 3)
+    assert(not card("No mention") and card("Arthas, ready?"), "an earlier unread mention does not unmute the next line")
+  end)
+
+  -- test_opening_and_closing_guild_preserves_the_active_whisper_and_its_timer
+  for _, compact in ipairs({ false, true }) do
+    CompactRuntime.Run({ showGuildWidget = true, compactLayout = compact }, function(runtime)
+      local savedTimer, savedTime = _G.C_Timer, _G.time
+      local expires = {}
+      rawset(_G, "time", os.time)
+      rawset(_G, "C_Timer", {
+        NewTimer = function(seconds, expire)
+          if seconds == 30 then
+            table.insert(expires, expire)
+          end
+          return {}
+        end,
+      })
+      EventBridge.RouteLiveEvent(
+        runtime,
+        runtime.refreshWindow,
+        "CHAT_MSG_WHISPER",
+        "Hello!",
+        "Arthas-Area52",
+        "",
+        "",
+        "",
+        "",
+        0,
+        0,
+        "",
+        0,
+        42,
+        "Player-1-0ABC"
+      )
+      runtime.updateIconSurfaces()
+      local whisper = runtime.icon.previewFrame
+      assert(whisper:IsVisible() and #expires == 1, "a whisper is waiting")
+      receive(runtime, "Guild line", 43)
+      assert(card("Guild line"))
+      FindUI.click(widget())
+      assert(whisper:IsVisible() and not card("Guild line"), "Guild must not dismiss an unrelated whisper")
+      runtime.toggle()
+      assert(whisper:IsVisible() and #expires == 2, "closing Guild does not restart or hide the whisper")
+      expires[1]()
+      assert(not whisper:IsShown() and runtime.icon.badgeLabel.text == "3", "original timer expires without reading whispers")
+      rawset(_G, "C_Timer", savedTimer)
+      rawset(_G, "time", savedTime)
+    end)
+  end
+
+  rawset(_G, "GetGuildInfo", original)
+end

@@ -17,6 +17,7 @@ local OptionalFields = {
   -- Window state: nothing is built until the first open.
   "window",
   "icon",
+  "guildWidget",
   "compactLayoutActive",
   "externalPreview",
   "hiddenByCombat",

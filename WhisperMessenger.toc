@@ -25,7 +25,6 @@
 Core/FlavorCompat.lua
 Core/Loader.lua
 Core/KeySettle.lua
-Core/Bindings.lua
 Core/Constants.lua
 Core/PatchNotes.lua
 Core/ContentDetector.lua
@@ -56,6 +55,7 @@ Locale/koKR.lua
 Locale/zhCN.lua
 Locale/zhTW.lua
 Locale/Localization.lua
+Core/Bindings.lua
 
 Model/Identity/Factions.lua
 Model/Identity/RaceTags.lua
@@ -391,6 +391,7 @@ UI/MessengerWindow/IconSettings/Options.lua
 UI/ToggleIcon/IconLooks.lua
 UI/ToggleIcon/IconFace.lua
 UI/ToggleIcon/ToggleIcon.lua
+UI/ToggleIcon/GuildWidget.lua
 UI/MinimapIcon/IconTooltip.lua
 UI/MinimapIcon/MinimapIcon.lua
 UI/MinimapIcon/DataBroker.lua
@@ -640,6 +641,7 @@ Core/Bootstrap/WindowRuntime/DetachedPreviewRuntime.lua
 Core/Bootstrap/WindowRuntime/LiveThemeSync.lua
 Core/Bootstrap/WindowRuntime/GrowSource.lua
 Core/Bootstrap/WindowRuntime/IconMode.lua
+Core/Bootstrap/WindowRuntime/GuildWidgetRuntime.lua
 Core/Bootstrap/WindowRuntime/Surfaces.lua
 Core/Bootstrap/WindowRuntime/ScreenEdgeSetting.lua
 Core/Bootstrap/WindowRuntime/WindowBuilder.lua

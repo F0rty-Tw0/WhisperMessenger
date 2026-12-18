@@ -89,11 +89,20 @@ local function groupSenderKey(playerName, conversationKey)
   return ok and normalized .. "::" .. conversationKey or nil
 end
 
+local function isGroupChatActive(state, conversationKey, channel)
+  -- Guild stays selected when the window closes or settings cover the chat.
+  if channel == ChannelType.GUILD and state.isConversationOpen then
+    return state.isConversationOpen(conversationKey) == true
+  end
+  return state.activeConversationKey == conversationKey
+end
+
 local function appendGroupMessage(state, conversationKey, channel, eventName, payload, isLeader, groupCategory, partyGUID)
   local direction = Direction.Resolve(eventName, payload, state)
   local sentAt = (state.now and state.now()) or 0
   PendingEcho.PruneAll(state, sentAt)
   local message = Message.Build(payload, direction, channel, sentAt, isLeader)
+  local incoming
   if direction == "out" then
     local pending = PendingEcho.Consume(state, conversationKey, channel, message.text)
     if pending and pending.reactionControl then
@@ -114,8 +123,7 @@ local function appendGroupMessage(state, conversationKey, channel, eventName, pa
     if senderKey and canCorrelate then
       MessageReactions.AttachIncomingIdentity(state, senderKey, conversationKey, message, sentAt)
       local function appendDegraded(controlMessage)
-        local isActive = state.activeConversationKey == conversationKey
-        Store.InsertIncomingChronological(state.store, conversationKey, controlMessage, isActive)
+        Store.InsertIncomingChronological(state.store, conversationKey, controlMessage, isGroupChatActive(state, conversationKey, channel))
         local degraded = state.store.conversations[conversationKey]
         if degraded then
           degraded.conversationKey = conversationKey
@@ -151,14 +159,15 @@ local function appendGroupMessage(state, conversationKey, channel, eventName, pa
         return state.store.conversations[conversationKey], { reactionDegraded = true }
       end
     end
-    local isActive = state.activeConversationKey == conversationKey
-    Store.AppendIncoming(state.store, conversationKey, message, isActive)
+    local active = isGroupChatActive(state, conversationKey, channel)
+    Store.AppendIncoming(state.store, conversationKey, message, active)
+    incoming = not active and message or nil
   end
   local conversation = state.store.conversations[conversationKey]
   if conversation then
     conversation.conversationKey = conversationKey
   end
-  return conversation, mentionMeta(message)
+  return conversation, mentionMeta(message), incoming
 end
 
 function GroupChatIngest.HandleAddonEvent(state, payload)
@@ -254,12 +263,11 @@ function GroupChatIngest.HandleEvent(state, eventName, payload)
   -- events supplied a party GUID; otherwise they retain singleton behavior.
   -- OFFICER is singleton. GUILD resolves to its account-wide guild key when
   -- the live guild name is available.
-  local conversationKey, groupCategory, partyGUID, guildName = resolveGroupConversation(state, channel)
+  local conversationKey, groupCategory, partyGUID, guildName = ConversationKey.ForMessage(state, channel)
   local isLeader = LEADER_EVENTS[eventName] == true and true or false
-  local conv
-  local resultMeta
+  local conv, resultMeta, incoming
   if ChannelType.ADDON_GROUP_CHANNELS[channel] then
-    conv, resultMeta = appendGroupMessage(state, conversationKey, channel, eventName, payload, isLeader, groupCategory, partyGUID)
+    conv, resultMeta, incoming = appendGroupMessage(state, conversationKey, channel, eventName, payload, isLeader, groupCategory, partyGUID)
   else
     conv, resultMeta = appendAndStamp(state, conversationKey, channel, eventName, payload, isLeader)
   end
@@ -273,16 +281,13 @@ function GroupChatIngest.HandleEvent(state, eventName, payload)
     end
   end
 
-  -- Stamp the conversation record with the guild's display name
-  -- (so the conversation header can show it even when another character
-  -- is logged in), and the last-writing character's profileId (used to
-  -- disambiguate "CharName — Guild" for alts not currently in this guild).
+  -- Retain the guild and last writer for alts outside this guild.
   if conv and channel == ChannelType.GUILD and guildName then
     conv.guildName = guildName
     conv.ownerProfileId = state.localProfileId
   end
 
-  return true, conv, resultMeta
+  return true, conv, resultMeta, incoming
 end
 
 -- Override seam for tests that simulate 12.0 "secret string" taint throws.

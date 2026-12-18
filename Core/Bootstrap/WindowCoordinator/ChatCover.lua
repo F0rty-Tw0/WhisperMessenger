@@ -22,6 +22,19 @@ function ChatCover.IsCovered(window)
   return type(window.isConversationPaneShown) == "function" and window.isConversationPaneShown() == false
 end
 
+-- Skip intermediate selections while clearing panels. The caller selects the target.
+function ChatCover.ShowTab(window, mode, key)
+  if not window then
+    return
+  end
+  if window.hidePanel then
+    window.hidePanel(true)
+  end
+  if window.setTabMode then
+    window.setTabMode(mode, key)
+  end
+end
+
 --- Window callback for "the chat panes came back on screen": selecting the
 -- active chat marks it read, refreshes every surface and syncs receipts. A
 -- hidden window ignores it (closing the window closes the panel first).

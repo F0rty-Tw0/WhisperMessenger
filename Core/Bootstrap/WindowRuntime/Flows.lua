@@ -60,6 +60,7 @@ function Flows.Create(options)
     toggle = toggle,
     openTargetKey = toggleFlow.openTargetKey,
     surfaceHandlers = {
+      selectConversation = selectConversation,
       onToggle = onIconToggle,
       onOpenPreview = onOpenPreview,
       onMarkAllRead = windowCallbacks.onMarkAllRead,

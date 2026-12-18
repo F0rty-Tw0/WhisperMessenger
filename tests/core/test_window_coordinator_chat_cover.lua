@@ -18,6 +18,22 @@ return function()
   shown = false
   assert(ChatCover.IsCovered(window) == true, "panes hidden: covered")
 
+  -- test_opening_guild_clears_panels_and_leaves_the_settings_window_open
+  local steps = {}
+  window.hidePanel = function(silent)
+    assert(silent)
+    table.insert(steps, "panel")
+  end
+  window.setOptionsVisible = function(visible, silent)
+    assert(not visible and silent)
+    table.insert(steps, "settings")
+  end
+  window.setTabMode = function(mode, key)
+    table.insert(steps, mode .. "/" .. key)
+  end
+  ChatCover.ShowTab(window, "groups", "guild::knights")
+  assert(table.concat(steps, ",") == "panel,groups/guild::knights")
+
   -- test_uncover_selects_the_active_chat_while_the_window_is_shown
   local visible, selected = true, {}
   local runtime = { activeConversationKey = "wow::jaina" }

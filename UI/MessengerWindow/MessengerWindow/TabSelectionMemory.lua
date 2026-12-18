@@ -91,8 +91,13 @@ function TabSelectionMemory.Create(options)
   end
 
   return {
-    onTabModeSwapSelection = function(oldMode, newMode)
+    onTabModeSwapSelection = function(oldMode, newMode, targetKey)
       saveLiveSelection(oldMode)
+      -- A direct jump selects its own chat. Restoring another first would mark it read.
+      if targetKey then
+        tabSelections[newMode] = targetKey
+        return
+      end
       restoreSelection(newMode)
     end,
     onSelect = function(item)

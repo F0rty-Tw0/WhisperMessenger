@@ -25,6 +25,9 @@ function StoreRetention.Remove(state, key, reason)
     state.messageRetentionAt[key] = nil
   end
   state.conversations[key] = nil
+  if state.pendingGuildKey == key then
+    state.pendingGuildKey = nil
+  end
   if type(state.onConversationRemoved) == "function" then
     state.onConversationRemoved(key, conversation, reason)
   end
@@ -50,6 +53,15 @@ function StoreRetention.IsExpired(state, conversation, lastActivityAt, now)
   return Retention.IsExpired(lastActivityAt, state.config.conversationMaxAge, now) and not isRetained(conversation)
 end
 
+-- An empty Guild composer takes no slot. A login thread may belong to an
+-- existing guild, so its slot is counted when the guild name resolves.
+local function usesHistorySlot(state, key, conversation)
+  if state.pendingGuildKey == key then
+    return false
+  end
+  return conversation.channel ~= "GUILD" or conversation.lastActivityAt ~= 0 or #(conversation.messages or {}) > 0
+end
+
 -- Removes the least recently active conversation while over capacity.
 -- Returns the removed key, or nil when nothing was evicted.
 function StoreRetention.EvictOldest(state, protectedKey)
@@ -59,8 +71,10 @@ function StoreRetention.EvictOldest(state, protectedKey)
   end
 
   local count = 0
-  for _ in pairs(state.conversations) do
-    count = count + 1
+  for key, conversation in pairs(state.conversations) do
+    if usesHistorySlot(state, key, conversation) then
+      count = count + 1
+    end
   end
 
   if count <= maxConversations then
@@ -73,7 +87,7 @@ function StoreRetention.EvictOldest(state, protectedKey)
     -- Retained conversations are exempt from every retention path. The key
     -- currently being appended is also protected so all-retained histories
     -- soft-overflow instead of dropping the new message.
-    if key ~= protectedKey and not isRetained(conv) then
+    if key ~= protectedKey and usesHistorySlot(state, key, conv) and not isRetained(conv) then
       local activity = conv.lastActivityAt or 0
       if activity < oldestTime or (activity == oldestTime and (oldestKey == nil or key < oldestKey)) then
         oldestTime = activity
@@ -144,6 +158,10 @@ function StoreRetention.AfterAppend(state, key, conversation, message)
   -- a second. Apply still does the full pass on window open and status tick.
   local lastSweepAt = state.lastRetentionSweepAt
   if lastSweepAt ~= nil and type(now) == "number" and now >= lastSweepAt and now - lastSweepAt < StoreRetention.SWEEP_INTERVAL then
+    -- A first guild line can consume a slot even when the record already existed.
+    if conversation.channel == "GUILD" and #conversation.messages == 1 then
+      StoreRetention.EvictOldest(state, key)
+    end
     expireConversationMessages(state, key, conversation, now, false)
     return
   end

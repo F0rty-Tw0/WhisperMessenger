@@ -57,4 +57,16 @@ return function()
   -- 4. Calling it again closes the window
   _G.WhisperMessenger_Toggle()
   assert(runtime.window.frame.shown == false, "expected window to be hidden after second keybind toggle")
+
+  -- test_guild_binding_opens_guild_and_closes_it_on_a_second_press
+  local getGuildInfo = _G.GetGuildInfo
+  rawset(_G, "GetGuildInfo", function()
+    return "Knights"
+  end)
+  assert(_G.BINDING_NAME_WHISPERMESSENGER_TOGGLE_GUILD == "Toggle Guild Chat", "Guild has a separate entry in Key Bindings")
+  _G.WhisperMessenger_ToggleGuild()
+  assert(runtime.isWindowVisible() and runtime.activeConversationKey == "guild::knights", "the guild key works without a floating button")
+  _G.WhisperMessenger_ToggleGuild()
+  assert(not runtime.isWindowVisible(), "second press closes the guild window")
+  rawset(_G, "GetGuildInfo", getGuildInfo)
 end

@@ -82,7 +82,16 @@ function RuntimeBindings.Apply(options)
 
   -- A panel or the options pane over the window leaves the chat unseen.
   runtime.isConversationOpen = function(conversationKey)
-    return controller.isWindowVisible() and runtime.activeConversationKey == conversationKey and not ChatCover.IsCovered(getWindow())
+    if not controller.isWindowVisible() or runtime.activeConversationKey ~= conversationKey then
+      return false
+    end
+    local window = getWindow()
+    -- An empty tab clears the pane but can leave Guild selected in the runtime.
+    local isGuild = type(conversationKey) == "string" and conversationKey:find("guild::", 1, true) == 1
+    if isGuild and window and window.getTabMode and window.getTabMode() ~= "groups" then
+      return false
+    end
+    return not ChatCover.IsCovered(window)
   end
 
   runtime.icon = icon

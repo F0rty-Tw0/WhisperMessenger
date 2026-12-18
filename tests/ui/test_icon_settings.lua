@@ -206,6 +206,8 @@ return function()
       iconSize = 56,
       iconDesaturated = false,
       lockToggleIcon = true,
+      showGuildWidget = true,
+      showGuildPreview = false,
       showUnreadBadge = false,
       badgePulse = false,
       widgetTransparency = 0.25,
@@ -230,6 +232,8 @@ return function()
       widgetStrata = "HIGH",
       lockToggleIcon = false,
       shareWidgetPosition = false,
+      showGuildWidget = false,
+      showGuildPreview = true,
       showUnreadBadge = true,
       badgePulse = true,
       widgetTransparency = 0,
@@ -244,7 +248,7 @@ return function()
     for key, value in pairs(expected) do
       assert(changes[key] == value, "test_icons_reset_emits_only_icon_and_widget_defaults: wrong default for " .. key)
     end
-    assert(resetCount == 15, "test_icons_reset_emits_only_icon_and_widget_defaults: reset should emit fifteen icon/widget keys")
+    assert(resetCount == 17, "test_icons_reset_emits_only_icon_and_widget_defaults: reset should emit seventeen icon/widget keys")
   end
 
   -- test_icons_refresh_layout_and_language

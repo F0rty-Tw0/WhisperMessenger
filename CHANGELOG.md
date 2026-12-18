@@ -6,6 +6,12 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 
 ## [Unreleased]
 
+- Fixed: new guild messages stay unread when you close the messenger with Guild selected or open settings or an addon panel over the chat.
+- Turn on “Show separate guild widget” in Settings → Widget for a movable button with your guild’s unread count. Click to open Guild in the messenger, or Shift-click to mark just your current guild chat as read.
+- Press Ctrl+G to open or close Guild. You can change the shortcut under Key Bindings → Whisper Messenger.
+- The guild widget can show the sender and latest message. Click the preview to open Guild or right-click to dismiss it without marking it read. Turn previews off separately in Settings → Widget.
+- Fixed: guild messages received while logging in now appear in the right chat and unread count once the game reports your guild name.
+
 ## [2.2.4] - 2026-12-16
 
 - Fixed: on WoW: Forever, the game listed Whisper Messenger as incompatible after the last update.

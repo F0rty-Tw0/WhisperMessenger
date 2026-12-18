@@ -229,7 +229,7 @@ function ContactsRuntime.Create(factory, options)
       contactsSearchController.bindInputScripts()
     end,
     refreshTabToggleVisibility = applyTabModes,
-    setTabMode = function(mode)
+    setTabMode = function(mode, targetKey)
       local resolved = mode or "whispers"
       if resolved == currentTabMode then
         return
@@ -246,7 +246,7 @@ function ContactsRuntime.Create(factory, options)
         triggerTabRefresh()
       end
       if options.onTabModeSwapSelection then
-        options.onTabModeSwapSelection(oldMode, currentTabMode)
+        options.onTabModeSwapSelection(oldMode, currentTabMode, targetKey)
       end
     end,
     getTabMode = function()
