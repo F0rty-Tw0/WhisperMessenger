@@ -7,6 +7,14 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 ## [Unreleased]
 
 - Fixed: new guild messages stay unread when you close the messenger with Guild selected or open settings or an addon panel over the chat.
+- Turn on “Show separate guild widget” in Settings → Widget for a movable button with your guild’s unread count. Click to open Guild in the messenger, or Shift-click to mark just your current guild chat as read.
+- Press Ctrl+G to open or close Guild. You can change the shortcut under Key Bindings → Whisper Messenger.
+- The guild widget can show the sender and latest message. Click the preview to open Guild or right-click to dismiss it without marking it read. Turn previews off separately in Settings → Widget.
+- Fixed: guild messages received while logging in now appear in the right chat and unread count once the game reports your guild name.
+
+## [2.2.4] - 2026-12-16
+
+- Fixed: on WoW: Forever, the game listed Whisper Messenger as incompatible after the last update.
 - Settings now open in their own window next to the chat window, so the chat window no longer moves or hides your chats while you change settings. Closing the chat window leaves the settings open (they still close when a Mythic+ key starts).
 - The Appearance settings now show a sample chat at the top, drawn in your current theme, bubble colors and font. Point at a theme, bubble color, font, outline or text color to see it on the sample before you pick it.
 - Theme, bubble color and text color buttons now show small color dots with a light ring, so even dark colors stand out on red buttons, each outline button is drawn in its outline, and each font in the font list is drawn in that font.
@@ -17,10 +25,6 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 - Fixed: items a Battle.net friend links now show their quality color in the message preview on the widget and in the chat list too, not only in the chat itself.
 - Fixed: players of your own faction no longer show as "Wrong Faction" or "X-Faction" when the game or the addon is set to a language other than English, and their faction icon shows again. Chats saved before this update are repaired when you log in.
 - The settings window has a search box: type a word and the matching options stand out while the rest fade; pages with no match grey out.
-- Turn on “Show separate guild widget” in Settings → Widget for a movable button with your guild’s unread count. Click to open Guild in the messenger, or Shift-click to mark just your current guild chat as read.
-- Press Ctrl+G to open or close Guild. You can change the shortcut under Key Bindings → Whisper Messenger.
-- The guild widget can show the sender and latest message. Click the preview to open Guild or right-click to dismiss it without marking it read. Turn previews off separately in Settings → Widget.
-- Fixed: guild messages received while logging in now appear in the right chat and unread count once the game reports your guild name.
 
 ## [2.2.2] - 2026-12-10
 
