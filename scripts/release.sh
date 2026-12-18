@@ -81,10 +81,10 @@ TOC_RETAIL=$(fetch_toc wow) || cdn_die wow
 TOC_VANILLA=$(fetch_toc wow_classic_era) || cdn_die wow_classic_era
 TOC_TBC=$(fetch_toc wow_anniversary) || cdn_die wow_anniversary
 TOC_MISTS=$(fetch_toc wow_classic) || cdn_die wow_classic
-# WoW: Forever is soft-fail: the beta lives under 'wow_classic_beta' and the
-# launch product key is unknown until 2026-11-04. If the fetch fails, warn and
-# keep whatever the TOC currently has.
-TOC_FOREVER=$(fetch_toc wow_classic_beta) || true
+# WoW: Forever is live under 'wowf'. Never read 'wow_classic_beta' here: it runs
+# ahead of the live game, and a number above the player's client marks the addon
+# incompatible. Soft-fail: if the fetch fails, warn and keep the TOC's number.
+TOC_FOREVER=$(fetch_toc wowf) || true
 
 if [[ -z "$TOC_RETAIL" || -z "$TOC_VANILLA" || -z "$TOC_TBC" || -z "$TOC_MISTS" ]]; then
   echo "Error: could not parse one or more TOC numbers from Blizzard response."
