@@ -6,6 +6,8 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 
 ## [Unreleased]
 
+- Fixed: new guild messages stay unread when you close the messenger with Guild selected or open settings or an addon panel over the chat.
+
 ## [2.2.4] - 2026-12-16
 
 - Fixed: on WoW: Forever, the game listed Whisper Messenger as incompatible after the last update.

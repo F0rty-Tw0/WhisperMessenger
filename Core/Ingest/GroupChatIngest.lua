@@ -89,6 +89,14 @@ local function groupSenderKey(playerName, conversationKey)
   return ok and normalized .. "::" .. conversationKey or nil
 end
 
+local function isGroupChatActive(state, conversationKey, channel)
+  -- Guild stays selected when the window closes or settings cover the chat.
+  if channel == ChannelType.GUILD and state.isConversationOpen then
+    return state.isConversationOpen(conversationKey) == true
+  end
+  return state.activeConversationKey == conversationKey
+end
+
 local function appendGroupMessage(state, conversationKey, channel, eventName, payload, isLeader, groupCategory, partyGUID)
   local direction = Direction.Resolve(eventName, payload, state)
   local sentAt = (state.now and state.now()) or 0
@@ -114,8 +122,7 @@ local function appendGroupMessage(state, conversationKey, channel, eventName, pa
     if senderKey and canCorrelate then
       MessageReactions.AttachIncomingIdentity(state, senderKey, conversationKey, message, sentAt)
       local function appendDegraded(controlMessage)
-        local isActive = state.activeConversationKey == conversationKey
-        Store.InsertIncomingChronological(state.store, conversationKey, controlMessage, isActive)
+        Store.InsertIncomingChronological(state.store, conversationKey, controlMessage, isGroupChatActive(state, conversationKey, channel))
         local degraded = state.store.conversations[conversationKey]
         if degraded then
           degraded.conversationKey = conversationKey
@@ -151,8 +158,7 @@ local function appendGroupMessage(state, conversationKey, channel, eventName, pa
         return state.store.conversations[conversationKey], { reactionDegraded = true }
       end
     end
-    local isActive = state.activeConversationKey == conversationKey
-    Store.AppendIncoming(state.store, conversationKey, message, isActive)
+    Store.AppendIncoming(state.store, conversationKey, message, isGroupChatActive(state, conversationKey, channel))
   end
   local conversation = state.store.conversations[conversationKey]
   if conversation then
