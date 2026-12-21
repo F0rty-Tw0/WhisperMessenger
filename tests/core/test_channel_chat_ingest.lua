@@ -190,6 +190,23 @@ return function()
     assert(conversation.unreadCount == 1, "a line naming the player is unread, got " .. tostring(conversation.unreadCount))
   end
 
+  -- test_channel_mention_in_selected_chat_off_screen_stays_unread
+  for _, onScreen in ipairs({ false, true }) do
+    local savedUnitName = _G.UnitName
+    rawset(_G, "UnitName", function()
+      return "Arthas"
+    end)
+    local state = makeState()
+    state.activeConversationKey = TRADE_KEY
+    state.isConversationOpen = function(key)
+      return onScreen and key == TRADE_KEY
+    end
+    local conversation = ingested(state, tradeLine("Arthas, still need ore?", "Seller", 9118))
+    rawset(_G, "UnitName", savedUnitName)
+    local expected = onScreen and 0 or 1
+    assert(conversation.unreadCount == expected, "mention unread on screen=" .. tostring(onScreen) .. ", got " .. tostring(conversation.unreadCount))
+  end
+
   -- test_channel_line_carries_sender_class
   do
     local state = makeState()
