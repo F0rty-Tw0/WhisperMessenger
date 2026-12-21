@@ -2,12 +2,15 @@ local CompactRuntime = require("tests.helpers.compact_runtime")
 local GroupChatIngest = require("WhisperMessenger.Core.Ingest.GroupChatIngest")
 
 local COMMUNITY_EVENT = "CHAT_MSG_COMMUNITIES_CHANNEL"
-local EVENTS = { "CHAT_MSG_OFFICER", "CHAT_MSG_PARTY", "CHAT_MSG_RAID", "CHAT_MSG_INSTANCE_CHAT", COMMUNITY_EVENT }
+local BN_CONVERSATION_EVENT = "CHAT_MSG_BN_CONVERSATION"
+local EVENTS = { "CHAT_MSG_OFFICER", "CHAT_MSG_PARTY", "CHAT_MSG_RAID", "CHAT_MSG_INSTANCE_CHAT", COMMUNITY_EVENT, BN_CONVERSATION_EVENT }
 
 local function receive(runtime, event, lineID)
   local payload = { text = "Anyone online?", playerName = "Jaina-Area52", guid = "Player-1-JAINA", lineID = lineID }
   if event == COMMUNITY_EVENT then
     payload.clubId, payload.streamId = "7", "1"
+  elseif event == BN_CONVERSATION_EVENT then
+    payload.conversationID = 3
   end
   local _, conversation = GroupChatIngest.HandleEvent(runtime, event, payload)
   return assert(conversation, event .. ": expected the line to be stored")
