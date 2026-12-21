@@ -87,6 +87,7 @@ Model/AddonIntegrations.lua
 Model/OutgoingDelivery.lua
 Model/ContactPrefs.lua
 Model/MessageRequests.lua
+Model/UnreadVisibility.lua
 Model/AlertPolicy.lua
 Model/QuickReplies.lua
 Model/ChannelMessageStore.lua
