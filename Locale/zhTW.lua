@@ -463,6 +463,12 @@ local TraditionalChinese = {
   -- Taskbar flash, mute, nickname and note
   ["Flash taskbar on new whisper"] = "收到新密語時閃爍工作列",
   ["Flashes the game's taskbar icon when a whisper or a mention arrives while you are tabbed out."] = "當你切到其他視窗時收到密語或被提及，工作列上的遊戲圖示會閃爍。",
+  ["Show unread counts for whispers"] = "顯示密語的未讀數",
+  ["Show unread counts for guild"] = "顯示公會的未讀數",
+  ["Show unread counts for party, raid and instance"] = "顯示小隊、團隊和副本的未讀數",
+  ["Show unread counts for communities"] = "顯示社群的未讀數",
+  ["Hides the unread number on whispers. They still keep their unread messages."] = "隱藏密語的未讀數字。未讀訊息仍會保留。",
+  ["Hides the unread number on these chats. They still keep their unread messages, and a mention of your name still shows."] = "隱藏這些聊天的未讀數字。未讀訊息仍會保留，提到你名字的訊息仍會顯示。",
   ["Mute"] = "靜音",
   ["Unmute"] = "取消靜音",
   ["Set nickname…"] = "設定暱稱…",

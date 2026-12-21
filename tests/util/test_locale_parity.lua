@@ -24,6 +24,14 @@ local WIDGET_SHAPE_KEYS = {
 local COMMUNITY_NOTICE_KEYS = {
   "Read-only here. Reply in the game's Communities window.",
 }
+local UNREAD_SWITCH_KEYS = {
+  "Show unread counts for whispers",
+  "Show unread counts for guild",
+  "Show unread counts for party, raid and instance",
+  "Show unread counts for communities",
+  "Hides the unread number on whispers. They still keep their unread messages.",
+  "Hides the unread number on these chats. They still keep their unread messages, and a mention of your name still shows.",
+}
 local MUTE_KEYS = {
   "Mute all sounds",
   "Silences every sound Whisper Messenger plays. Your sound choices below are kept.",
@@ -202,6 +210,11 @@ return function()
 
     -- test_community_notice_is_translated
     for _, key in ipairs(COMMUNITY_NOTICE_KEYS) do
+      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
+    end
+
+    -- test_unread_switch_strings_are_translated
+    for _, key in ipairs(UNREAD_SWITCH_KEYS) do
       assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
     end
 

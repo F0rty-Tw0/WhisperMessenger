@@ -463,6 +463,12 @@ local Russian = {
   -- Taskbar flash, mute, nickname and note
   ["Flash taskbar on new whisper"] = "Мигать на панели задач при новом шепоте",
   ["Flashes the game's taskbar icon when a whisper or a mention arrives while you are tabbed out."] = "Значок игры на панели задач мигает, когда приходит шепот или упоминание, пока вы в другом окне.",
+  ["Show unread counts for whispers"] = "Показывать счетчик непрочитанных для шепота",
+  ["Show unread counts for guild"] = "Показывать счетчик непрочитанных для гильдии",
+  ["Show unread counts for party, raid and instance"] = "Показывать счетчик непрочитанных для группы, рейда и подземелья",
+  ["Show unread counts for communities"] = "Показывать счетчик непрочитанных для сообществ",
+  ["Hides the unread number on whispers. They still keep their unread messages."] = "Скрывает число непрочитанных для шепота. Непрочитанные сообщения сохраняются.",
+  ["Hides the unread number on these chats. They still keep their unread messages, and a mention of your name still shows."] = "Скрывает число непрочитанных в этих чатах. Непрочитанные сообщения сохраняются, а упоминание вашего имени все равно показывается.",
   ["Mute"] = "Без звука",
   ["Unmute"] = "Включить оповещения",
   ["Set nickname…"] = "Задать прозвище…",

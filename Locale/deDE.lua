@@ -463,6 +463,12 @@ local German = {
   -- Taskbar flash, mute, nickname and note
   ["Flash taskbar on new whisper"] = "Taskleiste bei neuem Flüstern blinken lassen",
   ["Flashes the game's taskbar icon when a whisper or a mention arrives while you are tabbed out."] = "Lässt das Spielsymbol in der Taskleiste blinken, wenn ein Flüstern oder eine Erwähnung eintrifft, während du in einem anderen Fenster bist.",
+  ["Show unread counts for whispers"] = "Ungelesen-Zähler für Flüstern anzeigen",
+  ["Show unread counts for guild"] = "Ungelesen-Zähler für Gilde anzeigen",
+  ["Show unread counts for party, raid and instance"] = "Ungelesen-Zähler für Gruppe, Schlachtzug und Instanz anzeigen",
+  ["Show unread counts for communities"] = "Ungelesen-Zähler für Communitys anzeigen",
+  ["Hides the unread number on whispers. They still keep their unread messages."] = "Blendet die Ungelesen-Zahl beim Flüstern aus. Ungelesene Nachrichten bleiben erhalten.",
+  ["Hides the unread number on these chats. They still keep their unread messages, and a mention of your name still shows."] = "Blendet die Ungelesen-Zahl bei diesen Chats aus. Ihre ungelesenen Nachrichten bleiben erhalten, und eine Erwähnung deines Namens wird weiterhin angezeigt.",
   ["Mute"] = "Stummschalten",
   ["Unmute"] = "Stummschaltung aufheben",
   ["Set nickname…"] = "Spitznamen festlegen…",
