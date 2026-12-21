@@ -35,5 +35,23 @@ return function()
     assert(payload.unreadCount == nil, "non-send contact fields stay out")
   end
 
+  local function test_build_marks_a_switched_off_chat_type()
+    local off = { showUnreadGuild = false }
+    local snapshot = ConversationSnapshot.Build("g", { channel = "GUILD", unreadCount = 2 }, off)
+
+    assert(snapshot.unreadHidden == true, "guild switched off: count hidden")
+    assert(snapshot.unreadCount == 2, "the real count stays")
+    assert(ConversationSnapshot.Build("g", { channel = "GUILD" }, {}).unreadHidden == nil, "unset: count shown")
+  end
+
+  local function test_build_leaves_a_message_request_visible()
+    local settings = { showUnreadWhispers = false, requestsInbox = true }
+    local snapshot = ConversationSnapshot.Build("w", { channel = "WHISPER", request = true }, settings)
+
+    assert(snapshot.isRequest == true and snapshot.unreadHidden == nil, "requests keep their own counter")
+  end
+
   test_send_payload_copies_contact_send_fields()
+  test_build_marks_a_switched_off_chat_type()
+  test_build_leaves_a_message_request_visible()
 end
