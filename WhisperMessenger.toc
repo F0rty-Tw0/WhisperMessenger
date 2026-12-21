@@ -157,6 +157,7 @@ Core/SeenLevelEvents/WhoIdentity.lua
 Core/SeenLevelEvents.lua
 
 Core/LocalPlayer.lua
+Core/Ingest/ConversationOpen.lua
 Core/Ingest/GroupChatIngest/SecretString.lua
 Core/Ingest/GroupChatIngest/Direction.lua
 Model/Mention.lua
