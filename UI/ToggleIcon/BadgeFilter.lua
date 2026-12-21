@@ -23,9 +23,13 @@ function BadgeFilter.IsGroupChannel(channel)
 end
 
 -- Muted conversations and message requests keep their own row count but
--- never feed an aggregate badge. A mention breaks through mute.
+-- never feed an aggregate badge. A mention breaks through mute. A chat type
+-- switched off in settings (unreadHidden) shows no count anywhere.
 local function badgeUnread(contact)
   if contact.isRequest == true or (contact.muted == true and contact.hasUnreadMention ~= true) then
+    return 0
+  end
+  if contact.unreadHidden == true then
     return 0
   end
   return tonumber(contact.unreadCount) or 0
