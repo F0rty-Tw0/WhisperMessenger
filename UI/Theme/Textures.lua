@@ -41,6 +41,8 @@ local Textures = {
   nav_filters_icon = "Interface\\AddOns\\WhisperMessenger\\Media\\nav_filters.png",
   nav_notifications_icon = "Interface\\AddOns\\WhisperMessenger\\Media\\nav_notifications.png",
   nav_icons_icon = "Interface\\AddOns\\WhisperMessenger\\Media\\nav_icons.png",
+  -- Typing indicator bubble silhouette (white on transparent; tinted at runtime).
+  typing_bubble = "Interface\\AddOns\\WhisperMessenger\\Media\\typing_bubble.png",
 }
 
 -- Class tokens with a matching ClassIcon_* texture. Unknown tags must

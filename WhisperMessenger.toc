@@ -274,6 +274,7 @@ UI/ChatBubble/BubbleCensor.lua
 UI/ChatBubble/BubbleFrame.lua
 UI/ChatBubble/DateSeparator.lua
 UI/ChatBubble/FramePool.lua
+UI/ChatBubble/TypingBubble.lua
 UI/ChatBubble/RowReuse.lua
 UI/ChatBubble/DeliveryMenu.lua
 UI/ChatBubble/DeliveryStatus.lua
@@ -332,6 +333,7 @@ UI/ConversationPane/HeaderView.lua
 UI/ConversationPane/HeaderMenu.lua
 UI/ConversationPane/TranscriptSetup.lua
 UI/ConversationPane/ChannelContextMerger.lua
+UI/ConversationPane/TypingRow.lua
 UI/ConversationPane/BottomBanner.lua
 UI/ConversationPane/RequestBanner.lua
 UI/ConversationPane/ReplyBanner.lua

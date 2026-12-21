@@ -10,6 +10,7 @@ local ReactionAssets = ns.ChatBubbleReactionAssets or require("WhisperMessenger.
 
 local Grouping = ns.ChatBubbleGrouping or require("WhisperMessenger.UI.ChatBubble.Grouping")
 local BubbleFrame = ns.ChatBubbleBubbleFrame or require("WhisperMessenger.UI.ChatBubble.BubbleFrame")
+local TypingBubble = ns.ChatBubbleTypingBubble or require("WhisperMessenger.UI.ChatBubble.TypingBubble")
 local DateSeparator = ns.ChatBubbleDateSeparator or require("WhisperMessenger.UI.ChatBubble.DateSeparator")
 local FramePool = ns.ChatBubbleFramePool or require("WhisperMessenger.UI.ChatBubble.FramePool")
 local SenderLabel = ns.ChatBubbleSenderLabel or require("WhisperMessenger.UI.ChatBubble.SenderLabel")
@@ -124,6 +125,9 @@ end
 -- hasUnreadDivider: the row opens with the "New messages" divider.
 function Layout.EstimateRowHeight(previousMessage, message, paneWidth, isFirst, hasUnreadDivider)
   local kind = message.kind or "user"
+  if kind == "typing" then
+    return rowPrefixHeight(previousMessage, message, isFirst, hasUnreadDivider) + TypingBubble.Height()
+  end
   local paddingHorizontal = kind == "system" and 8 or Theme.LAYOUT.BUBBLE_PADDING_H
   local paddingVertical = kind == "system" and 4 or Theme.LAYOUT.BUBBLE_PADDING_V
   local textWidth = math.max(paneWidth * Theme.LAYOUT.BUBBLE_MAX_WIDTH_PCT - paddingHorizontal * 2, 1)
@@ -232,7 +236,8 @@ local function layoutMessage(pooledFactory, factory, contentFrame, messages, ind
   bubbleOptions.onQuoteClick = options and options.onQuoteClick or nil
   bubbleOptions.openPlayerMenu = options and options.openPlayerMenu or nil
 
-  local bubble = BubbleFrame.CreateBubble(pooledFactory, contentFrame, message, bubbleOptions)
+  local createBubble = message.kind == "typing" and TypingBubble.Create or BubbleFrame.CreateBubble
+  local bubble = createBubble(pooledFactory, contentFrame, message, bubbleOptions)
   placeBubble(bubble.frame, contentFrame, message, paneWidth, yOffset)
   return yOffset + bubble.height
 end

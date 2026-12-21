@@ -44,6 +44,16 @@ return function()
     assert(not LivePresence.IsTyping(state, key, now.value), "stop clears typing")
   end
 
+  -- test_incoming_whisper_ends_typing
+  do
+    local now = { value = 120 }
+    local state = newState(now)
+    Router.HandleEvent(state, "CHAT_MSG_WHISPER", whisperEvent("hi", 1))
+    Router.HandleEvent(state, "CHAT_MSG_ADDON", addonEvent(LivePresence.EncodeTyping(true)))
+    Router.HandleEvent(state, "CHAT_MSG_WHISPER", whisperEvent("done typing", 2))
+    assert(not LivePresence.IsTyping(state, key, now.value), "the message they were typing arrived")
+  end
+
   -- test_typing_payload_reports_typing_changed
   do
     local now = { value = 150 }
@@ -126,5 +136,16 @@ return function()
     assert(result and result.conversationKey == bnKey, "bnet typing resolves to the bnet conversation")
     assert(LivePresence.IsTyping(state, bnKey, now.value), "bnet conversation is typing")
     assert(LivePresence.HasPeer(state, bnKey), "bnet friend is a known peer")
+
+    Router.HandleEvent(state, "CHAT_MSG_BN_WHISPER", {
+      text = "done typing",
+      playerName = "Jaina",
+      channel = "BN",
+      bnetAccountID = 77,
+      gameAccountID = 9001,
+      battleTag = "Jaina#1234",
+      lineID = 11,
+    })
+    assert(not LivePresence.IsTyping(state, bnKey, now.value), "an incoming bnet whisper ends typing")
   end
 end
