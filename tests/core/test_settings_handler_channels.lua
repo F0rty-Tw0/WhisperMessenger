@@ -98,4 +98,20 @@ return function()
     Localization.Configure({ language = "enUS" })
     assert(drawn == "In der Nähe", "German name drawn at the refresh, got " .. tostring(drawn))
   end
+
+  -- test_ticking_channels_refreshes_the_nearby_events
+  do
+    local tickedAtRefresh
+    local settings = {}
+    local runtime = {
+      store = { config = {} },
+      nearbyEvents = {
+        Refresh = function()
+          tickedAtRefresh = settings.enabledChannels and settings.enabledChannels.nearby
+        end,
+      },
+    }
+    SettingsHandler.Create({ runtime = runtime, accountSettings = settings })("enabledChannels", { nearby = true })
+    assert(tickedAtRefresh == true, "events follow the new tick, got " .. tostring(tickedAtRefresh))
+  end
 end

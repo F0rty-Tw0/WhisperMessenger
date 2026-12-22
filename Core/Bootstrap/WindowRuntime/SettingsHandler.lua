@@ -219,6 +219,9 @@ function SettingsHandler.Create(options)
     end
     if key == "enabledChannels" or key == "interfaceLanguage" then
       NearbyChat.Sync(runtime)
+      if runtime.nearbyEvents then
+        runtime.nearbyEvents.Refresh()
+      end
     end
     if (key == "hideFromDefaultChat" or key == "hideChannelsFromDefaultChat" or key == "enabledChannels") and runtime.syncChatFilters then
       runtime.syncChatFilters()
