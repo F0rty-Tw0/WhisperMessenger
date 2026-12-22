@@ -544,6 +544,7 @@ local TraditionalChinese = {
   ["Looking for Group"] = "尋求組隊",
   ["Nearby"] = "附近",
   ["What players around you say and yell."] = "你周圍的玩家說和大喊的內容。",
+  ["Turn on Nearby in Options > Chats to talk here."] = "要在此發言，請在「選項 > 聊天」中開啟「附近」。",
   ["To hide a channel from the game's chat, right-click the chat tab, open Settings and untick it."] = "要在遊戲聊天中隱藏頻道，請右鍵點擊聊天分頁，打開設定並取消勾選。",
   -- Filters options page
   ["Filters"] = "過濾",

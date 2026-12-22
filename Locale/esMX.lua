@@ -548,6 +548,7 @@ local Spanish = {
   ["Looking for Group"] = "Buscar grupo",
   ["Nearby"] = "Cerca",
   ["What players around you say and yell."] = "Lo que dicen y gritan los jugadores a tu alrededor.",
+  ["Turn on Nearby in Options > Chats to talk here."] = "Activa «Cerca» en Opciones > Chats para hablar aquí.",
   ["To hide a channel from the game's chat, right-click the chat tab, open Settings and untick it."] = "Para ocultar un canal del chat del juego, haz clic derecho en la pestaña del chat, abre Configuración y desmárcalo.",
   -- Filters options page
   ["Filters"] = "Filtros",
