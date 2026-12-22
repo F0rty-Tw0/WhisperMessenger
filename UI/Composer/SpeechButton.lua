@@ -16,6 +16,11 @@ local SAY, YELL = "SAY", "YELL"
 local TOOLTIPS = { [SAY] = "Say", [YELL] = "Yell" }
 local HINTS = { [SAY] = "Click to yell the next message.", [YELL] = "Click to go back to say." }
 
+local function ownsTooltip(button)
+  local tooltip = _G.GameTooltip
+  return tooltip ~= nil and type(tooltip.IsOwned) == "function" and tooltip:IsOwned(button)
+end
+
 -- options = { isEnabled = fn, onChanged = fn } (onChanged runs after a click)
 function SpeechButton.Create(factory, pane, options)
   local speech = SAY
@@ -50,8 +55,8 @@ function SpeechButton.Create(factory, pane, options)
   end
 
   function button.reset()
-    if speech == YELL then
-      -- The tooltip under the mouse still says "Yell".
+    if speech == YELL and ownsTooltip(button) then
+      -- It still says "Yell".
       PickerStyles.HideTooltip()
     end
     setSpeech(SAY)

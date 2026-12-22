@@ -84,12 +84,18 @@ local function buildOnYell()
   return env
 end
 
--- Runs body with a stand-in for the game's tooltip; body gets isShown().
+-- Runs body with a stand-in for the game's tooltip; body gets isShown() and
+-- the tooltip.
 local function withTooltip(body)
-  local shown = false
+  local shown, owner = false, nil
   local saved = rawget(_G, "GameTooltip")
   rawset(_G, "GameTooltip", {
-    SetOwner = function() end,
+    SetOwner = function(_self, nextOwner)
+      owner = nextOwner
+    end,
+    IsOwned = function(_self, frame)
+      return shown and owner == frame
+    end,
     SetText = function() end,
     AddLine = function() end,
     Show = function()
@@ -101,7 +107,7 @@ local function withTooltip(body)
   })
   body(function()
     return shown
-  end)
+  end, _G.GameTooltip)
   rawset(_G, "GameTooltip", saved)
 end
 
@@ -198,6 +204,33 @@ return function()
     end)
     assert(beforeSend, "precondition: the tooltip is up")
     assert(not afterSend, "the button is back at Say, so the Yell tooltip is gone")
+  end
+
+  -- test_a_sent_yell_leaves_another_tooltip_alone
+  do
+    local env = buildOnYell()
+    local afterSend
+    withTooltip(function(isShown, tooltip)
+      tooltip:SetOwner(env.composer.input)
+      tooltip:Show()
+      env.enter("hi")
+      afterSend = isShown()
+    end)
+    assert(afterSend, "a tooltip of something else stays up")
+  end
+
+  -- test_button_sits_left_of_the_quick_replies
+  do
+    local env = build()
+    local composer = env.composer
+    env.select(NEARBY)
+    local point, neighbor = composer.speechButton:GetPoint()
+    assert(point == "RIGHT" and neighbor == composer.quickReplyButton, "left of the quick replies, got " .. tostring(point))
+    composer.setEmojiButtonShown(false)
+    point, neighbor = composer.speechButton:GetPoint()
+    assert(point == "RIGHT" and neighbor == composer.quickReplyButton, "and still without the emoji button")
+    local _, quickNeighbor = composer.quickReplyButton:GetPoint()
+    assert(quickNeighbor == composer.sendButton, "the quick replies move next to Send")
   end
 
   -- test_slash_command_goes_back_to_say
