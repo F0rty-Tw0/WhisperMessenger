@@ -7,35 +7,40 @@ local BadgeFilter = ns.ToggleIconBadgeFilter or require("WhisperMessenger.UI.Tog
 local DataBroker = ns.MinimapIconDataBroker or require("WhisperMessenger.UI.MinimapIcon.DataBroker")
 local ChatCover = ns.BootstrapWindowCoordinatorChatCover or require("WhisperMessenger.Core.Bootstrap.WindowCoordinator.ChatCover")
 
--- One count (unread whispers plus the panels' badges) and one preview feed
--- every icon surface: the widget icon, the minimap icon, the
+-- One count (unread whispers, group chats and the panels' badges) and one
+-- preview feed every icon surface: the widget icon, the minimap icon, the
 -- LibDataBroker text and the addon compartment entry.
 local IconSurfaces = {}
 
---- The icon number (unread whispers plus the panels' badges) and the
--- whispers inside it: the glow and the tooltip split follow whispers only.
--- @param panelRegistry table|nil — nil counts whispers only
--- @return number total, number unread
+--- The icon number (unread whispers, group chats and the panels' badges) and
+-- the whispers and group chats inside it: the glow follows whispers only, the
+-- tooltip split names each part.
+-- @param contacts table — list items from the contacts builder (countsOnIcons
+-- set), never raw saved conversations
+-- @param panelRegistry table|nil — nil leaves out the panels' badges
+-- @return number total, number whispers, number groups
 function IconSurfaces.Counts(contacts, panelRegistry)
-  local unread = BadgeFilter.SumWhisperUnread(contacts)
+  local whispers = BadgeFilter.SumIconWhispers(contacts)
+  local groups = BadgeFilter.SumIconGroups(contacts)
 
-  return unread + (panelRegistry and panelRegistry.badgeSum() or 0), unread
+  return whispers + groups + (panelRegistry and panelRegistry.badgeSum() or 0), whispers, groups
 end
 
-local function setCount(surface, total, unread)
+local function setCount(surface, total, whispers, groups)
   if surface and surface.setUnreadCount then
-    surface.setUnreadCount(total, unread)
+    surface.setUnreadCount(total, whispers, groups)
   end
 end
 
 --- Puts the number on every surface given; a nil one is skipped.
-function IconSurfaces.ShowCounts(total, unread, icon, minimap, ldb)
-  setCount(icon, total, unread)
-  setCount(minimap, total, unread)
+function IconSurfaces.ShowCounts(total, whispers, groups, icon, minimap, ldb)
+  setCount(icon, total, whispers, groups)
+  setCount(minimap, total, whispers, groups)
   if ldb then
     ldb.unread = total
-    ldb.whispers = unread
-    ldb.text = DataBroker.FormatText(unread, total - unread)
+    ldb.whispers = whispers
+    ldb.groups = groups
+    ldb.text = DataBroker.FormatText(whispers, groups, total - whispers - groups)
   end
 end
 
@@ -82,7 +87,7 @@ function IconSurfaces.Update(contacts, surfaces)
   -- user's only surface. Compact layout: the docked button hides its card
   -- anyway (IncomingPreview.setSuppressed), on those views too.
   local registry = surfaces.getPanelRegistry and surfaces.getPanelRegistry()
-  local total, unread = IconSurfaces.Counts(contacts, registry)
+  local total, whispers, groups = IconSurfaces.Counts(contacts, registry)
   local window = surfaces.getWindow()
   local tabMode = window and type(window.getTabMode) == "function" and window.getTabMode() or "whispers"
   local whispersVisibleInPane = surfaces.isWindowVisible() and tabMode == "whispers" and not ChatCover.IsCovered(window)
@@ -93,9 +98,9 @@ function IconSurfaces.Update(contacts, surfaces)
 
   local icon = surfaces.getIcon()
   local minimap = surfaces.getMinimapIcon()
-  IconSurfaces.ShowCounts(total, unread, icon, minimap, surfaces.getLdbObject())
-  setCount(surfaces.getCompartment and surfaces.getCompartment(), total, unread)
-  setCount(surfaces.getEdgeSurface and surfaces.getEdgeSurface(), total, unread)
+  IconSurfaces.ShowCounts(total, whispers, groups, icon, minimap, surfaces.getLdbObject())
+  setCount(surfaces.getCompartment and surfaces.getCompartment(), total, whispers, groups)
+  setCount(surfaces.getEdgeSurface and surfaces.getEdgeSurface(), total, whispers, groups)
   local detachedCard = surfaces.getDetachedPreview and surfaces.getDetachedPreview() or nil
   local detached = surfaces.previewDetached and surfaces.previewDetached() and detachedCard or nil
   if detached then

@@ -25,7 +25,7 @@ local function surfacesWith(getEdgeSurface)
   }
 end
 
-local contacts = { { conversationKey = "a", unreadCount = 2 } }
+local contacts = { { conversationKey = "a", unreadCount = 2, countsOnIcons = true } }
 
 return function()
   local function test_update_hands_the_edge_surface_total_and_whispers()

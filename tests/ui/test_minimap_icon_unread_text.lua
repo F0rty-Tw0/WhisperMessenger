@@ -1,8 +1,8 @@
 local AnimatedFactory = require("tests.helpers.animated_factory")
 local MinimapIcon = require("WhisperMessenger.UI.MinimapIcon.MinimapIcon")
 
--- Hover lines after setUnreadCount(total, unread).
-local function hoverLines(total, unread)
+-- Hover lines after setUnreadCount(total, unread, groups).
+local function hoverLines(total, unread, groups)
   local factory = AnimatedFactory.newAnimatedFactory()
   local parent = factory.CreateFrame("Frame", "Minimap", nil)
   parent:SetSize(140, 140)
@@ -24,7 +24,7 @@ local function hoverLines(total, unread)
     Show = function() end,
     Hide = function() end,
   }
-  icon.setUnreadCount(total, unread)
+  icon.setUnreadCount(total, unread, groups)
   icon.frame:GetScript("OnEnter")(icon.frame)
   _G.GameTooltip = original
   return lines
@@ -40,6 +40,12 @@ return function()
   -- test_tooltip_splits_whispers_and_panel_items
   do
     assert(hoverLines(3, 2)[1] == "2 unread, 1 in addon pages", "got " .. tostring(hoverLines(3, 2)[1]))
+  end
+
+  -- test_tooltip_splits_whispers_group_chats_and_panel_items
+  do
+    local text = hoverLines(6, 2, 3)[1]
+    assert(text == "2 unread, 3 in group chats, 1 in addon pages", "got " .. tostring(text))
   end
 
   -- test_tooltip_panel_items_alone
