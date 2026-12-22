@@ -51,6 +51,9 @@ local function setup(opts)
   runtime.isWindowVisible = function()
     return visible
   end
+  runtime.refreshWindow = function()
+    calls[#calls + 1] = "refresh"
+  end
   runtime.isCompetitiveContent = function()
     return opts.competitive == true
   end
@@ -178,7 +181,7 @@ return function()
     runtime.panelRegistry.register("ca", panel())
     runtime.externalPreview.set("ca", { sender = "CA", text = "lead" }, false)
     onToggle()
-    assert(joined(calls) == "ensure,visible:true,showPanel:ca", "window stays open when showPanel fails, got " .. joined(calls))
+    assert(joined(calls) == "ensure,visible:true,showPanel:ca,refresh", "window stays open when showPanel fails, got " .. joined(calls))
   end
 
   -- test_unregistered_preview_key_still_lets_a_badged_panel_open

@@ -98,8 +98,13 @@ function Panels.Open(runtime, key)
     return false
   end
   runtime.ensureWindow()
-  runtime.setWindowVisible(true)
-  return runtime.window.showPanel(key)
+  runtime.setWindowVisible(true, { selectionFollows = true })
+  if not runtime.window.showPanel(key) then
+    -- The page failed to open, so the selected chat is on screen after all.
+    runtime.refreshWindow()
+    return false
+  end
+  return true
 end
 
 -- Whether the window is shown on that registered panel. Internal callers use

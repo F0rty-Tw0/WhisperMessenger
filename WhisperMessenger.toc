@@ -611,6 +611,7 @@ Core/Bootstrap/LifecycleHandlers.lua
 Core/Bootstrap/AutoOpenHooks.lua
 Core/Bootstrap/WindowRuntime/ChatRemoval.lua
 Core/Bootstrap/GameChatRead.lua
+Core/Bootstrap/WindowRuntime/ConversationSelector.lua
 Core/Bootstrap/AutoOpenCoordinator/ConversationOps.lua
 Core/Bootstrap/AutoOpenCoordinator/EditBoxInterop.lua
 Core/Bootstrap/AutoOpenCoordinator/DirectHooks.lua
@@ -620,7 +621,6 @@ Core/Bootstrap/FirstRunTip.lua
 Core/Bootstrap/WindowRuntime/ReloadSettings.lua
 Core/Bootstrap/WindowRuntime/SettingReactions.lua
 Core/Bootstrap/WindowRuntime/SettingsHandler.lua
-Core/Bootstrap/WindowRuntime/ConversationSelector.lua
 Core/Bootstrap/WindowRuntime/WidgetPreview.lua
 Core/Bootstrap/WindowRuntime/StartConversation.lua
 Core/Bootstrap/WindowRuntime/GroupSendPolicy.lua
