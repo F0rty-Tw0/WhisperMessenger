@@ -1,4 +1,4 @@
--- Locates the Whispers / Groups tabs of a TabToggle through its frame tree
+-- Locates the Whispers / Groups / Requests tabs of a TabToggle through its frame tree
 -- (see tests/helpers/find_ui.lua) instead of handles on the return value.
 -- Each tab button owns, in creation order: hover texture, label, underline
 -- texture, the unread badge frame, then its surface, tint and border textures.
@@ -29,6 +29,10 @@ end
 
 function TabToggleParts.groups(toggle)
   return segment(toggle, 2)
+end
+
+function TabToggleParts.requests(toggle)
+  return segment(toggle, 3)
 end
 
 -- Addon panel tabs come after the four mode tabs, in registration order.

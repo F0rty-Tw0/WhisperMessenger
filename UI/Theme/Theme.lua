@@ -5,6 +5,7 @@ end
 
 local Fonts = ns.ThemeFonts or require("WhisperMessenger.UI.Theme.Fonts")
 local Layout = ns.ThemeLayout or require("WhisperMessenger.UI.Theme.Layout")
+local BadgeColors = ns.ThemeBadgeColors or require("WhisperMessenger.UI.Theme.BadgeColors")
 local ThemeTextures = ns.ThemeTextures or require("WhisperMessenger.UI.Theme.Textures")
 local ThemePresets = ns.ThemePresets or require("WhisperMessenger.UI.Theme.Presets")
 local Colors = ThemePresets.Get(ThemePresets.WOW_DEFAULT) or {}
@@ -114,10 +115,20 @@ function Theme.IsLivePreset(presetKey)
   return ThemePresets.IsLive ~= nil and ThemePresets.IsLive(presetKey) == true
 end
 
+-- The player's saved badge colors. Not preset colors, because SetPreset
+-- overwrites every Theme.COLORS entry.
+local badgeCircle, badgeNumber = nil, nil
+
+-- Each is "default" or six hex digits; anything else means the theme's color.
+-- Badge.RepaintAll shows the change.
+function Theme.SetBadgeColors(circle, number)
+  badgeCircle, badgeNumber = circle, number
+end
+
 -- Single source for every unread badge's colours (bg, text). Read at paint
 -- time so badges follow live preset switches.
 function Theme.BadgeColors()
-  return Theme.COLORS.unread_badge, Theme.COLORS.unread_badge_text
+  return BadgeColors.Resolve(badgeCircle, badgeNumber, Theme.COLORS)
 end
 
 function Theme.SetPreset(presetKey)
