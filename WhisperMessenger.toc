@@ -172,6 +172,7 @@ Core/Ingest/IncomingFilter.lua
 Core/Ingest/ChannelMessage.lua
 Core/Ingest/ChannelChatIngest.lua
 Core/NearbyChat.lua
+Core/Ingest/NearbyIngest.lua
 Core/EventRouter/CharacterRedirect.lua
 Core/EventRouter/PendingOutgoing.lua
 Core/EventRouter/FailedWhisper.lua
