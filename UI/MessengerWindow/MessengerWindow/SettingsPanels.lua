@@ -51,6 +51,8 @@ function SettingsPanels.Create(factory, options)
         fontOutline = settingsConfig.fontOutline,
         fontColor = settingsConfig.fontColor,
         bubbleColorPreset = settingsConfig.bubbleColorPreset,
+        badgeColor = settingsConfig.badgeColor,
+        badgeTextColor = settingsConfig.badgeTextColor,
         windowOpacityInactive = settingsConfig.windowOpacityInactive,
         windowOpacityActive = settingsConfig.windowOpacityActive,
         hudStyle = settingsConfig.hudStyle,
