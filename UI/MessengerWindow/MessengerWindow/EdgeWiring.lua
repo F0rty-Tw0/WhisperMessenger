@@ -40,6 +40,7 @@ function EdgeWiring.Hooks()
       return false
     end,
     applyLive = function(_savedState) end,
+    refreshGrip = function() end,
     hide = function() end,
     cancelHide = function() end,
     isHiding = function()
@@ -92,13 +93,16 @@ end
 -- options: factory, frame, chrome, layout, tabToggle, panelHost (optional:
 -- addon panels end above the strip's band too), settingsConfig,
 -- compactLayout, isAnimationOn() (the Window animation setting; absent counts
--- as on), scriptResult (its applyWindowSize is wrapped: call before anyone
--- captures it).
+-- as on), isWindowLocked() (absent counts as unlocked), scriptResult (its
+-- applyWindowSize is wrapped: call before anyone captures it).
 function EdgeWiring.Attach(edge, options)
   local frame = options.frame
   local grip = options.chrome.resizeGrip
   local tabToggle = options.tabToggle
   local scriptResult = options.scriptResult
+  local isWindowLocked = options.isWindowLocked or function()
+    return false
+  end
   local L = Theme.LAYOUT
   -- The Native HUD window is the one with a template content area.
   local hud = frame.contentArea ~= nil
@@ -109,7 +113,6 @@ function EdgeWiring.Attach(edge, options)
   local band = ScreenEdgeTabBand.Create(options.factory, frame, { hud = hud })
 
   local placedSide = nil
-  local gripWasShown = false
   local layout = options.layout
 
   -- At the edge the tab strip sits inside the window in its own band; the
@@ -168,6 +171,20 @@ function EdgeWiring.Attach(edge, options)
   edge.cancelHide = slide.cancelHide
   edge.isHiding = slide.isHiding
 
+  -- The one place that shows or hides the resize corner: hidden at the edge
+  -- and while the window is locked. Reads placedSide, because edge.side() is
+  -- set before the window is first placed.
+  edge.refreshGrip = function()
+    if grip == nil then
+      return
+    end
+    if placedSide == nil and not isWindowLocked() then
+      grip:Show()
+    else
+      grip:Hide()
+    end
+  end
+
   -- Runs on every show, resize, re-dock and move. A slide carries on through
   -- it: the window is placed as far past the edge as the slide has it. True
   -- only when it just took the window off the edge, which ends a slide at
@@ -180,17 +197,14 @@ function EdgeWiring.Attach(edge, options)
       end
       slide.finish()
       placedSide = nil
+      edge.refreshGrip()
       frame:SetMovable(true)
-      if grip and gripWasShown then
-        grip:Show()
-      end
       border.apply(nil)
       setStripInside(false)
       placeContent(nil)
       return true
     end
     if placedSide == nil then
-      gripWasShown = grip ~= nil and grip:IsShown()
       frame:SetMovable(false)
       -- A side picked from a dropdown menu was a click outside, so the window is MEDIUM by now.
       -- HIGH is the ceiling: the addon's popovers, dialogs and the colour picker are DIALOG.
@@ -199,9 +213,7 @@ function EdgeWiring.Attach(edge, options)
       end
     end
     placedSide = side
-    if grip then
-      grip:Hide()
-    end
+    edge.refreshGrip()
     CompactDock.PlaceAtEdge(frame, side, slide.offset(side))
     border.apply(side)
     setStripInside(true)
@@ -227,6 +239,7 @@ function EdgeWiring.Attach(edge, options)
     applyWindowSize(...)
     edge.apply()
   end
+  edge.refreshGrip()
 end
 
 -- dock: DockWiring hooks after DockWiring.Attach. applySavedState(state) puts

@@ -19,6 +19,10 @@ function ScriptBindings.Bind(options)
   local windowResize = options.windowResize
   local contactsResize = options.contactsResize
   local relayoutWindow = options.relayoutWindow
+  -- Absent counts as unlocked.
+  local isWindowLocked = options.isWindowLocked or function()
+    return false
+  end
 
   local alphaTicker = nil
   local escapeOrder = frame and EscapeOrder.New(frame, EscapeKey.New(frame, { hide = options.hideWindow }), options.getEscapeClosesWindow) or nil
@@ -146,13 +150,23 @@ function ScriptBindings.Bind(options)
       relayoutWindow(w, h, nil, false)
     end)
 
+    -- Set by every start, so a locked drag that never reported its end cannot swallow a later one.
+    local dragIgnored = false
     frame:SetScript("OnDragStart", function(self)
+      dragIgnored = isWindowLocked()
+      if dragIgnored then
+        return
+      end
       if self.IsMovable == nil or self:IsMovable() then
         self:StartMoving()
       end
     end)
 
     frame:SetScript("OnDragStop", function(self)
+      if dragIgnored then
+        dragIgnored = false
+        return
+      end
       self:StopMovingOrSizing()
       local nextState = options.buildState(self)
       if options.onPositionChanged then
@@ -183,6 +197,9 @@ function ScriptBindings.Bind(options)
 
   if resizeGrip and resizeGrip.SetScript then
     resizeGrip:SetScript("OnMouseDown", function(_self, button)
+      if isWindowLocked() then
+        return
+      end
       windowResize.start(button)
       updateFrameOnUpdate()
     end)
