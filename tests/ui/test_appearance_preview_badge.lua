@@ -110,6 +110,15 @@ return function()
     end
   end)
 
+  -- test_the_sample_number_follows_a_drag_and_a_cancel
+  on({}, function(case, picker)
+    FindUI.click(case.pick(2))
+    picker:drag(1, 0, 0)
+    assert(same(case.number(), RED), "a drag")
+    picker:cancel()
+    assert(same(case.number(), Presets.Get("wow_default").unread_badge_text), "a cancel")
+  end)
+
   -- test_repaint_all_keeps_the_shown_look
   on({}, function(case)
     local draenor = case.button("Theme Preset", "plumber_warm")
