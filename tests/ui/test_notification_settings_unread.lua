@@ -2,13 +2,18 @@ local FakeUI = require("tests.helpers.fake_ui")
 local NotificationSettings = require("WhisperMessenger.UI.MessengerWindow.NotificationSettings")
 local RowText = require("WhisperMessenger.UI.MessengerWindow.SettingsSearch.RowText")
 local Localization = require("WhisperMessenger.Locale.Localization")
+local UnreadVisibility = require("WhisperMessenger.Model.UnreadVisibility")
 local FindUI = require("tests.helpers.find_ui")
 
-local SWITCHES = {
-  { key = "showUnreadWhispers", label = "Show unread counts for whispers" },
-  { key = "showUnreadGuild", label = "Show unread counts for guild" },
-  { key = "showUnreadGroups", label = "Show unread counts for party, raid and instance" },
-  { key = "showUnreadCommunities", label = "Show unread counts for communities" },
+-- The four "Unread counts" rows; their buttons stand for these values, in order.
+local VALUES = { "hidden", "list", "widget" }
+
+local WHISPERS_KEY = "unreadCountWhispers"
+local ROWS = {
+  { key = WHISPERS_KEY, label = "Unread counts: whispers", defaultButton = 3 },
+  { key = "unreadCountGuild", label = "Unread counts: guild", defaultButton = 2 },
+  { key = "unreadCountGroups", label = "Unread counts: party, raid and instance", defaultButton = 2 },
+  { key = "unreadCountCommunities", label = "Unread counts: communities", defaultButton = 2 },
 }
 
 return function()
@@ -27,40 +32,68 @@ return function()
     return page, changes
   end
 
-  for _, switch in ipairs(SWITCHES) do
-    -- test_switch_is_on_when_unset
+  local function assertOnlyLit(page, row, expected, case)
+    local buttons = FindUI.selectorButtons(page.frame, row.label)
+    assert(#buttons == #VALUES, row.key .. " has three buttons, got " .. #buttons)
+    for index, button in ipairs(buttons) do
+      assert(button._selected == (index == expected), row.key .. " " .. case .. ": button " .. index)
+    end
+  end
+
+  -- Lowercased label and tooltip of one button.
+  local function buttonText(page, row, index)
+    return RowText.Collect(FindUI.selectorButtons(page.frame, row.label)[index])
+  end
+
+  for _, row in ipairs(ROWS) do
+    local isGroupRow = row.key ~= WHISPERS_KEY
+
+    -- test_unset_lights_the_default
     do
-      local page = build({})
-      assert(FindUI.isToggleOn(FindUI.toggle(page.frame, switch.label)) == true, switch.key .. " starts on")
+      assertOnlyLit(build({}), row, row.defaultButton, "unset")
     end
 
-    -- test_switch_shows_saved_off
+    -- test_a_saved_choice_is_lit
     do
-      local page = build({ [switch.key] = false })
-      assert(FindUI.isToggleOn(FindUI.toggle(page.frame, switch.label)) == false, switch.key .. " shows saved off")
+      for index, value in ipairs(VALUES) do
+        assertOnlyLit(build({ [row.key] = value }), row, index, "saved " .. value)
+      end
+      assertOnlyLit(build({ [row.key] = "sideways" }), row, row.defaultButton, "broken value")
+      assertOnlyLit(build({ [row.key] = false }), row, row.defaultButton, "saved false")
     end
 
-    -- test_click_saves_only_its_own_key
+    -- test_a_click_saves_only_its_own_key
     do
-      local page, changes = build({})
-      FindUI.click(FindUI.toggle(page.frame, switch.label))
-      assert(changes[switch.key] == false and changes.count == 1, switch.key .. " saves only itself")
+      for index, value in ipairs(VALUES) do
+        local page, changes = build({})
+        FindUI.click(FindUI.selectorButtons(page.frame, row.label)[index])
+        assert(changes[row.key] == value and changes.count == 1, row.key .. " saves only " .. value)
+        assertOnlyLit(page, row, index, "clicked " .. value)
+      end
     end
 
-    -- test_reset_turns_it_back_on
+    -- test_reset_restores_the_default
     do
-      local page, changes = build({ [switch.key] = false })
+      local page, changes = build({ [row.key] = "hidden" })
       FindUI.click(FindUI.byLabel(page.frame, "Reset to Defaults"))
-      assert(changes[switch.key] == true, "reset turns " .. switch.key .. " back on")
+      assert(changes[row.key] == UnreadVisibility.DEFAULTS[row.key], "reset saves the default of " .. row.key)
+      assertOnlyLit(page, row, row.defaultButton, "after reset")
     end
 
-    -- test_only_the_whispers_tooltip_drops_the_mention_promise
+    -- test_only_group_rows_promise_a_mention
     do
-      local page = build({})
-      local rowText = RowText.Collect(FindUI.byLabel(page.frame, switch.label))
-      assert(string.find(rowText, "hides the unread number", 1, true), switch.key .. " explains itself")
-      local promisesMention = string.find(rowText, "a mention of your name", 1, true) ~= nil
-      assert(promisesMention == (switch.key ~= "showUnreadWhispers"), switch.key .. " mention promise")
+      local hiddenText = buttonText(build({}), row, 1)
+      assert(string.find(hiddenText, "unread messages are still kept", 1, true), row.key .. " explains Hidden")
+      local promisesMention = string.find(hiddenText, "a mention of your name", 1, true) ~= nil
+      assert(promisesMention == isGroupRow, row.key .. " mention promise")
+    end
+
+    -- test_only_group_rows_warn_about_the_games_chat
+    do
+      local widgetText = buttonText(build({}), row, 3)
+      assert(string.find(widgetText, "the widget and the minimap button", 1, true), row.key .. " explains the widget")
+      local warns = string.find(widgetText, "not in the game's own chat", 1, true) ~= nil
+      assert(warns == isGroupRow, row.key .. " game chat warning")
     end
   end
 
@@ -69,8 +102,8 @@ return function()
     local page = build({})
     Localization.Configure({ language = "deDE" })
     page.setLanguage()
-    local ok, toggle = pcall(FindUI.toggle, page.frame, "Ungelesen-Zähler für Gilde anzeigen")
     Localization.Configure({ language = "enUS" })
-    assert(ok and toggle ~= nil, "labels are set again on a language change")
+    local germanGuild = FindUI.selectorButtons(page.frame, "Ungelesen-Zähler: Gilde")
+    assert(germanGuild[1].label:GetText() == "Ausgeblendet", "buttons are set again on a language change")
   end
 end

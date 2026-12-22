@@ -11,7 +11,7 @@ return function()
     return build(settings, {
       factory = AnimatedFactory.newAnimatedFactory(),
       buildContacts = function()
-        return unread and { { channel = "WOW", unreadCount = unread } } or {}
+        return unread and { { channel = "WOW", unreadCount = unread, countsOnIcons = true } } or {}
       end,
     })
   end

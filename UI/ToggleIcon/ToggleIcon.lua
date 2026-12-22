@@ -125,11 +125,11 @@ function ToggleIcon.Create(factory, options)
 
   local desaturation = Desaturation.Create({ getIconDesaturated = getIconDesaturated })
 
-  -- count is the number shown; pulseCount (default count) starts the glow.
+  -- count is the number shown; pulseCount (whispers, default count) starts the glow; groups is for the tooltip.
   local unreadSummary = ""
   local refreshDesaturation
-  local function setUnreadCount(count, pulseCount)
-    unreadSummary = UnreadSummary.Format(UnreadSummary.Split(count, pulseCount))
+  local function setUnreadCount(count, pulseCount, groups)
+    unreadSummary = UnreadSummary.Format(UnreadSummary.Split(count, pulseCount, groups))
     local showBadge = not getShowUnreadBadge or getShowUnreadBadge()
     local allowPulse = not getBadgePulse or getBadgePulse()
     local unreadCount = tonumber(count) or 0

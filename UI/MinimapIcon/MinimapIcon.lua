@@ -161,7 +161,7 @@ function MinimapIcon.Create(factory, options)
   local getBadgePulse = options.getBadgePulse
 
   -- Idle state shared with the widget icon: the back bubble grays only when
-  -- the setting is on AND there are no unread whispers.
+  -- the setting is on AND the icon number is zero.
   local desaturation = Desaturation.Create({ getIconDesaturated = options.getIconDesaturated })
 
   -- Hover lifts the circle and returns the back bubble to the accent.
@@ -174,10 +174,10 @@ function MinimapIcon.Create(factory, options)
     paintBack()
   end
 
-  -- count is the number shown; pulseCount (default count) starts the glow.
+  -- count is the number shown; pulseCount (whispers, default count) starts the glow; groups is for the tooltip.
   local unreadSummary = ""
-  local function setUnreadCount(count, pulseCount)
-    unreadSummary = UnreadSummary.Format(UnreadSummary.Split(count, pulseCount))
+  local function setUnreadCount(count, pulseCount, groups)
+    unreadSummary = UnreadSummary.Format(UnreadSummary.Split(count, pulseCount, groups))
     local showBadge = not getShowUnreadBadge or getShowUnreadBadge()
     local allowPulse = not getBadgePulse or getBadgePulse()
     local unreadCount = tonumber(count) or 0

@@ -331,6 +331,7 @@ function WindowCoordinator.Create(options)
       return PerfCounters.Attribute(BUILDS, "incoming", coordinator.refreshWindow, focusKey, dirtyKeys)
     end,
     getSelectedKey = getSelectedKey,
+    countsWhileClosed = IncomingRefresh.GroupChatCounts(runtime),
   }).schedule
   coordinator.scheduleWhisperRefresh = IncomingRefresh.NextFrame({
     cTimer = cTimer,

@@ -8,7 +8,7 @@ local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
 local SettingsControls = ns.SettingsControls or require("WhisperMessenger.UI.Shared.SettingsControls")
 local PageFooter = ns.SettingsControlsPageFooter or require("WhisperMessenger.UI.Shared.SettingsControls.PageFooter")
 local SoundSelector = ns.NotificationSettingsSoundSelector or require("WhisperMessenger.UI.MessengerWindow.NotificationSettings.SoundSelector")
-local UnreadToggles = ns.NotificationSettingsUnreadToggles or require("WhisperMessenger.UI.MessengerWindow.NotificationSettings.UnreadToggles")
+local UnreadCountRows = ns.NotificationSettingsUnreadCountRows or require("WhisperMessenger.UI.MessengerWindow.NotificationSettings.UnreadCountRows")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 
 local NotificationSettings = {}
@@ -218,9 +218,8 @@ function NotificationSettings.Create(factory, parent, config, options)
   )
   flashToggle.row:SetPoint("TOPLEFT", sentSoundSelector.row, "BOTTOMLEFT", 0, rowSpacing)
 
-  local unreadToggles = UnreadToggles.Create(factory, frame, panel, config, onChange, {
-    toggleColors = toggleColors,
-    toggleLayout = toggleLayout,
+  local unreadCountRows = UnreadCountRows.Create(factory, frame, panel, config, onChange, {
+    selectorColors = selectorColors,
     rowSpacing = rowSpacing,
     anchor = flashToggle.row,
   })
@@ -228,7 +227,7 @@ function NotificationSettings.Create(factory, parent, config, options)
   local resetButton = PageFooter.CreateResetButton(factory, frame, panel, text("Reset to Defaults"), function()
     panel:reset(changed)
   end)
-  resetButton:SetPoint("TOPLEFT", unreadToggles.lastRow, "BOTTOMLEFT", 0, -24)
+  resetButton:SetPoint("TOPLEFT", unreadCountRows.lastRow, "BOTTOMLEFT", 0, -24)
   PageFooter.AddBottomMarker(factory, frame, resetButton)
 
   local function refreshTheme(activeTheme)
@@ -256,7 +255,7 @@ function NotificationSettings.Create(factory, parent, config, options)
     sentSoundSelector.label:SetText(text("Sent whisper sound"))
     sentSoundSelector.setOptionsList(SoundSelector.Options())
     flashToggle.label:SetText(text("Flash taskbar on new whisper"))
-    unreadToggles.setLanguage()
+    unreadCountRows.setLanguage()
     resetButton.label:SetText(text("Reset to Defaults"))
   end
 

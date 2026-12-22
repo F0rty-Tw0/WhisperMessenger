@@ -7,24 +7,21 @@ local ChannelType = ns.ChannelType or require("WhisperMessenger.Model.Identity.C
 
 local BadgeFilter = {}
 
--- Only the explicitly-known Stage-4 group-ingest channel values are treated as
--- group channels for badge-exclusion purposes. Legacy channel strings such as
--- "WOW" and "BN" (written by the pre-Stage-1 whisper pipeline) are treated as
--- whispers so they continue to count toward the badge.
+-- Tells group chats from whispers. Only the known group channel values are
+-- group chats; anything else is a whisper, the legacy "WOW" and "BN" included.
 local function isGroupChannel(channel)
   return ChannelType.GROUP_CHANNELS[channel] == true
 end
 
--- IsGroupChannel returns true only for explicitly-known group channels.
--- Nil, "WOW", "BN", WHISPER, BN_WHISPER all return false so whisper-only
--- surfaces (minimap badge, widget preview popup) continue to work.
+-- IsGroupChannel returns true for a group chat's channel and false for a
+-- whisper's: nil, "WOW", "BN", WHISPER, BN_WHISPER.
 function BadgeFilter.IsGroupChannel(channel)
   return isGroupChannel(channel)
 end
 
 -- Muted conversations and message requests keep their own row count but
 -- never feed an aggregate badge. A mention breaks through mute. A chat type
--- switched off in settings (unreadHidden) shows no count anywhere.
+-- hidden in settings (unreadHidden) shows no count anywhere.
 local function badgeUnread(contact)
   if contact.isRequest == true or (contact.muted == true and contact.hasUnreadMention ~= true) then
     return 0
@@ -39,10 +36,10 @@ end
 BadgeFilter.BadgeUnread = badgeUnread
 
 -- SumWhisperUnread returns the aggregate unread count across all contacts
--- that are NOT group conversations. Group conversations are intentionally
--- excluded from the minimap/widget badge per user requirement.
+-- that are NOT group conversations. Used for the Whispers tab label counter;
+-- group conversations are intentionally excluded, they have their own tab.
 -- Nil, unknown, or legacy channel values ("WOW", "BN") are treated as
--- whispers and DO count toward the badge total.
+-- whispers and DO count toward the total.
 function BadgeFilter.SumWhisperUnread(contacts)
   local total = 0
   for _, contact in ipairs(contacts or {}) do
@@ -86,6 +83,54 @@ function BadgeFilter.SumRequestUnread(contacts)
     end
   end
   return total
+end
+
+-- The unread count a contact adds to the widget and minimap icons. The setting
+-- half of that rule is UnreadVisibility.CountsOnIcons (countsOnIcons here);
+-- this adds what only the list item knows: mute, message requests, and groups
+-- the player left or that belong to another character. The player cannot answer
+-- in those groups, so their old lines must not keep the icons lit.
+-- Takes list items only: a raw saved conversation carries ownerProfileId for
+-- the player's own groups too, so they would count as another character's.
+function BadgeFilter.IconUnread(contact)
+  if contact.countsOnIcons ~= true then
+    return 0
+  end
+  if isGroupChannel(contact.channel) and (contact.leftGroup == true or contact.ownerProfileId ~= nil) then
+    return 0
+  end
+
+  return badgeUnread(contact)
+end
+
+local function sumIcon(contacts, wantGroups)
+  local total = 0
+  for _, contact in ipairs(contacts or {}) do
+    if isGroupChannel(contact.channel) == wantGroups then
+      total = total + BadgeFilter.IconUnread(contact)
+    end
+  end
+
+  return total
+end
+
+function BadgeFilter.SumIconWhispers(contacts)
+  return sumIcon(contacts, false)
+end
+
+function BadgeFilter.SumIconGroups(contacts)
+  return sumIcon(contacts, true)
+end
+
+-- The first group chat in list order that waits on the icons, or nil.
+function BadgeFilter.FirstIconGroupKey(contacts)
+  for _, contact in ipairs(contacts or {}) do
+    if isGroupChannel(contact.channel) and BadgeFilter.IconUnread(contact) > 0 then
+      return contact.conversationKey
+    end
+  end
+
+  return nil
 end
 
 ns.ToggleIconBadgeFilter = BadgeFilter

@@ -11,8 +11,8 @@ local Localization = ns.Localization or require("WhisperMessenger.Locale.Localiz
 local Options = ns.IconSettingsOptions or require("WhisperMessenger.UI.MessengerWindow.IconSettings.Options")
 local WidgetPreview = ns.IconSettingsWidgetPreview or require("WhisperMessenger.UI.MessengerWindow.IconSettings.WidgetPreview")
 
--- The Icons panel rows for how unread whispers show on the widget: badge,
--- badge pulse, the message preview's auto-dismiss delay and its position.
+-- The Icons panel rows for how unread messages show on the widget: badge,
+-- badge pulse, the whisper preview's auto-dismiss delay and its position.
 -- The preview and reply toggles themselves live on the Whispers page.
 local UnreadRows = {}
 

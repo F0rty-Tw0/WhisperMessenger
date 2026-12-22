@@ -6,7 +6,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 
 ## [Unreleased]
 
-- New Notifications settings let you hide the unread numbers for whispers, guild, party/raid/instance chats, or communities. Mentions of your name in those group chats still show.
+- New Notifications settings choose where unread numbers show, separately for whispers, guild, party/raid/instance chats and communities: hidden, in the chat list, or in the chat list and on the widget. Mentions of your name in group chats still show in the list.
 - New Behavior setting: Lock window position keeps the messenger from being moved or resized by accident.
 - Fixed: opening the messenger on another chat or an addon page no longer marks the whisper you had open last as read, or tells that player you have seen a new message you have not looked at yet.
 - New Appearance setting: Unread Badge Colors lets you pick the color of the circle and the number on unread badges.
