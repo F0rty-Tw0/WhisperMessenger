@@ -84,7 +84,7 @@ function RowTooltip.Lines(item, hideMessagePreview)
     add(lines, ReactionAssets.FormatTextForDisplay(AddonGreetingText.ForPreview(item.conversation, item.lastPreview)), MESSAGE_COLOR)
   end
   local unread = tonumber(item.unreadCount) or 0
-  if not isGroup and unread > 0 then
+  if not isGroup and item.unreadHidden ~= true and unread > 0 then
     add(lines, unread .. " " .. Localization.Text("unread"), Theme.COLORS.accent or DETAIL_COLOR)
   end
   return lines

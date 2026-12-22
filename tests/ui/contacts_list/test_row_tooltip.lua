@@ -101,6 +101,12 @@ return function()
     end
   end
 
+  -- test_switched_off_unread_count_leaves_out_the_count
+  do
+    local all = texts(RowTooltip.Lines(person({ unreadHidden = true }), false))
+    assert(not contains(all, "3 unread"), "no unread line while the count is hidden")
+  end
+
   -- test_battletag_respects_hidden_numbers
   do
     local friend = person({ channel = "BN", displayName = "Friend", battleTag = "Friend#1234", classTag = nil })
