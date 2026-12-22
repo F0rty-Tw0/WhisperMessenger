@@ -7,7 +7,7 @@ end
 -- a preview draws. Pure: reads presets, never Theme.COLORS, writes nothing.
 local LookPreview = {}
 
-local KEYS = { "themePreset", "bubbleColorPreset", "fontFamily", "fontOutline", "fontColor" }
+local KEYS = { "themePreset", "bubbleColorPreset", "fontFamily", "fontOutline", "fontColor", "badgeColor", "badgeTextColor" }
 
 local function defaultDeps()
   return {
@@ -15,6 +15,7 @@ local function defaultDeps()
     BubbleColors = ns.ThemeBubbleColors or require("WhisperMessenger.UI.Theme.BubbleColors"),
     FontColors = ns.ThemeFontColors or require("WhisperMessenger.UI.Theme.FontColors"),
     Fonts = ns.ThemeFonts or require("WhisperMessenger.UI.Theme.Fonts"),
+    BadgeColors = ns.ThemeBadgeColors or require("WhisperMessenger.UI.Theme.BadgeColors"),
     EllesmereBridge = ns.ThemeEllesmereBridge or require("WhisperMessenger.UI.Theme.EllesmereBridge"),
   }
 end
@@ -30,6 +31,8 @@ local function effectiveKeys(saved, overrides, deps)
     fontFamily = "default",
     fontOutline = "NONE",
     fontColor = "default",
+    badgeColor = "default",
+    badgeTextColor = "default",
   }
   for _, key in ipairs(KEYS) do
     if overrides and overrides[key] ~= nil then
@@ -66,6 +69,7 @@ function LookPreview.Resolve(saved, overrides, deps)
   local bubbles = deps.BubbleColors.GetPresetColors(keys.bubbleColorPreset)
   local fontColor = deps.FontColors.Get(keys.fontColor)
   local textRgba = fontColor and fontColor.rgba
+  local badgeBg, badgeText = deps.BadgeColors.Resolve(keys.badgeColor, keys.badgeTextColor, palette)
   return {
     surface = copy(palette.bg_primary),
     meta = copy(palette.text_secondary),
@@ -73,6 +77,8 @@ function LookPreview.Resolve(saved, overrides, deps)
     bubbleOut = copy((bubbles or palette).bg_bubble_out),
     textIn = copy(textRgba or palette.text_received),
     textOut = copy(textRgba or palette.text_sent),
+    badgeBg = copy(badgeBg),
+    badgeText = copy(badgeText),
     font = resolveFont(keys, deps),
   }
 end

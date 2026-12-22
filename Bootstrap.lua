@@ -113,6 +113,9 @@ function Bootstrap.Initialize(factory, options)
   if Theme.SetBubblePreset then
     Theme.SetBubblePreset(accountState.settings.bubbleColorPreset or "default")
   end
+  if Theme.SetBadgeColors then
+    Theme.SetBadgeColors(accountState.settings.badgeColor, accountState.settings.badgeTextColor)
+  end
   -- Initialize time format/source from saved settings
   local TimeFormat = loadModule("WhisperMessenger.Util.TimeFormat", "TimeFormat")
   if TimeFormat.Configure then

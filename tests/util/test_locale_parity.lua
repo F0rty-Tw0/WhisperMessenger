@@ -43,6 +43,13 @@ local WINDOW_LOCK_KEYS = {
   "Lock window position",
   "Keeps the messenger from being moved or resized by dragging. Reset Window still works.",
 }
+local BADGE_COLOR_KEYS = {
+  "Unread Badge Colors",
+  "Circle",
+  "Number",
+  "Theme colors",
+  "Press Okay in the color picker to keep your color. Muted chats and the number on the Requests tab stay gray.",
+}
 local MUTE_KEYS = {
   "Mute all sounds",
   "Silences every sound Whisper Messenger plays. Your sound choices below are kept.",
@@ -243,6 +250,11 @@ return function()
 
     -- test_window_lock_strings_are_translated
     for _, key in ipairs(WINDOW_LOCK_KEYS) do
+      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
+    end
+
+    -- test_badge_color_strings_are_translated
+    for _, key in ipairs(BADGE_COLOR_KEYS) do
       assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
     end
 

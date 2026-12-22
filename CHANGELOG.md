@@ -8,6 +8,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 
 - New Notifications settings choose where unread numbers show, separately for whispers, guild, party/raid/instance chats and communities: hidden, in the chat list, or in the chat list and on the widget. Mentions of your name in group chats still show in the list.
 - New Behavior setting: Lock window position keeps the messenger from being moved or resized by accident.
+- New Appearance setting: Unread Badge Colors lets you pick the color of the circle and the number on unread badges.
 - Fixed: new guild, officer, party, raid, instance and community messages now stay unread when you close the messenger with that chat selected, or while settings or an addon panel are open.
 - Fixed: a message in Trade or another channel chat that mentions your name now stays unread when the messenger is closed with that channel selected.
 

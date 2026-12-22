@@ -44,6 +44,8 @@ return function()
     fontOutline = "OUTLINE",
     fontColor = "custom",
     bubbleColorPreset = "azeroth",
+    badgeColor = "ff0000",
+    badgeTextColor = "ffffff",
     windowOpacityInactive = 0.4,
     windowOpacityActive = 0.9,
     hudStyle = "classic",
@@ -191,6 +193,8 @@ return function()
     appearanceCapture.config.bubbleColorPreset == "azeroth",
     "expected appearance config.bubbleColorPreset=azeroth, got: " .. tostring(appearanceCapture.config.bubbleColorPreset)
   )
+  assert(appearanceCapture.config.badgeColor == "ff0000", "appearance config should carry badgeColor")
+  assert(appearanceCapture.config.badgeTextColor == "ffffff", "appearance config should carry badgeTextColor")
   assert(
     appearanceCapture.config.hudStyle == "classic",
     "appearance config should carry hudStyle, got: " .. tostring(appearanceCapture.config.hudStyle)

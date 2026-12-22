@@ -52,8 +52,8 @@ local tokenRoles = {
   offline = "status_offline",
   away = "status_away",
   dnd = "status_dnd",
-  -- Every unread badge (rows, tabs, widget, minimap): accent circle with
-  -- knockout (surface-coloured) text, readable on every preset's accent.
+  -- Default unread badge colors, which the player can replace: accent circle
+  -- with knockout (surface-coloured) text, readable on every preset's accent.
   unread_badge = "accent",
   unread_badge_text = "surface_primary",
   divider = "divider",

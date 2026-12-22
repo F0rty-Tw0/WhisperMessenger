@@ -34,6 +34,8 @@ local DEFAULTS = {
   fontOutline = "NONE",
   fontColor = "default",
   bubbleColorPreset = "default",
+  badgeColor = "default",
+  badgeTextColor = "default",
   windowScale = 1.0,
   compactLayout = false,
   edgeGlow = true,
@@ -235,6 +237,7 @@ function AppearanceSettings.Create(factory, parent, config, options)
     rows.fontOutlineSelector.setOptionsList(Options.BuildOutlineOptions())
     rows.fontColorSelector.label:SetText(text("Chat Font Color"))
     rows.fontColorSelector.setOptionsList(Options.BuildFontColorOptions())
+    rows.badgeColorRow.setLanguage()
     windowScaleRow.label:SetText(text("Window Scale"))
     opacityInactiveRow.label:SetText(text("Window Opacity (Inactive)"))
     opacityActiveRow.label:SetText(text("Window Opacity (Active)"))
