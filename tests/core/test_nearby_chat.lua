@@ -105,6 +105,35 @@ return function()
     assert(countRows(runtime) == 3, "three rows in all")
   end
 
+  -- test_the_chat_limit_skips_the_row_until_its_first_line
+  do
+    local runtime = newRuntime({ nearby = true })
+    local store = runtime.store
+    local conversations = store.conversations
+    local function append(key, sentAt)
+      Store.AppendIncoming(store, key, { id = key .. sentAt, kind = "user", direction = "in", text = "hi", sentAt = sentAt })
+      Store.ApplyRetention(store, 100, nil)
+    end
+    putRow(runtime, "wow::WOW::jaina-proudmoore", { messages = oneMessage(), lastActivityAt = 10 })
+    putRow(runtime, "wow::WOW::anduin-stormrage", { messages = oneMessage(), lastActivityAt = 20 })
+    NearbyChat.Sync(runtime)
+    Store.ApplyRetention(store, 100, nil)
+    assert(conversations[OWN_KEY] ~= nil, "empty Nearby row kept at the limit")
+    assert(countRows(runtime) == 3, "both whispers kept, got " .. countRows(runtime))
+
+    append("wow::WOW::varian-wrynn", 30)
+    assert(conversations["wow::WOW::jaina-proudmoore"] == nil, "oldest whisper evicted")
+    assert(conversations[OWN_KEY] ~= nil and countRows(runtime) == 3, "Nearby row and two whispers left")
+
+    append(OWN_KEY, 40)
+    assert(conversations["wow::WOW::anduin-stormrage"] == nil, "a used Nearby row counts")
+    assert(conversations[OWN_KEY] ~= nil and countRows(runtime) == 2, "Nearby row and one whisper left")
+
+    append("wow::WOW::varian-wrynn", 50)
+    append("wow::WOW::uther-lightbringer", 60)
+    assert(conversations[OWN_KEY] == nil and countRows(runtime) == 2, "the oldest chat goes, also when it is Nearby")
+  end
+
   -- test_a_second_sync_keeps_the_row_and_its_messages
   do
     local runtime = newRuntime({ nearby = true })
