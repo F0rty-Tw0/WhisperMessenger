@@ -5,20 +5,16 @@ end
 
 local Identity = ns.Identity or require("WhisperMessenger.Model.Identity")
 local Store = ns.ConversationStore or require("WhisperMessenger.Model.ConversationStore")
-local LocalPlayer = ns.LocalPlayer or require("WhisperMessenger.Core.LocalPlayer")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 local DuplicateCollapse = ns.DuplicateCollapse or require("WhisperMessenger.Model.Filters.DuplicateCollapse")
 local IncomingFilter = ns.IncomingFilter or require("WhisperMessenger.Core.Ingest.IncomingFilter")
 local PerfCounters = ns.PerfCounters or require("WhisperMessenger.Util.PerfCounters")
 local BNetResolver = ns.BNetResolver or require("WhisperMessenger.Transport.BNetResolver")
-local SenderLevel = ns.SenderLevel or require("WhisperMessenger.Model.SenderLevel")
-local DisplayName = ns.DisplayName or require("WhisperMessenger.Util.DisplayName")
-local SeenLevelEvents = ns.SeenLevelEvents or require("WhisperMessenger.Core.SeenLevelEvents")
+local ChannelMessage = ns.ChannelMessage or require("WhisperMessenger.Core.Ingest.ChannelMessage")
 local ConversationOpen = ns.IngestConversationOpen or require("WhisperMessenger.Core.Ingest.ConversationOpen")
 -- stylua: ignore start
 local SecretString = ns.GroupChatIngestSecretString or require("WhisperMessenger.Core.Ingest.GroupChatIngest.SecretString")
 local Direction = ns.GroupChatIngestDirection or require("WhisperMessenger.Core.Ingest.GroupChatIngest.Direction")
-local Mention = ns.GroupChatIngestMention or require("WhisperMessenger.Model.Mention")
 local ChannelKey = ns.ChannelChatIngestChannelKey or require("WhisperMessenger.Model.Identity.ChannelKey")
 -- stylua: ignore end
 
@@ -32,44 +28,6 @@ local EVENT_NAME = "CHAT_MSG_CHANNEL"
 
 -- Tells the router a mention arrived so it can alert. Read-only, shared.
 local MENTION_META = { mention = true }
-
--- Shared and read-only, so a line without player info allocates nothing.
-local NO_PLAYER_INFO = {}
-
-local function buildMessage(payload, direction, sentAt, playerInfo)
-  playerInfo = playerInfo or NO_PLAYER_INFO
-  local message = {
-    id = tostring(payload.lineID or sentAt),
-    direction = direction,
-    kind = "user",
-    text = payload.text,
-    sentAt = sentAt,
-    lineID = payload.lineID,
-    guid = payload.guid,
-    playerName = payload.playerName,
-    channel = CHANNEL,
-    -- Class icon and colour for the bubble, as on group lines.
-    className = playerInfo.className,
-    classTag = playerInfo.classTag,
-    raceName = playerInfo.raceName,
-    raceTag = playerInfo.raceTag,
-  }
-  if direction == "out" then
-    -- Same frozen sender fields as the player's own group lines.
-    message.senderClassTag = playerInfo.classTag or LocalPlayer.ClassTag()
-    message.senderName = LocalPlayer.Name()
-  else
-    if Mention.Matches(payload.text, Mention.PlayerName()) then
-      message.mention = true
-    end
-    -- Only while levels are shown: busy Trade chat pays nothing when off.
-    if payload.guid and DisplayName.ShowPlayerLevels() then
-      message.senderLevel = SenderLevel.Lookup(payload.guid, payload.playerName)
-      SeenLevelEvents.Record(payload.guid, payload.playerName, message.senderLevel)
-    end
-  end
-  return message
-end
 
 -- A row before the line when the zone part of the channel name changed.
 local function appendZoneDivider(state, key, conversation, zoneLabel, sentAt)
@@ -163,7 +121,7 @@ function ChannelChatIngest.HandleEvent(state, payload)
   local zoneLabel = ChannelKey.ZoneLabel(payload.channelName)
   appendZoneDivider(state, key, conversation, zoneLabel, sentAt)
   local playerInfo = BNetResolver.ResolvePlayerInfo(state.playerInfoByGUID, payload.guid)
-  local message = buildMessage(payload, isSelf and "out" or "in", sentAt, playerInfo)
+  local message = ChannelMessage.Build(payload, isSelf and "out" or "in", sentAt, playerInfo)
   if isSelf then
     Store.AppendOutgoing(state.store, key, message)
   else

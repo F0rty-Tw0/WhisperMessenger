@@ -169,6 +169,7 @@ Core/Ingest/GroupChatIngest/ConversationKey.lua
 Core/Ingest/GroupChatIngest/InstanceName.lua
 Core/Ingest/GroupChatIngest.lua
 Core/Ingest/IncomingFilter.lua
+Core/Ingest/ChannelMessage.lua
 Core/Ingest/ChannelChatIngest.lua
 Core/NearbyChat.lua
 Core/EventRouter/CharacterRedirect.lua
