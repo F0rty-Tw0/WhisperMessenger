@@ -11,8 +11,8 @@ local Fonts = require("WhisperMessenger.UI.Theme.Fonts")
 local Theme = require("WhisperMessenger.UI.Theme")
 
 local GAME_YELL = { r = 1, g = 0.2, b = 0.4 }
--- An exclamation mark in the yell color above, and a space.
-local MARK = "|cffff3366!|r "
+-- An exclamation mark in the color of the text, and a space.
+local MARK = "! "
 local KAPPA = "Interface\\AddOns\\TwitchEmotes\\Emotes\\TwitchTV\\Kappa.tga"
 
 local function newSetup(factoryOptions)
@@ -35,7 +35,7 @@ local function assertText(bubble, expected, label)
   assert(shown == expected, label .. ": got " .. tostring(shown))
 end
 
-local function assertNormalColor(bubble, color, label)
+local function assertTextColor(bubble, color, label)
   local shown = bubble.text.textColor
   assert(
     shown[1] == color[1] and shown[2] == color[2] and shown[3] == color[3],
@@ -83,13 +83,13 @@ local function test_yell_starts_with_the_mark()
   assertText(draw(newSetup(), { speech = "YELL", direction = "out" }), MARK .. "hello", "outgoing yell")
 end
 
-local function test_mark_follows_a_game_color_change()
+local function test_yell_follows_a_game_color_change()
   local setup = newSetup()
   local message = { speech = "YELL" }
   draw(setup, message)
   FramePool.releaseAll(setup.content)
   rawset(_G, "ChatTypeInfo", { YELL = { r = 0, g = 0.4, b = 0.6 } })
-  assertText(draw(setup, message), "|cff006699!|r hello", "yell after a color change")
+  assertTextColor(draw(setup, message), { 0, 0.4, 0.6 }, "yell after a color change")
 end
 
 local function test_other_lines_have_no_mark()
@@ -106,18 +106,25 @@ local function test_pooled_bubble_drops_the_mark()
   local say = draw(setup, { speech = "SAY" })
   assert(say.frame == yellFrame, "the pooled bubble is reused")
   assertText(say, "hello", "reused bubble")
+  assertTextColor(say, Theme.COLORS.text_received, "reused bubble")
 end
 
-local function test_yell_has_the_normal_text_color()
-  assertNormalColor(draw(newSetup(), { speech = "YELL" }), Theme.COLORS.text_received, "incoming yell")
-  assertNormalColor(draw(newSetup(), { speech = "YELL", direction = "out" }), Theme.COLORS.text_sent, "outgoing yell")
+local function test_yell_has_the_games_yell_color()
+  assertTextColor(draw(newSetup(), { speech = "YELL" }), { 1, 0.2, 0.4 }, "incoming yell")
+  assertTextColor(draw(newSetup(), { speech = "YELL", direction = "out" }), { 1, 0.2, 0.4 }, "outgoing yell")
 end
 
-local function test_yell_follows_the_font_color_setting()
+local function test_say_has_the_normal_text_color()
+  assertTextColor(draw(newSetup(), { speech = "SAY" }), Theme.COLORS.text_received, "incoming say")
+  assertTextColor(draw(newSetup(), { speech = "SAY", direction = "out" }), Theme.COLORS.text_sent, "outgoing say")
+end
+
+local function test_yell_color_wins_over_the_font_color_setting()
   Fonts.SetFontColor("gold")
   local gold = { Fonts.GetFontColorRGBA()[1], Fonts.GetFontColorRGBA()[2], Fonts.GetFontColorRGBA()[3] }
-  assertNormalColor(draw(newSetup(), { speech = "YELL" }), gold, "incoming yell in gold")
-  assertNormalColor(draw(newSetup(), { speech = "YELL", direction = "out" }), gold, "outgoing yell in gold")
+  assertTextColor(draw(newSetup(), { speech = "YELL" }), { 1, 0.2, 0.4 }, "incoming yell with a font color")
+  assertTextColor(draw(newSetup(), { speech = "YELL", direction = "out" }), { 1, 0.2, 0.4 }, "outgoing yell with a font color")
+  assertTextColor(draw(newSetup(), { speech = "SAY" }), gold, "say in gold")
 end
 
 -- A line whose text already holds the mark measures the same as a yell.
@@ -225,11 +232,12 @@ return function()
   local savedInfo = rawget(_G, "ChatTypeInfo")
   local tests = {
     test_yell_starts_with_the_mark,
-    test_mark_follows_a_game_color_change,
+    test_yell_follows_a_game_color_change,
     test_other_lines_have_no_mark,
     test_pooled_bubble_drops_the_mark,
-    test_yell_has_the_normal_text_color,
-    test_yell_follows_the_font_color_setting,
+    test_yell_has_the_games_yell_color,
+    test_say_has_the_normal_text_color,
+    test_yell_color_wins_over_the_font_color_setting,
     test_bubble_size_counts_the_mark,
     test_long_yell_gets_the_lines_the_mark_adds,
     test_yell_with_mention_keeps_tint_and_name_color,

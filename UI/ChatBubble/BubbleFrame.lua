@@ -43,7 +43,7 @@ end
 -- Font, text colour and fill by message kind and direction.
 local function applyKindStyle(frame, textFS, message, kind, direction)
   local applyColor = BubbleStructure.applyColor
-  local textOverride = Fonts.GetFontColorRGBA and Fonts.GetFontColorRGBA()
+  local textOverride = message.speech == "YELL" and BubbleColors.YellColor() or Fonts.GetFontColorRGBA and Fonts.GetFontColorRGBA()
   if kind == "system" then
     setFontObject(textFS, Theme.FONTS.system_text)
     setTextColor(textFS, Theme.COLORS.text_system)
@@ -196,7 +196,7 @@ function BubbleFrame.CreateBubble(factory, parent, message, options)
   GlyphCoverage.Apply(textFS, displayText)
   -- Drawn text only, after every pass that reads the words.
   if message.speech == "YELL" then
-    displayText = UIHelpers.colorEscape(BubbleColors.YellColor()) .. "!|r " .. displayText
+    displayText = "! " .. displayText
   end
   local textHeight = BubbleStructure.measureTextHeight(textFS, displayText, textAvailWidth)
 
