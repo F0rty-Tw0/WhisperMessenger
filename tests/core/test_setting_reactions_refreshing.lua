@@ -19,6 +19,10 @@ local REFRESHING_KEYS = {
   "enabledChannels",
   "showInviteLink",
   "showChannelContext",
+  "showUnreadWhispers",
+  "showUnreadGuild",
+  "showUnreadGroups",
+  "showUnreadCommunities",
 }
 
 return function()

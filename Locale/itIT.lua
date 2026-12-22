@@ -463,6 +463,12 @@ local Italian = {
   -- Taskbar flash, mute, nickname and note
   ["Flash taskbar on new whisper"] = "Fai lampeggiare la barra delle applicazioni a ogni sussurro",
   ["Flashes the game's taskbar icon when a whisper or a mention arrives while you are tabbed out."] = "Fa lampeggiare l'icona del gioco nella barra delle applicazioni quando arriva un sussurro o una menzione mentre sei in un'altra finestra.",
+  ["Show unread counts for whispers"] = "Mostra contatore non letti per i sussurri",
+  ["Show unread counts for guild"] = "Mostra contatore non letti per la gilda",
+  ["Show unread counts for party, raid and instance"] = "Mostra contatore non letti per gruppo, incursione e istanza",
+  ["Show unread counts for communities"] = "Mostra contatore non letti per le comunità",
+  ["Hides the unread number on whispers. They still keep their unread messages."] = "Nasconde il numero di messaggi non letti sui sussurri. I messaggi non letti restano.",
+  ["Hides the unread number on these chats. They still keep their unread messages, and a mention of your name still shows."] = "Nasconde il numero di messaggi non letti su queste chat. I messaggi non letti restano, e una menzione del tuo nome viene comunque mostrata.",
   ["Mute"] = "Silenzia",
   ["Unmute"] = "Riattiva notifiche",
   ["Set nickname…"] = "Imposta soprannome…",

@@ -463,6 +463,12 @@ local Korean = {
   -- Taskbar flash, mute, nickname and note
   ["Flash taskbar on new whisper"] = "새 귓속말 시 작업 표시줄 깜박이기",
   ["Flashes the game's taskbar icon when a whisper or a mention arrives while you are tabbed out."] = "다른 창을 보고 있을 때 귓속말이나 언급이 오면 작업 표시줄의 게임 아이콘을 깜박입니다.",
+  ["Show unread counts for whispers"] = "귓속말의 안 읽음 수 표시",
+  ["Show unread counts for guild"] = "길드의 안 읽음 수 표시",
+  ["Show unread counts for party, raid and instance"] = "파티, 공격대, 인스턴스의 안 읽음 수 표시",
+  ["Show unread counts for communities"] = "커뮤니티의 안 읽음 수 표시",
+  ["Hides the unread number on whispers. They still keep their unread messages."] = "귓속말의 안 읽음 숫자를 숨깁니다. 읽지 않은 메시지는 그대로 유지됩니다.",
+  ["Hides the unread number on these chats. They still keep their unread messages, and a mention of your name still shows."] = "이 채팅들의 안 읽음 숫자를 숨깁니다. 읽지 않은 메시지는 그대로 유지되며, 내 이름이 언급되면 계속 표시됩니다.",
   ["Mute"] = "알림 끄기",
   ["Unmute"] = "알림 켜기",
   ["Set nickname…"] = "별명 설정…",

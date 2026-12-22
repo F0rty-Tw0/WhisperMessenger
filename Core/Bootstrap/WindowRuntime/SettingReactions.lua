@@ -67,6 +67,10 @@ local REFRESHING_KEYS = {
   showInviteLink = true,
   showChannelContext = true,
   showTwitchEmotes = true,
+  showUnreadWhispers = true,
+  showUnreadGuild = true,
+  showUnreadGroups = true,
+  showUnreadCommunities = true,
 }
 
 function RefreshingSettings.Has(key)

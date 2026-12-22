@@ -87,6 +87,7 @@ Model/AddonIntegrations.lua
 Model/OutgoingDelivery.lua
 Model/ContactPrefs.lua
 Model/MessageRequests.lua
+Model/UnreadVisibility.lua
 Model/AlertPolicy.lua
 Model/QuickReplies.lua
 Model/ChannelMessageStore.lua
@@ -496,6 +497,7 @@ UI/MessengerWindow/FiltersSettings/RuleDialogs.lua
 UI/MessengerWindow/FiltersSettings/RulesSection.lua
 UI/MessengerWindow/FiltersSettings.lua
 UI/MessengerWindow/NotificationSettings/SoundSelector.lua
+UI/MessengerWindow/NotificationSettings/UnreadToggles.lua
 UI/MessengerWindow/NotificationSettings.lua
 UI/MessengerWindow/IconSettings/WidgetSample.lua
 UI/MessengerWindow/IconSettings/WidgetPreview.lua

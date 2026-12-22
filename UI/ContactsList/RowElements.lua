@@ -285,7 +285,7 @@ function RowElements.updateUnreadBadge(row, item)
   end
   -- Painted per bind so the badge follows live preset switches.
   row.unreadBadge.paint()
-  row.unreadBadge.setCount(item and item.unreadCount)
+  row.unreadBadge.setCount(item and (item.unreadHidden and 0 or item.unreadCount))
 end
 
 function RowElements.createUnreadBadge(factory, row)

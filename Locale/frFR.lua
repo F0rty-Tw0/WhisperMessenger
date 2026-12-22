@@ -463,6 +463,12 @@ local French = {
   -- Taskbar flash, mute, nickname and note
   ["Flash taskbar on new whisper"] = "Faire clignoter la barre des tâches à chaque chuchotement",
   ["Flashes the game's taskbar icon when a whisper or a mention arrives while you are tabbed out."] = "Fait clignoter l'icône du jeu dans la barre des tâches quand un chuchotement ou une mention arrive pendant que vous êtes sur une autre fenêtre.",
+  ["Show unread counts for whispers"] = "Afficher le compteur de non lus des chuchotements",
+  ["Show unread counts for guild"] = "Afficher le compteur de non lus de la guilde",
+  ["Show unread counts for party, raid and instance"] = "Afficher le compteur de non lus de groupe, raid et instance",
+  ["Show unread counts for communities"] = "Afficher le compteur de non lus des communautés",
+  ["Hides the unread number on whispers. They still keep their unread messages."] = "Masque le nombre de messages non lus sur les chuchotements. Ils gardent leurs messages non lus.",
+  ["Hides the unread number on these chats. They still keep their unread messages, and a mention of your name still shows."] = "Masque le nombre de messages non lus sur ces discussions. Elles gardent leurs messages non lus, et une mention de votre nom s'affiche toujours.",
   ["Mute"] = "Mettre en sourdine",
   ["Unmute"] = "Réactiver les alertes",
   ["Set nickname…"] = "Définir un surnom…",
