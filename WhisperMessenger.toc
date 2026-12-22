@@ -369,6 +369,7 @@ UI/Composer/ComposerTwitchSuggestPopup.lua
 UI/Composer/ComposerTwitchSuggestWiring.lua
 UI/Composer/ComposerRelayout.lua
 UI/Composer/ComposerPadHint.lua
+UI/Composer/ComposerButtonVisibility.lua
 UI/Composer/Composer.lua
 UI/ToggleIcon/BadgeFilter.lua
 UI/ToggleIcon/PreviewMetrics.lua

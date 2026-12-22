@@ -22,6 +22,7 @@ local ComposerSubmit = ns.ComposerSubmit or require("WhisperMessenger.UI.Compose
 local ComposerRows = ns.ComposerRows or require("WhisperMessenger.UI.Composer.ComposerRows")
 local ComposerInputBox = ns.ComposerInputBox or require("WhisperMessenger.UI.Composer.ComposerInputBox")
 local ComposerRelayout = ns.ComposerRelayout or require("WhisperMessenger.UI.Composer.ComposerRelayout")
+local ButtonVisibility = ns.ComposerButtonVisibility or require("WhisperMessenger.UI.Composer.ComposerButtonVisibility")
 local ComposerHistory = ns.ComposerHistory or require("WhisperMessenger.UI.Composer.ComposerHistory")
 local ComposerPadHint = ns.ComposerPadHint or require("WhisperMessenger.UI.Composer.ComposerPadHint")
 local TwitchSuggest = ns.ComposerTwitchSuggestWiring or require("WhisperMessenger.UI.Composer.ComposerTwitchSuggestWiring")
@@ -106,6 +107,7 @@ function Composer.Create(factory, parent, selectedContact, onSend, onEscape, get
     emojiButton = launchers.emojiButton,
     emojiIcon = launchers.emojiButton.icon,
     quickReplyButton = launchers.quickReplyButton,
+    speechButton = launchers.speechButton,
   }
   local relayout = ComposerRelayout.Create({
     parent = parent,
@@ -115,8 +117,9 @@ function Composer.Create(factory, parent, selectedContact, onSend, onEscape, get
     input = input,
     multiLine = inputBox.multiLine,
     onHeightChanged = options.onHeightChanged,
-    getButtonCount = launchers.buttonCount,
+    getShownButtons = launchers.shownButtons,
   })
+  local visibility = ButtonVisibility.Create(launchers, relayout, options.onNavTargetsChanged)
 
   local surface
   if nativeChrome then
@@ -165,7 +168,11 @@ function Composer.Create(factory, parent, selectedContact, onSend, onEscape, get
     isDisabled = function()
       return sendDisabled
     end,
-    afterClear = relayout.refresh,
+    getSpeech = launchers.getSpeech,
+    afterClear = function()
+      launchers.speechButton.reset()
+      relayout.refresh()
+    end,
   })
 
   local function syncPlaceholder(text)
@@ -232,6 +239,7 @@ function Composer.Create(factory, parent, selectedContact, onSend, onEscape, get
     emojiPicker = launchers.emojiPicker,
     quickReplyButton = launchers.quickReplyButton,
     quickReplyPicker = launchers.quickReplyPicker,
+    speechButton = launchers.speechButton,
     placeholder = placeholder,
     padHint = padHint,
     twitchSuggest = twitchSuggest,
@@ -282,16 +290,8 @@ function Composer.Create(factory, parent, selectedContact, onSend, onEscape, get
     remeasure = relayout.refresh,
     -- maxBarHeight caps the rows (nil = up to two).
     relayout = relayout.resize,
-    setEmojiButtonShown = function(shown)
-      local changed = launchers.setEmojiShown(shown == true)
-      if not changed then
-        return
-      end
-      relayout.refresh()
-      if options.onNavTargetsChanged then
-        options.onNavTargetsChanged()
-      end
-    end,
+    setEmojiButtonShown = visibility.setEmojiButtonShown,
+    setSpeechShown = visibility.setSpeechShown,
   }
 end
 
