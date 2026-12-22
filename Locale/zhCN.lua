@@ -542,6 +542,8 @@ local SimplifiedChinese = {
   ["Local Defense"] = "本地防务",
   ["World Defense"] = "世界防务",
   ["Looking for Group"] = "寻求组队",
+  ["Nearby"] = "附近",
+  ["What players around you say and yell."] = "你周围的玩家说和大喊的内容。",
   ["To hide a channel from the game's chat, right-click the chat tab, open Settings and untick it."] = "要在游戏聊天中隐藏频道，请右键点击聊天标签，打开设置并取消勾选。",
   -- Filters options page
   ["Filters"] = "过滤",

@@ -542,6 +542,8 @@ local Korean = {
   ["Local Defense"] = "지역방어",
   ["World Defense"] = "전쟁",
   ["Looking for Group"] = "파티찾기",
+  ["Nearby"] = "주변",
+  ["What players around you say and yell."] = "주변 플레이어의 일반 대화와 외치기입니다.",
   ["To hide a channel from the game's chat, right-click the chat tab, open Settings and untick it."] = "게임 채팅에서 채널을 숨기려면 채팅 탭을 마우스 오른쪽 버튼으로 클릭하고 설정을 연 다음 선택을 해제하세요.",
   -- Filters options page
   ["Filters"] = "필터",

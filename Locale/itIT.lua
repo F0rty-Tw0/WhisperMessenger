@@ -542,6 +542,8 @@ local Italian = {
   ["Local Defense"] = "Difesa locale",
   ["World Defense"] = "Difesa mondiale",
   ["Looking for Group"] = "Cerca gruppo",
+  ["Nearby"] = "Nelle vicinanze",
+  ["What players around you say and yell."] = "Quello che dicono e urlano i giocatori intorno a te.",
   ["To hide a channel from the game's chat, right-click the chat tab, open Settings and untick it."] = "Per nascondere un canale dalla chat del gioco, fai clic destro sulla scheda della chat, apri Impostazioni e deselezionalo.",
   -- Filters options page
   ["Filters"] = "Filtri",
