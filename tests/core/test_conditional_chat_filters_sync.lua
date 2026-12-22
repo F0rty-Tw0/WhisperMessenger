@@ -53,6 +53,24 @@ return function()
     assert(active.CHAT_MSG_SAY == nil, "nothing to hide in say without ignored players")
   end)
 
+  -- test_nearby_alone_registers_no_channel_filter
+  -- Nearby is no game channel: its lines always stay in the game's chat.
+  run(function()
+    local Bootstrap, active, _, restore = setup({ hideChannelsFromDefaultChat = true, enabledChannels = { nearby = true } })
+    Bootstrap.syncChatFilters()
+    restore()
+    assert(next(active) == nil, "Nearby alone hides nothing")
+  end)
+
+  -- test_nearby_next_to_trade_registers_the_channel_filter
+  run(function()
+    local Bootstrap, active, _, restore = setup({ hideChannelsFromDefaultChat = true, enabledChannels = { nearby = true, trade = true } })
+    Bootstrap.syncChatFilters()
+    restore()
+    assert(active.CHAT_MSG_CHANNEL ~= nil, "Trade still needs the channel filter")
+    assert(active.CHAT_MSG_SAY == nil, "and nothing hides says")
+  end)
+
   -- test_ignored_player_registers_channel_and_speech_filters
   run(function()
     local Bootstrap, active, _, restore = setup({}, { ignored = { ["spammer-realm"] = { name = "Spammer-Realm" } }, rules = {} })

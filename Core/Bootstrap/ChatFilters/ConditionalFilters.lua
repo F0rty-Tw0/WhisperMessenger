@@ -27,9 +27,10 @@ local ipairs = ipairs
 local next = next
 local pairs = pairs
 
-local function anyTrue(map)
-  for _, value in pairs(type(map) == "table" and map or {}) do
-    if value == true then
+-- Nearby does not count: says and yells always stay in the game's own chat.
+local function anyGameChannelTicked(enabledChannels)
+  for slug, value in pairs(type(enabledChannels) == "table" and enabledChannels or {}) do
+    if value == true and slug ~= ChannelKey.NEARBY then
       return true
     end
   end
@@ -52,7 +53,7 @@ function ConditionalFilters.Needs(accountState)
   local settings = accountState and accountState.settings or {}
   local state = accountState and accountState.filters or {}
   local hasIgnored = type(state.ignored) == "table" and next(state.ignored) ~= nil
-  local hidesChannels = settings.hideChannelsFromDefaultChat == true and anyTrue(settings.enabledChannels)
+  local hidesChannels = settings.hideChannelsFromDefaultChat == true and anyGameChannelTicked(settings.enabledChannels)
   return hasIgnored or hidesChannels or anyEnabledRule(state.rules), hasIgnored
 end
 
