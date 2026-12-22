@@ -58,9 +58,9 @@ local function isUnused(conversation)
 end
 
 -- Removes the least recently active conversation while over capacity.
--- protectedKey is about to get a line, so it counts even while still unused.
+-- isNew: protectedKey was just created for a line, so it counts while unused.
 -- Returns the removed key, or nil when nothing was evicted.
-function StoreRetention.EvictOldest(state, protectedKey)
+function StoreRetention.EvictOldest(state, protectedKey, isNew)
   local maxConversations = state.config and state.config.maxConversations
   if type(maxConversations) ~= "number" or maxConversations < 1 then
     return
@@ -68,7 +68,7 @@ function StoreRetention.EvictOldest(state, protectedKey)
 
   local count = 0
   for key, conv in pairs(state.conversations) do
-    if key == protectedKey or not isUnused(conv) then
+    if (isNew and key == protectedKey) or not isUnused(conv) then
       count = count + 1
     end
   end

@@ -225,4 +225,12 @@ return function()
   emptiedState.conversations.emptied = Store.NewRecord("emptied", { lastActivityAt = 5 })
   Store.EnsureConversation(emptiedState, "opened", { lastActivityAt = 6 })
   assert(emptiedState.conversations.emptied == nil, "an empty chat with activity should be evicted at the cap")
+
+  -- TEST 12: an unused chat takes no place while it is the one on screen.
+  local openState = Store.New({ maxConversations = 1 })
+  openState.conversations.whisper = Store.NewRecord("whisper", { lastActivityAt = 5 })
+  openState.conversations.unused = Store.NewRecord("unused")
+  Store.ApplyRetention(openState, 100, "unused")
+  assert(openState.conversations.whisper ~= nil, "opening an unused chat should not evict a used one")
+  assert(openState.conversations.unused ~= nil, "the unused chat on screen should stay")
 end
