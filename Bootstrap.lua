@@ -141,6 +141,8 @@ function Bootstrap.Initialize(factory, options)
     hideBattleTagNumbers = accountState.settings.hideBattleTagNumbers ~= false,
     showPlayerLevels = accountState.settings.showPlayerLevels ~= false,
   })
+  -- After the language is set, before the window's first contact build.
+  loadModule("WhisperMessenger.Core.NearbyChat", "NearbyChat").Sync(runtime)
   -- Initialize guild/community presence cache
   local presenceTTL = (accountState.settings and accountState.settings.presenceRefreshInterval) or 30
   PresenceCache.Initialize(options.clubApi or _G["C_Club"], {
