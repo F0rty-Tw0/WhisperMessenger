@@ -7,7 +7,8 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 ## [Unreleased]
 
 - New Notifications settings let you hide the unread numbers for whispers, guild, party/raid/instance chats, or communities. Mentions of your name in those group chats still show.
-- Fixed: new guild messages stay unread when you close the messenger with Guild selected or open settings or an addon panel over the chat.
+- Fixed: new guild, officer, party, raid, instance and community messages now stay unread when you close the messenger with that chat selected, or while settings or an addon panel are open.
+- Fixed: a message in Trade or another channel chat that mentions your name now stays unread when the messenger is closed with that channel selected.
 
 ## [2.2.4] - 2026-12-16
 
