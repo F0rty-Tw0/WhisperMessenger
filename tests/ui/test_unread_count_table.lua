@@ -100,6 +100,37 @@ local function test_the_whole_cell_is_clickable()
   end
 end
 
+local function test_buttons_sit_under_their_column_name()
+  local unreadTable = build(350)
+  -- Middles of three 76 px columns, in from the right edge.
+  local middles = { -190, -114, -38 }
+  local function assertCentred(region, frame, index, case)
+    local point, relative, relativePoint, x = unpack(region.point)
+    assert(point == "CENTER" and relative == frame and relativePoint == "RIGHT", case .. ": anchor " .. index)
+    assert(x == middles[index], case .. ": middle " .. index .. ", got " .. tostring(x))
+  end
+  for index, name in ipairs({ "Hidden", "Chat list", "Everywhere" }) do
+    assertCentred(FindUI.text(unreadTable.row, name), rowOf(unreadTable, "Unread counts"), index, "name")
+    for _, label in ipairs({ "Whispers", "Guild" }) do
+      assertCentred(radios(unreadTable, label)[index], rowOf(unreadTable, label), index, label)
+    end
+  end
+end
+
+local function test_hover_lights_the_ring()
+  local button = radios(build(350), "Guild")[1]
+  local function assertRing(color, case)
+    for i = 1, 3 do
+      assert(button.ring.vertexColor[i] == color[i], case .. ": ring colour part " .. i)
+    end
+  end
+  assertRing(Theme.COLORS.text_secondary, "at rest")
+  button.scripts.OnEnter(button)
+  assertRing(Theme.COLORS.text_primary, "hovered")
+  button.scripts.OnLeave(button)
+  assertRing(Theme.COLORS.text_secondary, "left")
+end
+
 local function test_a_click_moves_only_its_own_row(look)
   local unreadTable, clicks = build(350)
   local buttons = radios(unreadTable, "Guild")
@@ -185,6 +216,8 @@ return function()
   test_a_long_column_name_makes_the_header_taller()
   test_a_long_row_name_makes_its_row_taller()
   test_the_whole_cell_is_clickable()
+  test_buttons_sit_under_their_column_name()
+  test_hover_lights_the_ring()
   test_line_and_stripes_use_the_theme()
   test_hover_shows_the_choice_and_its_text()
   test_a_bigger_font_lays_out_again()

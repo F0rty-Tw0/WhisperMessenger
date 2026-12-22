@@ -2,6 +2,7 @@ local FakeUI = require("tests.helpers.fake_ui")
 local NotificationSettings = require("WhisperMessenger.UI.MessengerWindow.NotificationSettings")
 local RowText = require("WhisperMessenger.UI.MessengerWindow.SettingsSearch.RowText")
 local Localization = require("WhisperMessenger.Locale.Localization")
+local Theme = require("WhisperMessenger.UI.Theme")
 local UnreadVisibility = require("WhisperMessenger.Model.UnreadVisibility")
 local FindUI = require("tests.helpers.find_ui")
 
@@ -25,11 +26,11 @@ local function newShowingFactory()
       local frame = plain.CreateFrame(...)
       frame:Show()
       local createFontString = frame.CreateFontString
-      function frame:CreateFontString(...)
-        local fontString = createFontString(self, ...)
+      rawset(frame, "CreateFontString", function(...)
+        local fontString = createFontString(...)
         fontString:Show()
         return fontString
-      end
+      end)
       return frame
     end,
   }
@@ -128,6 +129,18 @@ return function()
       assert(FindUI.text(page.frame, german), german .. " after a language change")
     end
     assert(FindUI.selectorButtons(page.frame, "Gilde")[1]._tooltipTitle == "Ausgeblendet", "tooltips follow too")
+  end
+
+  -- test_a_theme_change_on_the_page_repaints_the_table
+  do
+    local page = build({})
+    local newColor = { 0.11, 0.22, 0.33, 1 }
+    local colors = setmetatable({ text_secondary = newColor }, { __index = Theme.COLORS })
+    page.refreshTheme(setmetatable({ COLORS = colors }, { __index = Theme }))
+    local painted = FindUI.text(page.frame, "Everywhere").textColor
+    for i = 1, 3 do
+      assert(painted[i] == newColor[i], "column name takes the new theme, colour part " .. i)
+    end
   end
 
   -- test_search_finds_the_table_by_every_word_on_it
