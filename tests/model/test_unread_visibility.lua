@@ -1,57 +1,61 @@
 local UnreadVisibility = require("WhisperMessenger.Model.UnreadVisibility")
 
 local KEYS = {
-  WHISPER = "showUnreadWhispers",
-  BN_WHISPER = "showUnreadWhispers",
-  WOW = "showUnreadWhispers",
-  BN = "showUnreadWhispers",
-  GUILD = "showUnreadGuild",
-  OFFICER = "showUnreadGuild",
-  PARTY = "showUnreadGroups",
-  RAID = "showUnreadGroups",
-  INSTANCE_CHAT = "showUnreadGroups",
-  BN_CONVERSATION = "showUnreadGroups",
-  COMMUNITY = "showUnreadCommunities",
+  WHISPER = "unreadCountWhispers",
+  BN_WHISPER = "unreadCountWhispers",
+  WOW = "unreadCountWhispers",
+  BN = "unreadCountWhispers",
+  GUILD = "unreadCountGuild",
+  OFFICER = "unreadCountGuild",
+  PARTY = "unreadCountGroups",
+  RAID = "unreadCountGroups",
+  INSTANCE_CHAT = "unreadCountGroups",
+  BN_CONVERSATION = "unreadCountGroups",
+  COMMUNITY = "unreadCountCommunities",
 }
 
-local ALL_OFF = {
-  showUnreadWhispers = false,
-  showUnreadGuild = false,
-  showUnreadGroups = false,
-  showUnreadCommunities = false,
-}
+local HIDDEN = { unreadCountGuild = "hidden" }
 
 return function()
-  local guild = { channel = "GUILD", unreadCount = 3 }
-
-  -- test_each_channel_follows_its_switch
+  -- test_each_channel_follows_its_key
   for channel, key in pairs(KEYS) do
     assert(UnreadVisibility.SettingKey(channel) == key, channel .. " follows " .. key)
   end
-  assert(UnreadVisibility.SettingKey(nil) == "showUnreadWhispers", "no channel counts as a whisper")
+  assert(UnreadVisibility.SettingKey(nil) == "unreadCountWhispers", "no channel counts as a whisper")
 
-  -- test_a_channel_chat_has_no_switch
-  assert(UnreadVisibility.SettingKey("CHANNEL") == nil, "channel lines count only when they name the player")
-  assert(UnreadVisibility.IsHidden({ channel = "CHANNEL", unreadCount = 1 }, ALL_OFF, false) == false, "channel chats stay shown")
+  -- test_defaults_put_only_whispers_on_the_icons
+  assert(UnreadVisibility.Choice("WOW", {}) == "widget" and UnreadVisibility.Choice("BN", nil) == "widget", "whispers")
+  for _, channel in ipairs({ "GUILD", "OFFICER", "PARTY", "RAID", "INSTANCE_CHAT", "BN_CONVERSATION", "COMMUNITY" }) do
+    assert(UnreadVisibility.Choice(channel, {}) == "list", channel)
+  end
 
-  -- test_switched_off_type_is_hidden
-  assert(UnreadVisibility.IsHidden(guild, { showUnreadGuild = false }, false) == true, "guild off hides guild")
-  assert(UnreadVisibility.IsHidden({ unreadCount = 1 }, { showUnreadWhispers = false }, false) == true, "whispers off hides a legacy chat")
+  -- test_each_type_follows_its_own_key
+  assert(UnreadVisibility.Choice("OFFICER", { unreadCountGuild = "widget" }) == "widget", "officer follows guild")
+  assert(UnreadVisibility.Choice("PARTY", { unreadCountGuild = "widget" }) == "list", "party does not")
 
-  -- test_other_switches_do_not_hide_it
-  local othersOff = { showUnreadWhispers = false, showUnreadGroups = false, showUnreadCommunities = false }
-  assert(UnreadVisibility.IsHidden(guild, othersOff, false) == false, "only the guild switch hides guild")
+  -- test_broken_values_mean_the_default
+  for _, bad in ipairs({ true, false, "", "on", 1, {} }) do
+    assert(UnreadVisibility.Choice("WOW", { unreadCountWhispers = bad }) == "widget", tostring(bad))
+    assert(UnreadVisibility.Choice("GUILD", { unreadCountGuild = bad }) == "list", tostring(bad))
+  end
 
-  -- test_unset_and_true_mean_shown
-  assert(UnreadVisibility.IsHidden(guild, {}, false) == false, "unset means shown")
-  assert(UnreadVisibility.IsHidden(guild, { showUnreadGuild = true }, false) == false, "true means shown")
+  -- test_channel_chats_have_no_choice
+  assert(UnreadVisibility.SettingKey("CHANNEL") == nil and UnreadVisibility.Choice("CHANNEL", {}) == "list", "list, never the icons")
 
-  -- test_missing_settings_mean_shown
-  assert(UnreadVisibility.IsHidden(guild, nil, false) == false, "no settings means shown")
+  -- test_only_hidden_hides_and_a_mention_breaks_through
+  assert(UnreadVisibility.IsHidden({ channel = "GUILD" }, HIDDEN) == true, "hidden")
+  assert(UnreadVisibility.IsHidden({ channel = "GUILD", hasUnreadMention = true }, HIDDEN) == false, "a mention shows")
+  assert(UnreadVisibility.IsHidden({ channel = "GUILD" }, { unreadCountGuild = "list" }) == false, "list shows")
+  assert(UnreadVisibility.IsHidden({ channel = "GUILD" }, nil) == false, "no settings means shown")
+  assert(UnreadVisibility.IsHidden({ channel = "WOW" }, { unreadCountWhispers = "hidden" }, true) == false, "requests keep their counter")
 
-  -- test_a_mention_breaks_through
-  assert(UnreadVisibility.IsHidden({ channel = "GUILD", hasUnreadMention = true }, ALL_OFF, false) == false, "a mention always shows")
+  -- test_counts_on_icons_needs_the_third_choice
+  assert(UnreadVisibility.CountsOnIcons({ channel = "GUILD" }, { unreadCountGuild = "widget" }) == true, "widget")
+  assert(UnreadVisibility.CountsOnIcons({ channel = "GUILD", hasUnreadMention = true }, HIDDEN) == false, "a mention is no ticket")
+  assert(UnreadVisibility.CountsOnIcons({ channel = "GUILD", hasUnreadMention = true }, {}) == false, "nor in the list")
 
-  -- test_a_message_request_is_never_hidden
-  assert(UnreadVisibility.IsHidden({ channel = "WHISPER" }, ALL_OFF, true) == false, "requests keep their own counter")
+  -- test_group_chats_switched_off_leave_the_icons
+  local groupsOff = { unreadCountGuild = "widget", showGroupChats = false }
+  assert(UnreadVisibility.CountsOnIcons({ channel = "GUILD" }, groupsOff) == false, "no Groups tab to read it on")
+  assert(UnreadVisibility.CountsOnIcons({ channel = "WOW" }, groupsOff) == true, "whispers stay")
 end

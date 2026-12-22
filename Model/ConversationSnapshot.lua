@@ -26,8 +26,9 @@ end
 
 -- settings: account settings; decides whether the conversation counts as a
 -- message request (isRequest is only set while the Requests inbox is on),
--- whether a channel chat sits in the Channels tab (inChannelsTab) and whether
--- its unread count is switched off (unreadHidden; unreadCount stays real).
+-- whether a channel chat sits in the Channels tab (inChannelsTab), whether
+-- its unread count is hidden (unreadHidden; unreadCount stays real) and
+-- whether it counts on the widget and minimap icons (countsOnIcons).
 function ConversationSnapshot.Build(conversationKey, conversation, settings)
   conversation = conversation or {}
 
@@ -71,6 +72,7 @@ function ConversationSnapshot.Build(conversationKey, conversation, settings)
     hasUnreadMention = conversation.hasUnreadMention,
     isRequest = isRequest or nil,
     unreadHidden = UnreadVisibility.IsHidden(conversation, settings, isRequest) or nil,
+    countsOnIcons = UnreadVisibility.CountsOnIcons(conversation, settings) or nil,
     inChannelsTab = (conversation.channel == ChannelType.CHANNEL and ConversationSnapshot.HasChannelsTab(settings)) or nil,
   }
 end
