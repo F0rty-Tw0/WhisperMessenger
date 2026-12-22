@@ -28,8 +28,8 @@ function GroupChatOpen.Create(options)
 
     runtime.ensureWindow()
     local window = runtime.window
-    -- The tab changes before the window shows: showing it on the Whispers tab
-    -- would tell the other player that the whisper open there was seen. The
+    -- The tab changes before the window shows, so the whisper open on the
+    -- Whispers tab never comes on screen and does not count as seen. The
     -- Whispers tab remembers that whisper as it is left. Every counted group
     -- chat lives on the Groups tab (channel chats never count on the icons),
     -- and the key keeps the tab from selecting its last chat, which would mark
@@ -37,7 +37,7 @@ function GroupChatOpen.Create(options)
     if window and window.setTabMode then
       window.setTabMode("groups", conversationKey)
     end
-    runtime.setWindowVisible(true)
+    runtime.setWindowVisible(true, { selectionFollows = true })
     if window and window.hidePanel then
       window.hidePanel(true)
     end
