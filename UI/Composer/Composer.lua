@@ -176,11 +176,7 @@ function Composer.Create(factory, parent, selectedContact, onSend, onEscape, get
   })
 
   local function syncPlaceholder(text)
-    if text == nil or text == "" then
-      placeholder:Show()
-    else
-      placeholder:Hide()
-    end
+    placeholder:SetShown(text == nil or text == "")
   end
 
   -- True while loadDraft swaps in another conversation's text: that text is
@@ -262,6 +258,10 @@ function Composer.Create(factory, parent, selectedContact, onSend, onEscape, get
       placeholder:SetText(Localization.Text("Enter to send"))
     end,
     setEnabled = function(enabled)
+      -- Runs for every line in the open chat: a repeat keeps the tooltip.
+      if enabled == not sendDisabled then
+        return
+      end
       sendDisabled = not enabled
       button.disabled = not enabled
       launchers.setEnabled(enabled)

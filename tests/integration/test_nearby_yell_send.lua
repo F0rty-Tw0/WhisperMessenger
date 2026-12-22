@@ -145,6 +145,35 @@ return function()
     assert(env.composer.speechButton.current() == "YELL", "a pause with the chat open keeps Yell")
   end
 
+  -- test_a_new_line_keeps_the_tooltip_under_the_mouse
+  do
+    local env = build()
+    env.select(NEARBY)
+    local button = env.composer.speechButton
+    local tooltipShown = false
+    local saved = rawget(_G, "GameTooltip")
+    rawset(_G, "GameTooltip", {
+      SetOwner = function() end,
+      SetText = function() end,
+      AddLine = function() end,
+      Show = function()
+        tooltipShown = true
+      end,
+      Hide = function()
+        tooltipShown = false
+      end,
+    })
+    button.scripts.OnEnter(button)
+    -- What the window does for every line that arrives in the open chat.
+    env.select(NEARBY)
+    local afterLine = tooltipShown
+    SelectionSync.SetComposerEnabled(env.composer, NEARBY, "Paused")
+    local afterPause = tooltipShown
+    rawset(_G, "GameTooltip", saved)
+    assert(afterLine, "a new line leaves the tooltip up")
+    assert(not afterPause, "switching the box off takes it away")
+  end
+
   -- test_slash_command_goes_back_to_say
   do
     local env = buildOnYell()
