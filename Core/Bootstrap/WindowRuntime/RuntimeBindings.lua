@@ -5,6 +5,7 @@ end
 
 local ConversationDrafts = ns.ConversationDrafts or require("WhisperMessenger.Model.ConversationDrafts")
 local ChatCover = ns.BootstrapWindowCoordinatorChatCover or require("WhisperMessenger.Core.Bootstrap.WindowCoordinator.ChatCover")
+local ToggleFlow = ns.BootstrapWindowRuntimeToggleFlow or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.ToggleFlow")
 local CharacterMergeRemap = ns.BootstrapCharacterMergeRemap or require("WhisperMessenger.Core.Bootstrap.CharacterMergeRemap")
 
 local RuntimeBindings = {}
@@ -80,9 +81,16 @@ function RuntimeBindings.Apply(options)
     refreshWindow()
   end
 
-  -- A panel or the options pane over the window leaves the chat unseen.
+  -- A panel or the options pane over the window leaves the chat unseen. So
+  -- does a tab with no chat of its own open: the active key stays on the chat
+  -- of the tab before it.
   runtime.isConversationOpen = function(conversationKey)
-    return controller.isWindowVisible() and runtime.activeConversationKey == conversationKey and not ChatCover.IsCovered(getWindow())
+    if conversationKey == nil or runtime.activeConversationKey ~= conversationKey or not controller.isWindowVisible() then
+      return false
+    end
+    local window = getWindow()
+    local tabMode = window and type(window.getTabMode) == "function" and window.getTabMode() or nil
+    return not ChatCover.IsCovered(window) and ToggleFlow.ConversationMatchesTab(runtime, conversationKey, tabMode)
   end
 
   runtime.icon = icon
