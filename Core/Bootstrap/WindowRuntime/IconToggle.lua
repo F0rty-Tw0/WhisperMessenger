@@ -59,12 +59,16 @@ end
 
 -- A whisper card on the active surface opens its chat. The button docked on an
 -- open window hides its card, so a click there closes the window instead.
--- Otherwise a visible window hides, other whispers run the plain toggle, and an addon page with
--- something waiting opens; with no such page, or when opening it is refused,
--- the plain toggle runs. A toggle that opens onto a chat gets a /who for that
--- chat first, inside this click and before the window opens: openTargetKey
--- names the chat the toggle will select (nil: none, or no resolver, no ask).
-function IconToggle.Wrap(runtime, toggle, buildContacts, openTargetKey)
+-- Otherwise a visible window hides, and a hidden one opens on what the icon
+-- counts, in this order: waiting whispers run the plain toggle, then the first
+-- waiting group chat opens (openGroupChat(contacts), optional: true when it
+-- opened one),
+-- then an addon page with something waiting. With none of these, or when
+-- opening them is refused, the plain toggle runs. A toggle that opens onto a
+-- chat gets a /who for that chat first, inside this click and before the
+-- window opens: openTargetKey names the chat the toggle will select (nil:
+-- none, or no resolver, no ask).
+function IconToggle.Wrap(runtime, toggle, buildContacts, openTargetKey, openGroupChat)
   local function open()
     local targetKey = openTargetKey and openTargetKey()
     if targetKey ~= nil then
@@ -81,8 +85,12 @@ function IconToggle.Wrap(runtime, toggle, buildContacts, openTargetKey)
     if runtime.isWindowVisible() then
       return toggle()
     end
-    if BadgeFilter.SumWhisperUnread(buildContacts()) > 0 then
+    local contacts = buildContacts()
+    if BadgeFilter.SumIconWhispers(contacts) > 0 then
       return open()
+    end
+    if openGroupChat ~= nil and openGroupChat(contacts) then
+      return
     end
     local key = targetPanelKey(runtime)
     if key ~= nil and Panels.Open(runtime, key) then
