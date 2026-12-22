@@ -169,8 +169,10 @@ Core/Ingest/GroupChatIngest/ConversationKey.lua
 Core/Ingest/GroupChatIngest/InstanceName.lua
 Core/Ingest/GroupChatIngest.lua
 Core/Ingest/IncomingFilter.lua
+Core/Ingest/ChannelMessage.lua
 Core/Ingest/ChannelChatIngest.lua
 Core/NearbyChat.lua
+Core/Ingest/NearbyIngest.lua
 Core/EventRouter/CharacterRedirect.lua
 Core/EventRouter/PendingOutgoing.lua
 Core/EventRouter/FailedWhisper.lua
@@ -571,6 +573,7 @@ Core/Bootstrap/WindowRuntime/GameWhisperTab.lua
 Core/Bootstrap/EventBridge/Registration.lua
 Core/Bootstrap/EventBridge/LivePayload.lua
 Core/Bootstrap/EventBridge/IncomingAlerts.lua
+Core/NearbyEvents.lua
 Core/Bootstrap/EventBridge/GroupRouter.lua
 Core/Bootstrap/EventBridge/ChannelRouter.lua
 Core/Bootstrap/EventBridge.lua

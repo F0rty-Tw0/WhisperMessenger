@@ -50,17 +50,27 @@ function StoreRetention.IsExpired(state, conversation, lastActivityAt, now)
   return Retention.IsExpired(lastActivityAt, state.config.conversationMaxAge, now) and not isRetained(conversation)
 end
 
+-- A chat that never held anything, such as a new Nearby row waiting for its
+-- first line. It takes no place at the limit, so it is not evicted either.
+local function isUnused(conversation)
+  local messages = conversation.messages
+  return (messages == nil or #messages == 0) and (conversation.lastActivityAt or 0) == 0
+end
+
 -- Removes the least recently active conversation while over capacity.
+-- isNew: protectedKey was just created for a line, so it counts while unused.
 -- Returns the removed key, or nil when nothing was evicted.
-function StoreRetention.EvictOldest(state, protectedKey)
+function StoreRetention.EvictOldest(state, protectedKey, isNew)
   local maxConversations = state.config and state.config.maxConversations
   if type(maxConversations) ~= "number" or maxConversations < 1 then
     return
   end
 
   local count = 0
-  for _ in pairs(state.conversations) do
-    count = count + 1
+  for key, conv in pairs(state.conversations) do
+    if (isNew and key == protectedKey) or not isUnused(conv) then
+      count = count + 1
+    end
   end
 
   if count <= maxConversations then
@@ -73,7 +83,7 @@ function StoreRetention.EvictOldest(state, protectedKey)
     -- Retained conversations are exempt from every retention path. The key
     -- currently being appended is also protected so all-retained histories
     -- soft-overflow instead of dropping the new message.
-    if key ~= protectedKey and not isRetained(conv) then
+    if key ~= protectedKey and not isUnused(conv) and not isRetained(conv) then
       local activity = conv.lastActivityAt or 0
       if activity < oldestTime or (activity == oldestTime and (oldestKey == nil or key < oldestKey)) then
         oldestTime = activity

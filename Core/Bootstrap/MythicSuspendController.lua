@@ -69,6 +69,9 @@ function MythicSuspendController.Attach(runtime, deps)
     if seenLevelEvents and seenLevelEvents.SetEnabled then
       seenLevelEvents.SetEnabled(false)
     end
+    if runtime.nearbyEvents then
+      runtime.nearbyEvents.SetEnabled(false)
+    end
 
     -- Release our R-key override so Blizzard's default /r takes over in M+.
     -- Our messenger composer is disabled here anyway, so R on our button
@@ -91,6 +94,10 @@ function MythicSuspendController.Attach(runtime, deps)
     local seenLevelEvents = runtime.seenLevelEvents
     if seenLevelEvents and seenLevelEvents.SetEnabled then
       seenLevelEvents.SetEnabled(DisplayName.ShowPlayerLevels())
+    end
+    -- After setSuspended(false): Refresh keeps the events off while suspended.
+    if runtime.nearbyEvents then
+      runtime.nearbyEvents.Refresh()
     end
 
     -- Clear our own stale reply key. We did NOT receive whispers during M+

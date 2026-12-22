@@ -196,4 +196,41 @@ return function()
 
   Store.Unpin(allPinnedIncoming, "new-incoming")
   assert(allPinnedIncoming.conversations["new-incoming"] == nil, "unpinning the only eligible overflow conversation should converge to the cap")
+
+  -- TEST 10: a chat nobody used yet (no messages, no activity) takes no place
+  -- and is not evicted, but a new chat still pushes the oldest one out, also
+  -- between two sweeps.
+  local unusedState = Store.New({ maxMessagesPerConversation = 50, maxConversations = 2 }, function()
+    return 100
+  end)
+  unusedState.conversations.unused = Store.NewRecord("unused")
+  for index, key in ipairs({ "first", "second", "third" }) do
+    Store.AppendIncoming(unusedState, key, {
+      id = key,
+      direction = "in",
+      kind = "user",
+      text = key,
+      sentAt = index,
+    }, false)
+  end
+  assert(unusedState.conversations.unused ~= nil, "a chat without messages and activity should survive the cap")
+  assert(unusedState.conversations.first == nil, "the oldest used chat should be evicted")
+  assert(
+    unusedState.conversations.second ~= nil and unusedState.conversations.third ~= nil,
+    "the unused chat should not take the place of a used one"
+  )
+
+  -- TEST 11: an empty chat with activity counts like any other.
+  local emptiedState = Store.New({ maxConversations = 1 })
+  emptiedState.conversations.emptied = Store.NewRecord("emptied", { lastActivityAt = 5 })
+  Store.EnsureConversation(emptiedState, "opened", { lastActivityAt = 6 })
+  assert(emptiedState.conversations.emptied == nil, "an empty chat with activity should be evicted at the cap")
+
+  -- TEST 12: an unused chat takes no place while it is the one on screen.
+  local openState = Store.New({ maxConversations = 1 })
+  openState.conversations.whisper = Store.NewRecord("whisper", { lastActivityAt = 5 })
+  openState.conversations.unused = Store.NewRecord("unused")
+  Store.ApplyRetention(openState, 100, "unused")
+  assert(openState.conversations.whisper ~= nil, "opening an unused chat should not evict a used one")
+  assert(openState.conversations.unused ~= nil, "the unused chat on screen should stay")
 end
