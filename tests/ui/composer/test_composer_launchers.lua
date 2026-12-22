@@ -1,7 +1,10 @@
 -- Picking a quick reply: inserted at the cursor, and sent right away only
--- when the "Send quick replies right away" setting is on.
+-- when the "Send quick replies right away" setting is on. Plus which buttons
+-- the row reports as shown.
 local Composer = require("WhisperMessenger.UI.Composer")
+local ComposerLaunchers = require("WhisperMessenger.UI.Composer.ComposerLaunchers")
 local FakeUI = require("tests.helpers.fake_ui")
+local LauncherButton = require("WhisperMessenger.UI.Composer.LauncherButton")
 local TextLimits = require("WhisperMessenger.Util.TextLimits")
 
 -- options.sendOnPick: the setting. options.result: what onSend returns.
@@ -33,7 +36,79 @@ local function pickQuickReply(composer)
   row.scripts.OnClick(row)
 end
 
+-- The launchers alone, on an enabled row.
+local function buildLaunchers()
+  local factory = FakeUI.NewFactory()
+  local pane = factory.CreateFrame("Frame", "pane", nil)
+  local input = factory.CreateFrame("EditBox", nil, pane)
+  return ComposerLaunchers.Create(factory, pane, input, { enabled = true })
+end
+
+local function assertShown(launchers, count, emoji, speech)
+  local shown = launchers.shownButtons()
+  local got = tostring(shown.count) .. "/" .. tostring(shown.emoji) .. "/" .. tostring(shown.speech)
+  assert(shown.count == count and shown.emoji == emoji and shown.speech == speech, "shown buttons, got " .. got)
+end
+
 return function()
+  -- test_new_row_shows_three_buttons
+  assertShown(buildLaunchers(), 3, true, false)
+
+  -- test_showing_speech_adds_a_button
+  do
+    local launchers = buildLaunchers()
+    assert(launchers.setSpeechShown(true) == true, "showing it is a change")
+    assertShown(launchers, 4, true, true)
+    assert(launchers.speechButton:IsShown(), "the button shows")
+  end
+
+  -- test_showing_speech_again_goes_back_to_say
+  do
+    local launchers = buildLaunchers()
+    launchers.setSpeechShown(true)
+    launchers.speechButton.scripts.OnClick(launchers.speechButton)
+    assert(launchers.getSpeech() == "YELL", "precondition: on Yell")
+    assert(launchers.setSpeechShown(true) == false, "a shown button is no change")
+    assert(launchers.getSpeech() == "SAY", "a Yell goes back to Say, got " .. tostring(launchers.getSpeech()))
+  end
+
+  -- test_hidden_speech_button_has_no_speech
+  assert(buildLaunchers().getSpeech() == nil, "no speech while the button is hidden")
+
+  -- test_speech_without_emoji_counts_three
+  do
+    local launchers = buildLaunchers()
+    launchers.setSpeechShown(true)
+    launchers.setEmojiShown(false)
+    assertShown(launchers, 3, false, true)
+  end
+
+  -- test_disabling_the_row_drops_the_speech_highlight
+  do
+    local launchers = buildLaunchers()
+    local hovered = true
+    launchers.speechButton.paint = function(nextHovered)
+      hovered = nextHovered
+    end
+    launchers.setEnabled(false)
+    assert(hovered == false, "the highlight is gone")
+  end
+
+  -- test_theme_change_repaints_the_speech_button
+  do
+    local launchers = buildLaunchers()
+    local button = launchers.speechButton
+    local painted = false
+    button.paint = function()
+      painted = true
+    end
+    button.icon:SetTextColor(0, 0, 0, 1)
+    launchers.refreshTheme()
+    local red = button.icon:GetTextColor()
+    assert(painted, "the highlight is painted again")
+    assert(red == LauncherButton.IconColor()[1], "the mark takes the theme's icon color, got " .. tostring(red))
+  end
+
   -- test_setting_off_inserts_without_sending
   do
     local composer, sends = build({ sendOnPick = false })

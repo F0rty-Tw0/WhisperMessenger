@@ -545,6 +545,10 @@ local SimplifiedChinese = {
   ["Nearby"] = "附近",
   ["What players around you say and yell."] = "你周围的玩家说和大喊的内容。",
   ["Turn on Nearby in Options > Chats to talk here."] = "要在此发言，请在“选项 > 聊天”中开启“附近”。",
+  ["Say"] = "说",
+  ["Click to yell the next message."] = "点击后，下一条消息将大喊。",
+  ["Yell"] = "大喊",
+  ["Click to go back to say."] = "点击恢复为说。",
   ["To hide a channel from the game's chat, right-click the chat tab, open Settings and untick it."] = "要在游戏聊天中隐藏频道，请右键点击聊天标签，打开设置并取消勾选。",
   -- Filters options page
   ["Filters"] = "过滤",

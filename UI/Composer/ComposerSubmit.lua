@@ -12,7 +12,8 @@ local ComposerSubmit = {}
 
 -- parts: input, replies, limit, sendFocus, selectedContact, onSend,
 -- onDraftChanged, isDisabled(), afterClear() (runs once the input is cleared,
--- since SetText alone may not fire OnTextChanged).
+-- since SetText alone may not fire OnTextChanged), getSpeech() (optional: "SAY"
+-- or "YELL" in the Nearby chat, nil elsewhere).
 function ComposerSubmit.Create(parts)
   local input, selectedContact = parts.input, parts.selectedContact
 
@@ -52,6 +53,7 @@ function ComposerSubmit.Create(parts)
 
     local payload = ConversationSnapshot.SendPayload(selectedContact, text)
     payload.replyTo = parts.replies.current()
+    payload.speech = parts.getSpeech and parts.getSpeech()
     local accepted = parts.onSend(payload)
 
     if accepted ~= false then

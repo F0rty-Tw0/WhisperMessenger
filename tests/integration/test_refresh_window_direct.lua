@@ -22,6 +22,7 @@ return function()
   local runtime = Bootstrap.Initialize(factory, {
     accountState = {
       schemaVersion = 1,
+      settings = { enabledChannels = { nearby = false } },
       conversations = {
         ["me::WOW::arthas-area52"] = {
           displayName = "Arthas-Area52",

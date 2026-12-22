@@ -91,6 +91,35 @@ return function()
     Theme.SetBubblePreset("default")
   end
 
+  -- test_game_yell_color_change_recolors_on_screen_yells
+  do
+    local saved = rawget(_G, "ChatTypeInfo")
+    rawset(_G, "ChatTypeInfo", { YELL = { r = 1, g = 0.25, b = 0.25 } })
+    local transcript = makeTranscript()
+    local messages = makeMessages(100)
+    for _, message in ipairs(messages) do
+      message.speech = "YELL"
+    end
+    TranscriptView.RenderTranscript(transcript, messages)
+    local settled = Layout.GetGeometryRevision()
+    local unchanged = Layout.GetGeometryRevision()
+    -- The game changes the color in place, one part at a time here.
+    local stale = nil
+    for index, part in ipairs({ "r", "g", "b" }) do
+      _G.ChatTypeInfo.YELL[part] = 0.75
+      TranscriptView.RenderTranscript(transcript, messages)
+      for _, frame in ipairs(bubbles(transcript.content._activeFrames)) do
+        local color = { frame._textFS:GetTextColor() }
+        if color[index] ~= 0.75 then
+          stale = part
+        end
+      end
+    end
+    rawset(_G, "ChatTypeInfo", saved)
+    assert(unchanged == settled, "the same color redraws nothing")
+    assert(stale == nil, "a yell on screen kept the old color part " .. tostring(stale))
+  end
+
   -- test_time_format_change_bumps_geometry_revision
   -- Sender labels bake in the time text. Offline they render no time (no
   -- shared ns), so check the redraw trigger itself.

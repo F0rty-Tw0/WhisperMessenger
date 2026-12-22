@@ -29,7 +29,7 @@ local function boot(iconMode, unread)
   return Bootstrap.Initialize(factory, {
     accountState = {
       schemaVersion = 1,
-      settings = { iconMode = iconMode },
+      settings = { iconMode = iconMode, enabledChannels = { nearby = false } },
       conversations = { ["me::WOW::jaina-proudmoore"] = conversation("Jaina-Proudmoore", unread) },
     },
     characterState = {

@@ -28,6 +28,7 @@ local function layoutParts()
     emojiButton = mk(),
     emojiIcon = mk(),
     quickReplyButton = mk(),
+    speechButton = mk(),
   }
   parts.quickReplyButton.icon = mk()
   return parts
@@ -41,6 +42,12 @@ return function()
   do
     local inputW = ComposerLayout.Compute(600, 1, 12, 2).inputW
     assert(inputW == 524, "two buttons leave a 524px box, got " .. tostring(inputW))
+  end
+
+  -- test_four_buttons_narrow_the_box
+  do
+    local inputW = ComposerLayout.Compute(600, 1, 12, 4).inputW
+    assert(inputW == 464, "four buttons leave a 464px box, got " .. tostring(inputW))
   end
 
   -- test_text_width_follows_the_count
@@ -59,14 +66,14 @@ return function()
   -- test_apply_two_buttons_sizes_box_and_input
   do
     local parts = layoutParts()
-    ComposerLayout.Apply(parts, 600, 1, 12, 2)
+    ComposerLayout.Apply(parts, 600, 1, 12, 2, { emoji = false })
     assert(parts.box.width == 524 and parts.input.width == 524, "box and input take the freed width, got " .. tostring(parts.box.width))
   end
 
   -- test_apply_two_buttons_anchors_quick_reply_to_send
   do
     local parts = layoutParts()
-    ComposerLayout.Apply(parts, 600, 1, 12, 2)
+    ComposerLayout.Apply(parts, 600, 1, 12, 2, { emoji = false })
     local pt = lastPoint(parts.quickReplyButton, "RIGHT")
     assert(pt[2] == parts.sendButton and pt[3] == "LEFT" and pt[4] == -4, "quick reply sits next to send")
   end
@@ -76,6 +83,24 @@ return function()
     local parts = layoutParts()
     ComposerLayout.Apply(parts, 600, 1, 12)
     assert(lastPoint(parts.quickReplyButton, "RIGHT")[2] == parts.emojiButton, "quick reply sits next to emoji")
+  end
+
+  -- test_speech_button_without_emoji_sits_left_of_quick_reply
+  do
+    local parts = layoutParts()
+    ComposerLayout.Apply(parts, 600, 1, 12, 3, { emoji = false, speech = true })
+    assert(lastPoint(parts.quickReplyButton, "RIGHT")[2] == parts.sendButton, "quick reply sits next to send")
+    assert(lastPoint(parts.speechButton, "RIGHT")[2] == parts.quickReplyButton, "speech sits next to quick reply")
+  end
+
+  -- test_speech_button_with_emoji_is_the_leftmost
+  do
+    local parts = layoutParts()
+    ComposerLayout.Apply(parts, 600, 1, 12, 4, { emoji = true, speech = true })
+    local pt = lastPoint(parts.speechButton, "RIGHT")
+    assert(pt[2] == parts.quickReplyButton and pt[3] == "LEFT" and pt[4] == -4, "speech sits left of quick reply")
+    assert(lastPoint(parts.quickReplyButton, "RIGHT")[2] == parts.emojiButton, "quick reply sits left of emoji")
+    assert(parts.speechButton.width == parts.quickReplyButton.width, "speech is as big as its neighbors")
   end
 
   Theme.SetPreset(previousPreset)

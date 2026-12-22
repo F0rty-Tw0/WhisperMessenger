@@ -4,6 +4,7 @@ local IncomingFilter = require("WhisperMessenger.Core.Ingest.IncomingFilter")
 local KeywordRules = require("WhisperMessenger.Model.Filters.KeywordRules")
 local Localization = require("WhisperMessenger.Locale.Localization")
 local NearbyIngest = require("WhisperMessenger.Core.Ingest.NearbyIngest")
+local SentHistory = require("WhisperMessenger.Model.SentHistory")
 local Store = require("WhisperMessenger.Model.ConversationStore")
 
 -- Says and yells of players become lines of the character's Nearby chat.
@@ -209,6 +210,17 @@ local function runTests()
     local text, message = storedText("Orcish", returning("Common"))
     assert(text == "[Orcish] zug Arthas", "tagged, got " .. tostring(text))
     assert(message.mention == true, "the name still counts")
+  end
+
+  -- test_own_line_in_another_language_recalls_the_plain_words
+  do
+    local state = newState()
+    local saved = rawget(_G, "GetAlternativeDefaultLanguage")
+    rawset(_G, "GetAlternativeDefaultLanguage", returning("Orcish"))
+    say(state, "hello", { languageName = "Thalassian", playerName = "Arthas-Area52", guid = SELF_GUID })
+    rawset(_G, "GetAlternativeDefaultLanguage", saved)
+    local recalled = SentHistory.Build(state.store.conversations)[1]
+    assert(recalled == "hello", "the Up key brings back what was typed, got " .. tostring(recalled))
   end
 
   -- test_a_language_named_like_the_player_is_no_mention

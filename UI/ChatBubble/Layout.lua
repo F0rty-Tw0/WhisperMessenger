@@ -38,6 +38,7 @@ local lookBubblePreset
 local lookTimeFormat
 local lookTimeSource
 local lookTwitch
+local lookYellRed, lookYellGreen, lookYellBlue
 
 local function isDifferentDay(previousMessage, message)
   if previousMessage == nil then
@@ -81,8 +82,8 @@ local function rowPrefixHeight(previousMessage, message, isFirst, hasUnreadDivid
 end
 
 -- Bumped when anything a built bubble bakes in changes: font geometry, and the
--- look settings (text color, bubble color, time format, Twitch emotes). Kept bubbles are
--- only redrawn when this moves.
+-- look settings (text color, bubble color, time format, Twitch emotes, the
+-- game's yell color). Kept bubbles are only redrawn when this moves.
 function Layout.GetGeometryRevision()
   local fontSize = type(Fonts.GetFontSize) == "function" and Fonts.GetFontSize() or DEFAULT_FONT_SIZE
   local fontMode = type(Fonts.GetMode) == "function" and Fonts.GetMode() or nil
@@ -99,11 +100,15 @@ function Layout.GetGeometryRevision()
   local bubblePreset = BubbleColors.GetPreset()
   local timeFormat, timeSource = TimeFormat.GetConfig()
   local twitch = TwitchEmoteSource.IsActive()
+  local yell = BubbleColors.YellColor()
   local lookChanged = lookFontColor ~= fontColor
     or lookBubblePreset ~= bubblePreset
     or lookTimeFormat ~= timeFormat
     or lookTimeSource ~= timeSource
     or lookTwitch ~= twitch
+    or lookYellRed ~= yell[1]
+    or lookYellGreen ~= yell[2]
+    or lookYellBlue ~= yell[3]
   if lookChanged then
     geometryRevision = geometryRevision + 1
     lookFontColor = fontColor
@@ -111,6 +116,7 @@ function Layout.GetGeometryRevision()
     lookTimeFormat = timeFormat
     lookTimeSource = timeSource
     lookTwitch = twitch
+    lookYellRed, lookYellGreen, lookYellBlue = yell[1], yell[2], yell[3]
   end
   return geometryRevision
 end

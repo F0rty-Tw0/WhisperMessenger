@@ -347,6 +347,7 @@ UI/Composer/TwitchEmoteGrid.lua
 UI/Composer/EmojiPicker.lua
 UI/Composer/QuickReplyPicker.lua
 UI/Composer/LauncherButton.lua
+UI/Composer/SpeechButton.lua
 UI/Composer/ComposerLayout.lua
 UI/Composer/ComposerLaunchers.lua
 UI/Composer/ComposerSurface.lua
@@ -368,6 +369,7 @@ UI/Composer/ComposerTwitchSuggestPopup.lua
 UI/Composer/ComposerTwitchSuggestWiring.lua
 UI/Composer/ComposerRelayout.lua
 UI/Composer/ComposerPadHint.lua
+UI/Composer/ComposerButtonVisibility.lua
 UI/Composer/Composer.lua
 UI/ToggleIcon/BadgeFilter.lua
 UI/ToggleIcon/PreviewMetrics.lua

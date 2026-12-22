@@ -71,8 +71,11 @@ function NearbyIngest.HandleEvent(state, eventName, payload)
   local playerInfo = BNetResolver.ResolvePlayerInfo(state.playerInfoByGUID, payload.guid)
   local message = ChannelMessage.Build(payload, isSelf and "out" or "in", sentAt, playerInfo)
   message.speech = speech
-  -- After Build, so the mention check reads only what the player said.
-  message.text = languageTag(payload.languageName) .. message.text
+  -- After Build, so the mention check reads only what the player said. Own
+  -- lines get no tag: the Up key puts their text back in the text box.
+  if not isSelf then
+    message.text = languageTag(payload.languageName) .. message.text
+  end
   append(state, key, message)
 
   local conversation = state.store.conversations[key]
