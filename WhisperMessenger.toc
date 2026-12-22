@@ -195,6 +195,7 @@ UI/Theme/Presets.lua
 UI/Theme/BubbleColors.lua
 UI/Theme/FontFamilies.lua
 UI/Theme/FontColors.lua
+UI/Theme/BadgeColors.lua
 UI/Theme/GlyphCoverage.lua
 UI/Theme/FontResolve.lua
 UI/Theme/Fonts.lua
@@ -470,11 +471,13 @@ UI/MessengerWindow/GeneralSettings/RetentionRow.lua
 UI/MessengerWindow/GeneralSettings/TimeSection.lua
 UI/ContactsList/ExportPanel.lua
 UI/MessengerWindow/GeneralSettings.lua
+UI/MessengerWindow/AppearanceSettings/ColorPicker.lua
 UI/MessengerWindow/AppearanceSettings/Options.lua
 UI/MessengerWindow/AppearanceSettings/ScreenEdgeRows.lua
 UI/MessengerWindow/AppearanceSettings/WindowStyleSpecs.lua
 UI/MessengerWindow/AppearanceSettings/PreviewCard.lua
 UI/MessengerWindow/AppearanceSettings/PreviewRow.lua
+UI/MessengerWindow/AppearanceSettings/BadgeColorRow.lua
 UI/MessengerWindow/AppearanceSettings/LookRows.lua
 UI/MessengerWindow/AppearanceSettings.lua
 UI/MessengerWindow/QuickRepliesSettings.lua

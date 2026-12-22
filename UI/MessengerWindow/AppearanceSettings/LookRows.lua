@@ -5,10 +5,12 @@ end
 
 local Theme = ns.Theme or require("WhisperMessenger.UI.Theme")
 local DropdownSelector = ns.MessengerWindowDropdownSelector or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.DropdownSelector")
+local BadgeColorRow = ns.AppearanceSettingsBadgeColorRow or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.BadgeColorRow")
 local Options = ns.AppearanceSettingsOptions or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.Options")
 
 -- The rows that set the chat's look: Theme Preset, Bubble Colors, Font Family,
--- Font Size, Font Outline, Chat Font Color, top to bottom under `anchor`.
+-- Font Size, Font Outline, Chat Font Color, Unread Badge Colors, top to bottom
+-- under `anchor`.
 local LookRows = {}
 
 local function bindSelector(ctx, label, opts, key, default, extra)
@@ -80,6 +82,7 @@ function LookRows.Build(parent, anchor, ctx)
     defaults.fontColor,
     { maxPerRow = 3, onHover = hover("fontColor") }
   )
+  rows.badgeColorRow = BadgeColorRow.Build(ctx)
 
   -- Swatches and outline faces depend on the active theme and font: rebuild them after a change.
   function rows.refreshOptionVisuals()
@@ -87,10 +90,18 @@ function LookRows.Build(parent, anchor, ctx)
     rows.bubbleSelector.setOptionsList(Options.BuildBubbleColorOptions())
     rows.fontColorSelector.setOptionsList(Options.BuildFontColorOptions())
     rows.fontOutlineSelector.setOptionsList(Options.BuildOutlineOptions())
+    rows.badgeColorRow.refresh()
   end
 
-  local order =
-    { rows.themeSelector, rows.bubbleSelector, rows.fontFamilySelector, rows.fontSizeSlider, rows.fontOutlineSelector, rows.fontColorSelector }
+  local order = {
+    rows.themeSelector,
+    rows.bubbleSelector,
+    rows.fontFamilySelector,
+    rows.fontSizeSlider,
+    rows.fontOutlineSelector,
+    rows.fontColorSelector,
+    rows.badgeColorRow,
+  }
   local previous = anchor
   for _, control in ipairs(order) do
     control.row:SetPoint("TOPLEFT", previous, "BOTTOMLEFT", 0, ctx.gap)

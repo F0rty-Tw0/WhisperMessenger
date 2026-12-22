@@ -18,6 +18,7 @@ local TabVisibilitySetting = SettingReactions.TabVisibilitySetting
 local RefreshingSettings = SettingReactions.RefreshingSettings
 local EscapeSetting = SettingReactions.EscapeSetting
 local WindowLockSetting = SettingReactions.WindowLockSetting
+local BadgeColorSetting = SettingReactions.BadgeColorSetting
 local IconSettingReactions = SettingReactions.IconSettingReactions
 local ComposerSetting = SettingReactions.ComposerSetting
 local TwitchEmotesSetting = SettingReactions.TwitchEmotesSetting
@@ -227,6 +228,7 @@ function SettingsHandler.Create(options)
     TabVisibilitySetting.Apply(runtime, accountSettings, key, persistedValue)
     EscapeSetting.Apply(runtime, key)
     WindowLockSetting.Apply(runtime, key)
+    BadgeColorSetting.Apply(theme, key, accountSettings)
     if RefreshingSettings.Has(key) and runtime.refreshWindow then
       runtime.refreshWindow()
     end

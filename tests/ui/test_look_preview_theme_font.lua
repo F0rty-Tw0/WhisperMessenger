@@ -3,6 +3,7 @@ local Fonts = require("WhisperMessenger.UI.Theme.Fonts")
 local Presets = require("WhisperMessenger.UI.Theme.Presets")
 local BubbleColors = require("WhisperMessenger.UI.Theme.BubbleColors")
 local FontColors = require("WhisperMessenger.UI.Theme.FontColors")
+local BadgeColors = require("WhisperMessenger.UI.Theme.BadgeColors")
 local LookPreview = require("WhisperMessenger.UI.Theme.LookPreview")
 
 local FRIZQT = "Fonts\\FRIZQT__.TTF"
@@ -21,13 +22,14 @@ local function withClientLocale(locale, fn)
   end
 end
 
--- Real presets and fonts; only EllesmereUI's font comes from a fake bridge.
+-- Real presets, colors and fonts; only EllesmereUI's font comes from a fake bridge.
 local function deps(bridgeFont)
   return {
     Presets = Presets,
     BubbleColors = BubbleColors,
     FontColors = FontColors,
     Fonts = Fonts,
+    BadgeColors = BadgeColors,
     EllesmereBridge = {
       FontPath = function()
         return bridgeFont
