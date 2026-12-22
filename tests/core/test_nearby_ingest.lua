@@ -71,6 +71,11 @@ local function returning(value)
   end
 end
 
+-- Stands in for the game's secret check, which plain Lua does not have.
+local function isSecretWord(value)
+  return value == "secret"
+end
+
 local function runTests()
   Localization.Configure({ language = "enUS" })
 
@@ -182,9 +187,7 @@ local function runTests()
   do
     local state = newState()
     local realDetect = NearbyIngest._isSecretString
-    NearbyIngest._isSecretString = function(value)
-      return value == "secret"
-    end
+    NearbyIngest._isSecretString = isSecretWord
     local handled = say(state, "secret")
     NearbyIngest._isSecretString = realDetect
     assert(handled == false, "not handled")
@@ -194,9 +197,7 @@ local function runTests()
   -- test_a_secret_language_name_is_never_read
   do
     local realDetect = NearbyIngest._isSecretString
-    NearbyIngest._isSecretString = function(value)
-      return value == "secret"
-    end
+    NearbyIngest._isSecretString = isSecretWord
     local ok, text = pcall(storedText, "secret", returning("Common"))
     NearbyIngest._isSecretString = realDetect
     assert(ok, text)

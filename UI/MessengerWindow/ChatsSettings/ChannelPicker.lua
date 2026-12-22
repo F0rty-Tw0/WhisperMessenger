@@ -77,12 +77,12 @@ function ChannelPicker.Create(factory, frame, anchor, options)
     for key, enabled in pairs(config.enabledChannels or {}) do
       nextChannels[key] = enabled
     end
-    local ticked = value == true
     -- An unticked Nearby is saved as false: nil means the player never decided.
-    if not ticked and slug ~= ChannelKey.NEARBY then
-      ticked = nil
+    if value == true or slug == ChannelKey.NEARBY then
+      nextChannels[ChannelKey.SettingKey(slug)] = value == true
+    else
+      nextChannels[ChannelKey.SettingKey(slug)] = nil
     end
-    nextChannels[ChannelKey.SettingKey(slug)] = ticked
     config.enabledChannels = nextChannels
     options.onChange("enabledChannels", nextChannels)
   end
