@@ -497,7 +497,7 @@ UI/MessengerWindow/FiltersSettings/RuleDialogs.lua
 UI/MessengerWindow/FiltersSettings/RulesSection.lua
 UI/MessengerWindow/FiltersSettings.lua
 UI/MessengerWindow/NotificationSettings/SoundSelector.lua
-UI/MessengerWindow/NotificationSettings/UnreadToggles.lua
+UI/MessengerWindow/NotificationSettings/UnreadCountRows.lua
 UI/MessengerWindow/NotificationSettings.lua
 UI/MessengerWindow/IconSettings/WidgetSample.lua
 UI/MessengerWindow/IconSettings/WidgetPreview.lua
@@ -638,6 +638,7 @@ Core/PublicApi/Guards.lua
 Core/PublicApi/Panels.lua
 Core/Bootstrap/WindowRuntime/IconToggle.lua
 Core/Bootstrap/WindowRuntime/PreviewOpen.lua
+Core/Bootstrap/WindowRuntime/GroupChatOpen.lua
 Core/Bootstrap/WindowRuntime/PreviewReplyRuntime.lua
 Core/Bootstrap/WindowRuntime/DetachedPreviewRuntime.lua
 Core/Bootstrap/WindowRuntime/LiveThemeSync.lua

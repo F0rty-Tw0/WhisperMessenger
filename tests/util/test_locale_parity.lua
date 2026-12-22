@@ -24,14 +24,21 @@ local WIDGET_SHAPE_KEYS = {
 local COMMUNITY_NOTICE_KEYS = {
   "Read-only here. Reply in the game's Communities window.",
 }
-local UNREAD_SWITCH_KEYS = {
-  "Show unread counts for whispers",
-  "Show unread counts for guild",
-  "Show unread counts for party, raid and instance",
-  "Show unread counts for communities",
-  "Hides the unread number on whispers. They still keep their unread messages.",
-  "Hides the unread number on these chats. They still keep their unread messages, and a mention of your name still shows.",
+local UNREAD_COUNT_KEYS = {
+  "Unread counts: whispers",
+  "Unread counts: guild",
+  "Unread counts: party, raid and instance",
+  "Unread counts: communities",
+  "Hidden",
+  "Chat list",
+  "Chat list and widget",
+  "No unread numbers for these chats. Unread messages are still kept.",
+  "No unread numbers for these chats. Unread messages are still kept, and a mention of your name still shows.",
+  "Unread numbers show in the chat list only.",
+  "Unread numbers also count on the widget and the minimap button.",
+  "Unread numbers also count on the widget and the minimap button. They go down when you read the chat here, not in the game's own chat.",
 }
+local GROUP_CHAT_COUNT_KEY = "%d in group chats"
 local WINDOW_LOCK_KEYS = {
   "Lock window position",
   "Keeps the messenger from being moved or resized by dragging. Reset Window still works.",
@@ -82,6 +89,12 @@ local REMOVED_KEYS = {
   "The floating button opens a phone-sized chat list attached to it. Click a chat to slide into it.",
   "Share widget position across characters",
   "Uses one widget position for all characters on this WoW account.",
+  "Show unread counts for whispers",
+  "Show unread counts for guild",
+  "Show unread counts for party, raid and instance",
+  "Show unread counts for communities",
+  "Hides the unread number on whispers. They still keep their unread messages.",
+  "Hides the unread number on these chats. They still keep their unread messages, and a mention of your name still shows.",
 }
 local SAME_POSITION_KEYS = {
   "Same position on every character",
@@ -217,10 +230,16 @@ return function()
       assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
     end
 
-    -- test_unread_switch_strings_are_translated
-    for _, key in ipairs(UNREAD_SWITCH_KEYS) do
+    -- test_unread_count_strings_are_translated
+    for _, key in ipairs(UNREAD_COUNT_KEYS) do
       assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
     end
+
+    -- test_group_chat_count_is_translated
+    assert(
+      type(catalog[GROUP_CHAT_COUNT_KEY]) == "string" and catalog[GROUP_CHAT_COUNT_KEY] ~= "",
+      code .. " is missing a translation for '" .. GROUP_CHAT_COUNT_KEY .. "'"
+    )
 
     -- test_window_lock_strings_are_translated
     for _, key in ipairs(WINDOW_LOCK_KEYS) do
