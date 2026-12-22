@@ -39,7 +39,7 @@ end
 
 -- Runs after RowElements.updateUnreadBadge, which sets the count ("@"
 -- replaces it). Muted rows get the dim look; a mention always keeps the
--- accent look, even when muted. Set on every bind so pooled rows never keep
+-- normal look, even when muted. Set on every bind so pooled rows never keep
 -- a stale look.
 function RowMarkers.updateBadge(row, item)
   local badge = row.unreadBadge
