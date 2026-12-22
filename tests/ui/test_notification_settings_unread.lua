@@ -5,28 +5,48 @@ local Localization = require("WhisperMessenger.Locale.Localization")
 local UnreadVisibility = require("WhisperMessenger.Model.UnreadVisibility")
 local FindUI = require("tests.helpers.find_ui")
 
--- The four "Unread counts" rows; their buttons stand for these values, in order.
+-- The four rows of the "Unread counts" table; their buttons stand for these values, in order.
 local VALUES = { "hidden", "list", "widget" }
 
 local WHISPERS_KEY = "unreadCountWhispers"
 local ROWS = {
-  { key = WHISPERS_KEY, label = "Unread counts: whispers", defaultButton = 3 },
-  { key = "unreadCountGuild", label = "Unread counts: guild", defaultButton = 2 },
-  { key = "unreadCountGroups", label = "Unread counts: party, raid and instance", defaultButton = 2 },
-  { key = "unreadCountCommunities", label = "Unread counts: communities", defaultButton = 2 },
+  { key = WHISPERS_KEY, label = "Whispers", defaultButton = 3 },
+  { key = "unreadCountGuild", label = "Guild", defaultButton = 2 },
+  { key = "unreadCountGroups", label = "Party, raid, instance", defaultButton = 2 },
+  { key = "unreadCountCommunities", label = "Communities", defaultButton = 2 },
 }
 
+-- Fake frames and texts start hidden; the game shows them, and search reads
+-- only shown ones.
+local function newShowingFactory()
+  local plain = FakeUI.NewFactory()
+  return {
+    CreateFrame = function(...)
+      local frame = plain.CreateFrame(...)
+      frame:Show()
+      local createFontString = frame.CreateFontString
+      function frame:CreateFontString(...)
+        local fontString = createFontString(self, ...)
+        fontString:Show()
+        return fontString
+      end
+      return frame
+    end,
+  }
+end
+
 return function()
-  local factory = FakeUI.NewFactory()
+  local factory = newShowingFactory()
   local parent = factory.CreateFrame("Frame", "UIParent", nil)
 
   -- Builds the page; changes[key] and changes.count record what it saves.
   local function build(config)
-    local changes = { count = 0 }
+    local changes = { count = 0, times = {} }
     local page = NotificationSettings.Create(factory, parent, config, {
       onChange = function(key, value)
         changes[key] = value
         changes.count = changes.count + 1
+        changes.times[key] = (changes.times[key] or 0) + 1
       end,
     })
     return page, changes
@@ -77,6 +97,7 @@ return function()
       local page, changes = build({ [row.key] = "hidden" })
       FindUI.click(FindUI.byLabel(page.frame, "Reset to Defaults"))
       assert(changes[row.key] == UnreadVisibility.DEFAULTS[row.key], "reset saves the default of " .. row.key)
+      assert(changes.times[row.key] == 1, "reset saves " .. row.key .. " once")
       assertOnlyLit(page, row, row.defaultButton, "after reset")
     end
 
@@ -103,7 +124,20 @@ return function()
     Localization.Configure({ language = "deDE" })
     page.setLanguage()
     Localization.Configure({ language = "enUS" })
-    local germanGuild = FindUI.selectorButtons(page.frame, "Ungelesen-Zähler: Gilde")
-    assert(germanGuild[1].label:GetText() == "Ausgeblendet", "buttons are set again on a language change")
+    for _, german in ipairs({ "Ungelesen-Zähler", "Ausgeblendet", "Chatliste", "Überall", "Flüstern", "Communitys" }) do
+      assert(FindUI.text(page.frame, german), german .. " after a language change")
+    end
+    assert(FindUI.selectorButtons(page.frame, "Gilde")[1]._tooltipTitle == "Ausgeblendet", "tooltips follow too")
+  end
+
+  -- test_search_finds_the_table_by_every_word_on_it
+  do
+    local unreadTable = FindUI.byLabel(build({}).frame, "Unread counts").parent
+    local found = RowText.Collect(unreadTable)
+    for _, word in ipairs({ "unread counts", "guild", "everywhere", "minimap", "mention" }) do
+      assert(string.find(found, word, 1, true), "search finds " .. word)
+    end
+    local _, count = string.gsub(found, "everywhere", "")
+    assert(count == 5, "its column and four tooltips, not the hidden measuring text, got " .. count)
   end
 end

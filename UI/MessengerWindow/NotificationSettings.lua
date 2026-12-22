@@ -219,7 +219,6 @@ function NotificationSettings.Create(factory, parent, config, options)
   flashToggle.row:SetPoint("TOPLEFT", sentSoundSelector.row, "BOTTOMLEFT", 0, rowSpacing)
 
   local unreadCountRows = UnreadCountRows.Create(factory, frame, panel, config, onChange, {
-    selectorColors = selectorColors,
     rowSpacing = rowSpacing,
     anchor = flashToggle.row,
   })

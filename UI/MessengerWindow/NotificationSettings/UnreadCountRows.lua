@@ -4,11 +4,12 @@ if type(ns) ~= "table" then
 end
 
 local Theme = ns.Theme or require("WhisperMessenger.UI.Theme")
-local ButtonSelector = ns.MessengerWindowButtonSelector or require("WhisperMessenger.UI.MessengerWindow.AppearanceSettings.ButtonSelector")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
+local UnreadCountTable = ns.NotificationSettingsUnreadCountTable
+  or require("WhisperMessenger.UI.MessengerWindow.NotificationSettings.UnreadCountTable")
 local UnreadVisibility = ns.UnreadVisibility or require("WhisperMessenger.Model.UnreadVisibility")
 
--- The Notifications page rows that choose where unread counts show per chat
+-- The Notifications page table that chooses where unread counts show per chat
 -- type. Model/UnreadVisibility.lua decides which chats each key covers.
 local UnreadCountRows = {}
 
@@ -27,69 +28,91 @@ local GROUP_TOOLTIPS = {
 }
 
 local ROWS = {
-  { key = "unreadCountWhispers", label = "Unread counts: whispers", tooltips = WHISPER_TOOLTIPS },
-  { key = "unreadCountGuild", label = "Unread counts: guild", tooltips = GROUP_TOOLTIPS },
-  { key = "unreadCountGroups", label = "Unread counts: party, raid and instance", tooltips = GROUP_TOOLTIPS },
-  { key = "unreadCountCommunities", label = "Unread counts: communities", tooltips = GROUP_TOOLTIPS },
+  { key = "unreadCountWhispers", label = "Whispers", tooltips = WHISPER_TOOLTIPS },
+  { key = "unreadCountGuild", label = "Guild", tooltips = GROUP_TOOLTIPS },
+  { key = "unreadCountGroups", label = "Party, raid, instance", tooltips = GROUP_TOOLTIPS },
+  { key = "unreadCountCommunities", label = "Communities", tooltips = GROUP_TOOLTIPS },
 }
 
 local CHOICES = {
   { key = "hidden", label = "Hidden" },
   { key = "list", label = "Chat list" },
-  { key = "widget", label = "Chat list and widget" },
+  { key = "widget", label = "Everywhere" },
 }
 
 local function text(key)
   return Localization.Text(key)
 end
 
-local function choiceOptions(tooltips)
-  local options = {}
-  for index, choice in ipairs(CHOICES) do
-    options[index] = { key = choice.key, label = text(choice.label), tooltip = text(tooltips[choice.key]) }
+local function keysOf(list)
+  local keys = {}
+  for index, entry in ipairs(list) do
+    keys[index] = entry.key
   end
 
-  return options
+  return keys
 end
 
--- controls: selectorColors, rowSpacing and anchor (the row the first selector
--- hangs below).
-function UnreadCountRows.Create(factory, frame, panel, config, onChange, controls)
-  local selectors = {}
-  local lastRow = controls.anchor
-
+local function tableTexts()
+  local texts = { title = text("Unread counts"), columns = {}, rows = {} }
+  for index, choice in ipairs(CHOICES) do
+    texts.columns[index] = text(choice.label)
+  end
   for index, row in ipairs(ROWS) do
-    local default = UnreadVisibility.DEFAULTS[row.key]
-    local selector = panel:bind(
-      ButtonSelector.Create(factory, frame, {
-        labelText = text(row.label),
-        optionsList = choiceOptions(row.tooltips),
-        fallbackKey = default,
-        initial = config[row.key],
-        colors = controls.selectorColors,
-        onChange = function(value)
-          onChange(row.key, value)
-        end,
-        rowWidth = Theme.LAYOUT.SETTINGS_CONTROL_WIDTH,
-        labelSpacing = Theme.LAYOUT.SETTINGS_LABEL_SPACING,
-      }),
-      { type = "selector", key = row.key, default = default }
-    )
-    selector.row:SetPoint("TOPLEFT", lastRow, "BOTTOMLEFT", 0, controls.rowSpacing)
-    selectors[index] = selector
-    lastRow = selector.row
+    local tooltips = {}
+    for choiceIndex, choice in ipairs(CHOICES) do
+      tooltips[choiceIndex] = text(row.tooltips[choice.key])
+    end
+    texts.rows[index] = { label = text(row.label), tooltips = tooltips }
   end
 
-  local function setLanguage()
-    for index, row in ipairs(ROWS) do
-      selectors[index].label:SetText(text(row.label))
-      selectors[index].setOptionsList(choiceOptions(row.tooltips))
+  return texts
+end
+
+-- The saved choice of each row, its default when unset or broken.
+local function savedChoices(config)
+  local selected = {}
+  for _, row in ipairs(ROWS) do
+    selected[row.key] = UnreadVisibility.DEFAULTS[row.key]
+    for _, choice in ipairs(CHOICES) do
+      if config[row.key] == choice.key then
+        selected[row.key] = choice.key
+      end
     end
   end
 
+  return selected
+end
+
+-- controls: rowSpacing and anchor (the row the table hangs below).
+function UnreadCountRows.Create(factory, frame, panel, config, onChange, controls)
+  local unreadTable = UnreadCountTable.Create(factory, frame, {
+    rowKeys = keysOf(ROWS),
+    choiceKeys = keysOf(CHOICES),
+    texts = tableTexts(),
+    selected = savedChoices(config),
+    width = Theme.LAYOUT.SETTINGS_CONTROL_WIDTH,
+    onChange = onChange,
+  })
+  unreadTable.row:SetPoint("TOPLEFT", controls.anchor, "BOTTOMLEFT", 0, controls.rowSpacing)
+
+  -- One control for four settings. As a "selector" the registry sends it theme changes.
+  panel:bind(unreadTable, {
+    type = "selector",
+    reset = function(_control, save)
+      for _, row in ipairs(ROWS) do
+        local default = UnreadVisibility.DEFAULTS[row.key]
+        unreadTable.setSelected(row.key, default)
+        save(row.key, default)
+      end
+    end,
+  })
+
   return {
-    lastRow = lastRow,
-    setLanguage = setLanguage,
+    lastRow = unreadTable.row,
+    setLanguage = function()
+      unreadTable.setTexts(tableTexts())
+    end,
   }
 end
 
