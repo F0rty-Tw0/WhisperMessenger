@@ -17,6 +17,7 @@ local DisplayNameSetting = SettingReactions.DisplayNameSetting
 local TabVisibilitySetting = SettingReactions.TabVisibilitySetting
 local RefreshingSettings = SettingReactions.RefreshingSettings
 local EscapeSetting = SettingReactions.EscapeSetting
+local WindowLockSetting = SettingReactions.WindowLockSetting
 local IconSettingReactions = SettingReactions.IconSettingReactions
 local ComposerSetting = SettingReactions.ComposerSetting
 local TwitchEmotesSetting = SettingReactions.TwitchEmotesSetting
@@ -225,6 +226,7 @@ function SettingsHandler.Create(options)
     end
     TabVisibilitySetting.Apply(runtime, accountSettings, key, persistedValue)
     EscapeSetting.Apply(runtime, key)
+    WindowLockSetting.Apply(runtime, key)
     if RefreshingSettings.Has(key) and runtime.refreshWindow then
       runtime.refreshWindow()
     end
