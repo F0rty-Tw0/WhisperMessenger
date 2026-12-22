@@ -104,14 +104,20 @@ return function()
     local settled = Layout.GetGeometryRevision()
     local unchanged = Layout.GetGeometryRevision()
     -- The game changes the color in place, one part at a time here.
-    _G.ChatTypeInfo.YELL.b = 0.75
-    TranscriptView.RenderTranscript(transcript, messages)
+    local stale = nil
+    for index, part in ipairs({ "r", "g", "b" }) do
+      _G.ChatTypeInfo.YELL[part] = 0.75
+      TranscriptView.RenderTranscript(transcript, messages)
+      for _, frame in ipairs(bubbles(transcript.content._activeFrames)) do
+        local color = { frame._textFS:GetTextColor() }
+        if color[index] ~= 0.75 then
+          stale = part
+        end
+      end
+    end
     rawset(_G, "ChatTypeInfo", saved)
     assert(unchanged == settled, "the same color redraws nothing")
-    for _, frame in ipairs(bubbles(transcript.content._activeFrames)) do
-      local _, _, b = frame._textFS:GetTextColor()
-      assert(b == 0.75, "a yell on screen kept the old color, got " .. tostring(b))
-    end
+    assert(stale == nil, "a yell on screen kept the old color part " .. tostring(stale))
   end
 
   -- test_time_format_change_bumps_geometry_revision

@@ -4,6 +4,7 @@
 local Composer = require("WhisperMessenger.UI.Composer")
 local ComposerLaunchers = require("WhisperMessenger.UI.Composer.ComposerLaunchers")
 local FakeUI = require("tests.helpers.fake_ui")
+local LauncherButton = require("WhisperMessenger.UI.Composer.LauncherButton")
 local TextLimits = require("WhisperMessenger.Util.TextLimits")
 
 -- options.sendOnPick: the setting. options.result: what onSend returns.
@@ -80,6 +81,32 @@ return function()
     launchers.setSpeechShown(true)
     launchers.setEmojiShown(false)
     assertShown(launchers, 3, false, true)
+  end
+
+  -- test_disabling_the_row_drops_the_speech_highlight
+  do
+    local launchers = buildLaunchers()
+    local hovered = true
+    launchers.speechButton.paint = function(nextHovered)
+      hovered = nextHovered
+    end
+    launchers.setEnabled(false)
+    assert(hovered == false, "the highlight is gone")
+  end
+
+  -- test_theme_change_repaints_the_speech_button
+  do
+    local launchers = buildLaunchers()
+    local button = launchers.speechButton
+    local painted = false
+    button.paint = function()
+      painted = true
+    end
+    button.icon:SetTextColor(0, 0, 0, 1)
+    launchers.refreshTheme()
+    local red = button.icon:GetTextColor()
+    assert(painted, "the highlight is painted again")
+    assert(red == LauncherButton.IconColor()[1], "the mark takes the theme's icon color, got " .. tostring(red))
   end
 
   -- test_setting_off_inserts_without_sending
