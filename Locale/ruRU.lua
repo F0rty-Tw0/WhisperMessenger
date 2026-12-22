@@ -542,6 +542,9 @@ local Russian = {
   ["Local Defense"] = "Оборона: локальный",
   ["World Defense"] = "Оборона: глобальный",
   ["Looking for Group"] = "Поиск спутников",
+  ["Nearby"] = "Рядом",
+  ["What players around you say and yell."] = "Что говорят и кричат игроки рядом с вами.",
+  ["Turn on Nearby in Options > Chats to talk here."] = "Чтобы писать здесь, включите «Рядом» в разделе Параметры > Чаты.",
   ["To hide a channel from the game's chat, right-click the chat tab, open Settings and untick it."] = "Чтобы скрыть канал из игрового чата, щелкните правой кнопкой по вкладке чата, откройте настройки и снимите флажок.",
   -- Filters options page
   ["Filters"] = "Фильтры",

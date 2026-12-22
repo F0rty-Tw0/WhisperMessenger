@@ -542,6 +542,9 @@ local French = {
   ["Local Defense"] = "Défense locale",
   ["World Defense"] = "Défense universelle",
   ["Looking for Group"] = "Recherche de groupe",
+  ["Nearby"] = "À proximité",
+  ["What players around you say and yell."] = "Ce que disent et crient les joueurs autour de vous.",
+  ["Turn on Nearby in Options > Chats to talk here."] = "Activez « À proximité » dans Options > Discussions pour parler ici.",
   ["To hide a channel from the game's chat, right-click the chat tab, open Settings and untick it."] = "Pour masquer un canal dans la discussion du jeu, faites un clic droit sur l'onglet, ouvrez Paramètres et décochez-le.",
   -- Filters options page
   ["Filters"] = "Filtres",

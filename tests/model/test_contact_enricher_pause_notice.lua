@@ -1,4 +1,5 @@
 local ContactEnricher = require("WhisperMessenger.Model.ContactEnricher")
+local GroupSendPolicy = require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GroupSendPolicy")
 
 local PAUSED = "Messages are paused."
 local HINT = "To reply now, type /w and their name in the game's chat."
@@ -28,5 +29,21 @@ return function()
     local runtime, contacts = build("GUILD")
     local state = ContactEnricher.BuildWindowSelectionState(runtime, contacts)
     assert(state.notice == PAUSED, "group notice has no /w hint, got: " .. tostring(state.notice))
+  end
+
+  -- test_pause_notice_wins_over_the_turn_on_nearby_notice
+  do
+    local runtime, contacts = build("CHANNEL")
+    local key = "channel::arthas-area52::nearby"
+    runtime.activeConversationKey = key
+    runtime.localProfileId = "arthas-area52"
+    runtime.accountState = { settings = { enabledChannels = { nearby = false } } }
+    runtime.store.conversations = {
+      [key] = { conversationKey = key, channel = "CHANNEL", ownerProfileId = "arthas-area52", messages = {} },
+    }
+    runtime.getGroupSendNotice = GroupSendPolicy.Create({ runtime = runtime }).getNotice
+    contacts[1].conversationKey = key
+    local state = ContactEnricher.BuildWindowSelectionState(runtime, contacts)
+    assert(state.notice == PAUSED, "the pause notice wins, got: " .. tostring(state.notice))
   end
 end

@@ -24,6 +24,7 @@ local ComposerSetting = SettingReactions.ComposerSetting
 local TwitchEmotesSetting = SettingReactions.TwitchEmotesSetting
 local DisplayName = ns.DisplayName or require("WhisperMessenger.Util.DisplayName")
 local WhoLookup = ns.WhoLookup or require("WhisperMessenger.Transport.WhoLookup")
+local NearbyChat = ns.NearbyChat or require("WhisperMessenger.Core.NearbyChat")
 local Relationship = ns.Relationship or require("WhisperMessenger.Model.Relationship")
 local WindowScale = ns.MessengerWindowWindowScale or require("WhisperMessenger.UI.MessengerWindow.WindowScale")
 
@@ -215,6 +216,9 @@ function SettingsHandler.Create(options)
       if runtime.window and runtime.window.refreshLanguage then
         runtime.window.refreshLanguage(persistedValue)
       end
+    end
+    if key == "enabledChannels" or key == "interfaceLanguage" then
+      NearbyChat.Sync(runtime)
     end
     if (key == "hideFromDefaultChat" or key == "hideChannelsFromDefaultChat" or key == "enabledChannels") and runtime.syncChatFilters then
       runtime.syncChatFilters()

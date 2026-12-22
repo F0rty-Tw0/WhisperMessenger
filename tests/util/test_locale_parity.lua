@@ -59,6 +59,11 @@ local CHANNEL_CONTEXT_KEYS = {
   "Show their last channel message",
   "When someone whispers you, their latest line from a channel such as Trade shows above the whisper. Turn this off to hide it.",
 }
+local NEARBY_KEYS = {
+  "Nearby",
+  "What players around you say and yell.",
+  "Turn on Nearby in Options > Chats to talk here.",
+}
 local RELATIONSHIP_KEYS = {
   "Guild: %s",
   "Guild",
@@ -260,6 +265,11 @@ return function()
 
     -- test_mute_strings_are_translated
     for _, key in ipairs(MUTE_KEYS) do
+      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
+    end
+
+    -- test_nearby_strings_are_translated
+    for _, key in ipairs(NEARBY_KEYS) do
       assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
     end
 

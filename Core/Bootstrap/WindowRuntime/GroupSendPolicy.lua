@@ -5,6 +5,8 @@ end
 local ChatGateway = ns.ChatGateway or require("WhisperMessenger.Transport.ChatGateway")
 local ChannelType = ns.ChannelType or require("WhisperMessenger.Model.Identity.ChannelType")
 local Identity = ns.Identity or require("WhisperMessenger.Model.Identity")
+local ChannelKey = ns.ChannelChatIngestChannelKey or require("WhisperMessenger.Model.Identity.ChannelKey")
+local NearbyChat = ns.NearbyChat or require("WhisperMessenger.Core.NearbyChat")
 local AddonComm = ns.AddonComm or require("WhisperMessenger.Transport.AddonComm")
 local Protocol = ns.MessageReactionProtocol or require("WhisperMessenger.Model.MessageReactionProtocol")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
@@ -68,6 +70,10 @@ local function isForeignCharacterGroup(runtime, conversation, getPlayerGuildName
   return false
 end
 
+local function isUntickedNearby(runtime, conversationKey)
+  return ChannelKey.IsNearby(conversationKey) and not NearbyChat.IsTicked(runtime)
+end
+
 function GroupSendPolicy.Create(options)
   options = options or {}
   local runtime = options.runtime or {}
@@ -100,6 +106,10 @@ function GroupSendPolicy.Create(options)
       return Localization.Text("Another character's history — read-only.")
     end
 
+    if isUntickedNearby(runtime, conversation.conversationKey) then
+      return Localization.Text("Turn on Nearby in Options > Chats to talk here.")
+    end
+
     -- A GUID-scoped conversation stays closed after the character joins a
     -- later group of the same channel type.
     if conversation.leftGroup then
@@ -121,9 +131,10 @@ function GroupSendPolicy.Create(options)
 
   local function sendNormal(payload, text)
     -- The composer payload names only the chat; a channel send needs the
-    -- stored channel name to find its live number.
-    if payload.channel == ChannelType.CHANNEL and runtime.store and runtime.store.conversations[payload.conversationKey] then
-      payload = runtime.store.conversations[payload.conversationKey]
+    -- stored channel name to find its live number. Nearby has no number, and
+    -- its payload carries the say or yell choice, so that payload is kept.
+    if payload.channel == ChannelType.CHANNEL and not ChannelKey.IsNearby(payload.conversationKey) then
+      payload = runtime.store and runtime.store.conversations[payload.conversationKey] or payload
     end
     if not chatGateway.CanSend(runtime.chatApi, payload) then
       return false
@@ -145,6 +156,9 @@ function GroupSendPolicy.Create(options)
 
   local function sendPayload(payload)
     if type(payload) ~= "table" then
+      return false
+    end
+    if isUntickedNearby(runtime, payload.conversationKey) then
       return false
     end
     if not isSupportedGroupChannel(payload.channel) then
