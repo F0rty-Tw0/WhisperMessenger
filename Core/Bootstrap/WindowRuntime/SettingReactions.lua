@@ -22,6 +22,17 @@ function EscapeSetting.Apply(runtime, key)
   end
 end
 
+-- "Lock window position": drags read the setting themselves; only the resize
+-- corner has to show or hide right away.
+local WindowLockSetting = {}
+
+function WindowLockSetting.Apply(runtime, key)
+  local window = runtime.window
+  if key == "lockWindowPosition" and window and window.refreshWindowLock then
+    window.refreshWindowLock()
+  end
+end
+
 -- Pushes the settings that change how sender names look into DisplayName.
 local DisplayNameSetting = {}
 
@@ -191,6 +202,7 @@ function TwitchEmotesSetting.Apply(key, value, runtime)
 end
 
 SettingReactions.EscapeSetting = EscapeSetting
+SettingReactions.WindowLockSetting = WindowLockSetting
 SettingReactions.DisplayNameSetting = DisplayNameSetting
 SettingReactions.RefreshingSettings = RefreshingSettings
 SettingReactions.IconSettingReactions = IconSettingReactions

@@ -32,6 +32,10 @@ local UNREAD_SWITCH_KEYS = {
   "Hides the unread number on whispers. They still keep their unread messages.",
   "Hides the unread number on these chats. They still keep their unread messages, and a mention of your name still shows.",
 }
+local WINDOW_LOCK_KEYS = {
+  "Lock window position",
+  "Keeps the messenger from being moved or resized by dragging. Reset Window still works.",
+}
 local MUTE_KEYS = {
   "Mute all sounds",
   "Silences every sound Whisper Messenger plays. Your sound choices below are kept.",
@@ -215,6 +219,11 @@ return function()
 
     -- test_unread_switch_strings_are_translated
     for _, key in ipairs(UNREAD_SWITCH_KEYS) do
+      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
+    end
+
+    -- test_window_lock_strings_are_translated
+    for _, key in ipairs(WINDOW_LOCK_KEYS) do
       assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
     end
 

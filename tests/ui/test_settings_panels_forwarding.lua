@@ -64,6 +64,7 @@ return function()
     autoOpenOutgoing = true,
     doubleEscapeToClose = true,
     escapeClosesWindow = false,
+    lockWindowPosition = true,
     allowAddonIntegration = false,
     showGroupChats = false,
     requestsInbox = true,
@@ -157,6 +158,7 @@ return function()
   assert(behaviorCapture.config.deselectComposerOnSend == true, "behavior config should carry deselectComposerOnSend")
   assert(behaviorCapture.config.sendQuickReplyOnPick == true, "behavior config should carry sendQuickReplyOnPick")
   assert(behaviorCapture.config.escapeClosesWindow == false, "behavior config should carry escapeClosesWindow")
+  assert(behaviorCapture.config.lockWindowPosition == true, "behavior config should carry lockWindowPosition")
   assert(behaviorCapture.config.hideFromDefaultChat == nil, "whisper keys moved off the Behavior page")
   assert(behaviorCapture.config.showGroupChats == nil, "group chat key moved off the Behavior page")
 

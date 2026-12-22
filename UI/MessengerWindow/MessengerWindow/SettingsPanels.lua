@@ -75,6 +75,7 @@ function SettingsPanels.Create(factory, options)
         deselectComposerOnSend = settingsConfig.deselectComposerOnSend,
         sendQuickReplyOnPick = settingsConfig.sendQuickReplyOnPick,
         hideOnCombat = settingsConfig.hideOnCombat,
+        lockWindowPosition = settingsConfig.lockWindowPosition,
         escapeClosesWindow = settingsConfig.escapeClosesWindow,
         doubleEscapeToClose = settingsConfig.doubleEscapeToClose,
         allowAddonIntegration = settingsConfig.allowAddonIntegration,

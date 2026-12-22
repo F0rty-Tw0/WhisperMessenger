@@ -130,6 +130,10 @@ function MessengerWindow.Create(factory, options)
   local wrappedPosition, onResetWindowPosition = CompactWiring.WrapPosition(compactMode, options)
   local onPositionChanged = DockWiring.WrapPosition(dock, EdgeWiring.WrapPosition(edge, wrappedPosition))
 
+  -- Read at the moment of a drag, so the setting applies at once.
+  local function isWindowLocked()
+    return settingsConfig.lockWindowPosition == true
+  end
   local relayoutWindow, scriptResult = LifecycleSetup.Run(shell, options, {
     composerRuntime = composerRuntime,
     contactsRuntime = contactsRuntime,
@@ -141,6 +145,7 @@ function MessengerWindow.Create(factory, options)
     getSelectedConversationKey = getSelectedConversationKey,
     onResetWindowPosition = onResetWindowPosition,
     onPositionChanged = onPositionChanged,
+    isWindowLocked = isWindowLocked,
     getContactsRail = function()
       return contactsRail
     end,
@@ -169,6 +174,7 @@ function MessengerWindow.Create(factory, options)
     settingsConfig = settingsConfig,
     compactLayout = compactLayout,
     isAnimationOn = options.isGrowAnimationOn,
+    isWindowLocked = isWindowLocked,
     scriptResult = scriptResult,
   })
   contactsRail = ContactsRail.Create({
@@ -233,6 +239,7 @@ function MessengerWindow.Create(factory, options)
     windowAlpha = windowAlpha,
     onPositionChanged = onPositionChanged,
     buildState = windowGeometry.buildState,
+    isWindowLocked = isWindowLocked,
   })
   EdgeWiring.Bind(edge, dock, applySavedState, windowSizing.relayoutCurrentSize)
   -- One relayout at build, so a bar height reported before the first resize moves the panes.

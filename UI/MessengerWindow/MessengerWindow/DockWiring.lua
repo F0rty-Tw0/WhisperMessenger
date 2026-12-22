@@ -38,7 +38,8 @@ end
 
 -- parts: hooks (from Hooks()), factory, chrome, windowOptions
 -- (MessengerWindow.Create options), windowAlpha, onPositionChanged(state),
--- buildState(window). One call per window.
+-- buildState(window), isWindowLocked() (absent counts as unlocked). One call
+-- per window.
 function DockWiring.Attach(window, parts)
   local hooks = parts.hooks
   local chrome = parts.chrome
@@ -57,11 +58,25 @@ function DockWiring.Attach(window, parts)
     end,
   })
 
+  local isWindowLocked = parts.isWindowLocked or function()
+    return false
+  end
+  -- Set by every start. A locked drag saves nothing either: with Open at saved
+  -- spot off, a save makes the button adopt its docked spot as its home.
+  local dragIgnored = false
   local rideHandlers = {
     beginDrag = function()
+      dragIgnored = isWindowLocked()
+      if dragIgnored then
+        return
+      end
       window:StartMoving(true)
     end,
     endDrag = function()
+      if dragIgnored then
+        dragIgnored = false
+        return
+      end
       window:StopMovingOrSizing()
       parts.onPositionChanged(parts.buildState(window))
     end,
