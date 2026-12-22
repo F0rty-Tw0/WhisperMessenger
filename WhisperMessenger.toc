@@ -195,6 +195,7 @@ UI/Theme/Presets.lua
 UI/Theme/BubbleColors.lua
 UI/Theme/FontFamilies.lua
 UI/Theme/FontColors.lua
+UI/Theme/BadgeColors.lua
 UI/Theme/GlyphCoverage.lua
 UI/Theme/FontResolve.lua
 UI/Theme/Fonts.lua
