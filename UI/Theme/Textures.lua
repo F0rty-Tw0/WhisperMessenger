@@ -3,6 +3,8 @@ if type(ns) ~= "table" then
   ns = {}
 end
 
+local ChannelKey = ns.ChannelChatIngestChannelKey or require("WhisperMessenger.Model.Identity.ChannelKey")
+
 local Textures = {
   class_icon_prefix = "Interface\\ICONS\\ClassIcon_",
   faction_alliance = "Interface\\ICONS\\PVPCurrency-Honor-Alliance",
@@ -105,11 +107,12 @@ local BUILT_IN_CHANNEL_ICONS = {
   localdefense = "Interface\\ICONS\\Ability_Warrior_DefensiveStance",
   worlddefense = "Interface\\ICONS\\INV_Shield_06",
   lfg = "Interface\\ICONS\\Spell_Holy_PrayerOfFortitude",
+  [ChannelKey.NEARBY] = "Interface\\ICONS\\Ability_Warrior_WarCry",
 }
 
 local function ChannelIcon(channel, conversationKey)
-  if channel == "CHANNEL" and type(conversationKey) == "string" then
-    local slug = string.match(conversationKey, "^channel::.-::(.+)$")
+  if channel == "CHANNEL" then
+    local slug = ChannelKey.SlugOf(conversationKey)
     local icon = slug and BUILT_IN_CHANNEL_ICONS[slug]
     if icon then
       return icon
