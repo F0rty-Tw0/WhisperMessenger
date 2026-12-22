@@ -545,6 +545,10 @@ local Portuguese = {
   ["Nearby"] = "Por perto",
   ["What players around you say and yell."] = "O que os jogadores ao seu redor dizem e gritam.",
   ["Turn on Nearby in Options > Chats to talk here."] = "Ative “Por perto” em Opções > Bate-papos para falar aqui.",
+  ["Say"] = "Dizer",
+  ["Click to yell the next message."] = "Clique para gritar a próxima mensagem.",
+  ["Yell"] = "Gritar",
+  ["Click to go back to say."] = "Clique para voltar a dizer.",
   ["To hide a channel from the game's chat, right-click the chat tab, open Settings and untick it."] = "Para ocultar um canal do bate-papo do jogo, clique com o botão direito na aba do bate-papo, abra Configurações e desmarque-o.",
   -- Filters options page
   ["Filters"] = "Filtros",

@@ -545,6 +545,10 @@ local Italian = {
   ["Nearby"] = "Nelle vicinanze",
   ["What players around you say and yell."] = "Quello che dicono e urlano i giocatori intorno a te.",
   ["Turn on Nearby in Options > Chats to talk here."] = "Attiva «Nelle vicinanze» in Opzioni > Chat per parlare qui.",
+  ["Say"] = "Parla",
+  ["Click to yell the next message."] = "Clicca per urlare il prossimo messaggio.",
+  ["Yell"] = "Urla",
+  ["Click to go back to say."] = "Clicca per tornare a parlare.",
   ["To hide a channel from the game's chat, right-click the chat tab, open Settings and untick it."] = "Per nascondere un canale dalla chat del gioco, fai clic destro sulla scheda della chat, apri Impostazioni e deselezionalo.",
   -- Filters options page
   ["Filters"] = "Filtri",

@@ -545,6 +545,10 @@ local Russian = {
   ["Nearby"] = "Рядом",
   ["What players around you say and yell."] = "Что говорят и кричат игроки рядом с вами.",
   ["Turn on Nearby in Options > Chats to talk here."] = "Чтобы писать здесь, включите «Рядом» в разделе Параметры > Чаты.",
+  ["Say"] = "Сказать",
+  ["Click to yell the next message."] = "Нажмите, чтобы крикнуть следующее сообщение.",
+  ["Yell"] = "Крикнуть",
+  ["Click to go back to say."] = "Нажмите, чтобы снова говорить.",
   ["To hide a channel from the game's chat, right-click the chat tab, open Settings and untick it."] = "Чтобы скрыть канал из игрового чата, щелкните правой кнопкой по вкладке чата, откройте настройки и снимите флажок.",
   -- Filters options page
   ["Filters"] = "Фильтры",

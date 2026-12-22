@@ -63,6 +63,10 @@ local NEARBY_KEYS = {
   "Nearby",
   "What players around you say and yell.",
   "Turn on Nearby in Options > Chats to talk here.",
+  "Say",
+  "Click to yell the next message.",
+  "Yell",
+  "Click to go back to say.",
 }
 local RELATIONSHIP_KEYS = {
   "Guild: %s",
