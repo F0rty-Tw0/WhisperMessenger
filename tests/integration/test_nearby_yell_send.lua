@@ -66,6 +66,9 @@ local function build()
   function env.clickSpeech()
     composer.speechButton.scripts.OnClick(composer.speechButton)
   end
+  function env.hoverSpeech()
+    composer.speechButton.scripts.OnEnter(composer.speechButton)
+  end
   function env.enter(text)
     composer.input:SetText(text)
     composer.input.scripts.OnEnterPressed(composer.input)
@@ -79,6 +82,27 @@ local function buildOnYell()
   env.clickSpeech()
   assert(env.composer.speechButton.current() == "YELL", "precondition: the button is on Yell")
   return env
+end
+
+-- Runs body with a stand-in for the game's tooltip; body gets isShown().
+local function withTooltip(body)
+  local shown = false
+  local saved = rawget(_G, "GameTooltip")
+  rawset(_G, "GameTooltip", {
+    SetOwner = function() end,
+    SetText = function() end,
+    AddLine = function() end,
+    Show = function()
+      shown = true
+    end,
+    Hide = function()
+      shown = false
+    end,
+  })
+  body(function()
+    return shown
+  end)
+  rawset(_G, "GameTooltip", saved)
 end
 
 return function()
@@ -149,29 +173,31 @@ return function()
   do
     local env = build()
     env.select(NEARBY)
-    local button = env.composer.speechButton
-    local tooltipShown = false
-    local saved = rawget(_G, "GameTooltip")
-    rawset(_G, "GameTooltip", {
-      SetOwner = function() end,
-      SetText = function() end,
-      AddLine = function() end,
-      Show = function()
-        tooltipShown = true
-      end,
-      Hide = function()
-        tooltipShown = false
-      end,
-    })
-    button.scripts.OnEnter(button)
-    -- What the window does for every line that arrives in the open chat.
-    env.select(NEARBY)
-    local afterLine = tooltipShown
-    SelectionSync.SetComposerEnabled(env.composer, NEARBY, "Paused")
-    local afterPause = tooltipShown
-    rawset(_G, "GameTooltip", saved)
+    local afterLine, afterPause
+    withTooltip(function(isShown)
+      env.hoverSpeech()
+      -- What the window does for every line that arrives in the open chat.
+      env.select(NEARBY)
+      afterLine = isShown()
+      SelectionSync.SetComposerEnabled(env.composer, NEARBY, "Paused")
+      afterPause = isShown()
+    end)
     assert(afterLine, "a new line leaves the tooltip up")
     assert(not afterPause, "switching the box off takes it away")
+  end
+
+  -- test_a_sent_yell_takes_the_yell_tooltip_away
+  do
+    local env = buildOnYell()
+    local beforeSend, afterSend
+    withTooltip(function(isShown)
+      env.hoverSpeech()
+      beforeSend = isShown()
+      env.enter("hi")
+      afterSend = isShown()
+    end)
+    assert(beforeSend, "precondition: the tooltip is up")
+    assert(not afterSend, "the button is back at Say, so the Yell tooltip is gone")
   end
 
   -- test_slash_command_goes_back_to_say

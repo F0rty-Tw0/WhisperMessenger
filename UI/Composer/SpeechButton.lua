@@ -6,6 +6,7 @@ end
 local BubbleColors = ns.ThemeBubbleColors or require("WhisperMessenger.UI.Theme.BubbleColors")
 local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
 local LauncherButton = ns.ComposerLauncherButton or require("WhisperMessenger.UI.Composer.LauncherButton")
+local PickerStyles = ns.PickerStyles or require("WhisperMessenger.UI.Shared.PickerStyles")
 
 -- The Nearby chat's Say / Yell switch: a "!" in the normal icon color for Say
 -- and in the game's yell color for Yell. The choice is never saved.
@@ -49,6 +50,10 @@ function SpeechButton.Create(factory, pane, options)
   end
 
   function button.reset()
+    if speech == YELL then
+      -- The tooltip under the mouse still says "Yell".
+      PickerStyles.HideTooltip()
+    end
     setSpeech(SAY)
   end
 
