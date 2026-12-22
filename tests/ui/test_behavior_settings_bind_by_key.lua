@@ -67,6 +67,8 @@ return function()
     assert(FindUI.isToggleOn(toggle) == true, "the toggle shows the saved value")
     FindUI.click(FindUI.byLabel(result.frame, "Reset to Defaults"))
     assert(changes.lockWindowPosition == false, "Reset to Defaults unlocks the window")
+    FindUI.click(toggle)
+    assert(changes.lockWindowPosition == true, "a click on the switch saves the lock")
   end
 
   -- test_lock_window_position_sits_right_above_the_esc_toggle
