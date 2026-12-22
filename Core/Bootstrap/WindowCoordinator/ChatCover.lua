@@ -24,7 +24,9 @@ end
 
 --- Window callback for "the chat panes came back on screen": selecting the
 -- active chat marks it read, refreshes every surface and syncs receipts. A
--- hidden window ignores it (closing the window closes the panel first).
+-- hidden window ignores it (closing the window closes the panel first). An
+-- active chat that belongs to another tab stays unread; the refresh still
+-- follows a chat that changed tabs under the cover (an accepted request).
 function ChatCover.OnUncovered(options)
   local runtime = options.runtime
   local isWindowVisible = options.isWindowVisible
@@ -33,6 +35,10 @@ function ChatCover.OnUncovered(options)
   return function()
     local conversationKey = runtime.activeConversationKey
     if conversationKey == nil or not isWindowVisible() then
+      return
+    end
+    if runtime.isConversationOpen and not runtime.isConversationOpen(conversationKey) then
+      runtime.refreshWindow()
       return
     end
     selectConversation(conversationKey)

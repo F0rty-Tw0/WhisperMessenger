@@ -147,6 +147,31 @@ local function test_combat_end_leaves_a_whisper_under_an_addon_page_unread()
   end)
 end
 
+local function test_closing_settings_on_a_tab_with_no_chat_open_leaves_the_whisper_unread()
+  SeenWorld.Run(CLASSIC, function(runtime, seen)
+    openLast(runtime)
+    runtime.window.setTabMode("groups")
+    SeenWorld.Receive(runtime, LAST)
+    runtime.window.setOptionsVisible(true)
+    runtime.window.setOptionsVisible(false)
+    SeenWorld.AssertUnseen(runtime, seen, "")
+  end)
+end
+
+local function test_closing_an_addon_page_on_a_tab_with_no_chat_open_leaves_the_whisper_unread()
+  SeenWorld.Run(CLASSIC, function(runtime, seen)
+    openLast(runtime)
+    runtime.window.setTabMode("groups")
+    local api = PublicApi.Build(runtime)
+    api.RegisterPanel("page", { title = "Page", onShow = function() end })
+    assert(api.ShowPanel("page") == true)
+    SeenWorld.Receive(runtime, LAST)
+    runtime.window.hidePanel()
+    assert(runtime.window.getTabMode() == "groups", "still on Groups")
+    SeenWorld.AssertUnseen(runtime, seen, "")
+  end)
+end
+
 return function()
   test_a_whisper_on_a_tab_with_no_chat_open_stays_unread_until_its_tab_returns()
   test_a_group_chat_on_its_own_tab_counts_as_open()
@@ -156,4 +181,6 @@ return function()
   test_combat_end_does_not_focus_the_text_box()
   test_combat_end_leaves_a_whisper_on_another_tab_unread()
   test_combat_end_leaves_a_whisper_under_an_addon_page_unread()
+  test_closing_settings_on_a_tab_with_no_chat_open_leaves_the_whisper_unread()
+  test_closing_an_addon_page_on_a_tab_with_no_chat_open_leaves_the_whisper_unread()
 end
