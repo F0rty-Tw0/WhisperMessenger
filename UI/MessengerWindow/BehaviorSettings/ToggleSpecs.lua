@@ -18,6 +18,7 @@ ToggleSpecs.DEFAULTS = {
   escapeClosesWindow = true,
   doubleEscapeToClose = false,
   hideOnCombat = false,
+  lockWindowPosition = false,
   allowAddonIntegration = true,
 }
 
@@ -111,6 +112,18 @@ function ToggleSpecs.Build(config, onChange)
       tooltipLines = {
         text("Hide on entering combat"),
         text("Hides the messenger when combat starts and opens it again when combat ends. If you close it yourself during combat, it stays closed."),
+      },
+    },
+    {
+      key = "lockWindowPosition",
+      labelKey = "Lock window position",
+      initial = config.lockWindowPosition == true,
+      onChange = function(value)
+        onChange("lockWindowPosition", value)
+      end,
+      tooltipLines = {
+        text("Lock window position"),
+        text("Keeps the messenger from being moved or resized by dragging. Reset Window still works."),
       },
     },
     {
