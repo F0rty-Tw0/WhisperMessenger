@@ -31,6 +31,8 @@ local TwitchEmoteAnimator = ns.TwitchEmoteAnimator or require("WhisperMessenger.
 local UNSENT_BUBBLE_ALPHA = 0.55
 -- Reused per bubble (maxWidth and animated set each call), so formatting builds no table.
 local FORMAT_OPTIONS = {}
+-- Drawn before a yell: height 0 follows the font, the crop trims the icon's border.
+local YELL_PREFIX = "|T" .. Theme.TEXTURES.yell_icon .. ":0:0:0:0:64:64:5:59:5:59|t "
 
 local BubbleFrame = {}
 local function reactionsAllowed(message, canReact)
@@ -43,7 +45,7 @@ end
 -- Font, text colour and fill by message kind and direction.
 local function applyKindStyle(frame, textFS, message, kind, direction)
   local applyColor = BubbleStructure.applyColor
-  local textOverride = message.speech == "YELL" and BubbleColors.YellColor() or Fonts.GetFontColorRGBA and Fonts.GetFontColorRGBA()
+  local textOverride = Fonts.GetFontColorRGBA and Fonts.GetFontColorRGBA()
   if kind == "system" then
     setFontObject(textFS, Theme.FONTS.system_text)
     setTextColor(textFS, Theme.COLORS.text_system)
@@ -194,6 +196,10 @@ function BubbleFrame.CreateBubble(factory, parent, message, options)
 
   -- Before measuring: "ő", "ű" and the like need a font that has them.
   GlyphCoverage.Apply(textFS, displayText)
+  -- Drawn text only, after every pass that reads the words.
+  if message.speech == "YELL" then
+    displayText = YELL_PREFIX .. displayText
+  end
   local textHeight = BubbleStructure.measureTextHeight(textFS, displayText, textAvailWidth)
 
   local textColumnWidth = textAvailWidth

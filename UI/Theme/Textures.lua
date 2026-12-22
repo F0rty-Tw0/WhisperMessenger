@@ -32,6 +32,7 @@ local Textures = {
   title_delete_all_icon = "Interface\\AddOns\\WhisperMessenger\\Media\\remove.png",
   quick_reply_icon = "Interface\\AddOns\\WhisperMessenger\\Media\\quick_reply.png",
   muted_icon = "Interface\\AddOns\\WhisperMessenger\\Media\\muted.png",
+  yell_icon = "Interface\\ICONS\\INV_Misc_Horn_01",
   -- Settings-nav page icons (white on transparent; tinted like the label).
   nav_general_icon = "Interface\\AddOns\\WhisperMessenger\\Media\\nav_general.png",
   nav_appearance_icon = "Interface\\AddOns\\WhisperMessenger\\Media\\nav_appearance.png",
