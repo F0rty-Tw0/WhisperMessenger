@@ -256,8 +256,8 @@ function SettingsHandler.Create(options)
     local minimap = options.getMinimapIcon and options.getMinimapIcon()
     -- The icon refresh's count; each icon resyncs alone (no starved minimap).
     if (key == "showUnreadBadge" or key == "badgePulse") and (icon or minimap) then
-      local total, unread = IconSurfaces.Counts(buildContacts(), runtime.panelRegistry)
-      IconSurfaces.ShowCounts(total, unread, icon, minimap)
+      local total, whispers, groups = IconSurfaces.Counts(buildContacts(), runtime.panelRegistry)
+      IconSurfaces.ShowCounts(total, whispers, groups, icon, minimap)
     end
 
     if key == "iconMode" and options.applyIconMode then

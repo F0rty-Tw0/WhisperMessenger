@@ -35,23 +35,38 @@ return function()
     assert(payload.unreadCount == nil, "non-send contact fields stay out")
   end
 
-  local function test_build_marks_a_switched_off_chat_type()
-    local off = { showUnreadGuild = false }
-    local snapshot = ConversationSnapshot.Build("g", { channel = "GUILD", unreadCount = 2 }, off)
+  local function test_build_marks_a_hidden_chat_type()
+    local hidden = { unreadCountGuild = "hidden" }
+    local snapshot = ConversationSnapshot.Build("g", { channel = "GUILD", unreadCount = 2 }, hidden)
 
-    assert(snapshot.unreadHidden == true, "guild switched off: count hidden")
+    assert(snapshot.unreadHidden == true, "guild hidden: count hidden")
     assert(snapshot.unreadCount == 2, "the real count stays")
     assert(ConversationSnapshot.Build("g", { channel = "GUILD" }, {}).unreadHidden == nil, "unset: count shown")
   end
 
   local function test_build_leaves_a_message_request_visible()
-    local settings = { showUnreadWhispers = false, requestsInbox = true }
+    local settings = { unreadCountWhispers = "hidden", requestsInbox = true }
     local snapshot = ConversationSnapshot.Build("w", { channel = "WHISPER", request = true }, settings)
 
     assert(snapshot.isRequest == true and snapshot.unreadHidden == nil, "requests keep their own counter")
   end
 
+  local function test_build_marks_what_counts_on_the_icons()
+    local guild = { channel = "GUILD", unreadCount = 2 }
+
+    assert(ConversationSnapshot.Build("guild::x", guild, { unreadCountGuild = "widget" }).countsOnIcons == true, "guild on the widget")
+    assert(ConversationSnapshot.Build("guild::x", guild, {}).countsOnIcons == nil, "guild stays in the list by default")
+  end
+
+  local function test_build_counts_a_whisper_without_settings()
+    local snapshot = ConversationSnapshot.Build("w", { channel = "WOW", unreadCount = 1 }, nil)
+
+    assert(snapshot.countsOnIcons == true and snapshot.unreadHidden == nil, "whispers count by default")
+  end
+
   test_send_payload_copies_contact_send_fields()
-  test_build_marks_a_switched_off_chat_type()
+  test_build_marks_a_hidden_chat_type()
   test_build_leaves_a_message_request_visible()
+  test_build_marks_what_counts_on_the_icons()
+  test_build_counts_a_whisper_without_settings()
 end

@@ -11,8 +11,8 @@ local function makeCoordinator()
     ensured = {},
     selectionStates = {},
     contacts = {
-      { conversationKey = "plain", channel = "WOW", guid = "g-plain", unreadCount = 2 },
-      { conversationKey = "muted", channel = "WOW", guid = "g-muted", unreadCount = 5, muted = true },
+      { conversationKey = "plain", channel = "WOW", guid = "g-plain", unreadCount = 2, countsOnIcons = true },
+      { conversationKey = "muted", channel = "WOW", guid = "g-muted", unreadCount = 5, muted = true, countsOnIcons = true },
     },
   }
   local shown = false

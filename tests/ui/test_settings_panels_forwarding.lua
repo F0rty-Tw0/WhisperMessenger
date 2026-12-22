@@ -88,10 +88,10 @@ return function()
     showUnreadBadge = false,
     notificationSound = "chime",
     flashTaskbarOnWhisper = false,
-    showUnreadWhispers = false,
-    showUnreadGuild = false,
-    showUnreadGroups = false,
-    showUnreadCommunities = false,
+    unreadCountWhispers = "list",
+    unreadCountGuild = "widget",
+    unreadCountGroups = "hidden",
+    unreadCountCommunities = "widget",
     playSoundOnRequest = true,
     requestSound = "bell",
     mentionSound = "orb",
@@ -222,10 +222,10 @@ return function()
     "expected notification config.notificationSound=chime, got: " .. tostring(notificationCapture.config.notificationSound)
   )
   assert(notificationCapture.config.flashTaskbarOnWhisper == false, "Notifications config should forward flashTaskbarOnWhisper")
-  assert(notificationCapture.config.showUnreadWhispers == false, "Notifications config should forward showUnreadWhispers")
-  assert(notificationCapture.config.showUnreadGuild == false, "Notifications config should forward showUnreadGuild")
-  assert(notificationCapture.config.showUnreadGroups == false, "Notifications config should forward showUnreadGroups")
-  assert(notificationCapture.config.showUnreadCommunities == false, "Notifications config should forward showUnreadCommunities")
+  assert(notificationCapture.config.unreadCountWhispers == "list", "Notifications config should forward unreadCountWhispers")
+  assert(notificationCapture.config.unreadCountGuild == "widget", "Notifications config should forward unreadCountGuild")
+  assert(notificationCapture.config.unreadCountGroups == "hidden", "Notifications config should forward unreadCountGroups")
+  assert(notificationCapture.config.unreadCountCommunities == "widget", "Notifications config should forward unreadCountCommunities")
   assert(notificationCapture.config.playSoundOnRequest == true, "Notifications config should forward playSoundOnRequest")
   assert(notificationCapture.config.requestSound == "bell", "Notifications config should forward requestSound")
   assert(notificationCapture.config.mentionSound == "orb", "Notifications config should forward mentionSound")

@@ -93,6 +93,22 @@ return function()
     assert(#refreshed == 1 and next(refreshed[1]) == nil, "empty tab clears the selection")
   end
 
+  -- test_tab_change_with_a_target_opens_the_target
+  do
+    local late, opened = {}, {}
+    local runtime = makeWiring(late, {
+      contacts = { { conversationKey = "guild::x", channel = "GUILD", displayName = "Guild" } },
+    })
+    late.selectionController = {
+      refresh = function() end,
+      handleContactSelected = function(item)
+        table.insert(opened, item.conversationKey)
+      end,
+    }
+    runtime.setTabMode("groups", "guild::x")
+    assert(#opened == 1 and opened[1] == "guild::x", "the tab opens on the target, got " .. table.concat(opened, ","))
+  end
+
   -- test_row_actions_table_reaches_the_contacts_runtime_as_one_table
   do
     local runtimeOptions

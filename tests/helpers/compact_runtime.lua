@@ -56,8 +56,11 @@ function CompactRuntime.Run(settings, body)
   assert(ok, err)
 end
 
+-- The classic layout has no slide to finish.
 function CompactRuntime.FinishSlide(runtime)
-  CompactSlideClock.Finish(runtime.window.compactViewport)
+  if runtime.window.isCompactLayout then
+    CompactSlideClock.Finish(runtime.window.compactViewport)
+  end
 end
 
 function CompactRuntime.ClickRow(runtime, key)

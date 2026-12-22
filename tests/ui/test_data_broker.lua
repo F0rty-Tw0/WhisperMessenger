@@ -46,11 +46,12 @@ return function()
     assert(DataBroker.FormatText(3) == "3 unread", "positive count formats as 'N unread'")
   end
 
-  -- test_format_text_splits_whispers_and_panel_items
+  -- test_format_text_splits_whispers_groups_and_panel_items
   do
-    assert(DataBroker.FormatText(2, 0) == "2 unread", "no panel items is today's text")
-    assert(DataBroker.FormatText(2, 1) == "2 unread, 1 in addon pages", "whispers and panel items are split")
-    assert(DataBroker.FormatText(0, 1) == "1 in addon pages", "panel items alone")
+    assert(DataBroker.FormatText(2, 0, 0) == "2 unread", "no panel items is today's text")
+    assert(DataBroker.FormatText(2, 0, 1) == "2 unread, 1 in addon pages", "whispers and panel items are split")
+    assert(DataBroker.FormatText(0, 0, 1) == "1 in addon pages", "panel items alone")
+    assert(DataBroker.FormatText(2, 3, 1) == "2 unread, 3 in group chats, 1 in addon pages", "group chats in between")
   end
 
   -- test_register_fires_on_registered_with_data_object
@@ -116,7 +117,7 @@ return function()
     assert(tooltip.lines[2] == "4 unread", "tooltip shows the cached unread count")
   end
 
-  -- test_tooltip_splits_whispers_and_panel_items
+  -- test_tooltip_splits_whispers_groups_and_panel_items
   do
     local ldb = makeFakeLdb()
     local originalLibStub = installLibStub(ldb)
@@ -141,6 +142,13 @@ return function()
     tooltip = makeFakeTooltip()
     registered.OnTooltipShow(tooltip)
     assert(tooltip.lines[2] == "1 in addon pages", "panel items alone, got " .. tostring(tooltip.lines[2]))
+
+    registered.unread = 6
+    registered.whispers = 2
+    registered.groups = 3
+    tooltip = makeFakeTooltip()
+    registered.OnTooltipShow(tooltip)
+    assert(tooltip.lines[2] == "2 unread, 3 in group chats, 1 in addon pages", "group chats split out, got " .. tostring(tooltip.lines[2]))
   end
 
   -- test_tooltip_omits_unread_line_when_none
