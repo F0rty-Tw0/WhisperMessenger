@@ -14,6 +14,7 @@ local BNetResolver = ns.BNetResolver or require("WhisperMessenger.Transport.BNet
 local SenderLevel = ns.SenderLevel or require("WhisperMessenger.Model.SenderLevel")
 local DisplayName = ns.DisplayName or require("WhisperMessenger.Util.DisplayName")
 local SeenLevelEvents = ns.SeenLevelEvents or require("WhisperMessenger.Core.SeenLevelEvents")
+local ConversationOpen = ns.IngestConversationOpen or require("WhisperMessenger.Core.Ingest.ConversationOpen")
 -- stylua: ignore start
 local SecretString = ns.GroupChatIngestSecretString or require("WhisperMessenger.Core.Ingest.GroupChatIngest.SecretString")
 local Direction = ns.GroupChatIngestDirection or require("WhisperMessenger.Core.Ingest.GroupChatIngest.Direction")
@@ -168,7 +169,7 @@ function ChannelChatIngest.HandleEvent(state, payload)
   else
     -- Only a line naming the player counts as unread: busy Trade must not
     -- bury real unread chats. AppendIncoming skips unread for "active".
-    local skipUnread = state.activeConversationKey == key or not message.mention
+    local skipUnread = not message.mention or ConversationOpen.Is(state, key)
     Store.AppendIncoming(state.store, key, message, skipUnread)
   end
   conversation = state.store.conversations[key]

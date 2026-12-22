@@ -15,6 +15,7 @@ local ConversationKey = ns.GroupChatIngestConversationKey or require("WhisperMes
 local InstanceName = ns.GroupChatIngestInstanceName or require("WhisperMessenger.Core.Ingest.GroupChatIngest.InstanceName")
 local Protocol = ns.MessageReactionProtocol or require("WhisperMessenger.Model.MessageReactionProtocol")
 local MessageReactions = ns.MessageReactions or require("WhisperMessenger.Model.MessageReactions")
+local ConversationOpen = ns.IngestConversationOpen or require("WhisperMessenger.Core.Ingest.ConversationOpen")
 -- stylua: ignore end
 
 local GroupChatIngest = {}
@@ -71,8 +72,7 @@ local function appendAndStamp(state, conversationKey, channel, eventName, payloa
   if direction == "out" then
     Store.AppendOutgoing(state.store, conversationKey, msg)
   else
-    local isActive = state.activeConversationKey == conversationKey
-    Store.AppendIncoming(state.store, conversationKey, msg, isActive)
+    Store.AppendIncoming(state.store, conversationKey, msg, ConversationOpen.Is(state, conversationKey))
   end
   local conversation = state.store.conversations[conversationKey]
   if conversation then
@@ -87,14 +87,6 @@ local function groupSenderKey(playerName, conversationKey)
   end
   local ok, normalized = pcall(string.lower, playerName)
   return ok and normalized .. "::" .. conversationKey or nil
-end
-
-local function isGroupChatActive(state, conversationKey, channel)
-  -- Guild stays selected when the window closes or settings cover the chat.
-  if channel == ChannelType.GUILD and state.isConversationOpen then
-    return state.isConversationOpen(conversationKey) == true
-  end
-  return state.activeConversationKey == conversationKey
 end
 
 local function appendGroupMessage(state, conversationKey, channel, eventName, payload, isLeader, groupCategory, partyGUID)
@@ -122,7 +114,7 @@ local function appendGroupMessage(state, conversationKey, channel, eventName, pa
     if senderKey and canCorrelate then
       MessageReactions.AttachIncomingIdentity(state, senderKey, conversationKey, message, sentAt)
       local function appendDegraded(controlMessage)
-        Store.InsertIncomingChronological(state.store, conversationKey, controlMessage, isGroupChatActive(state, conversationKey, channel))
+        Store.InsertIncomingChronological(state.store, conversationKey, controlMessage, ConversationOpen.Is(state, conversationKey))
         local degraded = state.store.conversations[conversationKey]
         if degraded then
           degraded.conversationKey = conversationKey
@@ -158,7 +150,7 @@ local function appendGroupMessage(state, conversationKey, channel, eventName, pa
         return state.store.conversations[conversationKey], { reactionDegraded = true }
       end
     end
-    Store.AppendIncoming(state.store, conversationKey, message, isGroupChatActive(state, conversationKey, channel))
+    Store.AppendIncoming(state.store, conversationKey, message, ConversationOpen.Is(state, conversationKey))
   end
   local conversation = state.store.conversations[conversationKey]
   if conversation then
