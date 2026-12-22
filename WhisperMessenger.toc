@@ -216,6 +216,7 @@ UI/Helpers/NavItem.lua
 UI/Helpers/ToggleSwitch.lua
 UI/Helpers/DisabledState.lua
 UI/Helpers/NativeControls.lua
+UI/Helpers/RadioButton.lua
 UI/Helpers/SettingsRowTooltip.lua
 UI/Helpers/Controls.lua
 UI/Helpers.lua
