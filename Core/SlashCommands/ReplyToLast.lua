@@ -18,6 +18,8 @@ end
 -- mythic-pause notice.
 
 local KeySettle = ns.KeySettle or require("WhisperMessenger.Core.KeySettle")
+local ConversationSelector = ns.BootstrapWindowRuntimeConversationSelector
+  or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.ConversationSelector")
 local WhoTriggers = ns.BootstrapWindowRuntimeWhoTriggers or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.WhoTriggers")
 
 local ReplyToLast = {}
@@ -91,13 +93,10 @@ function ReplyToLast.Create(deps)
     local key = resolveTarget()
     if key and runtime.ensureWindow and runtime.setWindowVisible then
       runtime.ensureWindow()
-      runtime.setWindowVisible(true)
-      -- Force the Whispers tab so the target conversation is actually
-      -- visible when the user was sitting on Groups.
-      local window = runtime.window
-      if window and type(window.setTabMode) == "function" then
-        window.setTabMode("whispers")
-      end
+      runtime.setWindowVisible(true, { selectionFollows = true })
+      -- Show the target's tab so the conversation is actually visible when
+      -- the user was sitting on Groups.
+      ConversationSelector.ShowTabFor(runtime, runtime.window, key)
       if windowRuntime.selectConversation then
         windowRuntime.selectConversation(key)
       end

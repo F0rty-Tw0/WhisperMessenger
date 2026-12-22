@@ -35,7 +35,7 @@ function ToggleFlow.Create(options)
   local isWindowVisible = options.isWindowVisible or function()
     return false
   end
-  local setWindowVisible = options.setWindowVisible or function() end
+  local setWindowVisible = options.setWindowVisible or function(_visible, _options) end
   local getWindow = options.getWindow or function()
     return nil
   end
@@ -99,7 +99,7 @@ function ToggleFlow.Create(options)
       return
     end
 
-    setWindowVisible(nextVisible)
+    setWindowVisible(nextVisible, { selectionFollows = true })
 
     if nextVisible then
       local targetKey = tabTargetKey()

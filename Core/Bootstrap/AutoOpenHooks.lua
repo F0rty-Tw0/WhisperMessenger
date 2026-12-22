@@ -46,7 +46,7 @@ function AutoOpenHooks.Create(deps)
 
   local function openAndSelect(conversationKey, forceFocus)
     deps.ensureWindow()
-    deps.setWindowVisible(true)
+    deps.setWindowVisible(true, { selectionFollows = true })
     -- A whisper the user started (send-tell, reply, outgoing) must land on
     -- screen, so close an addon panel covering the chat (settings sit in their
     -- own window and stay). An incoming whisper leaves the panel: it must not
@@ -57,11 +57,11 @@ function AutoOpenHooks.Create(deps)
     -- Every openAndSelect caller targets a whisper conversation (reply,
     -- send-tell, outgoing, incoming). When the messenger is currently on
     -- the Groups tab, a whisper would be invisible in the contact list,
-    -- so force-switch to the Whispers tab first. Per-tab selection memory
+    -- so force-switch to the whisper's tab first. Per-tab selection memory
     -- handles saving the group selection and will restore it on the next
     -- tab switch back.
-    if deps.setTabMode then
-      deps.setTabMode("whispers")
+    if deps.showTabFor then
+      deps.showTabFor(conversationKey)
     end
     deps.selectConversation(conversationKey)
     if forceFocus then
