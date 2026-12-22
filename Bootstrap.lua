@@ -200,6 +200,7 @@ function Bootstrap.Initialize(factory, options)
   runtime.isChannelIngestSuspended = function()
     return runtime.isMythicLockdown() or runtime.isCompetitiveContent()
   end
+  loadModule("WhisperMessenger.Core.NearbyEvents", "NearbyEvents").Init(runtime)
 
   Bootstrap.onCompetitiveStateChanged = function(isActive)
     local ic = windowRuntime.getIcon()

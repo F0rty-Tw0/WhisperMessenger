@@ -573,6 +573,7 @@ Core/Bootstrap/WindowRuntime/GameWhisperTab.lua
 Core/Bootstrap/EventBridge/Registration.lua
 Core/Bootstrap/EventBridge/LivePayload.lua
 Core/Bootstrap/EventBridge/IncomingAlerts.lua
+Core/NearbyEvents.lua
 Core/Bootstrap/EventBridge/GroupRouter.lua
 Core/Bootstrap/EventBridge/ChannelRouter.lua
 Core/Bootstrap/EventBridge.lua

@@ -34,6 +34,7 @@ local OptionalFields = {
   -- Wired once by Bootstrap.Initialize and PublicApi.Publish.
   "restrictedActions",
   "seenLevelEvents",
+  "nearbyEvents",
   "autoOpenCoordinator",
   "autoOpenHooks",
   "lockdownCatcher",
