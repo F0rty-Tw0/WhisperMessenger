@@ -15,8 +15,21 @@ local Identity = ns.Identity or require("WhisperMessenger.Model.Identity")
 -- through those.
 local WindowActions = {}
 
+-- The window came back on the chat it was left on (combat or a Mythic+ key
+-- ended): the player sees the lines that arrived meanwhile, so they are read.
+local function readChatOnScreen(runtime, selectConversation)
+  local conversationKey = runtime.activeConversationKey
+  if not (runtime.isConversationOpen and runtime.isConversationOpen(conversationKey)) then
+    return
+  end
+  local conversation = runtime.store.conversations[conversationKey]
+  if conversation and (conversation.unreadCount or 0) > 0 then
+    selectConversation(conversationKey)
+  end
+end
+
 -- showOptions: see WindowCoordinator.setWindowVisible.
-local function createSetWindowVisible(options)
+local function createSetWindowVisible(options, actions)
   local runtime = options.runtime
   return function(nextVisible, showOptions)
     -- Acknowledge on both open and close: a whisper that arrived while the
@@ -32,7 +45,11 @@ local function createSetWindowVisible(options)
       -- end must not undo a close they make afterwards.
       runtime.hiddenByCombat = nil
     end
-    return options.coordinator.setWindowVisible(nextVisible, showOptions)
+    local result = options.coordinator.setWindowVisible(nextVisible, showOptions)
+    if nextVisible and not (showOptions and showOptions.selectionFollows) then
+      readChatOnScreen(runtime, actions.selectConversation)
+    end
+    return result
   end
 end
 
@@ -71,7 +88,8 @@ end
 function WindowActions.Create(options)
   local runtime = options.runtime
   local coordinator = options.coordinator
-  local actions = { setWindowVisible = createSetWindowVisible(options) }
+  local actions = {}
+  actions.setWindowVisible = createSetWindowVisible(options, actions)
 
   function actions.refreshWindow(affectedConversationKey, dirtyKeys)
     return coordinator.refreshWindow(affectedConversationKey, dirtyKeys)
