@@ -123,6 +123,12 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(features, feature_list(DATED % DATE))
         self.assertIn('  "mike",\n', unlabeled)
 
+    def test_a_date_in_another_form_never_reaches_the_list(self):
+        # Newer Pythons also read 20261230, which --check would then refuse.
+        for date in ("20261230", "30.12.2026"):
+            code, _stderr, features, _unlabeled = self.run_main(feature_list(UNDATED), "--date", date)
+            self.assertEqual((code, features), (1, feature_list(UNDATED)))
+
     def test_check_writes_nothing(self):
         result = self.run_main(feature_list(UNDATED), "--check")
 

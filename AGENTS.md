@@ -123,7 +123,8 @@ New settings carry the game's glowing "New" label, on the row and on the setting
 
 - **Add one line to `Core/NewFeatures.lua` with the feature:** `{ id = "<setting key>", page = "<settings page>" },`. Leave out `released`: the release script writes it, and removes the line at the first release more than 30 days later.
 - A setting that players need no label for goes in `tests/helpers/unlabeled_settings.lua` instead. `tests/integration/test_new_features.lua` fails when a new setting key is in neither file.
-- **A feature without a setting key of its own is not caught by that test.** Add its line by hand with a free name as `id`, and pass `newFeature = "<id>"` where its row is bound to the panel registry.
+- **A feature without a setting key of its own is not caught by that test.** Add its line by hand with a free name as `id`.
+- **A row bound to the panel registry without `key` needs `newFeature = "<id>"` in that `bind` call**, also when the setting has a key (see `BadgeColorRow.lua`). Once the release script has removed the line, `newFeature` does nothing and can go.
 
 ## Changelog
 

@@ -89,7 +89,7 @@ local function findMissingLabels(features)
         .. feature.id
         .. '": no label on the "'
         .. feature.page
-        .. '" settings page. Check its id and page in Core/NewFeatures.lua.'
+        .. '" settings page. Check its id and page in Core/NewFeatures.lua; a row bound without a key also needs newFeature there.'
     end
   end
   return problems

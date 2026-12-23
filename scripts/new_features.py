@@ -75,7 +75,10 @@ def parse_released(match):
 
 def release_features(list_text, unlabeled_text, date):
     """Pure core: return (new list text, new unlabeled text)."""
-    release_date = datetime.date.fromisoformat(date)
+    # Stricter than fromisoformat, which also reads 20261230 since Python 3.11.
+    release_date = datetime.datetime.strptime(date, "%Y-%m-%d").date()
+    if release_date.isoformat() != date:
+        raise ValueError("the release date is not in the form 2026-12-30: %s" % date)
     before, inside, after = split_list(list_text, FEATURES_OPEN, "Core/NewFeatures.lua")
     keys_before, keys_inside, keys_after = split_list(unlabeled_text, UNLABELED_OPEN, "unlabeled_settings.lua")
     entries = match_lines(ENTRY, before, inside, "Core/NewFeatures.lua")
