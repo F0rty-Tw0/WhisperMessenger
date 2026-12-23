@@ -197,7 +197,7 @@ function NewFeatureLabels.ClosePage()
   NewFeatureLabels.OpenPage(nil)
 end
 
--- Places every label again, after a name, a font or a width changed.
+-- Places every row and tab label again, after a name, a font or a width changed.
 function NewFeatureLabels.Refresh()
   for _, entry in pairs(rowLabels) do
     placeRowLabel(entry)
