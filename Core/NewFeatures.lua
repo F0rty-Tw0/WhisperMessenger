@@ -10,10 +10,10 @@ end
 -- line at the first release more than 30 days later; it reads one entry per
 -- line, so keep that form.
 local NewFeatures = {
-  { id = "unreadCounts", page = "notifications" },
-  { id = "lockWindowPosition", page = "behavior" },
-  { id = "badgeColor", page = "appearance" },
-  { id = "nearby", page = "chats" },
+  { id = "unreadCounts", page = "notifications", released = "2026-12-24" },
+  { id = "lockWindowPosition", page = "behavior", released = "2026-12-24" },
+  { id = "badgeColor", page = "appearance", released = "2026-12-24" },
+  { id = "nearby", page = "chats", released = "2026-12-24" },
 }
 
 ns.NewFeatures = NewFeatures
