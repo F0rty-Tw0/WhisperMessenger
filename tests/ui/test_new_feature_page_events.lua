@@ -13,6 +13,17 @@ local LAST_SEARCHED_PAGE = 8
 local FEATURE_IDS = { "unreadCounts", "lockWindowPosition", "badgeColor", "nearby" }
 local LABELLED_TABS = { "appearanceTab", "behaviorTab", "chatsTab", "notificationsTab" }
 local PLAIN_TABS = { "generalTab", "whispersTab", "filtersTab", "iconsTab", "whatsNewTab" }
+-- The page names an entry in Core/NewFeatures.lua can use.
+local TAB_PAGES = {
+  generalTab = "general",
+  appearanceTab = "appearance",
+  behaviorTab = "behavior",
+  whispersTab = "whispers",
+  chatsTab = "chats",
+  filtersTab = "filters",
+  notificationsTab = "notifications",
+  iconsTab = "icons",
+}
 
 -- body(window, runtime) on a fresh boot of an account that updated, in
 -- `language` or English.
@@ -106,6 +117,15 @@ return function()
     for _, name in ipairs(PLAIN_TABS) do
       assert(tabLabel(window[name]) == nil, name .. " carries none")
     end
+  end)
+
+  -- test_every_tab_names_the_page_it_opens
+  run(function(window)
+    for name, page in pairs(TAB_PAGES) do
+      local actual = window[name]._wmSettingsPage
+      assert(actual == page, name .. " opens " .. page .. ", got " .. tostring(actual))
+    end
+    assert(window.whatsNewTab._wmSettingsPage == nil, "What's New never has a label")
   end)
 
   -- test_building_the_window_opens_no_page
