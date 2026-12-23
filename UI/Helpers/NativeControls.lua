@@ -13,6 +13,7 @@ local NativeControls = {}
 
 NativeControls.CHECK_TEMPLATE = "UICheckButtonTemplate"
 NativeControls.CHECK_SIZE = 26
+NativeControls.RADIO_TEMPLATE = "UIRadioButtonTemplate"
 NativeControls.BUTTON_TEMPLATE = "UIPanelButtonTemplate"
 NativeControls.BUTTON_HIGHLIGHT = "Interface\\Buttons\\UI-Panel-Button-Highlight"
 NativeControls.SLIDER_TEMPLATE = "OptionsSliderTemplate"
@@ -35,6 +36,11 @@ function NativeControls.CreateCheckButton(factory, parent)
   check:SetSize(NativeControls.CHECK_SIZE, NativeControls.CHECK_SIZE)
   hideChild(check, "Text")
   return check
+end
+
+-- The template's own text has no words and stays empty.
+function NativeControls.CreateRadioButton(factory, parent)
+  return Base.createTemplatedFrame(factory, "CheckButton", nil, parent, NativeControls.RADIO_TEMPLATE)
 end
 
 -- The live Retail client can hand back a panel button without the

@@ -7,8 +7,8 @@ local Rig = require("tests.helpers.unread_counts_rig")
 -- through the real event router and clicks on the real widget icon.
 
 local GUILD_KEY = Rig.GUILD_KEY
-local WHISPERS_ROW = "Unread counts: whispers"
-local GUILD_ROW = "Unread counts: guild"
+local WHISPERS_ROW = "Whispers"
+local GUILD_ROW = "Guild"
 local HIDDEN, LIST, WIDGET = 1, 2, 3
 
 local run = Rig.Run
@@ -21,9 +21,15 @@ local function openSettingsPage(runtime, page)
   FindUI.click(FindUI.byLabel(runtime.window.optionsPanel, page))
 end
 
+-- Looks inside the table: other settings pages have a "Whispers" too.
+local function choiceButtons(runtime, rowLabel)
+  local unreadTable = FindUI.byLabel(runtime.window.optionsPanel, "Unread counts").parent
+  return FindUI.selectorButtons(unreadTable, rowLabel)
+end
+
 local function choose(runtime, rowLabel, choice)
   openSettingsPage(runtime, "Notifications")
-  FindUI.click(FindUI.selectorButtons(runtime.window.optionsPanel, rowLabel)[choice])
+  FindUI.click(choiceButtons(runtime, rowLabel)[choice])
 end
 
 -- Opens the messenger, picks a choice in its settings and closes both.
@@ -202,7 +208,7 @@ local function test_flipping_whispers_while_the_messenger_is_closed_updates_the_
     runtime.refreshWindow()
     assert(iconNumber(runtime) == "2", "starts shown")
 
-    local buttons = FindUI.selectorButtons(runtime.window.optionsPanel, WHISPERS_ROW)
+    local buttons = choiceButtons(runtime, WHISPERS_ROW)
     FindUI.click(buttons[LIST])
     assert(iconNumber(runtime) == nil, "cleared at once")
     FindUI.click(buttons[WIDGET])
