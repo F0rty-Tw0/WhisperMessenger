@@ -5,6 +5,7 @@ end
 
 local Theme = ns.Theme or require("WhisperMessenger.UI.Theme")
 local ScrollView = ns.ScrollView or require("WhisperMessenger.UI.ScrollView.ScrollView")
+local NewFeatureLabels = ns.NewFeatureLabels or require("WhisperMessenger.UI.Shared.NewFeatureLabels")
 
 local SettingsTabs = {}
 
@@ -246,6 +247,9 @@ function SettingsTabs.Wire(options)
       visiblePanel._wmAfterRelayout()
     end
     notifyNavTargets()
+    if optionsPanel and optionsPanel:IsShown() then
+      NewFeatureLabels.SelectPage(settingsTabs[index]._wmSettingsPage)
+    end
   end
 
   for i, tab in ipairs(settingsTabs) do
@@ -273,6 +277,7 @@ function SettingsTabs.Wire(options)
         end
       end
     end)
+    optionsPanel:HookScript("OnHide", NewFeatureLabels.ClosePage)
   end
 
   -- Window resizes re-run refreshLayout via the existing OnSizeChanged the

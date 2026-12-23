@@ -28,6 +28,7 @@ Core/KeySettle.lua
 Core/Bindings.lua
 Core/Constants.lua
 Core/PatchNotes.lua
+Core/NewFeatures.lua
 Core/ContentDetector.lua
 Core/EventUtils.lua
 Core/BNetIdentity.lua
@@ -88,6 +89,7 @@ Model/OutgoingDelivery.lua
 Model/ContactPrefs.lua
 Model/MessageRequests.lua
 Model/UnreadVisibility.lua
+Model/NewFeatureTracker.lua
 Model/AlertPolicy.lua
 Model/QuickReplies.lua
 Model/ChannelMessageStore.lua
@@ -231,6 +233,7 @@ UI/Shared/UnreadSummary.lua
 UI/Shared/PanelBadge.lua
 UI/Shared/CloseGlyphButton.lua
 UI/Shared/GamepadBuild.lua
+UI/Shared/NewFeatureLabels.lua
 UI/Shared/RelationshipMark.lua
 UI/Hyperlinks/UrlFormatter.lua
 UI/Hyperlinks/CombatItemRef.lua

@@ -40,6 +40,7 @@ function Bootstrap.Initialize(factory, options)
   local accountState, characterState = SavedState.Initialize(options.accountState, options.characterState, localProfileId)
   local freshInstall = FirstRunTip.IsFreshInstall(accountState)
   accountState.settings = accountState.settings or {}
+  loadModule("WhisperMessenger.Model.NewFeatureTracker", "NewFeatureTracker").Configure(accountState.settings, freshInstall)
   accountState.settings.windowScale = WindowScale.Normalize(accountState.settings.windowScale)
   loadModule("WhisperMessenger.UI.TwitchEmotes.Source", "TwitchEmoteSource").SetEnabled(accountState.settings.showTwitchEmotes ~= false)
   local defaultCharacterState = Schema.NewCharacterState()
