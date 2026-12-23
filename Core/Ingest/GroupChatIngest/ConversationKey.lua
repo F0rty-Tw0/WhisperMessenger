@@ -114,6 +114,7 @@ local function finishPending(state, key, name)
     state.unreadDivider.conversationKey = key
   end
   StoreRetention.EvictOldest(store, key)
+  return oldKey ~= key
 end
 
 -- On leave or logout keep any still-unidentified lines under the original
@@ -124,7 +125,7 @@ function ConversationKey.RefreshGuild(state, loggingOut)
   end
   local key, _, _, name = ConversationKey.Resolve(state, ChannelType.GUILD)
   if name or loggingOut or (type(_G.IsInGuild) == "function" and _G.IsInGuild() == false) then
-    finishPending(state, key, name)
+    return finishPending(state, key, name)
   end
 end
 

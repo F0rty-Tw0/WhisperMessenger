@@ -7,7 +7,7 @@ local GuildWidget = ns.GuildWidget or require("WhisperMessenger.UI.ToggleIcon.Gu
 local BadgeFilter = ns.ToggleIconBadgeFilter or require("WhisperMessenger.UI.ToggleIcon.BadgeFilter")
 local ConversationKey = ns.GroupChatIngestConversationKey or require("WhisperMessenger.Core.Ingest.GroupChatIngest.ConversationKey")
 local Store = ns.ConversationStore or require("WhisperMessenger.Model.ConversationStore")
-local Guards = ns.PublicApiGuards or require("WhisperMessenger.Core.PublicApi.Guards")
+local UnreadVisibility = ns.UnreadVisibility or require("WhisperMessenger.Model.UnreadVisibility")
 local GameChatRead = ns.BootstrapGameChatRead or require("WhisperMessenger.Core.Bootstrap.GameChatRead")
 local IconMode = ns.BootstrapWindowRuntimeIconMode or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.IconMode")
 local IconRuntime = ns.BootstrapWindowRuntimeIconRuntime or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.IconRuntime")
@@ -32,6 +32,7 @@ function GuildWidgetRuntime.Create(options, selectConversation)
   local slots = options.positionSlots
   local widget
   local displayedGuild
+  local lastOpenedGuild
   local openedFromGuild = false
 
   -- Only a live guild name can identify the player's guild across alts.
@@ -44,12 +45,18 @@ function GuildWidgetRuntime.Create(options, selectConversation)
     end
   end
 
+  local function isGuildSelected(key)
+    local window = runtime.window
+    return key ~= nil and runtime.activeConversationKey == key and window and window.getTabMode() == "groups"
+  end
+
   local function toggleGuild()
     local key, name = currentGuild()
-    if not key or Guards.IsRefused(runtime) then
+    if not key or runtime.isCompetitiveContent() or runtime.isMythicLockdown() then
       return
     end
-    if runtime.isConversationOpen(key) then
+    -- Settings hold read state but leave the current chat selected.
+    if runtime.isWindowVisible() and isGuildSelected(key) and runtime.window.isConversationPaneShown() then
       runtime.toggle()
       return
     end
@@ -62,7 +69,9 @@ function GuildWidgetRuntime.Create(options, selectConversation)
       runtime.setWindowVisible(true, { selectionFollows = true })
     end
     local guild = Store.EnsureConversation(runtime.store, key, { channel = "GUILD" })
+    lastOpenedGuild = key
     guild.guildName = name
+    guild.ownerProfileId = runtime.localProfileId
     selectConversation(key)
   end
 
@@ -73,6 +82,7 @@ function GuildWidgetRuntime.Create(options, selectConversation)
     local spot = slots.read("guildIcon")
     if not spot or not spot.anchorPoint then
       spot = GuildWidget.DefaultSpot(slots.read("icon"), settings.iconSize)
+      slots.write("guildIcon", spot)
     end
     IconPosition.Apply(widget, spot, options.uiParent)
   end
@@ -121,7 +131,7 @@ function GuildWidgetRuntime.Create(options, selectConversation)
     end
     ensureWidget()
     local guild = Store.Find(runtime.store, key)
-    local unread = guild and BadgeFilter.BadgeUnread(guild) or 0
+    local unread = guild and not UnreadVisibility.IsHidden(guild, settings) and BadgeFilter.BadgeUnread(guild) or 0
     widget.setUnreadCount(unread)
     widget.frame:Show()
     if not guild or not message or incomingKey ~= key or unread == 0 or settings.showGuildPreview == false then
@@ -155,8 +165,17 @@ function GuildWidgetRuntime.Create(options, selectConversation)
 
   return {
     toggle = toggleGuild,
+    isGuildSelected = function()
+      return isGuildSelected(lastOpenedGuild)
+    end,
     keepsWhisperPreview = function()
-      return openedFromGuild and runtime.window.getTabMode() == "groups"
+      if not openedFromGuild or runtime.window.getTabMode() ~= "groups" then
+        return false
+      end
+      -- A detour through Whispers may have read the card while Guild owned the window.
+      local preview = options.buildLatestIncomingPreview(options.buildContacts())
+      local chat = preview and Store.Find(runtime.store, preview.conversationKey)
+      return not chat or (chat.unreadCount or 0) > 0
     end,
     openingIcon = function()
       return openedFromGuild and widget and widget.frame:IsShown() and widget or nil

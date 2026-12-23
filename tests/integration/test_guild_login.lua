@@ -123,6 +123,46 @@ return function()
     local fallback = assert(Store.Find(runtime.store, "guild::" .. runtime.localProfileId))
     assert(fallback.unreadCount == 1)
   end)
+  -- test_login_collision_belongs_to_the_current_character_in_both_list_and_composer
+  name = nil
+  CompactRuntime.Run(nil, function(runtime)
+    local policy = require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GroupSendPolicy").Create({ runtime = runtime })
+    local oldKey = "guild::" .. runtime.localProfileId
+    Store.AppendIncoming(runtime.store, oldKey, { channel = "GUILD", text = "Last login", sentAt = os.time() })
+    receive(runtime, 13)
+    local pending = assert(runtime.store.pendingGuildKey)
+    assert(pending ~= oldKey)
+    runtime.toggle()
+    runtime.window.setTabMode("groups")
+    local item
+    for _, row in ipairs(runtime.window.contacts.rows) do
+      if row.item and row.item.conversationKey == pending then
+        item = row.item
+      end
+    end
+    assert(item and not item.ownerProfileId, "pending row looks foreign")
+    assert(not policy.isForeignCharacterGroup(Store.Find(runtime.store, pending)), "pending chat is read-only")
+  end)
+
+  -- test_text_typed_immediately_after_guild_identification_stays_in_the_open_chat
+  for _, compact in ipairs({ false, true }) do
+    name = nil
+    CompactRuntime.Run({ compactLayout = compact }, function(runtime)
+      receive(runtime, 14)
+      runtime.toggle()
+      local window = runtime.window
+      window.setTabMode("groups")
+      assert(window.selectConversation(runtime.store.pendingGuildKey))
+      CompactRuntime.FinishSlide(runtime)
+      name = "Knights"
+      update(runtime)
+      local input = window.composer.input
+      input:SetText("Ready to go")
+      input.scripts.OnTextChanged(input)
+      assert(Store.Find(runtime.store, "guild::knights").draft == "Ready to go", "draft lost on guild name resolution")
+    end)
+  end
+
   rawset(_G, "GetGuildInfo", savedInfo)
   rawset(_G, "IsInGuild", savedMembership)
 end

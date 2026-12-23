@@ -86,7 +86,7 @@ local function resolveGuildOwnership(conversation, conversationKey, localProfile
   end
 
   -- Legacy per-character shape: "guild::<profileId>".
-  local keyOwner = string.sub(conversationKey, 8) -- strip "guild::"
+  local keyOwner = Identity.GuildKeyOwner(conversationKey)
   if keyOwner == "" then
     return nil, nil
   end

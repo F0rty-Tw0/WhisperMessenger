@@ -232,5 +232,21 @@ return function()
     end)
   end
 
+  -- test_hiding_guild_counts_clears_both_surfaces_without_reading_history
+  CompactRuntime.Run({ showGuildWidget = true }, function(runtime)
+    receive(runtime, "First", 1)
+    assert(card("First"))
+    runtime.accountState.settings.unreadCountGuild = "hidden"
+    runtime.updateIconSurfaces()
+    assert(not card("First") and not FindUI.text(widget(), "1"), "remove existing preview and count")
+    receive(runtime, "Second", 2)
+    assert(not card("Second") and not FindUI.text(widget(), "2"), "stay hidden")
+    local chat = runtime.store.conversations["guild::knights"]
+    assert(chat.unreadCount == 2)
+    runtime.accountState.settings.unreadCountGuild = "list"
+    runtime.updateIconSurfaces()
+    assert(FindUI.text(widget(), "2") and not card("Second"), "restore count without replaying previews")
+  end)
+
   rawset(_G, "GetGuildInfo", original)
 end

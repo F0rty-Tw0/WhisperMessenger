@@ -60,6 +60,16 @@ local function isUnused(conversation)
   return (messages == nil or #messages == 0) and (conversation.lastActivityAt or 0) == 0
 end
 
+-- Opening Guild creates a composer before there is history. Do not save an
+-- unused row across characters, but keep any draft or customization.
+function StoreRetention.PruneEmptyGuilds(state)
+  for key, chat in pairs(state.conversations) do
+    if chat.channel == "GUILD" and isUnused(chat) and not (chat.draft or chat.pinned or chat.muted or chat.note or chat.nickname) then
+      StoreRetention.Remove(state, key, StoreRetention.REASON_RETENTION)
+    end
+  end
+end
+
 -- Removes the least recently active conversation while over capacity.
 -- isNew: protectedKey was just created for a line, so it counts while unused.
 -- Returns the removed key, or nil when nothing was evicted.
