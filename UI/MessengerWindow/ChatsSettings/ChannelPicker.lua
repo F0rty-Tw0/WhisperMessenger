@@ -19,7 +19,7 @@ local ChannelPicker = {}
 -- The rows every character has, in display order: Nearby by its slug, the
 -- game's channels by zone channel ID.
 local BUILT_INS = {
-  { slug = ChannelKey.NEARBY, labelKey = "Nearby", tooltipKey = "What players around you say and yell." },
+  { slug = ChannelKey.NEARBY, labelKey = "Nearby", tooltipKey = "What players around you say and yell.", newFeature = "nearby" },
   { id = 1, labelKey = "General" },
   { id = 2, labelKey = "Trade" },
   { id = 42, labelKey = "Trade (Services)" },
@@ -92,18 +92,18 @@ function ChannelPicker.Create(factory, frame, anchor, options)
     return type(enabled) == "table" and enabled[ChannelKey.SettingKey(slug)] == true
   end
 
-  local function createRow(label, tooltipLines)
+  local function createRow(label, tooltipLines, newFeature)
     local entry = {}
     entry.toggle = UIHelpers.createToggleRow(factory, frame, label, false, toggleColors, toggleLayout, function(value)
       setEnabled(entry.slug, value)
     end, tooltipLines)
-    options.panel:bind(entry.toggle, { type = "toggle" })
+    options.panel:bind(entry.toggle, { type = "toggle", newFeature = newFeature })
     return entry
   end
 
   for index, builtIn in ipairs(BUILT_INS) do
     local label = text(builtIn.labelKey)
-    local entry = createRow(label, builtIn.tooltipKey and { label, text(builtIn.tooltipKey) })
+    local entry = createRow(label, builtIn.tooltipKey and { label, text(builtIn.tooltipKey) }, builtIn.newFeature)
     entry.slug = builtIn.slug or ChannelKey.ZONE_CHANNEL_IDS[builtIn.id]
     entry.labelKey = builtIn.labelKey
     builtInRows[index] = entry

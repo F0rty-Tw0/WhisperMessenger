@@ -14,6 +14,7 @@ local NotificationSettings = ns.NotificationSettings or require("WhisperMessenge
 local IconSettings = ns.IconSettings or require("WhisperMessenger.UI.MessengerWindow.IconSettings")
 local PatchNotesSettings = ns.PatchNotesSettings or require("WhisperMessenger.UI.MessengerWindow.PatchNotesSettings")
 local PatchNotes = ns.PatchNotes or require("WhisperMessenger.Core.PatchNotes")
+local NewFeatureLabels = ns.NewFeatureLabels or require("WhisperMessenger.UI.Shared.NewFeatureLabels")
 
 local SettingsRuntime = {}
 
@@ -52,6 +53,7 @@ function SettingsRuntime.Create(factory, options)
     if (key == "themePreset" or key == "fontSize") and refreshThemeVisuals then
       refreshThemeVisuals()
     end
+    NewFeatureLabels.Refresh()
   end
   local function onPanelCreated(index, panel, settings)
     runtime[panelKeys[index]] = panel

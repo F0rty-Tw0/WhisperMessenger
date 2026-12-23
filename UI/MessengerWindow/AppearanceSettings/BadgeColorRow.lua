@@ -96,6 +96,7 @@ function BadgeColorRow.Build(ctx)
     end),
     {
       type = "selector",
+      newFeature = "badgeColor",
       reset = function(_control, onChange)
         useTheme(onChange)
       end,

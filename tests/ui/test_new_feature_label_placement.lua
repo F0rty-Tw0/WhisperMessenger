@@ -88,6 +88,14 @@ return function()
     assertCenter(label, name, "LEFT", (140 + 6 + HALF_TEXT) / SCALE, 0, "longer name")
   end
 
+  -- test_opening_the_page_places_its_labels_again
+  do
+    local label, name = newLabelledRow(350)
+    name:SetText(LONG_NAME)
+    NewFeatureLabels.OpenPage("behavior")
+    assertCenter(label, name, "LEFT", (140 + 6 + HALF_TEXT) / SCALE, 0, "page opened")
+  end
+
   -- test_a_name_cut_short_by_its_row_is_measured_whole
   do
     local label, name = newLabelledRow(120)

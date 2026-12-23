@@ -99,6 +99,7 @@ function UnreadCountRows.Create(factory, frame, panel, config, onChange, control
   -- One control for four settings. As a "selector" the registry sends it theme changes.
   panel:bind(unreadTable, {
     type = "selector",
+    newFeature = "unreadCounts",
     reset = function(_control, save)
       for _, row in ipairs(ROWS) do
         local default = UnreadVisibility.DEFAULTS[row.key]

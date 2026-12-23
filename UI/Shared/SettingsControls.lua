@@ -15,6 +15,9 @@ local Hud = ns.Hud or require("WhisperMessenger.UI.Theme.Hud")
 
 local SettingsControls = {}
 
+-- Space between a slider's name and its value.
+local SLIDER_VALUE_GAP = 6
+
 -- Theme color builders --------------------------------------------------------
 
 function SettingsControls.SelectorColors(activeTheme)
@@ -204,6 +207,9 @@ function SettingsControls.CreateSliderRow(factory, parent, spec)
     thumb = skin.thumb,
     minLabel = minLabel,
     maxLabel = maxLabel,
+    labelRoom = function()
+      return rowWidth - valueFs:GetStringWidth() - SLIDER_VALUE_GAP
+    end,
     setWidth = function(nextWidth)
       if type(nextWidth) ~= "number" or nextWidth <= 0 then
         return

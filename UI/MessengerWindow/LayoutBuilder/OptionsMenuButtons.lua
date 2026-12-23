@@ -7,21 +7,22 @@ local Theme = ns.Theme or require("WhisperMessenger.UI.Theme")
 local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
 local NativeControls = ns.UIHelpersNativeControls or require("WhisperMessenger.UI.Helpers.NativeControls")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
+local NewFeatureLabels = ns.NewFeatureLabels or require("WhisperMessenger.UI.Shared.NewFeatureLabels")
 local createOptionButton = UIHelpers.createOptionButton
 
 local OptionsMenuButtons = {}
 
 -- Settings pages in nav order; SettingsPanels defines the pages in the same
--- order, so tab N opens page N.
+-- order, so tab N opens page N. page: the key Core/NewFeatures.lua names it by.
 local SETTINGS_TABS = {
-  { name = "generalTab", label = "General", icon = "nav_general_icon" },
-  { name = "appearanceTab", label = "Appearance", icon = "nav_appearance_icon" },
-  { name = "behaviorTab", label = "Behavior", icon = "nav_behavior_icon" },
-  { name = "whispersTab", label = "Whispers", icon = "nav_whispers_icon" },
-  { name = "chatsTab", label = "Chats", icon = "nav_chats_icon" },
-  { name = "filtersTab", label = "Filters", icon = "nav_filters_icon" },
-  { name = "notificationsTab", label = "Notifications", icon = "nav_notifications_icon" },
-  { name = "iconsTab", label = "Widget", icon = "nav_icons_icon" },
+  { name = "generalTab", page = "general", label = "General", icon = "nav_general_icon" },
+  { name = "appearanceTab", page = "appearance", label = "Appearance", icon = "nav_appearance_icon" },
+  { name = "behaviorTab", page = "behavior", label = "Behavior", icon = "nav_behavior_icon" },
+  { name = "whispersTab", page = "whispers", label = "Whispers", icon = "nav_whispers_icon" },
+  { name = "chatsTab", page = "chats", label = "Chats", icon = "nav_chats_icon" },
+  { name = "filtersTab", page = "filters", label = "Filters", icon = "nav_filters_icon" },
+  { name = "notificationsTab", page = "notifications", label = "Notifications", icon = "nav_notifications_icon" },
+  { name = "iconsTab", page = "icons", label = "Widget", icon = "nav_icons_icon" },
   { name = "whatsNewTab", label = "What's New", icon = "title_whats_new_icon" },
 }
 
@@ -50,6 +51,7 @@ function OptionsMenuButtons.Build(factory, optionsMenu, options)
   -- One nav tab per settings page, top to bottom in page order.
   local settingsTabs = {}
   local tabsByName = {}
+  NewFeatureLabels.Reset()
   for index, tabSpec in ipairs(SETTINGS_TABS) do
     tabLayout.icon = theme.TEXTURES and theme.TEXTURES[tabSpec.icon] or nil
     local tab = optionButtonFactory(factory, optionsMenu, Localization.Text(tabSpec.label), tabColors, tabLayout)
@@ -60,6 +62,7 @@ function OptionsMenuButtons.Build(factory, optionsMenu, options)
     end
     settingsTabs[index] = tab
     tabsByName[tabSpec.name] = tab
+    NewFeatureLabels.AttachTab(factory, tab, tabSpec.page)
   end
 
   local btnH = theme.LAYOUT.OPTION_BUTTON_HEIGHT
