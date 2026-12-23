@@ -59,7 +59,7 @@ python scripts/run_tests.py
 python scripts/run_tests.py tests/ui/test_theme_presets.lua tests/model/test_conversation_store.lua
 
 # Release script tests (Python):
-python -m unittest tests.scripts.test_gen_patch_notes tests.scripts.test_promote_changelog tests.scripts.test_run_tests tests.scripts.test_compose_gold_ring tests.scripts.test_release_products
+python -m unittest tests.scripts.test_gen_patch_notes tests.scripts.test_promote_changelog tests.scripts.test_run_tests tests.scripts.test_compose_gold_ring tests.scripts.test_release_products tests.scripts.test_new_features
 ```
 
 Lua 5.1 needs lupa 2.x (`pip install -U lupa`); with an older lupa the runner warns and falls back to lupa's default Lua (5.5 in lupa 2.x), which can fail tests that pass in WoW. `run_test.py` always uses lupa's default Lua.
@@ -117,6 +117,15 @@ Rules:
 - **Keep functions small** — if a function exceeds ~40 lines, extract helpers. Each function should do one thing.
 - **No `table.getn` or `#` on sparse tables** — `#` is only reliable on proper sequences (no nil holes).
 
+## Announcing a New Feature
+
+New settings carry the game's glowing "New" label, on the row and on the settings page tab, until the player has opened that page. The messenger's gear button carries it until every such page was opened.
+
+- **Add one line to `Core/NewFeatures.lua` with the feature:** `{ id = "<setting key>", page = "<settings page>" },`. Leave out `released`: the release script writes it, and removes the line at the first release more than 30 days later.
+- A setting that players need no label for goes in `tests/helpers/unlabeled_settings.lua` instead. `tests/integration/test_new_features.lua` fails when a new setting key is in neither file.
+- **A feature without a setting key of its own is not caught by that test.** Add its line by hand with a free name as `id`.
+- **A row bound to the panel registry without `key` needs `newFeature = "<id>"` in that `bind` call**, also when the setting has a key (see `BadgeColorRow.lua`). Once the release script has removed the line, `newFeature` does nothing and can go.
+
 ## Changelog
 
 `CHANGELOG.md` is **player-facing release notes**, not an engineering log. The audience is WoW players browsing CurseForge / Wago — not other developers.
@@ -141,7 +150,7 @@ When in doubt, read the 1.1.0 - 1.1.7 sections in `archive/changelog/1.1.md` —
 ## Releasing
 
 1. Notes sit under `## [Unreleased]` in `CHANGELOG.md`, and the working tree is clean (the script refuses otherwise).
-2. `bash scripts/release.sh <version>` — needs internet (it reads live game version numbers from Blizzard). It promotes the notes, regenerates `Core/PatchNotes.lua` (the in-game What's New), bumps the TOC + `Core/Constants.lua`, commits and tags.
+2. `bash scripts/release.sh <version>` — needs internet (it reads live game version numbers from Blizzard). It promotes the notes, regenerates `Core/PatchNotes.lua` (the in-game What's New), dates and retires the "New" labels in `Core/NewFeatures.lua`, bumps the TOC + `Core/Constants.lua`, commits and tags.
 3. `git push origin master v<version>` — CI lints, minifies, re-runs the tests, and uploads to CurseForge, Wago and GitHub Releases.
 
 No local setup? Run the "Package and release" workflow by hand on GitHub (`workflow_dispatch`); it runs the same script.

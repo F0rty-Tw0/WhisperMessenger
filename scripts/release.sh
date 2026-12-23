@@ -9,9 +9,10 @@
 ## Write player notes under '## [Unreleased]' in CHANGELOG.md as you go.
 ## This script moves them into a dated '## [x.y.z]' section (archiving the
 ## finished series when a new minor/major opens), bakes them into
-## Core/PatchNotes.lua for the in-game What's New dialog, bumps the TOC and
-## Constants.lua versions, commits, and tags. It refuses to run when
-## [Unreleased] is empty, unless the top section already is this version.
+## Core/PatchNotes.lua for the in-game What's New dialog, dates and retires
+## the "New" labels in Core/NewFeatures.lua, bumps the TOC and Constants.lua
+## versions, commits, and tags. It refuses to run when [Unreleased] is empty,
+## unless the top section already is this version.
 
 set -euo pipefail
 
@@ -42,6 +43,9 @@ if git show-ref --verify --quiet "refs/tags/${TAG_VERSION}"; then
   echo "Error: Tag '${TAG_VERSION}' already exists."
   exit 1
 fi
+
+# Stop on an unreadable "New" label list before any file is edited.
+python scripts/new_features.py --check
 
 echo "Releasing WhisperMessenger ${TAG_VERSION}..."
 
@@ -132,8 +136,11 @@ sed -i "s/VERSION = \"[^\"]*\"/VERSION = \"${TAG_VERSION}\"/" Core/Constants.lua
 # Bake the latest CHANGELOG.md section into the shipped patch notes.
 python scripts/gen_patch_notes.py --version "${TAG_VERSION}"
 
+# Date the new settings' "New" labels and retire the old ones.
+python scripts/new_features.py
+
 # Commit version + interface bump
-git add WhisperMessenger.toc Core/Constants.lua Core/PatchNotes.lua CHANGELOG.md archive/changelog
+git add WhisperMessenger.toc Core/Constants.lua Core/PatchNotes.lua Core/NewFeatures.lua tests/helpers/unlabeled_settings.lua CHANGELOG.md archive/changelog
 if git diff --cached --quiet; then
   echo "No TOC or version changes to commit (already up to date)."
 else
