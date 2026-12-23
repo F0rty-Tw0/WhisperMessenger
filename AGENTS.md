@@ -119,7 +119,7 @@ Rules:
 
 ## Announcing a New Feature
 
-New settings carry the game's glowing "New" label, on the row and on the settings page tab, until the player has opened that page.
+New settings carry the game's glowing "New" label, on the row and on the settings page tab, until the player has opened that page. The messenger's gear button carries it until every such page was opened.
 
 - **Add one line to `Core/NewFeatures.lua` with the feature:** `{ id = "<setting key>", page = "<settings page>" },`. Leave out `released`: the release script writes it, and removes the line at the first release more than 30 days later.
 - A setting that players need no label for goes in `tests/helpers/unlabeled_settings.lua` instead. `tests/integration/test_new_features.lua` fails when a new setting key is in neither file.
