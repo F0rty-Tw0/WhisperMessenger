@@ -22,6 +22,10 @@ local WIDGET_SHAPE_KEYS = {
   "Square",
 }
 local GUILD_WIDGET_KEYS = {
+  "Guild widget",
+  "Main widget preview position",
+  "Guild widget preview position",
+  'Turn on "Show guild message preview" to use this.',
   "Show guild message preview",
   "Show the sender and latest incoming message beside the guild widget. Dismissing the preview leaves the message unread.",
   "Toggle Guild Chat",

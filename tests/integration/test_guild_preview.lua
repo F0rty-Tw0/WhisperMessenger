@@ -112,20 +112,12 @@ return function()
     assert(not preview:IsShown() and not runtime.window, "Shift-click clears the popup too")
   end)
 
-  -- test_preview_follows_position_settings_but_stays_with_guild_when_whispers_detach
-  for _, position in ipairs({ "left", "detached" }) do
-    CompactRuntime.Run({ showGuildWidget = true, showGuildPreview = true, widgetPreviewPosition = position }, function(runtime)
+  -- test_guild_uses_its_own_saved_position_even_when_the_main_preview_is_detached
+  for _, main in ipairs({ "left", "detached" }) do
+    CompactRuntime.Run({ showGuildWidget = true, widgetPreviewPosition = main, guildPreviewPosition = "bottom" }, function(runtime)
       receive(runtime, "Ready?", 1)
-      local preview = assert(card("Ready?"))
-      local _, anchor, target = preview:GetPoint()
-      local expected = position == "left" and "LEFT" or "RIGHT"
-      assert(anchor == widget() and target == expected, "guild position for " .. position)
-      runtime.toggle()
-      runtime.window.setOptionsVisible(true)
-      FindUI.click(runtime.window.iconsTab)
-      local positions = FindUI.selectorButtons(runtime.window.iconSettings.frame, "Widget preview position")
-      FindUI.click(positions[3])
-      assert(select(3, preview:GetPoint()) == "TOP", "a live change should reposition the card")
+      local _, anchor, target = assert(card("Ready?")):GetPoint()
+      assert(anchor == widget() and target == "BOTTOM", "expected below Guild with main position " .. main)
     end)
   end
 
@@ -242,6 +234,37 @@ return function()
     runtime.accountState.settings.unreadCountGuild = "list"
     runtime.updateIconSurfaces()
     assert(FindUI.text(widget(), "2") and not card("Second"), "restore count without replaying previews")
+  end)
+
+  -- test_only_the_guild_position_selector_moves_a_live_guild_card
+  CompactRuntime.Run({ showGuildWidget = true, widgetPreviewPosition = "left" }, function(runtime)
+    receive(runtime, "Position", 1)
+    local preview = assert(card("Position"))
+    assert(select(3, preview:GetPoint()) == "RIGHT", "Guild starts on the right regardless of the main preview")
+    runtime.toggle()
+    runtime.window.setOptionsVisible(true)
+    FindUI.click(runtime.window.iconsTab)
+    local panel = runtime.window.iconSettings.frame
+    assert(FindUI.text(panel, "Guild widget"), "group Guild options together")
+    local guild = FindUI.selectorButtons(panel, "Guild widget preview position")
+    assert(#guild == 4, "Guild stays attached to its circle")
+    FindUI.click(guild[3])
+    assert(select(3, preview:GetPoint()) == "TOP", "Guild should move above its circle immediately")
+    assert(runtime.accountState.settings.widgetPreviewPosition == "left", "preserve main preview position")
+    FindUI.click(FindUI.selectorButtons(panel, "Main widget preview position")[4])
+    assert(select(3, preview:GetPoint()) == "TOP", "moving the main preview should leave Guild alone")
+    receive(runtime, "Next", 2)
+    assert(select(3, assert(card("Next")):GetPoint()) == "TOP", "next Guild message uses the new side")
+  end)
+
+  -- test_the_guild_selector_opens_with_its_own_saved_direction
+  CompactRuntime.Run({ showGuildWidget = true, guildPreviewPosition = "left", widgetPreviewPosition = "top" }, function(runtime)
+    runtime.toggle()
+    runtime.window.setOptionsVisible(true)
+    FindUI.click(runtime.window.iconsTab)
+    local panel = runtime.window.iconSettings.frame
+    assert(FindUI.selectorButtons(panel, "Guild widget preview position")[2]._selected, "restore Guild on the left")
+    assert(FindUI.selectorButtons(panel, "Main widget preview position")[3]._selected, "restore main above")
   end)
 
   rawset(_G, "GetGuildInfo", original)

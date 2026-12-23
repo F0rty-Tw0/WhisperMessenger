@@ -121,7 +121,7 @@ return function()
       "test_icons_owns_all_icon_and_widget_controls: auto-dismiss slider should exist"
     )
     assert(
-      #FindUI.selectorButtons(result.frame, "Widget preview position") > 0,
+      #FindUI.selectorButtons(result.frame, "Main widget preview position") > 0,
       "test_icons_owns_all_icon_and_widget_controls: preview position selector should exist"
     )
     assert(
@@ -159,7 +159,7 @@ return function()
       "test_icon_and_widget_controls_fire_existing_keys: widget transparency should display a percent"
     )
     FindUI.slider(result.frame, "Auto-dismiss widget preview"):SetValue(60)
-    FindUI.click(FindUI.selectorButtons(result.frame, "Widget preview position")[2])
+    FindUI.click(FindUI.selectorButtons(result.frame, "Main widget preview position")[2])
     local shapeButtons = FindUI.selectorButtons(result.frame, "Widget shape")
     assert(
       #shapeButtons == 2 and shapeButtons[1]._key == "circle" and shapeButtons[2]._key == "square",
@@ -208,6 +208,7 @@ return function()
       lockToggleIcon = true,
       showGuildWidget = true,
       showGuildPreview = false,
+      guildPreviewPosition = "left",
       showUnreadBadge = false,
       badgePulse = false,
       widgetTransparency = 0.25,
@@ -234,6 +235,7 @@ return function()
       shareWidgetPosition = false,
       showGuildWidget = false,
       showGuildPreview = true,
+      guildPreviewPosition = "right",
       showUnreadBadge = true,
       badgePulse = true,
       widgetTransparency = 0,
@@ -248,7 +250,7 @@ return function()
     for key, value in pairs(expected) do
       assert(changes[key] == value, "test_icons_reset_emits_only_icon_and_widget_defaults: wrong default for " .. key)
     end
-    assert(resetCount == 17, "test_icons_reset_emits_only_icon_and_widget_defaults: reset should emit seventeen icon/widget keys")
+    assert(resetCount == 18, "test_icons_reset_emits_only_icon_and_widget_defaults: reset should emit eighteen icon/widget keys")
   end
 
   -- test_icons_refresh_layout_and_language
@@ -258,7 +260,7 @@ return function()
     result.refreshLayout(260)
     assert(FindUI.byLabel(result.frame, "Badge pulse animation").width == 260, "test_icons_refresh_layout_and_language: toggle rows should resize")
     assert(
-      FindUI.byLabel(result.frame, "Widget preview position").width == 260,
+      FindUI.byLabel(result.frame, "Main widget preview position").width == 260,
       "test_icons_refresh_layout_and_language: selector rows should resize"
     )
 

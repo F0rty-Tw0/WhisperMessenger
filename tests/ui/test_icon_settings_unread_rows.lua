@@ -49,7 +49,7 @@ return function()
 
   do
     local frame = build({ widgetPreviewPosition = "left" })
-    local buttons = FindUI.selectorButtons(frame, "Widget preview position")
+    local buttons = FindUI.selectorButtons(frame, "Main widget preview position")
     assert(#buttons == 5, "test_position_selector_offers_five_choices: got " .. tostring(#buttons))
   end
 
@@ -57,9 +57,33 @@ return function()
 
   do
     local frame = build({ widgetPreviewPosition = "left" })
-    local buttons = FindUI.selectorButtons(frame, "Widget preview position")
+    local buttons = FindUI.selectorButtons(frame, "Main widget preview position")
     local last = buttons[#buttons]
     assert(FindUI.text(last, "Detached") ~= nil, "test_position_selector_offers_detached_last: last button reads Detached")
+  end
+
+  -- test_guild_position_is_disabled_until_previews_are_enabled_and_keeps_its_selection
+  do
+    local changes = {}
+    local frame, rows, _, panel = build({ showGuildPreview = false, guildPreviewPosition = "left" }, function(key, value)
+      changes[key] = value
+    end)
+    local buttons = FindUI.selectorButtons(frame, "Guild widget preview position")
+    local toggle = FindUI.toggle(frame, "Show guild message preview")
+    assert(buttons[2]._selected, "keep the saved position visible")
+    for _, button in ipairs(buttons) do
+      assert(FindUI.disabledCover(button), "dim unavailable directions")
+      FindUI.click(button)
+    end
+    assert(not changes.guildPreviewPosition, "a disabled selector must not write a setting")
+    FindUI.click(toggle)
+    FindUI.click(buttons[3])
+    assert(changes.guildPreviewPosition == "top", "turning previews on enables the selector")
+    FindUI.click(toggle)
+    rows.setLanguage()
+    assert(FindUI.disabledCover(buttons[3]) and buttons[3]._selected, "disabling keeps the last selection")
+    panel:reset(rows.changed)
+    assert(not FindUI.disabledCover(buttons[1]) and buttons[1]._selected, "reset restores enabled previews on the right")
   end
 
   -- test_auto_dismiss_row_sits_under_badge_pulse

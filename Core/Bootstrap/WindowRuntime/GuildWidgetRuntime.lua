@@ -89,7 +89,7 @@ function GuildWidgetRuntime.Create(options, selectConversation)
 
   -- The detached card belongs to whispers. Guild always stays by its button.
   local function previewPosition()
-    local position = IconRuntime.ResolvePreviewPosition(settings)
+    local position = settings.guildPreviewPosition or "right"
     return position == "detached" and "right" or position
   end
 
@@ -153,7 +153,7 @@ function GuildWidgetRuntime.Create(options, selectConversation)
       refresh()
     elseif key == "showGuildPreview" and widget and settings.showGuildPreview == false then
       widget.hidePreview()
-    elseif key == "widgetPreviewPosition" and widget then
+    elseif key == "guildPreviewPosition" and widget then
       widget.applyPreviewPosition(previewPosition())
     elseif APPEARANCE_KEYS[key] then
       refreshTheme()
