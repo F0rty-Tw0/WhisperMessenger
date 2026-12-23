@@ -7,9 +7,10 @@ local NewFeatureTracker = ns.NewFeatureTracker or require("WhisperMessenger.Mode
 local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
 local NavItem = ns.UIHelpersNavItem or require("WhisperMessenger.UI.Helpers.NavItem")
 
--- Blizzard's glowing "New" label on the settings rows and page tabs that lead
--- to a feature this account has not seen. A tab's label goes away when its page
--- opens, a row's when that page closes. NewFeatureTracker knows what was seen.
+-- Blizzard's glowing "New" label on the settings rows, the page tabs and the
+-- messenger's gear button that lead to a feature this account has not seen. A
+-- tab's label goes away when its page opens, a row's when that page closes, the
+-- gear's when the last page with one opens. NewFeatureTracker knows what was seen.
 local NewFeatureLabels = {}
 
 local TEMPLATE = "NewFeatureLabelTemplate"
@@ -19,11 +20,13 @@ local SCALE = 0.8
 local GAP_AFTER_NAME = 6
 local GAP_BEFORE_NAME = 4
 local TAB_RIGHT_INSET = 4
-local TAB_CORNER_DROP = 2
+local CORNER_DROP = 2
 
 -- Label entries: { frame, control } by feature id, { frame, tab } by page.
 local rowLabels = {}
 local tabLabels = {}
+-- { frame, button, isSideTaken }
+local gearLabel = nil
 local openPage = nil
 local openIds = {}
 -- The page report still waiting for its frame to end, as a unique token.
@@ -78,7 +81,7 @@ local function placeTabLabel(entry)
   if labelStart - (nameStart + nameWidth(tab.label)) >= GAP_AFTER_NAME then
     placeCenter(label, tab, "RIGHT", -(TAB_RIGHT_INSET + width / 2), 0)
   else
-    placeCenter(label, tab, "TOPRIGHT", 0, -TAB_CORNER_DROP)
+    placeCenter(label, tab, "TOPRIGHT", 0, -CORNER_DROP)
   end
 end
 
@@ -121,6 +124,34 @@ function NewFeatureLabels.AttachTab(factory, tab, page)
   return label
 end
 
+-- Left of the gear, or on its top edge while another button is beside it.
+function NewFeatureLabels.PlaceGear()
+  if not gearLabel then
+    return
+  end
+  local label, button = gearLabel.frame, gearLabel.button
+  if gearLabel.isSideTaken() then
+    placeCenter(label, button, "TOP", 0, -CORNER_DROP)
+  else
+    placeCenter(label, button, "LEFT", -(GAP_BEFORE_NAME + labelWidth(label) / 2), 0)
+  end
+end
+
+-- isSideTaken(): whether a button sits directly left of the gear. Call PlaceGear
+-- when its answer may have changed.
+function NewFeatureLabels.AttachGear(factory, button, isSideTaken)
+  if not NewFeatureTracker.HasUnseen() then
+    return nil
+  end
+  local label = createLabel(factory, button)
+  if label then
+    gearLabel = { frame = label, button = button, isSideTaken = isSideTaken }
+    NewFeatureLabels.PlaceGear()
+    label:Show()
+  end
+  return label
+end
+
 -- page nil: a page without features opened.
 function NewFeatureLabels.OpenPage(page)
   waiting = nil
@@ -133,6 +164,9 @@ function NewFeatureLabels.OpenPage(page)
   NewFeatureTracker.MarkPageSeen(page)
   if tabLabels[page] then
     tabLabels[page].frame:Hide()
+  end
+  if gearLabel and not NewFeatureTracker.HasUnseen() then
+    gearLabel.frame:Hide()
   end
   for _, id in ipairs(openIds) do
     if rowLabels[id] then
@@ -177,6 +211,7 @@ end
 function NewFeatureLabels.Reset()
   rowLabels = {}
   tabLabels = {}
+  gearLabel = nil
   openPage = nil
   openIds = {}
   waiting = nil

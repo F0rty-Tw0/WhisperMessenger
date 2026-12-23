@@ -15,7 +15,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 - Fixed: with the messenger set to hide in combat, messages you got during the fight are now marked as read when it comes back on that chat.
 - Fixed: when you switch to a tab with no chat open, new messages in the chat you left now stay unread, also after you close settings or an addon panel there.
 - New Nearby chat in the Channels tab collects what players around you say and yell, with yells in red. Answer with say, or press the button by the text box to yell. It is on after the update; turn it off in the Chats settings.
-- New settings now carry the game's glowing "New" label, on the option and on its settings page, until you have seen them.
+- New settings now carry the game's glowing "New" label, on the option, on its settings page and on the gear button, until you have seen them.
 
 ## [2.2.4] - 2026-12-16
 
