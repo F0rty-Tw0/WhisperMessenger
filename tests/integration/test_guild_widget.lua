@@ -7,11 +7,7 @@ local function receive(runtime, event, id)
   EventBridge.RouteGroupEvent(runtime, event, "hello " .. id, "Jaina-Area52", "", "", "", "", 0, 0, "", 0, id, "Player-1-JAINA")
 end
 
-local function widget()
-  return FindUI.find(_G.UIParent, function(frame)
-    return frame.name == "WhisperMessengerGuildWidget"
-  end)
-end
+local widget = FindUI.guildWidget
 
 return function()
   local original = rawget(_G, "GetGuildInfo")

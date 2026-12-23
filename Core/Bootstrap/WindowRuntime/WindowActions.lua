@@ -3,6 +3,8 @@ if type(ns) ~= "table" then
   ns = {}
 end
 
+local WidgetPreview = ns.BootstrapWindowRuntimeWidgetPreview or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.WidgetPreview")
+
 local ConversationSelector = ns.BootstrapWindowRuntimeConversationSelector
   or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.ConversationSelector")
 local StartConversation = ns.BootstrapWindowRuntimeStartConversation or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.StartConversation")
@@ -32,10 +34,7 @@ end
 local function createSetWindowVisible(options, actions)
   local runtime = options.runtime
   return function(nextVisible, showOptions)
-    -- A Guild-only open/close never showed the pending whisper.
-    if not (runtime.guildWidget and runtime.guildWidget.keepsWhisperPreview()) then
-      options.acknowledgeLatestWidgetPreview(options.buildContacts())
-    end
+    WidgetPreview.AcknowledgeWindowChange(options)
     -- Reopening shows the "New messages" divider again only if new
     -- whispers arrived meanwhile.
     if not nextVisible then

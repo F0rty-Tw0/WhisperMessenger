@@ -32,9 +32,7 @@ return function()
     update(runtime)
     local guild = assert(Store.Find(runtime.store, "guild::knights"), "early guild messages must follow the live guild")
     assert(#guild.messages == 2 and guild.unreadCount == 2)
-    local button = FindUI.find(_G.UIParent, function(frame)
-      return frame.name == "WhisperMessengerGuildWidget"
-    end)
+    local button = FindUI.guildWidget()
     assert(FindUI.text(button, "2"), "the badge should include both lines")
     assert(not FindUI.text(button, "Hello 2"), "a roster refresh must not replay previews")
     FindUI.click(button)
@@ -162,6 +160,25 @@ return function()
       assert(Store.Find(runtime.store, "guild::knights").draft == "Ready to go", "draft lost on guild name resolution")
     end)
   end
+
+  -- test_first_named_line_rebinds_the_composer_before_the_delayed_chat_refresh
+  name = nil
+  local savedTimer = _G.C_Timer
+  rawset(_G, "C_Timer", { After = function() end })
+  CompactRuntime.Run({ compactLayout = false }, function(runtime)
+    receive(runtime, 15)
+    runtime.toggle()
+    local window = runtime.window
+    window.setTabMode("groups")
+    assert(window.selectConversation(runtime.store.pendingGuildKey))
+    name = "Knights"
+    receive(runtime, 16)
+    local input = window.composer.input
+    input:SetText("After first line")
+    input.scripts.OnTextChanged(input)
+    assert(Store.Find(runtime.store, "guild::knights").draft == "After first line", "draft lost before the timer ran")
+  end)
+  rawset(_G, "C_Timer", savedTimer)
 
   rawset(_G, "GetGuildInfo", savedInfo)
   rawset(_G, "IsInGuild", savedMembership)

@@ -48,7 +48,7 @@ function KeybindHints.AddToTooltip(tooltip, includeReply)
 end
 
 function KeybindHints.AddGuildHints(tooltip)
-  if type(tooltip.AddLine) ~= "function" then
+  if tooltip == nil or type(tooltip.AddLine) ~= "function" then
     return
   end
   if type(_G.GetBindingKey) == "function" then

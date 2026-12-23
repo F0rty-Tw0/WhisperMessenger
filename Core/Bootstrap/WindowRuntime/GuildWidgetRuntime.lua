@@ -169,13 +169,7 @@ function GuildWidgetRuntime.Create(options, selectConversation)
       return isGuildSelected(lastOpenedGuild)
     end,
     keepsWhisperPreview = function()
-      if not openedFromGuild or runtime.window.getTabMode() ~= "groups" then
-        return false
-      end
-      -- A detour through Whispers may have read the card while Guild owned the window.
-      local preview = options.buildLatestIncomingPreview(options.buildContacts())
-      local chat = preview and Store.Find(runtime.store, preview.conversationKey)
-      return not chat or (chat.unreadCount or 0) > 0
+      return openedFromGuild and runtime.window.getTabMode() == "groups"
     end,
     openingIcon = function()
       return openedFromGuild and widget and widget.frame:IsShown() and widget or nil

@@ -3,6 +3,8 @@ if type(ns) ~= "table" then
   ns = {}
 end
 
+local WidgetPreview = ns.BootstrapWindowRuntimeWidgetPreview or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.WidgetPreview")
+
 local SettingsHandler = ns.BootstrapWindowRuntimeSettingsHandler or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.SettingsHandler")
 local DetachedPreviewRuntime = ns.BootstrapWindowRuntimeDetachedPreviewRuntime
   or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.DetachedPreviewRuntime")
@@ -133,9 +135,7 @@ local function hideAndHook(window, options)
   if window.frame.HookScript then
     window.frame:HookScript("OnHide", function()
       local guild = options.runtime.guildWidget
-      if not (guild and guild.keepsWhisperPreview()) then
-        options.acknowledgeLatestWidgetPreview(options.buildContacts())
-      end
+      WidgetPreview.AcknowledgeWindowChange(options)
       if guild and not options.isWindowVisible() then
         guild.onWindowHidden()
       end

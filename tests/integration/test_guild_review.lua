@@ -3,11 +3,7 @@ local FindUI = require("tests.helpers.find_ui")
 local Lifecycle = require("WhisperMessenger.Core.Bootstrap.LifecycleHandlers")
 local EventBridge = require("WhisperMessenger.Core.Bootstrap.EventBridge")
 
-local function circle()
-  return assert(FindUI.find(_G.UIParent, function(frame)
-    return frame.name == "WhisperMessengerGuildWidget"
-  end))
-end
+local circle = FindUI.guildWidget
 
 local function toggle(runtime, shortcut)
   if shortcut then
@@ -54,6 +50,7 @@ return function()
     runtime.window.selectConversation(CompactRuntime.KEY)
     assert(runtime.store.conversations[CompactRuntime.KEY].unreadCount == 0)
     runtime.window.setTabMode("groups")
+    assert(not runtime.icon.previewFrame:IsVisible(), "read card reappeared in Groups")
     runtime.toggle()
     runtime.updateIconSurfaces()
     assert(not runtime.icon.previewFrame:IsShown(), "already read whisper popped up again")
@@ -131,6 +128,21 @@ return function()
     FindUI.click(runtime.icon.frame)
     assert(runtime.activeConversationKey == CompactRuntime.KEY, "expected dismissed whisper")
   end)
+
+  -- test_in_combat_the_whisper_button_still_leaves_guild_for_an_unread_whisper
+  for _, compact in ipairs({ false, true }) do
+    CompactRuntime.Run({ showGuildWidget = true, compactLayout = compact, showWidgetMessagePreview = false }, function(runtime)
+      toggle(runtime)
+      toggle(runtime)
+      local savedCombat = _G.InCombatLockdown
+      rawset(_G, "InCombatLockdown", function()
+        return true
+      end)
+      FindUI.click(runtime.icon.frame)
+      rawset(_G, "InCombatLockdown", savedCombat)
+      assert(runtime.activeConversationKey == CompactRuntime.KEY and runtime.window.isConversationPaneShown(), "expected a whisper in combat")
+    end)
+  end
 
   rawset(_G, "GetGuildInfo", savedInfo)
 end

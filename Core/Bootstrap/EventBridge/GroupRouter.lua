@@ -226,6 +226,7 @@ function GroupRouter.RouteGroupEvent(runtime, eventName, ...)
     end)
   end
 
+  local pendingGuild = eventName == "CHAT_MSG_GUILD" and runtime.store and runtime.store.pendingGuildKey
   local handled, conv, meta, incoming = GroupChatIngest.HandleEvent(runtime, eventName, payload)
   -- Only a mention triggers sound and flash in group chats, even when muted.
   if meta and meta.mention then
@@ -240,7 +241,11 @@ function GroupRouter.RouteGroupEvent(runtime, eventName, ...)
     if eventName == "CHAT_MSG_GUILD" and runtime.guildWidget then
       runtime.guildWidget.refresh(conv and conv.conversationKey, incoming)
     end
-    if type(runtime.scheduleIncomingRefresh) == "function" then
+    -- A named line may arrive before the roster event. Rebind the composer
+    -- immediately when its old key has gone away.
+    if pendingGuild and not runtime.store.pendingGuildKey and runtime.isWindowVisible and runtime.isWindowVisible() then
+      runtime.refreshWindow()
+    elseif type(runtime.scheduleIncomingRefresh) == "function" then
       runtime.scheduleIncomingRefresh(conv and conv.conversationKey)
     end
   end

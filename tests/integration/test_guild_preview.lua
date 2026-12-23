@@ -7,11 +7,7 @@ local function receive(runtime, text, id, sender, event)
   EventBridge.RouteGroupEvent(runtime, event or "CHAT_MSG_GUILD", text, sender or "Jaina-Area52", "", "", "", "", 0, 0, "", 0, id, "Player-1-JAINA")
 end
 
-local function widget()
-  return assert(FindUI.find(_G.UIParent, function(frame)
-    return frame.name == "WhisperMessengerGuildWidget"
-  end))
-end
+local widget = FindUI.guildWidget
 
 local function card(text)
   local label = FindUI.text(widget(), text)
