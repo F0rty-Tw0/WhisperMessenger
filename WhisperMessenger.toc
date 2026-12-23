@@ -233,6 +233,7 @@ UI/Shared/UnreadSummary.lua
 UI/Shared/PanelBadge.lua
 UI/Shared/CloseGlyphButton.lua
 UI/Shared/GamepadBuild.lua
+UI/Shared/NewFeatureLabels.lua
 UI/Shared/RelationshipMark.lua
 UI/Hyperlinks/UrlFormatter.lua
 UI/Hyperlinks/CombatItemRef.lua
