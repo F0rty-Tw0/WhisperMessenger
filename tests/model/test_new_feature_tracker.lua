@@ -68,9 +68,20 @@ return function()
     assert(type(settings.seenNewFeatures) == "table" and not Tracker.IsUnseen("a"), "and is replaced")
   end
 
+  -- test_something_is_unseen_until_every_page_was_opened
+  do
+    Tracker.Configure({}, false, FEATURES)
+    assert(Tracker.HasUnseen(), "nothing was opened")
+    Tracker.MarkPageSeen("behavior")
+    assert(Tracker.HasUnseen(), "chats is left")
+    Tracker.MarkPageSeen("chats")
+    assert(not Tracker.HasUnseen(), "every page was opened")
+  end
+
   -- test_unconfigured_nothing_is_unseen
   do
     Tracker.Configure(nil)
+    assert(not Tracker.HasUnseen(), "nothing on any page")
     assert(not Tracker.IsUnseen("a") and not Tracker.PageHasUnseen("behavior"), "nothing is unseen")
     assert(#Tracker.UnseenOnPage("behavior") == 0, "no page has unseen features")
     Tracker.MarkPageSeen("behavior")

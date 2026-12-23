@@ -65,6 +65,15 @@ function NewFeatureTracker.PageHasUnseen(page)
   return #NewFeatureTracker.UnseenOnPage(page) > 0
 end
 
+function NewFeatureTracker.HasUnseen()
+  for _, feature in ipairs(features) do
+    if NewFeatureTracker.IsUnseen(feature.id) then
+      return true
+    end
+  end
+  return false
+end
+
 function NewFeatureTracker.MarkPageSeen(page)
   for _, id in ipairs(NewFeatureTracker.UnseenOnPage(page)) do
     seen[id] = true
