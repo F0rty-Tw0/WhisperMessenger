@@ -131,6 +131,18 @@ return function()
     assert(FindUI.selectorButtons(page.frame, "Gilde")[1]._tooltipTitle == "Ausgeblendet", "tooltips follow too")
   end
 
+  -- test_the_table_hangs_between_its_neighbours_on_the_page
+  do
+    local page = build({})
+    local unreadTable = FindUI.byLabel(page.frame, "Unread counts").parent
+    local function assertBelow(region, above, case)
+      local point, relative, relativePoint = unpack(region.point or {})
+      assert(point == "TOPLEFT" and relative == above and relativePoint == "BOTTOMLEFT", case)
+    end
+    assertBelow(unreadTable, FindUI.byLabel(page.frame, "Flash taskbar on new whisper"), "table below the taskbar row")
+    assertBelow(FindUI.byLabel(page.frame, "Reset to Defaults"), unreadTable, "reset button below the table")
+  end
+
   -- test_a_theme_change_on_the_page_repaints_the_table
   do
     local page = build({})
