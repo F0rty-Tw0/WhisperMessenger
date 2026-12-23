@@ -138,6 +138,8 @@ function SettingsPanels.Create(factory, options)
         playSoundOnRequest = settingsConfig.playSoundOnRequest,
         requestSound = settingsConfig.requestSound,
         mentionSound = settingsConfig.mentionSound,
+        playSoundOnGuild = settingsConfig.playSoundOnGuild,
+        guildSound = settingsConfig.guildSound,
         playSoundOnSend = settingsConfig.playSoundOnSend,
         sentSound = settingsConfig.sentSound,
       },

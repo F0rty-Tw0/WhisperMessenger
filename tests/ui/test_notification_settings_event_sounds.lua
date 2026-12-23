@@ -83,7 +83,7 @@ return function()
     Localization.Configure({ language = "ruRU" })
     result.setLanguage()
     local catalog = require("WhisperMessenger.Locale.ruRU")
-    for _, key in ipairs({ MENTION_LABEL, SENT_TOGGLE_LABEL, SENT_LABEL }) do
+    for _, key in ipairs({ MENTION_LABEL, "Play sound on guild message", "Guild message sound", SENT_TOGGLE_LABEL, SENT_LABEL }) do
       assert(FindUI.text(result.frame, catalog[key]) ~= nil, "'" .. key .. "' takes the new language")
     end
     Localization.Configure({ language = "enUS" })

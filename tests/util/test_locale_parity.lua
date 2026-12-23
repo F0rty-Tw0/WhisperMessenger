@@ -161,6 +161,9 @@ local REQUEST_SOUND_KEYS = {
   "Request sound",
 }
 local EVENT_SOUND_KEYS = {
+  "Play sound on guild message",
+  "Plays a sound for unread guild messages. Pick the sound below.",
+  "Guild message sound",
   "Mention sound",
   "Play sound when you send a whisper",
   "Plays a sound each time a whisper you write here is sent. Pick the sound below.",

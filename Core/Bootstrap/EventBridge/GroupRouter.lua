@@ -228,9 +228,11 @@ function GroupRouter.RouteGroupEvent(runtime, eventName, ...)
 
   local pendingGuild = eventName == "CHAT_MSG_GUILD" and runtime.store and runtime.store.pendingGuildKey
   local handled, conv, meta, incoming = GroupChatIngest.HandleEvent(runtime, eventName, payload)
-  -- Only a mention triggers sound and flash in group chats, even when muted.
   if meta and meta.mention then
-    IncomingAlerts.Notify(runtime.accountState and runtime.accountState.settings, "mention")
+    IncomingAlerts.Notify(settings, "mention")
+  end
+  if eventName == "CHAT_MSG_GUILD" and incoming and conv and not conv.muted then
+    IncomingAlerts.PlayGuildSound(settings, incoming)
   end
   -- Coalesced: a busy chat must not rebuild the window per line. The
   -- scheduler ignores lines while the window is hidden, except for chats that
