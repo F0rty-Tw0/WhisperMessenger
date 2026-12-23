@@ -43,7 +43,7 @@ end
 -- Font, text colour and fill by message kind and direction.
 local function applyKindStyle(frame, textFS, message, kind, direction)
   local applyColor = BubbleStructure.applyColor
-  local fontColorOverride = Fonts.GetFontColorRGBA and Fonts.GetFontColorRGBA() or nil
+  local textOverride = message.speech == "YELL" and BubbleColors.YellColor() or Fonts.GetFontColorRGBA and Fonts.GetFontColorRGBA()
   if kind == "system" then
     setFontObject(textFS, Theme.FONTS.system_text)
     setTextColor(textFS, Theme.COLORS.text_system)
@@ -51,15 +51,15 @@ local function applyKindStyle(frame, textFS, message, kind, direction)
   elseif kind == "channel_context" then
     -- Channel context: muted version of incoming bubble
     setFontObject(textFS, Theme.FONTS.message_text)
-    setTextColor(textFS, fontColorOverride or Theme.COLORS.text_received)
+    setTextColor(textFS, textOverride or Theme.COLORS.text_received)
     applyColor(frame, Theme.COLORS.bg_bubble_in, 0.55)
   elseif direction == "out" then
     setFontObject(textFS, Theme.FONTS.message_text)
-    setTextColor(textFS, fontColorOverride or Theme.COLORS.text_sent)
+    setTextColor(textFS, textOverride or Theme.COLORS.text_sent)
     applyColor(frame, Theme.COLORS.bg_bubble_out, OutgoingDelivery.Status(message) and UNSENT_BUBBLE_ALPHA or nil)
   else
     setFontObject(textFS, Theme.FONTS.message_text)
-    setTextColor(textFS, fontColorOverride or Theme.COLORS.text_received)
+    setTextColor(textFS, textOverride or Theme.COLORS.text_received)
     applyColor(frame, message.mention and BubbleColors.MentionColor() or Theme.COLORS.bg_bubble_in)
   end
 end
@@ -194,6 +194,10 @@ function BubbleFrame.CreateBubble(factory, parent, message, options)
 
   -- Before measuring: "ő", "ű" and the like need a font that has them.
   GlyphCoverage.Apply(textFS, displayText)
+  -- Drawn text only, after every pass that reads the words.
+  if message.speech == "YELL" then
+    displayText = "! " .. displayText
+  end
   local textHeight = BubbleStructure.measureTextHeight(textFS, displayText, textAvailWidth)
 
   local textColumnWidth = textAvailWidth

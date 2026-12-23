@@ -3,6 +3,8 @@ if type(ns) ~= "table" then
   ns = {}
 end
 
+local ChannelKey = ns.ChannelChatIngestChannelKey or require("WhisperMessenger.Model.Identity.ChannelKey")
+
 local SelectionSync = {}
 
 -- Retargets the composer. When the conversation changes, the input swaps to
@@ -24,6 +26,9 @@ function SelectionSync.SyncComposerSelectedContact(target, selectedContact, comp
   end
   if composer.setMaxBytes ~= nil then
     composer.setMaxBytes(target.channel)
+  end
+  if composer.setSpeechShown ~= nil then
+    composer.setSpeechShown(ChannelKey.IsNearby(nextKey))
   end
   composer.loadDraft(nextKey ~= nil and getDraft ~= nil and getDraft(nextKey) or nil)
 end

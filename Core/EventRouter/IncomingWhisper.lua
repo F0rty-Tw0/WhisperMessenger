@@ -8,6 +8,7 @@ local QuestLinkText = ns.QuestLinkText or require("WhisperMessenger.Model.QuestL
 local MessageReactions = ns.MessageReactions or require("WhisperMessenger.Model.MessageReactions")
 local MessageRequests = ns.MessageRequests or require("WhisperMessenger.Model.MessageRequests")
 local MessageReplies = ns.MessageReplies or require("WhisperMessenger.Model.MessageReplies")
+local LivePresence = ns.LivePresence or require("WhisperMessenger.Model.LivePresence")
 local PartMerge = ns.EventRouterPartMerge or require("WhisperMessenger.Core.EventRouter.PartMerge")
 local AddonGreetingIngest = ns.EventRouterAddonGreetingIngest or require("WhisperMessenger.Core.EventRouter.AddonGreetingIngest")
 local WhisperMessage = ns.EventRouterWhisperMessage or require("WhisperMessenger.Core.EventRouter.WhisperMessage")
@@ -157,6 +158,11 @@ function IncomingWhisper.Handle(state, eventName, payload, contact, conversation
     end
   end
 
+  -- What they were typing has arrived: it takes the typing bubble's place
+  -- without waiting for the "stopped" packet, which can come late or never.
+  if not payload.replayedAt then
+    LivePresence.SetTyping(state, identityConversationKey, false)
+  end
   storeIncoming(state, eventName, payload, contact, conversationKey, incomingMessage, isActive, opensNewChat)
   return conversationWithKey(state, conversationKey), { outgoingFromPendingSend = false }
 end

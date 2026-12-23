@@ -4,6 +4,7 @@ if type(ns) ~= "table" then
 end
 
 local ChannelType = ns.ChannelType or require("WhisperMessenger.Model.Identity.ChannelType")
+local ChannelKey = ns.ChannelChatIngestChannelKey or require("WhisperMessenger.Model.Identity.ChannelKey")
 local ChannelIndex = ns.ChannelIndex or require("WhisperMessenger.Transport.ChannelIndex")
 
 local Gateway = {}
@@ -106,6 +107,15 @@ function Gateway.SendChannel(api, channelIndex, text)
   return sender(text, "CHANNEL", nil, channelIndex)
 end
 
+-- Says or yells to the players nearby. Anything but "YELL" is said.
+function Gateway.SendSpeech(api, text, speech)
+  local sender = resolveChatSender(api)
+  if sender == nil then
+    error("No chat sender available")
+  end
+  return sender(text, speech == "YELL" and "YELL" or "SAY")
+end
+
 -- ---------------------------------------------------------------------------
 -- Dispatcher
 -- ---------------------------------------------------------------------------
@@ -184,7 +194,11 @@ local senderAvailability = {
     return true
   end,
   [ChannelType.CHANNEL] = function(api, conversation)
-    return resolveChatSender(api) ~= nil and ChannelIndex.Resolve(conversation.channelBaseName) ~= nil
+    if resolveChatSender(api) == nil then
+      return false
+    end
+    -- Nearby is not a joined channel, so it has no number to look up.
+    return ChannelKey.IsNearby(conversation.conversationKey) or ChannelIndex.Resolve(conversation.channelBaseName) ~= nil
   end,
 }
 
@@ -224,6 +238,9 @@ function Gateway.Send(api, conversation, text)
   elseif channel == ChannelType.OFFICER then
     return Gateway.SendOfficer(api, text)
   elseif channel == ChannelType.CHANNEL then
+    if ChannelKey.IsNearby(conversation.conversationKey) then
+      return Gateway.SendSpeech(api, text, conversation.speech)
+    end
     -- The stored number goes stale when channels renumber; resolve it live.
     local channelIndex = ChannelIndex.Resolve(conversation.channelBaseName)
     if channelIndex == nil then

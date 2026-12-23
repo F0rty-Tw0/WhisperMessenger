@@ -13,7 +13,16 @@ local Hud = ns.Hud or require("WhisperMessenger.UI.Theme.Hud")
 local PreviewRow = {}
 
 -- Settings the preview card draws; the page keeps their saved values itself.
-PreviewRow.LOOK_KEYS = { themePreset = true, bubbleColorPreset = true, fontFamily = true, fontSize = true, fontOutline = true, fontColor = true }
+PreviewRow.LOOK_KEYS = {
+  themePreset = true,
+  bubbleColorPreset = true,
+  fontFamily = true,
+  fontSize = true,
+  fontOutline = true,
+  fontColor = true,
+  badgeColor = true,
+  badgeTextColor = true,
+}
 -- Matches ButtonSelector's label block above its buttons.
 local PREVIEW_LABEL_HEIGHT = 20
 

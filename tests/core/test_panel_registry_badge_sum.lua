@@ -56,7 +56,7 @@ return function()
   do
     local registry = PanelRegistry.New()
     registry.register("a", withBadge(math.huge))
-    local text = UnreadSummary.Format(0, registry.badgeSum())
+    local text = UnreadSummary.Format(0, 0, registry.badgeSum())
     assert(text == "999 in addon pages", "got " .. tostring(text))
   end
 

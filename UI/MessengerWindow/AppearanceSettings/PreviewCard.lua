@@ -6,13 +6,15 @@ end
 local Theme = ns.Theme or require("WhisperMessenger.UI.Theme")
 local Hud = ns.Hud or require("WhisperMessenger.UI.Theme.Hud")
 local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
+local Badge = ns.Badge or require("WhisperMessenger.UI.Badge")
 local BubbleStructure = ns.ChatBubbleBubbleStructure or require("WhisperMessenger.UI.ChatBubble.BubbleStructure")
 local TimeFormat = ns.TimeFormat or require("WhisperMessenger.Util.TimeFormat")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 
 -- The sample chat at the top of Appearance: a caption, one incoming and one
--- outgoing bubble with their times, drawn in a look from opts.resolve. Plain
--- frames with the mouse off, so it takes no clicks and no gamepad focus.
+-- outgoing bubble with their times, and an unread badge, drawn in a look from
+-- opts.resolve. Plain frames with the mouse off, so it takes no clicks and no
+-- gamepad focus.
 local PreviewCard = {}
 
 local PAD = 8
@@ -25,6 +27,8 @@ local BUBBLE_PAD_V = 5
 -- tall; a longer translation ends in "...".
 local BUBBLE_MAX_WIDTH_PCT = 0.75
 local FIT_EPSILON = 0.01
+local BADGE_GAP = 8
+local SAMPLE_UNREAD = 3
 
 -- Sample times: 14:30 local and a minute later. The game's time global, or
 -- the stdlib one outside it.
@@ -125,6 +129,16 @@ function PreviewCard.Create(factory, parent, opts)
   local inTime = metaText(frame)
   inTime:SetPoint("TOPLEFT", inBubble, "BOTTOMLEFT", 0, -TIME_GAP)
 
+  -- Reads the look the card shows, so Badge.RepaintAll never changes it.
+  local shownLook = {}
+  local badge = Badge.Create(factory, frame, {
+    getColors = function()
+      return shownLook.badgeBg, shownLook.badgeText
+    end,
+  })
+  badge.frame:SetPoint("LEFT", inBubble, "RIGHT", BADGE_GAP, 0)
+  badge.setCount(SAMPLE_UNREAD)
+
   -- Placed in render, once the incoming bubble has its height.
   local outBubble = newBubble(factory, frame)
   local outTime = metaText(frame)
@@ -155,6 +169,8 @@ function PreviewCard.Create(factory, parent, opts)
   end
 
   function card.render(look)
+    shownLook = look
+    badge.paint()
     if surface then
       BubbleStructure.applyColor(surface, look.surface)
     end

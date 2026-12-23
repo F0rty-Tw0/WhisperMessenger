@@ -7,13 +7,13 @@ local Theme = ns.Theme or require("WhisperMessenger.UI.Theme")
 local ReactionAssets = ns.ChatBubbleReactionAssets or require("WhisperMessenger.UI.ChatBubble.ReactionAssets")
 
 -- Composer geometry: one gutter on every side, an input filling the strip
--- between them, and square quick-reply/emoji/send buttons vertically centered
--- on it with equal gaps. The emoji button is optional: with `buttonCount` 2
--- the input takes its space and quick reply sits next to send.
+-- between them, and square say-or-yell/quick-reply/emoji/send buttons
+-- vertically centered on it with equal gaps. The say-or-yell and emoji buttons
+-- are optional: the input takes the space of a hidden one.
 local ComposerLayout = {}
 
--- Quick reply, emoji and send; one fewer while the emoji button is hidden.
-ComposerLayout.FULL_BUTTON_COUNT = 3
+-- Quick reply, emoji and send: the row outside the Nearby chat.
+ComposerLayout.DEFAULT_BUTTON_COUNT = 3
 
 -- Room around the emoji glyph inside its square button.
 local EMOJI_PADDING = 8
@@ -29,11 +29,11 @@ ComposerLayout.TEXT_INSET_X = 8
 ComposerLayout.TEXT_SLACK_Y = 3
 
 -- `rows` text rows of `lineHeight` each: the box grows upward by one line per
--- extra row while the buttons keep their one-row position. `buttonCount` is 3
--- (quick reply, emoji, send) unless the emoji button is hidden (2).
+-- extra row while the buttons keep their one-row position. `buttonCount`:
+-- the shown buttons, send included (nil = quick reply, emoji, send).
 function ComposerLayout.Compute(width, rows, lineHeight, buttonCount)
   rows = rows or 1
-  buttonCount = buttonCount or ComposerLayout.FULL_BUTTON_COUNT
+  buttonCount = buttonCount or ComposerLayout.DEFAULT_BUTTON_COUNT
   lineHeight = lineHeight or 0
   local layout = Theme.LAYOUT
   local gutter, size, gap = layout.COMPOSER_GUTTER, layout.COMPOSER_BUTTON_SIZE, layout.COMPOSER_BUTTON_GAP
@@ -68,7 +68,8 @@ function ComposerLayout.TextWidth(width, buttonCount)
 end
 
 -- Position every composer part for `width`; safe to call on every relayout.
-function ComposerLayout.Apply(parts, width, rows, lineHeight, buttonCount)
+-- shown = { emoji, speech }: the optional buttons on the row (nil = emoji only).
+function ComposerLayout.Apply(parts, width, rows, lineHeight, buttonCount, shown)
   local m = ComposerLayout.Compute(width, rows, lineHeight, buttonCount)
   local pane = parts.pane
   local frame = parts.box
@@ -97,11 +98,16 @@ function ComposerLayout.Apply(parts, width, rows, lineHeight, buttonCount)
   parts.emojiButton:SetPoint("RIGHT", parts.sendButton, "LEFT", -m.gap, 0)
   parts.emojiButton:SetSize(m.emojiSize, m.emojiSize)
   parts.emojiIcon:SetSize(m.emojiIconSize, m.emojiIconSize)
-  local emojiHidden = buttonCount == ComposerLayout.FULL_BUTTON_COUNT - 1
-  local quickReplyAnchor = emojiHidden and parts.sendButton or parts.emojiButton
+  local emojiShown = shown == nil or shown.emoji
+  local quickReplyAnchor = emojiShown and parts.emojiButton or parts.sendButton
   parts.quickReplyButton:SetPoint("RIGHT", quickReplyAnchor, "LEFT", -m.gap, 0)
   parts.quickReplyButton:SetSize(m.emojiSize, m.emojiSize)
   parts.quickReplyButton.icon:SetSize(m.emojiIconSize, m.emojiIconSize)
+  -- Its icon is text, which keeps its own size.
+  if shown and shown.speech then
+    parts.speechButton:SetPoint("RIGHT", parts.quickReplyButton, "LEFT", -m.gap, 0)
+    parts.speechButton:SetSize(m.emojiSize, m.emojiSize)
+  end
 end
 
 ns.ComposerLayout = ComposerLayout

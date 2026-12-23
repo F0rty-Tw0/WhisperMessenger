@@ -250,6 +250,7 @@ local function makeRuntimeOptions()
             channel = convo.channel,
             guid = convo.guid,
             unreadCount = convo.unreadCount,
+            countsOnIcons = true,
           },
         }
       end,

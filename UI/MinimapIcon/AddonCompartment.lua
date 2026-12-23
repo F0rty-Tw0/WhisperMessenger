@@ -20,7 +20,7 @@ local ANCHOR = "ANCHOR_LEFT"
 -- The compartment rebuilds its menu from the entry table each time it opens,
 -- so setUnreadCount only rewrites `text`; no refresh call is needed.
 -- @param options table — { onToggle?, onMarkAllRead?, getHideFromDefaultChat? }
--- @return table|nil — { setUnreadCount(total, whispers) }, nil with no compartment
+-- @return table|nil — { setUnreadCount(total, whispers, groups) }, nil with no compartment
 function AddonCompartment.Register(options)
   options = options or {}
   local compartment = _G.AddonCompartmentFrame
@@ -46,12 +46,12 @@ function AddonCompartment.Register(options)
   }
   compartment:RegisterAddon(data)
 
-  -- total: the icon number (whispers plus addon page items); whispers: the
-  -- whisper part, for the tooltip split.
-  local function setUnreadCount(total, whispers)
+  -- total: the icon number (whispers, group chats and addon page items);
+  -- whispers and groups: those parts, for the tooltip split.
+  local function setUnreadCount(total, whispers, groups)
     local count = tonumber(total) or 0
     data.text = count > 0 and (TITLE .. " (" .. count .. ")") or TITLE
-    unreadLine = UnreadSummary.Format(UnreadSummary.Split(total, whispers))
+    unreadLine = UnreadSummary.Format(UnreadSummary.Split(total, whispers, groups))
   end
 
   return { setUnreadCount = setUnreadCount }

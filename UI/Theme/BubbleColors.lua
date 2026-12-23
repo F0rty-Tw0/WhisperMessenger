@@ -190,5 +190,15 @@ function BubbleColors.MentionColor()
   return mentionColor
 end
 
+-- The game's yell color, as the player picked it in the game's chat settings.
+-- Read live so a change shows on the next draw; one table is reused.
+local YELL_FALLBACK = { r = 1, g = 0.25, b = 0.25 }
+local yellColor = { 1, 0.25, 0.25, 1 }
+function BubbleColors.YellColor()
+  local info = _G.ChatTypeInfo and _G.ChatTypeInfo.YELL or YELL_FALLBACK
+  yellColor[1], yellColor[2], yellColor[3] = info.r, info.g, info.b
+  return yellColor
+end
+
 ns.ThemeBubbleColors = BubbleColors
 return BubbleColors

@@ -10,6 +10,7 @@ local ReactionAssets = ns.ChatBubbleReactionAssets or require("WhisperMessenger.
 
 local Grouping = ns.ChatBubbleGrouping or require("WhisperMessenger.UI.ChatBubble.Grouping")
 local BubbleFrame = ns.ChatBubbleBubbleFrame or require("WhisperMessenger.UI.ChatBubble.BubbleFrame")
+local TypingBubble = ns.ChatBubbleTypingBubble or require("WhisperMessenger.UI.ChatBubble.TypingBubble")
 local DateSeparator = ns.ChatBubbleDateSeparator or require("WhisperMessenger.UI.ChatBubble.DateSeparator")
 local FramePool = ns.ChatBubbleFramePool or require("WhisperMessenger.UI.ChatBubble.FramePool")
 local SenderLabel = ns.ChatBubbleSenderLabel or require("WhisperMessenger.UI.ChatBubble.SenderLabel")
@@ -38,6 +39,7 @@ local lookBubblePreset
 local lookTimeFormat
 local lookTimeSource
 local lookTwitch
+local lookYellRed, lookYellGreen, lookYellBlue
 
 local function isDifferentDay(previousMessage, message)
   if previousMessage == nil then
@@ -81,8 +83,8 @@ local function rowPrefixHeight(previousMessage, message, isFirst, hasUnreadDivid
 end
 
 -- Bumped when anything a built bubble bakes in changes: font geometry, and the
--- look settings (text color, bubble color, time format, Twitch emotes). Kept bubbles are
--- only redrawn when this moves.
+-- look settings (text color, bubble color, time format, Twitch emotes, the
+-- game's yell color). Kept bubbles are only redrawn when this moves.
 function Layout.GetGeometryRevision()
   local fontSize = type(Fonts.GetFontSize) == "function" and Fonts.GetFontSize() or DEFAULT_FONT_SIZE
   local fontMode = type(Fonts.GetMode) == "function" and Fonts.GetMode() or nil
@@ -99,11 +101,15 @@ function Layout.GetGeometryRevision()
   local bubblePreset = BubbleColors.GetPreset()
   local timeFormat, timeSource = TimeFormat.GetConfig()
   local twitch = TwitchEmoteSource.IsActive()
+  local yell = BubbleColors.YellColor()
   local lookChanged = lookFontColor ~= fontColor
     or lookBubblePreset ~= bubblePreset
     or lookTimeFormat ~= timeFormat
     or lookTimeSource ~= timeSource
     or lookTwitch ~= twitch
+    or lookYellRed ~= yell[1]
+    or lookYellGreen ~= yell[2]
+    or lookYellBlue ~= yell[3]
   if lookChanged then
     geometryRevision = geometryRevision + 1
     lookFontColor = fontColor
@@ -111,6 +117,7 @@ function Layout.GetGeometryRevision()
     lookTimeFormat = timeFormat
     lookTimeSource = timeSource
     lookTwitch = twitch
+    lookYellRed, lookYellGreen, lookYellBlue = yell[1], yell[2], yell[3]
   end
   return geometryRevision
 end
@@ -118,6 +125,9 @@ end
 -- hasUnreadDivider: the row opens with the "New messages" divider.
 function Layout.EstimateRowHeight(previousMessage, message, paneWidth, isFirst, hasUnreadDivider)
   local kind = message.kind or "user"
+  if kind == "typing" then
+    return rowPrefixHeight(previousMessage, message, isFirst, hasUnreadDivider) + TypingBubble.Height()
+  end
   local paddingHorizontal = kind == "system" and 8 or Theme.LAYOUT.BUBBLE_PADDING_H
   local paddingVertical = kind == "system" and 4 or Theme.LAYOUT.BUBBLE_PADDING_V
   local textWidth = math.max(paneWidth * Theme.LAYOUT.BUBBLE_MAX_WIDTH_PCT - paddingHorizontal * 2, 1)
@@ -226,7 +236,8 @@ local function layoutMessage(pooledFactory, factory, contentFrame, messages, ind
   bubbleOptions.onQuoteClick = options and options.onQuoteClick or nil
   bubbleOptions.openPlayerMenu = options and options.openPlayerMenu or nil
 
-  local bubble = BubbleFrame.CreateBubble(pooledFactory, contentFrame, message, bubbleOptions)
+  local createBubble = message.kind == "typing" and TypingBubble.Create or BubbleFrame.CreateBubble
+  local bubble = createBubble(pooledFactory, contentFrame, message, bubbleOptions)
   placeBubble(bubble.frame, contentFrame, message, paneWidth, yOffset)
   return yOffset + bubble.height
 end

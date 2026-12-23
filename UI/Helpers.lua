@@ -50,6 +50,7 @@ local UIHelpers = {
   createBorderBox = Shapes.createBorderBox,
   hairlineThickness = Shapes.hairlineThickness,
   snapToPixelGrid = Shapes.snapToPixelGrid,
+  unsnapTexture = Shapes.unsnapTexture,
   polishBadge = Shapes.polishBadge,
   createCircularIcon = Shapes.createCircularIcon,
   resizeCircularIcon = Shapes.resizeCircularIcon,

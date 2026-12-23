@@ -17,11 +17,14 @@ local DisplayNameSetting = SettingReactions.DisplayNameSetting
 local TabVisibilitySetting = SettingReactions.TabVisibilitySetting
 local RefreshingSettings = SettingReactions.RefreshingSettings
 local EscapeSetting = SettingReactions.EscapeSetting
+local WindowLockSetting = SettingReactions.WindowLockSetting
+local BadgeColorSetting = SettingReactions.BadgeColorSetting
 local IconSettingReactions = SettingReactions.IconSettingReactions
 local ComposerSetting = SettingReactions.ComposerSetting
 local TwitchEmotesSetting = SettingReactions.TwitchEmotesSetting
 local DisplayName = ns.DisplayName or require("WhisperMessenger.Util.DisplayName")
 local WhoLookup = ns.WhoLookup or require("WhisperMessenger.Transport.WhoLookup")
+local NearbyChat = ns.NearbyChat or require("WhisperMessenger.Core.NearbyChat")
 local Relationship = ns.Relationship or require("WhisperMessenger.Model.Relationship")
 local WindowScale = ns.MessengerWindowWindowScale or require("WhisperMessenger.UI.MessengerWindow.WindowScale")
 
@@ -214,6 +217,12 @@ function SettingsHandler.Create(options)
         runtime.window.refreshLanguage(persistedValue)
       end
     end
+    if key == "enabledChannels" or key == "interfaceLanguage" then
+      NearbyChat.Sync(runtime)
+      if runtime.nearbyEvents then
+        runtime.nearbyEvents.Refresh()
+      end
+    end
     if (key == "hideFromDefaultChat" or key == "hideChannelsFromDefaultChat" or key == "enabledChannels") and runtime.syncChatFilters then
       runtime.syncChatFilters()
     end
@@ -225,6 +234,8 @@ function SettingsHandler.Create(options)
     end
     TabVisibilitySetting.Apply(runtime, accountSettings, key, persistedValue)
     EscapeSetting.Apply(runtime, key)
+    WindowLockSetting.Apply(runtime, key)
+    BadgeColorSetting.Apply(theme, key, accountSettings)
     if RefreshingSettings.Has(key) and runtime.refreshWindow then
       runtime.refreshWindow()
     end
@@ -252,8 +263,8 @@ function SettingsHandler.Create(options)
     local minimap = options.getMinimapIcon and options.getMinimapIcon()
     -- The icon refresh's count; each icon resyncs alone (no starved minimap).
     if (key == "showUnreadBadge" or key == "badgePulse") and (icon or minimap) then
-      local total, unread = IconSurfaces.Counts(buildContacts(), runtime.panelRegistry)
-      IconSurfaces.ShowCounts(total, unread, icon, minimap)
+      local total, whispers, groups = IconSurfaces.Counts(buildContacts(), runtime.panelRegistry)
+      IconSurfaces.ShowCounts(total, whispers, groups, icon, minimap)
     end
 
     if key == "iconMode" and options.applyIconMode then

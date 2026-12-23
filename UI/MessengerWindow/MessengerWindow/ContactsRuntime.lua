@@ -229,7 +229,8 @@ function ContactsRuntime.Create(factory, options)
       contactsSearchController.bindInputScripts()
     end,
     refreshTabToggleVisibility = applyTabModes,
-    setTabMode = function(mode)
+    -- openKey (optional): the chat the tab opens on instead of its last one.
+    setTabMode = function(mode, openKey)
       local resolved = mode or "whispers"
       if resolved == currentTabMode then
         return
@@ -246,7 +247,7 @@ function ContactsRuntime.Create(factory, options)
         triggerTabRefresh()
       end
       if options.onTabModeSwapSelection then
-        options.onTabModeSwapSelection(oldMode, currentTabMode)
+        options.onTabModeSwapSelection(oldMode, currentTabMode, openKey)
       end
     end,
     getTabMode = function()

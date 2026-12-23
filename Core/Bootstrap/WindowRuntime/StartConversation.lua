@@ -7,6 +7,8 @@ local Identity = ns.Identity or require("WhisperMessenger.Model.Identity")
 local Store = ns.ConversationStore or require("WhisperMessenger.Model.ConversationStore")
 local TextLimits = ns.TextLimits or require("WhisperMessenger.Util.TextLimits")
 local CharacterMergeMap = ns.CharacterMergeMap or require("WhisperMessenger.Model.CharacterMergeMap")
+local ConversationSelector = ns.BootstrapWindowRuntimeConversationSelector
+  or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.ConversationSelector")
 
 local StartConversation = {}
 
@@ -90,12 +92,10 @@ function StartConversation.Create(options)
       askWho(conversationKey)
     end
 
-    -- StartConversation always targets a whisper contact; make sure the
-    -- Whispers tab is active so the new/existing conversation is visible.
+    -- StartConversation always targets a whisper contact; make sure its tab
+    -- is active so the new/existing conversation is visible.
     local window = getWindow()
-    if window and type(window.setTabMode) == "function" then
-      window.setTabMode("whispers")
-    end
+    ConversationSelector.ShowTabFor(runtime, window, conversationKey)
     selectConversation(conversationKey)
     focusComposerInput(window, timer or _G.C_Timer)
     return true

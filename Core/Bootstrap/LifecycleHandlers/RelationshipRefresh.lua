@@ -6,6 +6,7 @@ end
 local Common = ns.BootstrapLifecycleHandlersCommon or require("WhisperMessenger.Core.Bootstrap.LifecycleHandlers.Common")
 local Relationship = ns.Relationship or require("WhisperMessenger.Model.Relationship")
 local RestrictedActions = ns.BootstrapRestrictedActions or require("WhisperMessenger.Core.Bootstrap.RestrictedActions")
+local UnreadVisibility = ns.UnreadVisibility or require("WhisperMessenger.Model.UnreadVisibility")
 
 local RelationshipRefresh = {}
 
@@ -18,8 +19,22 @@ local EVENTS = {
   BN_FRIEND_LIST_SIZE_CHANGED = true,
 }
 
-local function shouldRepaint(Bootstrap, runtime)
-  if RestrictedActions.For(Bootstrap).flag("mythic") or not Relationship.IsEnabled(runtime) then
+-- Leaving or joining a guild changes which guild chat counts on the icons, and
+-- the icons show with the window closed and with relationship marks off.
+local function changesIconCount(runtime, event)
+  local settings = runtime.accountState and runtime.accountState.settings
+
+  return event == "PLAYER_GUILD_UPDATE" and UnreadVisibility.CountsOnIcons({ channel = "GUILD" }, settings)
+end
+
+local function shouldRepaint(Bootstrap, runtime, event)
+  if RestrictedActions.For(Bootstrap).flag("mythic") then
+    return false
+  end
+  if changesIconCount(runtime, event) then
+    return true
+  end
+  if not Relationship.IsEnabled(runtime) then
     return false
   end
   return type(runtime.isWindowVisible) ~= "function" or runtime.isWindowVisible() ~= false
@@ -66,7 +81,7 @@ function RelationshipRefresh.handle(Bootstrap, event, unit)
   end
 
   Relationship.Invalidate(runtime)
-  if not shouldRepaint(Bootstrap, runtime) then
+  if not shouldRepaint(Bootstrap, runtime, event) then
     return true
   end
 

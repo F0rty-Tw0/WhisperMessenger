@@ -37,8 +37,25 @@ return function()
   local fresh = { conversations = {} }
   RuntimeFactory.CreateRuntimeState(fresh, { activeConversationKey = nil }, "testplayer", {})
   assert(type(fresh.filters) == "table" and type(fresh.filters.ignored) == "table", "old saved variables get filters")
-  assert(type(fresh.settings) == "table" and type(fresh.settings.enabledChannels) == "table", "old saved variables get an empty channel picker")
-  assert(next(fresh.settings.enabledChannels) == nil, "no channel is a chat until the player turns it on")
+  assert(type(fresh.settings) == "table" and type(fresh.settings.enabledChannels) == "table", "old saved variables get a channel picker")
+  -- test_only_nearby_is_on_by_default
+  assert(fresh.settings.enabledChannels.nearby == true, "Nearby is on until the player unticks it")
+  fresh.settings.enabledChannels.nearby = nil
+  assert(next(fresh.settings.enabledChannels) == nil, "no other channel is a chat until the player turns it on")
+
+  local function channelsAfterLogin(enabledChannels)
+    local account = { conversations = {}, settings = { enabledChannels = enabledChannels } }
+    RuntimeFactory.CreateRuntimeState(account, { activeConversationKey = nil }, "testplayer", {})
+    return account.settings.enabledChannels
+  end
+
+  -- test_nearby_joins_the_channels_already_ticked
+  local ticked = channelsAfterLogin({ trade = true })
+  assert(ticked.nearby == true, "an account that never decided gets Nearby")
+  assert(ticked.trade == true, "Trade stays ticked")
+
+  -- test_an_unticked_nearby_stays_off
+  assert(channelsAfterLogin({ nearby = false }).nearby == false, "an unticked Nearby is not ticked again")
 
   -- test_hide_channels_from_default_chat_is_opt_in
   assert(fresh.settings.hideChannelsFromDefaultChat ~= true, "channel lines stay in game chat until the player opts in")

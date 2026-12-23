@@ -218,7 +218,7 @@ function WindowCallbacks.Create(options)
       end
       MessageRequests.Accept(runtime.store, key)
       if runtime.window and runtime.window.setTabMode then
-        runtime.window.setTabMode("whispers")
+        runtime.window.setTabMode("whispers", key)
       end
       selectConversation(key)
     end,

@@ -4,6 +4,7 @@ if type(ns) ~= "table" then
 end
 
 local Identity = ns.Identity or require("WhisperMessenger.Model.Identity")
+local ChannelKey = ns.ChannelChatIngestChannelKey or require("WhisperMessenger.Model.Identity.ChannelKey")
 local Store = ns.ConversationStore or require("WhisperMessenger.Model.ConversationStore")
 local ChannelMessageStore = ns.ChannelMessageStore or require("WhisperMessenger.Model.ChannelMessageStore")
 local ContentDetector = ns.ContentDetector or require("WhisperMessenger.Core.ContentDetector")
@@ -123,9 +124,13 @@ function RuntimeFactory.CreateRuntimeState(accountState, characterState, localPr
   IgnoreList.ClearBlockedCounts(filters)
   RulePresets.Seed(filters)
 
-  -- Channels the player turned into chats; none until picked in Options.
+  -- Channels the player reads as chats. Only Nearby starts on; unticked, it is saved as false.
   accountState.settings = accountState.settings or {}
-  accountState.settings.enabledChannels = accountState.settings.enabledChannels or {}
+  local enabledChannels = accountState.settings.enabledChannels or {}
+  accountState.settings.enabledChannels = enabledChannels
+  if enabledChannels[ChannelKey.NEARBY] == nil then
+    enabledChannels[ChannelKey.NEARBY] = true
+  end
 
   -- Resolve local player identity for group-chat direction detection.
   -- UnitGUID("player") returns nil during very early load or in minimal test

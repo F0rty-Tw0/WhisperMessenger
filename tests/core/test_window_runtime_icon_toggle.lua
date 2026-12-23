@@ -8,9 +8,17 @@ local function panel(badge)
   return { title = "Alerts", onShow = noop, badge = badge }
 end
 
--- opts: visible, whisperUnread, competitive, showResult, noWidget (no widget
--- icon in use), previewHidden (the widget is not showing the preview). Returns the wrapped
--- toggle, the call log and the runtime so a test can register panels and a preview.
+local function badgedPanel(count)
+  return panel(function()
+    return count
+  end)
+end
+
+-- opts: visible, whisperUnread, whisperOnList (the whisper counts in the chat
+-- list only), groupOpens (what openGroupChat returns; nil: none is passed),
+-- competitive, showResult, noWidget (no widget icon in use), previewHidden (the
+-- widget is not showing the preview). Returns the wrapped toggle, the call log
+-- and the runtime so a test can register panels and a preview.
 local function setup(opts)
   opts = opts or {}
   local calls = {}
@@ -42,6 +50,9 @@ local function setup(opts)
   end
   runtime.isWindowVisible = function()
     return visible
+  end
+  runtime.refreshWindow = function()
+    calls[#calls + 1] = "refresh"
   end
   runtime.isCompetitiveContent = function()
     return opts.competitive == true
@@ -81,9 +92,13 @@ local function setup(opts)
     calls[#calls + 1] = "toggle"
   end
   local function buildContacts()
-    return { { channel = "WOW", unreadCount = opts.whisperUnread or 0 } }
+    return { { channel = "WOW", unreadCount = opts.whisperUnread or 0, countsOnIcons = opts.whisperOnList ~= true } }
   end
-  return IconToggle.Wrap(runtime, toggle, buildContacts), calls, runtime
+  local function openGroupChat()
+    calls[#calls + 1] = "openGroupChat"
+    return opts.groupOpens
+  end
+  return IconToggle.Wrap(runtime, toggle, buildContacts, nil, opts.groupOpens ~= nil and openGroupChat or nil), calls, runtime
 end
 
 local function joined(calls)
@@ -94,12 +109,7 @@ return function()
   -- test_hidden_no_whispers_opens_the_preview_owners_panel
   do
     local onToggle, calls, runtime = setup()
-    runtime.panelRegistry.register(
-      "other",
-      panel(function()
-        return 5
-      end)
-    )
+    runtime.panelRegistry.register("other", badgedPanel(5))
     runtime.panelRegistry.register("ca", panel())
     runtime.externalPreview.set("ca", { sender = "CA", text = "lead" }, false)
     onToggle()
@@ -110,12 +120,7 @@ return function()
   do
     local onToggle, calls, runtime = setup()
     runtime.panelRegistry.register("quiet", panel())
-    runtime.panelRegistry.register(
-      "busy",
-      panel(function()
-        return 2
-      end)
-    )
+    runtime.panelRegistry.register("busy", badgedPanel(2))
     onToggle()
     assert(joined(calls) == "ensure,visible:true,showPanel:busy", "first badged panel opens, got " .. joined(calls))
   end
@@ -156,12 +161,7 @@ return function()
         error("boom")
       end)
     )
-    runtime.panelRegistry.register(
-      "busy",
-      panel(function()
-        return 1
-      end)
-    )
+    runtime.panelRegistry.register("busy", badgedPanel(1))
     onToggle()
     assert(joined(calls) == "ensure,visible:true,showPanel:busy", "erroring badge skipped, got " .. joined(calls))
   end
@@ -181,18 +181,13 @@ return function()
     runtime.panelRegistry.register("ca", panel())
     runtime.externalPreview.set("ca", { sender = "CA", text = "lead" }, false)
     onToggle()
-    assert(joined(calls) == "ensure,visible:true,showPanel:ca", "window stays open when showPanel fails, got " .. joined(calls))
+    assert(joined(calls) == "ensure,visible:true,showPanel:ca,refresh", "window stays open when showPanel fails, got " .. joined(calls))
   end
 
   -- test_unregistered_preview_key_still_lets_a_badged_panel_open
   do
     local onToggle, calls, runtime = setup()
-    runtime.panelRegistry.register(
-      "busy",
-      panel(function()
-        return 2
-      end)
-    )
+    runtime.panelRegistry.register("busy", badgedPanel(2))
     runtime.externalPreview.set("ghost", { sender = "X", text = "lead" }, false)
     onToggle()
     assert(joined(calls) == "ensure,visible:true,showPanel:busy", "unregistered owner is skipped for the badged panel, got " .. joined(calls))
@@ -201,12 +196,7 @@ return function()
   -- test_hidden_widget_preview_falls_through_to_the_first_badged_panel
   do
     local onToggle, calls, runtime = setup({ previewHidden = true })
-    runtime.panelRegistry.register(
-      "busy",
-      panel(function()
-        return 2
-      end)
-    )
+    runtime.panelRegistry.register("busy", badgedPanel(2))
     runtime.panelRegistry.register("ca", panel())
     runtime.externalPreview.set("ca", { sender = "CA", text = "lead" }, false)
     onToggle()
@@ -216,12 +206,7 @@ return function()
   -- test_preview_kept_without_a_widget_falls_through_to_the_first_badged_panel
   do
     local onToggle, calls, runtime = setup({ noWidget = true })
-    runtime.panelRegistry.register(
-      "busy",
-      panel(function()
-        return 2
-      end)
-    )
+    runtime.panelRegistry.register("busy", badgedPanel(2))
     runtime.panelRegistry.register("ca", panel())
     runtime.externalPreview.set("ca", { sender = "CA", text = "lead" }, false)
     onToggle()
@@ -254,12 +239,7 @@ return function()
   -- test_detached_card_owner_picks_the_page
   do
     local onToggle, calls, runtime = setup({ noWidget = true, opensCard = false })
-    runtime.panelRegistry.register(
-      "busy",
-      panel(function()
-        return 2
-      end)
-    )
+    runtime.panelRegistry.register("busy", badgedPanel(2))
     runtime.panelRegistry.register("ca", panel())
     runtime.externalPreview.set("ca", { sender = "CA", text = "lead" }, false)
     onToggle()
@@ -267,5 +247,57 @@ return function()
       joined(calls) == "openCard,ensure,visible:true,showPanel:ca",
       "the card's owner page opens when the card is not a whisper, got " .. joined(calls)
     )
+  end
+
+  -- test_a_waiting_group_chat_opens_when_no_whisper_waits
+  do
+    local onToggle, calls = setup({ groupOpens = true })
+    onToggle()
+    assert(joined(calls) == "openGroupChat", "the group chat opens and nothing toggles, got " .. joined(calls))
+  end
+
+  -- test_a_waiting_whisper_wins_over_a_group_chat
+  do
+    local onToggle, calls = setup({ whisperUnread = 1, groupOpens = true })
+    onToggle()
+    assert(joined(calls) == "toggle", "a waiting whisper keeps the plain toggle, got " .. joined(calls))
+  end
+
+  -- test_a_group_chat_wins_over_an_addon_page
+  do
+    local onToggle, calls, runtime = setup({ groupOpens = true })
+    runtime.panelRegistry.register("busy", badgedPanel(2))
+    onToggle()
+    assert(joined(calls) == "openGroupChat", "the group chat opens, not the page, got " .. joined(calls))
+  end
+
+  -- test_a_refused_group_open_goes_on_to_the_addon_page
+  do
+    local onToggle, calls, runtime = setup({ groupOpens = false })
+    runtime.panelRegistry.register("busy", badgedPanel(2))
+    onToggle()
+    assert(joined(calls) == "openGroupChat,ensure,visible:true,showPanel:busy", "the page opens next, got " .. joined(calls))
+  end
+
+  -- test_a_refused_group_open_without_a_page_toggles
+  do
+    local onToggle, calls = setup({ groupOpens = false })
+    onToggle()
+    assert(joined(calls) == "openGroupChat,toggle", "the plain toggle is last, got " .. joined(calls))
+  end
+
+  -- test_a_whisper_set_to_chat_list_does_not_count
+  do
+    local onToggle, calls, runtime = setup({ whisperUnread = 1, whisperOnList = true })
+    runtime.panelRegistry.register("busy", badgedPanel(2))
+    onToggle()
+    assert(joined(calls) == "ensure,visible:true,showPanel:busy", "the waiting page opens, got " .. joined(calls))
+  end
+
+  -- test_an_open_window_closes_whatever_waits
+  do
+    local onToggle, calls = setup({ visible = true, whisperUnread = 1, groupOpens = true })
+    onToggle()
+    assert(joined(calls) == "toggle", "the click closes the window, got " .. joined(calls))
   end
 end

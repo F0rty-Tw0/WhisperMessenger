@@ -87,6 +87,7 @@ Model/AddonIntegrations.lua
 Model/OutgoingDelivery.lua
 Model/ContactPrefs.lua
 Model/MessageRequests.lua
+Model/UnreadVisibility.lua
 Model/AlertPolicy.lua
 Model/QuickReplies.lua
 Model/ChannelMessageStore.lua
@@ -157,6 +158,7 @@ Core/SeenLevelEvents/WhoIdentity.lua
 Core/SeenLevelEvents.lua
 
 Core/LocalPlayer.lua
+Core/Ingest/ConversationOpen.lua
 Core/Ingest/GroupChatIngest/SecretString.lua
 Core/Ingest/GroupChatIngest/Direction.lua
 Model/Mention.lua
@@ -167,7 +169,10 @@ Core/Ingest/GroupChatIngest/ConversationKey.lua
 Core/Ingest/GroupChatIngest/InstanceName.lua
 Core/Ingest/GroupChatIngest.lua
 Core/Ingest/IncomingFilter.lua
+Core/Ingest/ChannelMessage.lua
 Core/Ingest/ChannelChatIngest.lua
+Core/NearbyChat.lua
+Core/Ingest/NearbyIngest.lua
 Core/EventRouter/CharacterRedirect.lua
 Core/EventRouter/PendingOutgoing.lua
 Core/EventRouter/FailedWhisper.lua
@@ -193,6 +198,7 @@ UI/Theme/Presets.lua
 UI/Theme/BubbleColors.lua
 UI/Theme/FontFamilies.lua
 UI/Theme/FontColors.lua
+UI/Theme/BadgeColors.lua
 UI/Theme/GlyphCoverage.lua
 UI/Theme/FontResolve.lua
 UI/Theme/Fonts.lua
@@ -210,6 +216,7 @@ UI/Helpers/NavItem.lua
 UI/Helpers/ToggleSwitch.lua
 UI/Helpers/DisabledState.lua
 UI/Helpers/NativeControls.lua
+UI/Helpers/RadioButton.lua
 UI/Helpers/SettingsRowTooltip.lua
 UI/Helpers/Controls.lua
 UI/Helpers.lua
@@ -267,6 +274,7 @@ UI/ChatBubble/BubbleCensor.lua
 UI/ChatBubble/BubbleFrame.lua
 UI/ChatBubble/DateSeparator.lua
 UI/ChatBubble/FramePool.lua
+UI/ChatBubble/TypingBubble.lua
 UI/ChatBubble/RowReuse.lua
 UI/ChatBubble/DeliveryMenu.lua
 UI/ChatBubble/DeliveryStatus.lua
@@ -325,6 +333,7 @@ UI/ConversationPane/HeaderView.lua
 UI/ConversationPane/HeaderMenu.lua
 UI/ConversationPane/TranscriptSetup.lua
 UI/ConversationPane/ChannelContextMerger.lua
+UI/ConversationPane/TypingRow.lua
 UI/ConversationPane/BottomBanner.lua
 UI/ConversationPane/RequestBanner.lua
 UI/ConversationPane/ReplyBanner.lua
@@ -341,6 +350,7 @@ UI/Composer/TwitchEmoteGrid.lua
 UI/Composer/EmojiPicker.lua
 UI/Composer/QuickReplyPicker.lua
 UI/Composer/LauncherButton.lua
+UI/Composer/SpeechButton.lua
 UI/Composer/ComposerLayout.lua
 UI/Composer/ComposerLaunchers.lua
 UI/Composer/ComposerSurface.lua
@@ -362,6 +372,7 @@ UI/Composer/ComposerTwitchSuggestPopup.lua
 UI/Composer/ComposerTwitchSuggestWiring.lua
 UI/Composer/ComposerRelayout.lua
 UI/Composer/ComposerPadHint.lua
+UI/Composer/ComposerButtonVisibility.lua
 UI/Composer/Composer.lua
 UI/ToggleIcon/BadgeFilter.lua
 UI/ToggleIcon/PreviewMetrics.lua
@@ -468,11 +479,13 @@ UI/MessengerWindow/GeneralSettings/RetentionRow.lua
 UI/MessengerWindow/GeneralSettings/TimeSection.lua
 UI/ContactsList/ExportPanel.lua
 UI/MessengerWindow/GeneralSettings.lua
+UI/MessengerWindow/AppearanceSettings/ColorPicker.lua
 UI/MessengerWindow/AppearanceSettings/Options.lua
 UI/MessengerWindow/AppearanceSettings/ScreenEdgeRows.lua
 UI/MessengerWindow/AppearanceSettings/WindowStyleSpecs.lua
 UI/MessengerWindow/AppearanceSettings/PreviewCard.lua
 UI/MessengerWindow/AppearanceSettings/PreviewRow.lua
+UI/MessengerWindow/AppearanceSettings/BadgeColorRow.lua
 UI/MessengerWindow/AppearanceSettings/LookRows.lua
 UI/MessengerWindow/AppearanceSettings.lua
 UI/MessengerWindow/QuickRepliesSettings.lua
@@ -495,6 +508,8 @@ UI/MessengerWindow/FiltersSettings/RuleDialogs.lua
 UI/MessengerWindow/FiltersSettings/RulesSection.lua
 UI/MessengerWindow/FiltersSettings.lua
 UI/MessengerWindow/NotificationSettings/SoundSelector.lua
+UI/MessengerWindow/NotificationSettings/UnreadCountTable.lua
+UI/MessengerWindow/NotificationSettings/UnreadCountRows.lua
 UI/MessengerWindow/NotificationSettings.lua
 UI/MessengerWindow/IconSettings/WidgetSample.lua
 UI/MessengerWindow/IconSettings/WidgetPreview.lua
@@ -564,6 +579,7 @@ Core/Bootstrap/WindowRuntime/GameWhisperTab.lua
 Core/Bootstrap/EventBridge/Registration.lua
 Core/Bootstrap/EventBridge/LivePayload.lua
 Core/Bootstrap/EventBridge/IncomingAlerts.lua
+Core/NearbyEvents.lua
 Core/Bootstrap/EventBridge/GroupRouter.lua
 Core/Bootstrap/EventBridge/ChannelRouter.lua
 Core/Bootstrap/EventBridge.lua
@@ -605,6 +621,7 @@ Core/Bootstrap/LifecycleHandlers.lua
 Core/Bootstrap/AutoOpenHooks.lua
 Core/Bootstrap/WindowRuntime/ChatRemoval.lua
 Core/Bootstrap/GameChatRead.lua
+Core/Bootstrap/WindowRuntime/ConversationSelector.lua
 Core/Bootstrap/AutoOpenCoordinator/ConversationOps.lua
 Core/Bootstrap/AutoOpenCoordinator/EditBoxInterop.lua
 Core/Bootstrap/AutoOpenCoordinator/DirectHooks.lua
@@ -614,7 +631,6 @@ Core/Bootstrap/FirstRunTip.lua
 Core/Bootstrap/WindowRuntime/ReloadSettings.lua
 Core/Bootstrap/WindowRuntime/SettingReactions.lua
 Core/Bootstrap/WindowRuntime/SettingsHandler.lua
-Core/Bootstrap/WindowRuntime/ConversationSelector.lua
 Core/Bootstrap/WindowRuntime/WidgetPreview.lua
 Core/Bootstrap/WindowRuntime/StartConversation.lua
 Core/Bootstrap/WindowRuntime/GroupSendPolicy.lua
@@ -635,6 +651,7 @@ Core/PublicApi/Guards.lua
 Core/PublicApi/Panels.lua
 Core/Bootstrap/WindowRuntime/IconToggle.lua
 Core/Bootstrap/WindowRuntime/PreviewOpen.lua
+Core/Bootstrap/WindowRuntime/GroupChatOpen.lua
 Core/Bootstrap/WindowRuntime/PreviewReplyRuntime.lua
 Core/Bootstrap/WindowRuntime/DetachedPreviewRuntime.lua
 Core/Bootstrap/WindowRuntime/LiveThemeSync.lua

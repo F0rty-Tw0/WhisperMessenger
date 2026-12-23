@@ -5,6 +5,7 @@ end
 
 local ConversationSnapshot = ns.ConversationSnapshot or require("WhisperMessenger.Model.ConversationSnapshot")
 local TwitchEmoteSource = ns.TwitchEmoteSource or require("WhisperMessenger.UI.TwitchEmotes.Source")
+local Badge = ns.Badge or require("WhisperMessenger.UI.Badge")
 
 -- What a saved setting does right away, without a reload. One table per
 -- concern; SettingsHandler calls each of them for every changed key.
@@ -20,6 +21,31 @@ function EscapeSetting.Apply(runtime, key)
   if key == "escapeClosesWindow" and window and window.refreshEscapeSetting then
     window.refreshEscapeSetting()
   end
+end
+
+-- "Lock window position": drags read the setting themselves; only the resize
+-- corner has to show or hide right away.
+local WindowLockSetting = {}
+
+function WindowLockSetting.Apply(runtime, key)
+  local window = runtime.window
+  if key == "lockWindowPosition" and window and window.refreshWindowLock then
+    window.refreshWindowLock()
+  end
+end
+
+-- The unread badge colors: the theme gets both saved values, then every badge
+-- repaints. Nothing else uses them, so the window needs no refresh.
+local BadgeColorSetting = {}
+
+function BadgeColorSetting.Apply(theme, key, accountSettings)
+  if key ~= "badgeColor" and key ~= "badgeTextColor" then
+    return
+  end
+  if theme.SetBadgeColors then
+    theme.SetBadgeColors(accountSettings.badgeColor, accountSettings.badgeTextColor)
+  end
+  Badge.RepaintAll()
 end
 
 -- Pushes the settings that change how sender names look into DisplayName.
@@ -67,6 +93,10 @@ local REFRESHING_KEYS = {
   showInviteLink = true,
   showChannelContext = true,
   showTwitchEmotes = true,
+  unreadCountWhispers = true,
+  unreadCountGuild = true,
+  unreadCountGroups = true,
+  unreadCountCommunities = true,
 }
 
 function RefreshingSettings.Has(key)
@@ -187,6 +217,8 @@ function TwitchEmotesSetting.Apply(key, value, runtime)
 end
 
 SettingReactions.EscapeSetting = EscapeSetting
+SettingReactions.WindowLockSetting = WindowLockSetting
+SettingReactions.BadgeColorSetting = BadgeColorSetting
 SettingReactions.DisplayNameSetting = DisplayNameSetting
 SettingReactions.RefreshingSettings = RefreshingSettings
 SettingReactions.IconSettingReactions = IconSettingReactions

@@ -239,7 +239,7 @@ return function()
     assert(enabledCalls[1] == false, "resume leaves recording off while levels are hidden")
   end
 
-  -- test_suspend_and_resume_work_without_seen_level_events
+  -- test_suspend_and_resume_work_without_seen_level_or_nearby_events
 
   do
     runWithoutReplyState(function()
@@ -248,5 +248,33 @@ return function()
       runtime.suspend()
       runtime.resume()
     end)
+  end
+
+  -- test_suspend_stops_and_resume_refreshes_the_nearby_events
+
+  do
+    local calls = {}
+    local function record(name)
+      calls[#calls + 1] = name .. (RestrictionState.Suspended() and " while suspended" or " while running")
+    end
+    local runtime = {
+      nearbyEvents = {
+        SetEnabled = function(on)
+          record("SetEnabled:" .. tostring(on))
+        end,
+        Refresh = function()
+          record("Refresh")
+        end,
+      },
+    }
+
+    runWithoutReplyState(function()
+      MythicSuspendController.Attach(runtime, {})
+      runtime.suspend()
+      runtime.resume()
+    end)
+
+    local seen = table.concat(calls, ", ")
+    assert(seen == "SetEnabled:false while suspended, Refresh while running", "got " .. seen)
   end
 end

@@ -1,19 +1,23 @@
 local IconSurfaces = require("WhisperMessenger.Core.Bootstrap.WindowCoordinator.IconSurfaces")
+local ToggleIcon = require("WhisperMessenger.UI.ToggleIcon")
+local AnimatedFactory = require("tests.helpers.animated_factory")
 
 local function recorder()
   local calls = {}
-  return calls, {
-    setUnreadCount = function(count, pulseCount)
-      calls[#calls + 1] = { count = count, pulseCount = pulseCount }
-    end,
-  }
+  local surface = {}
+  function surface.setUnreadCount(count, pulseCount, groups)
+    calls[#calls + 1] = { count = count, pulseCount = pulseCount, groups = groups }
+  end
+  return calls, surface
 end
 
--- unread whispers and a panel badge sum (nil leaves the field out).
-local function run(unread, badgeSum)
+-- unread whispers, a panel badge sum (nil leaves the field out) and unread
+-- guild lines (optional).
+local function run(unread, badgeSum, guildUnread)
   local widgetCalls, widget = recorder()
   local minimapCalls, minimap = recorder()
   local compartmentCalls, compartment = recorder()
+  local edgeCalls, edge = recorder()
   local ldb = {}
   local surfaces = {
     getWindow = function()
@@ -37,6 +41,9 @@ local function run(unread, badgeSum)
     getCompartment = function()
       return compartment
     end,
+    getEdgeSurface = function()
+      return edge
+    end,
   }
   if badgeSum ~= nil then
     surfaces.getPanelRegistry = function()
@@ -49,13 +56,17 @@ local function run(unread, badgeSum)
   end
   local contacts = {}
   if unread > 0 then
-    contacts[1] = { channel = "WOW", unreadCount = unread }
+    contacts[1] = { channel = "WOW", unreadCount = unread, countsOnIcons = true }
+  end
+  if guildUnread then
+    contacts[#contacts + 1] = { channel = "GUILD", unreadCount = guildUnread, countsOnIcons = true }
   end
   IconSurfaces.Update(contacts, surfaces)
   return {
     widget = widgetCalls[#widgetCalls],
     minimap = minimapCalls[#minimapCalls],
     compartment = compartmentCalls[#compartmentCalls],
+    edge = edgeCalls[#edgeCalls],
     ldb = ldb,
   }
 end
@@ -105,6 +116,47 @@ return function()
     assert(out.ldb.text == "2 unread", "LDB text is today's, got " .. tostring(out.ldb.text))
   end
 
+  -- test_groups_raise_the_total_not_the_whispers
+  do
+    local contacts = {
+      { channel = "WOW", unreadCount = 2, countsOnIcons = true },
+      { channel = "GUILD", unreadCount = 3, countsOnIcons = true },
+      { channel = "PARTY", unreadCount = 9 },
+    }
+    local registry = {
+      badgeSum = function()
+        return 1
+      end,
+    }
+    local total, whispers, groups = IconSurfaces.Counts(contacts, registry)
+    assert(total == 6 and whispers == 2 and groups == 3, "2 + 3 + 1, got " .. tostring(total) .. "/" .. tostring(whispers) .. "/" .. tostring(groups))
+  end
+
+  -- test_every_surface_gets_all_three
+  do
+    local out = run(2, 1, 3)
+    for _, name in ipairs({ "widget", "minimap", "compartment", "edge" }) do
+      local got = out[name]
+      assert(got.count == 6 and got.pulseCount == 2 and got.groups == 3, name .. " gets (6, 2, 3), got groups " .. tostring(got.groups))
+    end
+    assert(out.ldb.unread == 6 and out.ldb.whispers == 2 and out.ldb.groups == 3, "LDB keeps all three")
+    assert(out.ldb.text == "2 unread, 3 in group chats, 1 in addon pages", "LDB text splits, got " .. tostring(out.ldb.text))
+  end
+
+  -- test_a_group_line_alone_starts_no_glow
+  do
+    local factory = AnimatedFactory.newAnimatedFactory()
+    local parent = factory.CreateFrame("Frame", "UIParent", nil)
+    parent:Show()
+    local icon = ToggleIcon.Create(factory, { parent = parent })
+    icon.frame:Show()
+    icon.setUnreadCount(3, 0, 3)
+    assert(icon.badgeLabel:GetText() == "3", "badge shows the group lines, got " .. tostring(icon.badgeLabel:GetText()))
+    for _, group in ipairs(factory.groups) do
+      assert(not group.playing, "group lines alone do not glow")
+    end
+  end
+
   -- test_update_hands_the_contacts_to_the_unread_observer
   do
     local seen = {}
@@ -128,7 +180,7 @@ return function()
         }
       end,
     }
-    local contacts = { { channel = "WOW", unreadCount = 1 } }
+    local contacts = { { channel = "WOW", unreadCount = 1, countsOnIcons = true } }
     IconSurfaces.Update(contacts, surfaces)
     assert(#seen == 1 and seen[1] == contacts, "observer got the same contacts once, got " .. #seen)
   end

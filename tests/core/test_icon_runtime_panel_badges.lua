@@ -15,26 +15,35 @@ local function runtimeWithBadge()
 end
 
 local function oneWhisper()
-  return { { conversationKey = "wow::WOW::jaina", unreadCount = 1, channel = "WOW" } }
+  return { { conversationKey = "wow::WOW::jaina", unreadCount = 1, channel = "WOW", countsOnIcons = true } }
+end
+
+local function whisperAndGuild()
+  local contacts = oneWhisper()
+  contacts[2] = { conversationKey = "guild::x", unreadCount = 3, channel = "GUILD", countsOnIcons = true }
+  return contacts
 end
 
 local function recorder()
   local last = {}
-  return last, {
-    setUnreadCount = function(count, whispers)
+  local surface = {
+    setUnreadCount = function(count, whispers, groups)
       last.count = count
       last.whispers = whispers
+      last.groups = groups
     end,
   }
+
+  return last, surface
 end
 
-local function createMinimap(ldbObject)
+local function createMinimap(ldbObject, buildContacts)
   local map, minimap = recorder()
   MinimapIconRuntime.Create({
     runtime = runtimeWithBadge(),
     accountState = {},
     characterState = {},
-    buildContacts = oneWhisper,
+    buildContacts = buildContacts or oneWhisper,
     minimapIcon = {
       Create = function()
         return minimap
@@ -49,21 +58,26 @@ local function createMinimap(ldbObject)
   return map
 end
 
+local function createWidget(buildContacts)
+  local widget, icon = recorder()
+  IconRuntime.Create({
+    runtime = runtimeWithBadge(),
+    accountState = {},
+    characterState = { icon = {} },
+    buildContacts = buildContacts,
+    toggleIcon = {
+      Create = function()
+        return icon
+      end,
+    },
+  })
+  return widget
+end
+
 return function()
   -- test_new_widget_counts_whispers_and_panel_badges
   do
-    local widget, icon = recorder()
-    IconRuntime.Create({
-      runtime = runtimeWithBadge(),
-      accountState = {},
-      characterState = { icon = {} },
-      buildContacts = oneWhisper,
-      toggleIcon = {
-        Create = function()
-          return icon
-        end,
-      },
-    })
+    local widget = createWidget(oneWhisper)
     assert(widget.count == 3 and widget.whispers == 1, "widget 3 with 1 whisper, got " .. tostring(widget.count) .. "/" .. tostring(widget.whispers))
   end
 
@@ -119,5 +133,20 @@ return function()
     local ldb = {}
     createMinimap(ldb)
     assert(ldb.text == "1 unread, 2 in addon pages", "got " .. tostring(ldb.text))
+  end
+
+  -- test_new_widget_counts_group_chats
+  do
+    local widget = createWidget(whisperAndGuild)
+    assert(widget.count == 6 and widget.groups == 3, "widget 6 with 3 group lines, got " .. tostring(widget.count) .. "/" .. tostring(widget.groups))
+  end
+
+  -- test_new_minimap_and_ldb_object_count_group_chats
+  do
+    local ldb = {}
+    local map = createMinimap(ldb, whisperAndGuild)
+    assert(map.count == 6 and map.whispers == 1, "minimap 6 with 1 whisper, got " .. tostring(map.count) .. "/" .. tostring(map.whispers))
+    assert(map.groups == 3, "minimap with 3 group lines, got " .. tostring(map.groups))
+    assert(ldb.unread == 6 and ldb.groups == 3, "ldb 6 with 3 group lines, got " .. tostring(ldb.unread) .. "/" .. tostring(ldb.groups))
   end
 end

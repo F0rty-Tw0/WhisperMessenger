@@ -138,5 +138,38 @@ return function()
     assert(runtime.store.conversations["guild::arthas-area52"] ~= nil, "the line is stored by default")
   end
 
+  -- Reports a degraded reaction; returns the scheduled keys and the number of
+  -- direct window refreshes.
+  local function degradeReaction(visible, lineID)
+    local runtime = makeRuntime()
+    local scheduled, windowRefreshes = {}, 0
+    guildLine(runtime, "Other-Area52", "hello", lineID)
+    runtime.isWindowVisible = function()
+      return visible
+    end
+    runtime.refreshWindow = function()
+      windowRefreshes = windowRefreshes + 1
+    end
+    runtime.scheduleIncomingRefresh = function(key)
+      scheduled[#scheduled + 1] = key
+    end
+    runtime.onGroupReactionFallbackDegraded({ conversationKey = "guild::x" })
+
+    return scheduled, windowRefreshes
+  end
+
+  -- test_degraded_reaction_schedules_a_keyed_refresh_while_closed
+  do
+    local scheduled, windowRefreshes = degradeReaction(false, 7104)
+    assert(#scheduled == 1 and scheduled[1] == "guild::x", "a closed window gets a keyed refresh, got " .. #scheduled)
+    assert(windowRefreshes == 0, "a closed window is not refreshed directly")
+  end
+
+  -- test_degraded_reaction_refreshes_an_open_window_at_once
+  do
+    local scheduled, windowRefreshes = degradeReaction(true, 7105)
+    assert(windowRefreshes == 1 and #scheduled == 0, "an open window refreshes at once")
+  end
+
   rawset(GroupChatIngest, "HandleEvent", realHandleEvent)
 end

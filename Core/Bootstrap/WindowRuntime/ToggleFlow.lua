@@ -11,7 +11,7 @@ local ToggleFlow = {}
 
 -- Classified exactly like the contacts list: the conversation's snapshot
 -- through ContactsTabFilter.ModeOf.
-local function conversationMatchesTab(runtime, conversationKey, tabMode)
+function ToggleFlow.ConversationMatchesTab(runtime, conversationKey, tabMode)
   if tabMode == nil then
     return true
   end
@@ -35,7 +35,7 @@ function ToggleFlow.Create(options)
   local isWindowVisible = options.isWindowVisible or function()
     return false
   end
-  local setWindowVisible = options.setWindowVisible or function() end
+  local setWindowVisible = options.setWindowVisible or function(_visible, _options) end
   local getWindow = options.getWindow or function()
     return nil
   end
@@ -46,7 +46,7 @@ function ToggleFlow.Create(options)
   local refreshWindow = options.refreshWindow or function() end
 
   local function matchesTab(conversationKey, tabMode)
-    return conversationMatchesTab(runtime, conversationKey, tabMode)
+    return ToggleFlow.ConversationMatchesTab(runtime, conversationKey, tabMode)
   end
 
   -- The chat an opening toggle selects: the latest unread chat on the open
@@ -99,7 +99,7 @@ function ToggleFlow.Create(options)
       return
     end
 
-    setWindowVisible(nextVisible)
+    setWindowVisible(nextVisible, { selectionFollows = true })
 
     if nextVisible then
       local targetKey = tabTargetKey()

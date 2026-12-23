@@ -107,7 +107,8 @@ function SenderLabel.CreateSenderLabel(factory, contentFrame, message, paneWidth
   -- A collapsed repeat shows when it was last seen and how often ("×3").
   local repeatCount = tonumber(message.repeatCount) or 1
   local timeStr = ""
-  if ns.TimeFormat and ns.TimeFormat.MessageTime then
+  -- A typing row is not sent yet, so it has no time.
+  if message.kind ~= "typing" and ns.TimeFormat and ns.TimeFormat.MessageTime then
     timeStr = ns.TimeFormat.MessageTime(SenderLabel.ShownTimestamp(message)) or ""
   end
   if repeatCount > 1 then

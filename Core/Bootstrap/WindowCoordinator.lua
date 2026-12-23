@@ -158,6 +158,8 @@ function WindowCoordinator.Create(options)
 
   -- showOptions.focusComposer = false: open without the composer taking
   -- keyboard focus (an open the player did not ask for).
+  -- showOptions.selectionFollows = true: the caller opens a chat or a page
+  -- right after, so the chat still selected here is not seen by the player.
   function coordinator.setWindowVisible(nextVisible, showOptions)
     local window = getWindow()
     if window == nil or window.frame == nil then
@@ -180,7 +182,7 @@ function WindowCoordinator.Create(options)
       applyRetention()
       -- Re-render after Show so scroll frame dimensions are settled,
       -- allowing snapToEnd to scroll to the latest message.
-      PerfCounters.Attribute(BUILDS, "windowShow", coordinator.refreshWindow)
+      PerfCounters.Attribute(BUILDS, "windowShow", coordinator.refreshWindow, nil, nil, showOptions and showOptions.selectionFollows)
       startStatusTicker()
       return
     end
@@ -231,7 +233,7 @@ function WindowCoordinator.Create(options)
   end
 
   -- dirtyKeys nil rebuilds every contact; a set rebuilds only those keys.
-  function coordinator.refreshContacts(dirtyKeys)
+  function coordinator.refreshContacts(dirtyKeys, selectionFollows)
     local freshContacts = buildContacts(dirtyKeys)
     local previousRequestKeys = requestFollow.takeRequestKeys(freshContacts)
     pruneAvailabilityCaches(freshContacts)
@@ -254,7 +256,7 @@ function WindowCoordinator.Create(options)
       end
     end
 
-    local nextState, followed = requestFollow.reconcile(coordinator.buildSelectionState(freshContacts), previousRequestKeys)
+    local nextState, followed = requestFollow.reconcile(coordinator.buildSelectionState(freshContacts), previousRequestKeys, selectionFollows)
     if followed then
       return nextState
     end
@@ -264,14 +266,14 @@ function WindowCoordinator.Create(options)
   -- A hidden window keeps only the icon badges and preview current. Opening
   -- it (setWindowVisible) runs the full refresh: availability, presence,
   -- request follow and read receipts.
-  function coordinator.refreshWindow(affectedConversationKey, dirtyKeys)
+  function coordinator.refreshWindow(affectedConversationKey, dirtyKeys, selectionFollows)
     if not coordinator.isWindowVisible() then
       local contacts = buildContacts(dirtyKeys)
       IconSurfaces.Update(contacts, iconSurfaces)
       return { contacts = contacts }
     end
 
-    local nextState = coordinator.refreshContacts(dirtyKeys)
+    local nextState = coordinator.refreshContacts(dirtyKeys, selectionFollows)
     local window = getWindow()
 
     if coordinator.isWindowVisible() and window then
@@ -287,7 +289,8 @@ function WindowCoordinator.Create(options)
       end
       -- The selected conversation is on screen now (not under a panel or the
       -- options pane), so its newest message counts as seen by the user.
-      if livePresenceSender and type(livePresenceSender.SyncReadReceipts) == "function" and not ChatCover.IsCovered(window) then
+      local seen = not selectionFollows and not ChatCover.IsCovered(window)
+      if seen and livePresenceSender and type(livePresenceSender.SyncReadReceipts) == "function" then
         livePresenceSender.SyncReadReceipts(runtime, nextState.selectedContact)
       end
     end
@@ -328,6 +331,7 @@ function WindowCoordinator.Create(options)
       return PerfCounters.Attribute(BUILDS, "incoming", coordinator.refreshWindow, focusKey, dirtyKeys)
     end,
     getSelectedKey = getSelectedKey,
+    countsWhileClosed = IncomingRefresh.GroupChatCounts(runtime),
   }).schedule
   coordinator.scheduleWhisperRefresh = IncomingRefresh.NextFrame({
     cTimer = cTimer,

@@ -56,7 +56,8 @@ end
 -- relayoutCurrentSize, refreshLanguage, showWithoutComposerFocus, and
 -- optionally refreshEscapeSetting, panelHost + windowVisibility (addon panels),
 -- applySavedState(state) (moves the open window to a shared saved state),
--- edge (EdgeWiring hooks: the window's own close slides out at a screen edge),
+-- edge (EdgeWiring hooks: the window's own close slides out at a screen edge,
+-- and refreshWindowLock re-reads the lock for the resize corner),
 -- peekInactiveOpacity() (shows the inactive opacity for a moment).
 function WindowSurface.Build(parts)
   local chrome = parts.chrome
@@ -167,6 +168,7 @@ function WindowSurface.Build(parts)
   window.applySavedState = parts.applySavedState
   window.applyScreenEdge = parts.applyScreenEdge
   if parts.edge then
+    window.refreshWindowLock = parts.edge.refreshGrip
     -- Closes the window: at a screen edge it slides out first, else it hides at once.
     window.hideAnimated = function()
       parts.edge.hide()

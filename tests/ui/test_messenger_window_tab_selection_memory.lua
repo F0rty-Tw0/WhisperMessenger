@@ -5,7 +5,71 @@ local function makeItem(channel, key, displayName)
   return { channel = channel, conversationKey = key, displayName = displayName }
 end
 
+-- Groups last had party::a, Whispers is the open tab. Returns the memory, the
+-- keys selected since then, and a count of pane clears.
+local function groupsLastHadParty()
+  local contacts = {
+    makeItem(ChannelType.WHISPER, "wow::jaina", "Jaina"),
+    makeItem(ChannelType.PARTY, "party::a", "Party"),
+    makeItem(ChannelType.GUILD, "guild::x", "Guild"),
+  }
+  local active
+  local selected, cleared = {}, { count = 0 }
+  local memory = TabSelectionMemory.Create({
+    getSelectedConversationKey = function()
+      return active
+    end,
+    getCurrentContacts = function()
+      return contacts
+    end,
+    handleContactSelected = function(item)
+      active = item.conversationKey
+      selected[#selected + 1] = active
+    end,
+    refreshSelection = function()
+      active = nil
+      cleared.count = cleared.count + 1
+    end,
+  })
+  memory.onSelect(contacts[2])
+  memory.onTabModeSwapSelection("groups", "whispers")
+  selected[1] = nil
+  cleared.count = 0
+  return memory, selected, cleared
+end
+
+local function test_a_tab_swap_with_a_target_opens_the_target_not_the_last_chat()
+  local memory, selected = groupsLastHadParty()
+  memory.onTabModeSwapSelection("whispers", "groups", "guild::x")
+  assert(#selected == 1 and selected[1] == "guild::x", "party::a is never selected, so it stays unread")
+end
+
+local function test_the_target_becomes_the_tabs_last_chat()
+  local memory, selected = groupsLastHadParty()
+  memory.onTabModeSwapSelection("whispers", "groups", "guild::x")
+  memory.onTabModeSwapSelection("groups", "whispers")
+  memory.onTabModeSwapSelection("whispers", "groups")
+  assert(selected[#selected] == "guild::x" and #selected == 2, "the target is restored, got " .. table.concat(selected, ","))
+end
+
+local function test_a_target_missing_from_the_list_clears_the_pane()
+  local memory, selected, cleared = groupsLastHadParty()
+  memory.onTabModeSwapSelection("whispers", "groups", "guild::gone")
+  assert(#selected == 0 and cleared.count == 1, "nothing is selected, got " .. table.concat(selected, ","))
+end
+
+local function test_a_swap_without_a_target_still_restores_the_last_chat()
+  local memory, selected = groupsLastHadParty()
+  memory.onTabModeSwapSelection("whispers", "groups")
+  assert(#selected == 1 and selected[1] == "party::a", "the last chat is restored, got " .. table.concat(selected, ","))
+end
+
 return function()
+  test_a_tab_swap_with_a_target_opens_the_target_not_the_last_chat()
+  test_the_target_becomes_the_tabs_last_chat()
+  test_a_target_missing_from_the_list_clears_the_pane()
+  test_a_swap_without_a_target_still_restores_the_last_chat()
+
   local contacts = {
     makeItem(ChannelType.WHISPER, "wow::WOW::Jaina", "Jaina"),
     makeItem(ChannelType.WHISPER, "wow::WOW::Thrall", "Thrall"),

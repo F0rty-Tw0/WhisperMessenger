@@ -6,7 +6,7 @@ local ChatsSettings = require("WhisperMessenger.UI.MessengerWindow.ChatsSettings
 local BehaviorSettings = require("WhisperMessenger.UI.MessengerWindow.BehaviorSettings")
 
 local TIP = "To hide a channel from the game's chat, right-click the chat tab, open Settings and untick it."
-local BUILT_IN_LABELS = { "General", "Trade", "Trade (Services)", "Local Defense", "World Defense", "Looking for Group" }
+local BUILT_IN_LABELS = { "Nearby", "General", "Trade", "Trade (Services)", "Local Defense", "World Defense", "Looking for Group" }
 -- Show group chats, hide channels from default chat, collapse repeated messages.
 local PAGE_TOGGLES = 3
 
@@ -62,6 +62,48 @@ return function()
 
     FindUI.click(FindUI.toggle(result.frame, "Trade"))
     assert(calls[#calls].value.trade == nil and calls[#calls].value.general == true, "unticking removes the channel")
+  end
+
+  -- test_nearby_is_the_first_channel_row
+  do
+    local result = create({})
+    local nearbyRow = FindUI.byLabel(result.frame, "Nearby")
+    assert(FindUI.byLabel(result.frame, "General").point[2] == nearbyRow, "General hangs below Nearby")
+    assert(nearbyRow.point[2] == FindUI.text(result.frame, "Channels"), "Nearby hangs below the section label")
+  end
+
+  -- test_unticking_nearby_saves_false
+  do
+    local result, calls = create({ enabledChannels = {} })
+    local toggle = FindUI.toggle(result.frame, "Nearby")
+    FindUI.click(toggle)
+    assert(calls[#calls].key == "enabledChannels" and calls[#calls].value.nearby == true, "ticking saves true")
+    FindUI.click(toggle)
+    assert(calls[#calls].value.nearby == false, "unticking saves false, so a later login does not tick it again")
+  end
+
+  -- test_nearby_row_explains_itself_on_hover
+  do
+    local title
+    local lines = {}
+    withGlobals({
+      GameTooltip = {
+        SetOwner = function() end,
+        SetText = function(_self, value)
+          title = value
+        end,
+        AddLine = function(_self, value)
+          lines[#lines + 1] = value
+        end,
+        Show = function() end,
+        Hide = function() end,
+      },
+    }, function()
+      local row = FindUI.byLabel(create({}).frame, "Nearby")
+      row:GetScript("OnEnter")(row)
+    end)
+    assert(title == "Nearby", "tooltip title, got " .. tostring(title))
+    assert(lines[1] == "What players around you say and yell.", "tooltip line, got " .. tostring(lines[1]))
   end
 
   -- test_saved_channels_start_ticked

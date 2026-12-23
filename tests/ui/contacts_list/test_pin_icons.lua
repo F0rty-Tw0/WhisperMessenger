@@ -77,6 +77,13 @@ return function()
   assert(rows[1].pinButton.shown == false, "azeroth: no static pin button at rest")
   assert(rows[1].pinnedMarker ~= nil and rows[1].pinnedMarker.shown == true, "azeroth: pinned marker like every preset")
 
+  -- test_pinned_row_with_a_hidden_count_keeps_its_marker
+  local hiddenUnread = item("d", true)
+  hiddenUnread.unreadCount = 4
+  hiddenUnread.unreadHidden = true
+  rows = render({ hiddenUnread })
+  assert(rows[1].pinnedMarker ~= nil and rows[1].pinnedMarker.shown == true, "no badge, so the pin shows")
+
   Theme.SetPreset(previousPreset)
   print("PASS: test_pin_icons")
 end

@@ -19,7 +19,8 @@ end
 
 -- parts: composerRuntime, contactsRuntime, conversation, panelWiring,
 -- compactMode, dock, edge, getSelectedConversationKey, onResetWindowPosition,
--- onPositionChanged, getContactsRail (built after this, read at call time).
+-- onPositionChanged, isWindowLocked, getContactsRail (built after this, read
+-- at call time).
 -- Returns relayoutWindow, scriptResult.
 function LifecycleSetup.Run(shell, options, parts)
   local settingsConfig, windowGeometry = shell.settingsConfig, shell.windowGeometry
@@ -79,6 +80,7 @@ function LifecycleSetup.Run(shell, options, parts)
     getEscapeClosesWindow = function()
       return settingsConfig.escapeClosesWindow ~= false
     end,
+    isWindowLocked = parts.isWindowLocked,
     onStrataChanged = function(strata)
       dock.onStrataChanged(strata)
     end,

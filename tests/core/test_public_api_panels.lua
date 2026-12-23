@@ -51,6 +51,9 @@ local function makeRuntime(opts)
   runtime.isWindowVisible = function()
     return visible
   end
+  runtime.refreshWindow = function()
+    log("refresh")
+  end
   runtime.startConversation = function(name)
     log("start:" .. name)
     return true
@@ -198,8 +201,9 @@ return function()
     local api, _, calls = registered()
     assert(api.ShowPanel("ca") == true)
     assert(joined(calls) == "ensure,visible:true,showPanel:ca", "calls: " .. joined(calls))
-    local refusing = registered({ showResult = false })
+    local refusing, _, refusedCalls = registered({ showResult = false })
     assert(refusing.ShowPanel("ca") == false, "returns window.showPanel's result")
+    assert(refusedCalls[#refusedCalls] == "refresh", "the chat left on screen is refreshed, calls: " .. joined(refusedCalls))
   end
 
   -- test_toggle_closes_panel_and_window

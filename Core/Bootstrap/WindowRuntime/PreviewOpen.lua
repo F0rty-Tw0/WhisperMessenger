@@ -4,6 +4,8 @@ if type(ns) ~= "table" then
 end
 
 local Guards = ns.PublicApiGuards or require("WhisperMessenger.Core.PublicApi.Guards")
+local ConversationSelector = ns.BootstrapWindowRuntimeConversationSelector
+  or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.ConversationSelector")
 local WhoTriggers = ns.BootstrapWindowRuntimeWhoTriggers or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.WhoTriggers")
 
 local PreviewOpen = {}
@@ -37,14 +39,12 @@ function PreviewOpen.Create(options)
     -- the window opens. Asked after the open, the game blocked SendWho.
     WhoTriggers.AskFor(runtime, conversationKey)
     runtime.ensureWindow()
-    runtime.setWindowVisible(true)
+    runtime.setWindowVisible(true, { selectionFollows = true })
     local window = runtime.window
     if window and window.hidePanel then
       window.hidePanel(true)
     end
-    if window and window.setTabMode then
-      window.setTabMode("whispers")
-    end
+    ConversationSelector.ShowTabFor(runtime, window, conversationKey)
     selectConversation(conversationKey)
     return true
   end
