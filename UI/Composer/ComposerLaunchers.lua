@@ -7,20 +7,18 @@ local Theme = ns.Theme or require("WhisperMessenger.UI.Theme")
 local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
 local ReactionAssets = ns.ChatBubbleReactionAssets or require("WhisperMessenger.UI.ChatBubble.ReactionAssets")
 local LauncherButton = ns.ComposerLauncherButton or require("WhisperMessenger.UI.Composer.LauncherButton")
+local SpeechButton = ns.ComposerSpeechButton or require("WhisperMessenger.UI.Composer.SpeechButton")
 local EmojiPicker = ns.ComposerEmojiPicker or require("WhisperMessenger.UI.Composer.EmojiPicker")
 local QuickReplyPicker = ns.ComposerQuickReplyPicker or require("WhisperMessenger.UI.Composer.QuickReplyPicker")
 local QuickReplies = ns.QuickReplies or require("WhisperMessenger.Model.QuickReplies")
 local ComposerLayout = ns.ComposerLayout or require("WhisperMessenger.UI.Composer.ComposerLayout")
 
--- The composer's picker buttons (quick replies, emoji) and their pickers.
+-- The composer's picker buttons (quick replies, emoji) and their pickers, and
+-- the Nearby chat's Say / Yell button.
 -- Picks are inserted at the input's cursor. A quick reply is also sent
 -- right away (through options.submit) when getSendQuickReplyOnPick() is true
 -- and the reply fit in the box.
 local ComposerLaunchers = {}
-
-local function quickReplyIconColor()
-  return Theme.COLORS.action_icon or Theme.COLORS.text_secondary
-end
 
 -- options = { enabled, getMaxBytes, getQuickReplies, showEmoji,
 --   getSendQuickReplyOnPick, submit }
@@ -29,6 +27,7 @@ end
 function ComposerLaunchers.Create(factory, pane, input, options)
   local enabled = options.enabled == true
   local emojiShown = options.showEmoji ~= false
+  local speechShown = false
   local function isEnabled()
     return enabled
   end
@@ -54,7 +53,15 @@ function ComposerLaunchers.Create(factory, pane, input, options)
     end,
   })
   quickReplyButton.icon:SetTexture(Theme.TEXTURES.quick_reply_icon)
-  UIHelpers.applyVertexColor(quickReplyButton.icon, quickReplyIconColor())
+  UIHelpers.applyVertexColor(quickReplyButton.icon, LauncherButton.IconColor())
+
+  local function focusInput()
+    if input.SetFocus then
+      input:SetFocus()
+    end
+  end
+
+  local speechButton = SpeechButton.Create(factory, pane, { isEnabled = isEnabled, onChanged = focusInput })
 
   -- Insert only when the whole text still fits the current cap. Returns
   -- whether the text was inserted.
@@ -66,9 +73,7 @@ function ComposerLaunchers.Create(factory, pane, input, options)
     if fits then
       input:Insert(text)
     end
-    if input.SetFocus then
-      input:SetFocus()
-    end
+    focusInput()
     return fits
   end
 
@@ -91,12 +96,14 @@ function ComposerLaunchers.Create(factory, pane, input, options)
     emojiPicker = emojiPicker,
     quickReplyButton = quickReplyButton,
     quickReplyPicker = quickReplyPicker,
+    speechButton = speechButton,
   }
 
   function launchers.setEnabled(nextEnabled)
     enabled = nextEnabled == true
     emojiButton.paint(false)
     quickReplyButton.paint(false)
+    speechButton.paint(false)
     emojiPicker:setEnabled(enabled)
     quickReplyPicker:setEnabled(enabled)
   end
@@ -104,7 +111,9 @@ function ComposerLaunchers.Create(factory, pane, input, options)
   function launchers.refreshTheme()
     emojiButton.paint(enabled and emojiButton:IsMouseOver())
     quickReplyButton.paint(enabled and quickReplyButton:IsMouseOver())
-    UIHelpers.applyVertexColor(quickReplyButton.icon, quickReplyIconColor())
+    UIHelpers.applyVertexColor(quickReplyButton.icon, LauncherButton.IconColor())
+    speechButton.paint(enabled and speechButton:IsMouseOver())
+    speechButton.refreshTheme()
     emojiPicker:refreshTheme()
     quickReplyPicker:refreshTheme()
   end
@@ -125,16 +134,38 @@ function ComposerLaunchers.Create(factory, pane, input, options)
     return true
   end
 
-  -- Buttons on the composer row: quick reply, emoji when shown, send.
-  function launchers.buttonCount()
-    if emojiShown then
-      return ComposerLayout.FULL_BUTTON_COUNT
+  -- True only when the shown state changed. Always goes back to Say.
+  function launchers.setSpeechShown(shown)
+    speechButton.reset()
+    if shown == speechShown then
+      return false
+    end
+    speechShown = shown
+    speechButton:SetShown(shown)
+
+    return true
+  end
+
+  -- "SAY" or "YELL"; nil while the button is hidden.
+  function launchers.getSpeech()
+    return speechShown and speechButton.current() or nil
+  end
+
+  -- Which optional buttons the row shows; count adds quick reply and send.
+  function launchers.shownButtons()
+    local count = ComposerLayout.DEFAULT_BUTTON_COUNT
+    if not emojiShown then
+      count = count - 1
+    end
+    if speechShown then
+      count = count + 1
     end
 
-    return ComposerLayout.FULL_BUTTON_COUNT - 1
+    return { count = count, emoji = emojiShown, speech = speechShown }
   end
 
   emojiButton:SetShown(emojiShown)
+  speechButton:SetShown(speechShown)
   launchers.setEnabled(enabled)
   return launchers
 end

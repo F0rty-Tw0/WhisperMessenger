@@ -95,9 +95,10 @@ local function adjustActionHoverCount(row, delta)
 end
 
 function ActionButtons.showActions(row)
-  local hasUnread = row.item and (row.item.unreadCount or 0) > 0
+  -- The unread badge sits where the actions go; a hidden count shows no badge.
+  local showsBadge = row.item and row.item.unreadHidden ~= true and (row.item.unreadCount or 0) > 0
   -- The collapsed rail has no room for actions; its right-click menu has them.
-  if hasUnread or row._wmCompact then
+  if showsBadge or row._wmCompact then
     return
   end
   if row.pinButton then

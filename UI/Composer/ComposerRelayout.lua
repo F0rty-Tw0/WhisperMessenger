@@ -11,21 +11,23 @@ local GlyphCoverage = ns.ThemeGlyphCoverage or require("WhisperMessenger.UI.Them
 local sizeValue = UIHelpers.sizeValue
 
 -- Composer rows and widths: fits the text rows on the box's text width and
--- lays every part out for the current width and button count.
+-- lays every part out for the current width and shown buttons.
 local ComposerRelayout = {}
 
 -- deps: { parent, pane, parts, rows, input, multiLine, onHeightChanged,
--- getButtonCount }. getButtonCount() is read on every layout (no getter =
--- the full row).
+-- getShownButtons }. getShownButtons() -> { count, emoji, speech } is read on
+-- every layout (no getter = quick reply, emoji and send).
 function ComposerRelayout.Create(deps)
   local parent, parts, rows, input = deps.parent, deps.parts, deps.rows, deps.input
 
-  local function getButtonCount()
-    if not deps.getButtonCount then
-      return nil
+  -- The shown buttons' count, and the table that says which.
+  local function getShownButtons()
+    if not deps.getShownButtons then
+      return nil, nil
     end
+    local shown = deps.getShownButtons()
 
-    return deps.getButtonCount()
+    return shown.count, shown
   end
 
   local function currentParentWidth(fallback)
@@ -42,7 +44,7 @@ function ComposerRelayout.Create(deps)
   local layoutWidth = sizeValue(parent, "GetWidth", "width", 600)
   local maxHeight = nil
   local reportedHeight = Theme.COMPOSER_HEIGHT
-  ComposerLayout.Apply(parts, layoutWidth, 1, rows.lineHeight(), getButtonCount())
+  ComposerLayout.Apply(parts, layoutWidth, 1, rows.lineHeight(), getShownButtons())
 
   local function refresh()
     GlyphCoverage.UpdateInput(input)
@@ -50,9 +52,9 @@ function ComposerRelayout.Create(deps)
     if deps.multiLine then
       text = input:GetText() or ""
     end
-    local buttonCount = getButtonCount()
+    local buttonCount, shown = getShownButtons()
     local count, height = rows.fit(text, ComposerLayout.TextWidth(layoutWidth, buttonCount), maxHeight)
-    ComposerLayout.Apply(parts, layoutWidth, count, rows.lineHeight(), buttonCount)
+    ComposerLayout.Apply(parts, layoutWidth, count, rows.lineHeight(), buttonCount, shown)
     if height == reportedHeight then
       return
     end

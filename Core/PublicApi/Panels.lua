@@ -15,9 +15,10 @@ local Guards = ns.PublicApiGuards or require("WhisperMessenger.Core.PublicApi.Gu
 -- listWidth is the divider's x from the panel's left edge (about 50 with the
 -- contacts collapsed to the rail), so a panel can line up with the list.
 -- badge() is the count on the panel's tab, and WM's icons (widget, minimap,
--- LDB) add it to the unread whispers; fractions round down, below 1 or not a
--- finite number shows nothing, and it caps at 999. It never
--- starts the icon glow. It may run on every icon refresh, so keep it cheap.
+-- LDB) add it to the unread whispers and to the group chats the player put on
+-- the widget; fractions round down, below 1 or not a finite number shows
+-- nothing, and it caps at 999. It never starts the icon glow. It may run on
+-- every icon refresh, so keep it cheap.
 -- badge() must not call any WhisperMessenger API: it runs inside WM's own
 -- refreshes, so a call back in re-enters them.
 -- onMarkAllRead() runs when the player marks everything read (Shift-click on the
@@ -97,8 +98,13 @@ function Panels.Open(runtime, key)
     return false
   end
   runtime.ensureWindow()
-  runtime.setWindowVisible(true)
-  return runtime.window.showPanel(key)
+  runtime.setWindowVisible(true, { selectionFollows = true })
+  if not runtime.window.showPanel(key) then
+    -- The page failed to open, so the selected chat is on screen after all.
+    runtime.refreshWindow()
+    return false
+  end
+  return true
 end
 
 -- Whether the window is shown on that registered panel. Internal callers use

@@ -5,6 +5,7 @@ end
 
 local MessageRequests = ns.MessageRequests or require("WhisperMessenger.Model.MessageRequests")
 local ChannelType = ns.ChannelType or require("WhisperMessenger.Model.Identity.ChannelType")
+local UnreadVisibility = ns.UnreadVisibility or require("WhisperMessenger.Model.UnreadVisibility")
 
 local ConversationSnapshot = {}
 
@@ -24,13 +25,16 @@ function ConversationSnapshot.HasChannelsTab(settings)
 end
 
 -- settings: account settings; decides whether the conversation counts as a
--- message request (isRequest is only set while the Requests inbox is on)
--- and whether a channel chat sits in the Channels tab (inChannelsTab).
+-- message request (isRequest is only set while the Requests inbox is on),
+-- whether a channel chat sits in the Channels tab (inChannelsTab), whether
+-- its unread count is hidden (unreadHidden; unreadCount stays real) and
+-- whether it counts on the widget and minimap icons (countsOnIcons).
 function ConversationSnapshot.Build(conversationKey, conversation, settings)
   conversation = conversation or {}
 
   local displayName = conversation.displayName or conversation.contactDisplayName or conversationKey
   local lastPreview = conversation.lastPreview or ""
+  local isRequest = MessageRequests.IsRequest(conversation, settings)
 
   return {
     conversation = conversation,
@@ -66,7 +70,9 @@ function ConversationSnapshot.Build(conversationKey, conversation, settings)
     notifyOnline = conversation.notifyOnline,
     notifyZone = conversation.notifyZone,
     hasUnreadMention = conversation.hasUnreadMention,
-    isRequest = MessageRequests.IsRequest(conversation, settings) or nil,
+    isRequest = isRequest or nil,
+    unreadHidden = UnreadVisibility.IsHidden(conversation, settings, isRequest) or nil,
+    countsOnIcons = UnreadVisibility.CountsOnIcons(conversation, settings) or nil,
     inChannelsTab = (conversation.channel == ChannelType.CHANNEL and ConversationSnapshot.HasChannelsTab(settings)) or nil,
   }
 end

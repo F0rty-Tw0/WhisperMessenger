@@ -1,8 +1,8 @@
 local AnimatedFactory = require("tests.helpers.animated_factory")
 local ToggleIcon = require("WhisperMessenger.UI.ToggleIcon")
 
--- Hover text after setUnreadCount(total, unread).
-local function hoverText(total, unread)
+-- Hover text after setUnreadCount(total, unread, groups).
+local function hoverText(total, unread, groups)
   local factory = AnimatedFactory.newAnimatedFactory()
   local parent = factory.CreateFrame("Frame", "UIParent", nil)
   parent:Show()
@@ -24,7 +24,7 @@ local function hoverText(total, unread)
     Show = function() end,
     Hide = function() end,
   }
-  icon.setUnreadCount(total, unread)
+  icon.setUnreadCount(total, unread, groups)
   icon.frame:GetScript("OnEnter")(icon.frame)
   _G.GameTooltip = original
   return assert(text, "tooltip text was set")
@@ -48,6 +48,12 @@ return function()
   do
     local text = hoverText(3, 2)
     assert(string.find(text, "Whisper Messenger — 2 unread, 1 in addon pages", 1, true), "got " .. tostring(text))
+  end
+
+  -- test_tooltip_splits_whispers_group_chats_and_panel_items
+  do
+    local text = hoverText(6, 2, 3)
+    assert(string.find(text, "Whisper Messenger — 2 unread, 3 in group chats, 1 in addon pages", 1, true), "got " .. tostring(text))
   end
 
   -- test_tooltip_panel_items_alone

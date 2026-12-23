@@ -1,12 +1,14 @@
 local FakeUI = require("tests.helpers.fake_ui")
 local TabParts = require("tests.helpers.tab_toggle_parts")
 local Theme = require("WhisperMessenger.UI.Theme")
+local Badge = require("WhisperMessenger.UI.Badge")
 local RowElements = require("WhisperMessenger.UI.ContactsList.RowElements")
 local TabToggle = require("WhisperMessenger.UI.ContactsList.TabToggle")
 local ToggleIcon = require("WhisperMessenger.UI.ToggleIcon")
 local MinimapIcon = require("WhisperMessenger.UI.MinimapIcon.MinimapIcon")
 
 local MODERN_PRESETS = { "wow_default", "elvui_dark", "plumber_warm", "jade_dark", "wow_native" }
+local RED, WHITE = { 1, 0, 0, 1 }, { 1, 1, 1, 1 }
 
 local function colorsMatch(actual, expected)
   if type(actual) ~= "table" or type(expected) ~= "table" then
@@ -114,6 +116,41 @@ return function()
   Theme.SetPreset("wow_native")
   badges.rebind()
   assertPainted(badges, Theme.COLORS.unread_badge, Theme.COLORS.unread_badge_text, "wow_native")
+
+  -- test_custom_colors_reach_every_badge_through_repaint_all
+  Theme.SetPreset("wow_default")
+  badges.rebind()
+  local dimBadge = Badge.Create(factory, factory.CreateFrame("Frame", nil, nil), { dim = true })
+  Theme.SetBadgeColors("ff0000", "ffffff")
+  Badge.RepaintAll()
+  assertPainted(badges, RED, WHITE, "custom colors")
+
+  -- test_a_dim_badge_stays_gray
+  assert(colorsMatch(dimBadge.background.vertexColor, Theme.COLORS.option_toggle_off), "a dim badge stays gray")
+
+  -- test_custom_colors_survive_a_theme_change
+  Theme.SetPreset("plumber_warm")
+  badges.rebind()
+  assertPainted(badges, RED, WHITE, "plumber_warm with custom colors")
+
+  -- test_one_custom_color_leaves_the_other_on_the_theme
+  Theme.SetBadgeColors("ff0000", "default")
+  Badge.RepaintAll()
+  assertPainted(badges, RED, Theme.COLORS.unread_badge_text, "custom circle only")
+
+  -- test_default_and_broken_values_bring_the_theme_back
+  Theme.SetBadgeColors("default", "not a color")
+  Badge.RepaintAll()
+  assertPainted(badges, Theme.COLORS.unread_badge, Theme.COLORS.unread_badge_text, "back to the theme")
+
+  -- test_get_colors_replaces_the_shared_pair
+  local own = Badge.Create(factory, factory.CreateFrame("Frame", nil, nil), {
+    getColors = function()
+      return WHITE, RED
+    end,
+  })
+  Badge.RepaintAll()
+  assert(colorsMatch(own.background.vertexColor, WHITE) and colorsMatch(own.label.textColor, RED), "its own colors")
 
   Theme.SetPreset(previousPreset)
   print("PASS: test_badge_colors")

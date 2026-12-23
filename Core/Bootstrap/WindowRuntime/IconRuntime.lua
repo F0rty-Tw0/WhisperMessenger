@@ -33,8 +33,8 @@ IconRuntime.ResolvePreviewPosition = resolvePreviewPosition
 -- panelRegistry: a surface created after panels registered shows their
 -- badges at once, not on the next icon refresh.
 local function initializeIconState(icon, contacts, panelRegistry, buildLatestIncomingPreview)
-  local total, unread = IconSurfaces.Counts(contacts, panelRegistry)
-  IconSurfaces.ShowCounts(total, unread, icon)
+  local total, whispers, groups = IconSurfaces.Counts(contacts, panelRegistry)
+  IconSurfaces.ShowCounts(total, whispers, groups, icon)
 
   if icon and icon.setIncomingPreview then
     local preview = buildLatestIncomingPreview(contacts)

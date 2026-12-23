@@ -157,6 +157,60 @@ return function()
     assert(#scheduled == 0 and state.repaints == 0, "closed window repaints on open, not now")
   end
 
+  -- The guild unread count sits on the icons, so leaving or joining a guild
+  -- must repaint them with the window closed and with marks off.
+  local function fireGuildCase(event, choice, marks, visible, groupChats)
+    local scheduled = captureTimers()
+    local Bootstrap, state = build({
+      accountState = { settings = { unreadCountGuild = choice, showRelationshipMarks = marks, showGroupChats = groupChats } },
+      isWindowVisible = function()
+        return visible
+      end,
+    })
+    RelationshipRefresh.handle(Bootstrap, event)
+    return scheduled, state, Bootstrap
+  end
+
+  for _, marks in ipairs({ true, false }) do
+    local label = " (marks " .. tostring(marks) .. ")"
+
+    -- test_guild_update_refreshes_a_closed_window_when_guild_counts
+    do
+      local scheduled, state = fireGuildCase("PLAYER_GUILD_UPDATE", "widget", marks, false)
+      assert(#scheduled == 1 and scheduled[1].delay == 2, "one 2 s timer, got " .. #scheduled .. label)
+      scheduled[1].fn()
+      assert(state.repaints == 1, "one repaint, got " .. state.repaints .. label)
+    end
+
+    -- test_guild_update_leaves_a_closed_window_alone_otherwise
+    assert(#fireGuildCase("PLAYER_GUILD_UPDATE", "list", marks, false) == 0, "list: no timer" .. label)
+    assert(#fireGuildCase("PLAYER_GUILD_UPDATE", nil, marks, false) == 0, "unset: no timer" .. label)
+
+    -- test_guild_update_leaves_a_closed_window_alone_with_group_chats_off
+    assert(#fireGuildCase("PLAYER_GUILD_UPDATE", "widget", marks, false, false) == 0, "group chats off: no timer" .. label)
+
+    -- test_other_events_never_refresh_a_closed_window
+    assert(#fireGuildCase("CLUB_MEMBER_ADDED", "widget", marks, false) == 0, "other events: no timer" .. label)
+  end
+
+  -- test_guild_update_refreshes_an_open_window_with_marks_off_when_guild_counts
+  do
+    local scheduled, state = fireGuildCase("PLAYER_GUILD_UPDATE", "widget", false, true)
+    assert(#scheduled == 1, "one timer, got " .. #scheduled)
+    scheduled[1].fn()
+    assert(state.repaints == 1, "one repaint, got " .. state.repaints)
+  end
+
+  -- test_counted_guild_update_waits_out_mythic_lockdown
+  do
+    local scheduled, state, Bootstrap = fireGuildCase("PLAYER_GUILD_UPDATE", "widget", true, false)
+    RestrictionState.Set(Bootstrap, { mythic = true })
+    RelationshipRefresh.handle(Bootstrap, "PLAYER_GUILD_UPDATE")
+    assert(#scheduled == 1, "no second timer is armed in mythic content, got " .. #scheduled)
+    scheduled[1].fn()
+    assert(state.repaints == 0, "no repaint once mythic content began")
+  end
+
   -- test_without_timers_repaints_at_once
   do
     rawset(_G, "C_Timer", nil)

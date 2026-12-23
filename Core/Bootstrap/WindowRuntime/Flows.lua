@@ -6,6 +6,7 @@ end
 local ToggleFlow = ns.BootstrapWindowRuntimeToggleFlow or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.ToggleFlow")
 local IconToggle = ns.BootstrapWindowRuntimeIconToggle or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.IconToggle")
 local PreviewOpen = ns.BootstrapWindowRuntimePreviewOpen or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.PreviewOpen")
+local GroupChatOpen = ns.BootstrapWindowRuntimeGroupChatOpen or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GroupChatOpen")
 local PreviewReplyRuntime = ns.BootstrapWindowRuntimePreviewReplyRuntime
   or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.PreviewReplyRuntime")
 
@@ -38,7 +39,11 @@ function Flows.Create(options)
     refreshWindow = refreshWindow,
   })
   local toggle = toggleFlow.toggle
-  local onIconToggle = IconToggle.Wrap(runtime, toggle, buildContacts, toggleFlow.openTargetKey)
+  local openGroupChat = GroupChatOpen.Create({
+    runtime = runtime,
+    selectConversation = selectConversation,
+  })
+  local onIconToggle = IconToggle.Wrap(runtime, toggle, buildContacts, toggleFlow.openTargetKey, openGroupChat)
   local onOpenPreview = PreviewOpen.Create({
     runtime = runtime,
     buildContacts = buildContacts,

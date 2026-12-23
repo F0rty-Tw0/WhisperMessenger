@@ -10,13 +10,16 @@ local Localization = ns.Localization or require("WhisperMessenger.Locale.Localiz
 local ChannelKey = ns.ChannelChatIngestChannelKey or require("WhisperMessenger.Model.Identity.ChannelKey")
 local JoinedChannels = ns.JoinedChannels or require("WhisperMessenger.Transport.JoinedChannels")
 
--- "Channels" section of the Chats page: one toggle per built-in channel plus
--- one per custom channel the character has joined. Ticking a channel saves a
--- fresh `enabledChannels` table; the saved one is never mutated in place.
+-- "Channels" section of the Chats page: one toggle for Nearby, one per
+-- built-in channel and one per custom channel the character has joined.
+-- Ticking a channel saves a fresh `enabledChannels` table; the saved one is
+-- never mutated in place.
 local ChannelPicker = {}
 
--- Built-in channels by zone channel ID, in display order.
+-- The rows every character has, in display order: Nearby by its slug, the
+-- game's channels by zone channel ID.
 local BUILT_INS = {
+  { slug = ChannelKey.NEARBY, labelKey = "Nearby", tooltipKey = "What players around you say and yell.", newFeature = "nearby" },
   { id = 1, labelKey = "General" },
   { id = 2, labelKey = "Trade" },
   { id = 42, labelKey = "Trade (Services)" },
@@ -74,7 +77,12 @@ function ChannelPicker.Create(factory, frame, anchor, options)
     for key, enabled in pairs(config.enabledChannels or {}) do
       nextChannels[key] = enabled
     end
-    nextChannels[ChannelKey.SettingKey(slug)] = value == true or nil
+    -- An unticked Nearby is saved as false: nil means the player never decided.
+    if value == true or slug == ChannelKey.NEARBY then
+      nextChannels[ChannelKey.SettingKey(slug)] = value == true
+    else
+      nextChannels[ChannelKey.SettingKey(slug)] = nil
+    end
     config.enabledChannels = nextChannels
     options.onChange("enabledChannels", nextChannels)
   end
@@ -84,18 +92,19 @@ function ChannelPicker.Create(factory, frame, anchor, options)
     return type(enabled) == "table" and enabled[ChannelKey.SettingKey(slug)] == true
   end
 
-  local function createRow(label)
+  local function createRow(label, tooltipLines, newFeature)
     local entry = {}
     entry.toggle = UIHelpers.createToggleRow(factory, frame, label, false, toggleColors, toggleLayout, function(value)
       setEnabled(entry.slug, value)
-    end)
-    options.panel:bind(entry.toggle, { type = "toggle" })
+    end, tooltipLines)
+    options.panel:bind(entry.toggle, { type = "toggle", newFeature = newFeature })
     return entry
   end
 
   for index, builtIn in ipairs(BUILT_INS) do
-    local entry = createRow(text(builtIn.labelKey))
-    entry.slug = ChannelKey.ZONE_CHANNEL_IDS[builtIn.id]
+    local label = text(builtIn.labelKey)
+    local entry = createRow(label, builtIn.tooltipKey and { label, text(builtIn.tooltipKey) }, builtIn.newFeature)
+    entry.slug = builtIn.slug or ChannelKey.ZONE_CHANNEL_IDS[builtIn.id]
     entry.labelKey = builtIn.labelKey
     builtInRows[index] = entry
   end

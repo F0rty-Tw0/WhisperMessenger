@@ -17,6 +17,8 @@ local LOOK = {
   textIn = { 0.91, 0.92, 0.93, 1 },
   textOut = { 0.81, 0.82, 0.83, 1 },
   meta = { 0.61, 0.62, 0.63, 1 },
+  badgeBg = { 0.71, 0.72, 0.73, 1 },
+  badgeText = { 0.01, 0.02, 0.03, 1 },
   font = { path = "Fonts\\FRIZQT__.TTF", size = 13, flags = "OUTLINE" },
 }
 

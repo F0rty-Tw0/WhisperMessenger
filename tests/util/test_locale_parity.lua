@@ -24,6 +24,33 @@ local WIDGET_SHAPE_KEYS = {
 local COMMUNITY_NOTICE_KEYS = {
   "Read-only here. Reply in the game's Communities window.",
 }
+local UNREAD_COUNT_KEYS = {
+  "Unread counts",
+  "Whispers",
+  "Guild",
+  "Party, raid, instance",
+  "Communities",
+  "Hidden",
+  "Chat list",
+  "Everywhere",
+  "No unread numbers for these chats. Unread messages are still kept.",
+  "No unread numbers for these chats. Unread messages are still kept, and a mention of your name still shows.",
+  "Unread numbers show in the chat list only.",
+  "Unread numbers also count on the widget and the minimap button.",
+  "Unread numbers also count on the widget and the minimap button. They go down when you read the chat here, not in the game's own chat.",
+}
+local GROUP_CHAT_COUNT_KEY = "%d in group chats"
+local WINDOW_LOCK_KEYS = {
+  "Lock window position",
+  "Keeps the messenger from being moved or resized by dragging. Reset Window still works.",
+}
+local BADGE_COLOR_KEYS = {
+  "Unread Badge Colors",
+  "Circle",
+  "Number",
+  "Theme colors",
+  "Press Okay in the color picker to keep your color. Muted chats and the number on the Requests tab stay gray.",
+}
 local MUTE_KEYS = {
   "Mute all sounds",
   "Silences every sound Whisper Messenger plays. Your sound choices below are kept.",
@@ -32,6 +59,15 @@ local MUTE_KEYS = {
 local CHANNEL_CONTEXT_KEYS = {
   "Show their last channel message",
   "When someone whispers you, their latest line from a channel such as Trade shows above the whisper. Turn this off to hide it.",
+}
+local NEARBY_KEYS = {
+  "Nearby",
+  "What players around you say and yell.",
+  "Turn on Nearby in Options > Chats to talk here.",
+  "Say",
+  "Click to yell the next message.",
+  "Yell",
+  "Click to go back to say.",
 }
 local RELATIONSHIP_KEYS = {
   "Guild: %s",
@@ -70,6 +106,17 @@ local REMOVED_KEYS = {
   "The floating button opens a phone-sized chat list attached to it. Click a chat to slide into it.",
   "Share widget position across characters",
   "Uses one widget position for all characters on this WoW account.",
+  "Unread counts: whispers",
+  "Unread counts: guild",
+  "Unread counts: party, raid and instance",
+  "Unread counts: communities",
+  "Chat list and widget",
+  "Show unread counts for whispers",
+  "Show unread counts for guild",
+  "Show unread counts for party, raid and instance",
+  "Show unread counts for communities",
+  "Hides the unread number on whispers. They still keep their unread messages.",
+  "Hides the unread number on these chats. They still keep their unread messages, and a mention of your name still shows.",
 }
 local SAME_POSITION_KEYS = {
   "Same position on every character",
@@ -205,8 +252,34 @@ return function()
       assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
     end
 
+    -- test_unread_count_strings_are_translated
+    for _, key in ipairs(UNREAD_COUNT_KEYS) do
+      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
+    end
+
+    -- test_group_chat_count_is_translated
+    assert(
+      type(catalog[GROUP_CHAT_COUNT_KEY]) == "string" and catalog[GROUP_CHAT_COUNT_KEY] ~= "",
+      code .. " is missing a translation for '" .. GROUP_CHAT_COUNT_KEY .. "'"
+    )
+
+    -- test_window_lock_strings_are_translated
+    for _, key in ipairs(WINDOW_LOCK_KEYS) do
+      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
+    end
+
+    -- test_badge_color_strings_are_translated
+    for _, key in ipairs(BADGE_COLOR_KEYS) do
+      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
+    end
+
     -- test_mute_strings_are_translated
     for _, key in ipairs(MUTE_KEYS) do
+      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
+    end
+
+    -- test_nearby_strings_are_translated
+    for _, key in ipairs(NEARBY_KEYS) do
       assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
     end
 

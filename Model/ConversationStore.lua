@@ -43,7 +43,7 @@ function Store.EnsureConversation(state, key, metadata)
 
   conversation = Store.NewRecord(key, metadata)
   state.conversations[key] = conversation
-  StoreRetention.EvictOldest(state, key)
+  StoreRetention.EvictOldest(state, key, true)
   return conversation, true
 end
 

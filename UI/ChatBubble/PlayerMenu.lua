@@ -10,7 +10,8 @@ local WHISPER_CHANNELS = { WOW = true, BN = true }
 
 -- Group and channel lines carry their chat type ("GUILD", "CHANNEL") as
 -- message.channel; their sender is still a WoW player. The line ID and chat
--- type let Blizzard's player menu report that line. Group lines carry
+-- type let Blizzard's player menu report that line; Nearby lines carry theirs
+-- ("SAY", "YELL") as message.speech. Group lines carry
 -- Battle.net ID 0 for ordinary players; Blizzard's menu reads any ID as "is a
 -- Battle.net friend?" and hides Whisper when it isn't, so 0 is dropped.
 local function buildItem(message)
@@ -22,7 +23,7 @@ local function buildItem(message)
     battleTag = message.battleTag,
     gameAccountName = message.gameAccountName,
     lineID = message.lineID,
-    chatType = not WHISPER_CHANNELS[message.channel] and message.channel or nil,
+    chatType = message.speech or not WHISPER_CHANNELS[message.channel] and message.channel or nil,
   }
 end
 

@@ -430,8 +430,8 @@ return function()
     assert(iconState.appliedPreviewPosition == "left", "icon.applyPreviewPosition received new value")
   end
 
-  -- showUnreadBadge / badgePulse rebuild contacts and feed BOTH icons a
-  -- whisper-only sum — group-channel unread must not inflate the badge.
+  -- showUnreadBadge / badgePulse rebuild contacts and feed BOTH icons the same
+  -- sum: only chats that count on the icons (countsOnIcons) are in it.
   do
     local runtime = makeRuntime()
     local icon, iconState = makeIcon()
@@ -443,8 +443,8 @@ return function()
     }
     local accountSettings = {}
     local builtContacts = {
-      { unreadCount = 2 },
-      { unreadCount = 5 },
+      { unreadCount = 2, countsOnIcons = true },
+      { unreadCount = 5, countsOnIcons = true },
       { channel = "PARTY", unreadCount = 10 },
     }
     local builds = 0
@@ -465,11 +465,16 @@ return function()
 
     onChange("showUnreadBadge", true)
     assert(builds == 1, "showUnreadBadge rebuilt contacts once")
-    assert(iconState.unreadCount == 7, "icon received whisper-only sum; got: " .. tostring(iconState.unreadCount))
+    assert(iconState.unreadCount == 7, "the party chat is not on the icons; got: " .. tostring(iconState.unreadCount))
     assert(minimapUnread == 7, "minimap icon received the same sum; got: " .. tostring(minimapUnread))
 
     onChange("badgePulse", false)
     assert(builds == 2, "badgePulse rebuilt contacts again")
+
+    builtContacts[3].countsOnIcons = true
+    onChange("showUnreadBadge", true)
+    assert(iconState.unreadCount == 17, "the party chat now counts on the widget; got: " .. tostring(iconState.unreadCount))
+    assert(minimapUnread == 17, "and on the minimap icon; got: " .. tostring(minimapUnread))
   end
 
   -- The minimap badge resyncs even when no widget icon exists.
@@ -488,7 +493,7 @@ return function()
         return minimap
       end,
       buildContacts = function()
-        return { { unreadCount = 3 } }
+        return { { unreadCount = 3, countsOnIcons = true } }
       end,
     })
 

@@ -66,7 +66,7 @@ local function buildOpenConversation(runtime)
     local wasVisible = runtime.isWindowVisible()
     local hiddenByCombat = runtime.hiddenByCombat
     runtime.ensureWindow()
-    runtime.setWindowVisible(true)
+    runtime.setWindowVisible(true, { selectionFollows = true })
     hideOpenPanel(runtime)
     if not runtime.startConversation(playerName) then
       if not wasVisible then

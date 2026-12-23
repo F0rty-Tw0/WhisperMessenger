@@ -1,4 +1,5 @@
 require("tests.helpers.fake_ui")
+local BadgeColors = require("WhisperMessenger.UI.Theme.BadgeColors")
 local LookPreview = require("WhisperMessenger.UI.Theme.LookPreview")
 
 local function c(r, g, b)
@@ -11,6 +12,8 @@ local ALPHA = {
   bg_bubble_out = c(0.4, 0, 0),
   text_received = c(0.5, 0, 0),
   text_sent = c(0.6, 0, 0),
+  unread_badge = c(0.7, 0, 0),
+  unread_badge_text = c(0.8, 0, 0),
 }
 local BETA = {
   bg_primary = c(0, 0.1, 0),
@@ -19,9 +22,12 @@ local BETA = {
   bg_bubble_out = c(0, 0.4, 0),
   text_received = c(0, 0.5, 0),
   text_sent = c(0, 0.6, 0),
+  unread_badge = c(0, 0.7, 0),
+  unread_badge_text = c(0, 0.8, 0),
 }
 local EMBER = { bg_bubble_in = c(0.7, 0.7, 0), bg_bubble_out = c(0.8, 0.8, 0) }
 local GOLD = c(1, 0.82, 0)
+local RED = c(1, 0, 0)
 local INHERITED = { name = "GameTooltipText" }
 
 local function clone(t)
@@ -65,6 +71,7 @@ local function fakeDeps(inherited)
         return "path/" .. mode, size, outline == "NONE" and "" or outline
       end,
     },
+    BadgeColors = BadgeColors,
   }
 end
 
@@ -80,6 +87,8 @@ local BASE = {
   bubbleOut = ALPHA.bg_bubble_out,
   textIn = ALPHA.text_received,
   textOut = ALPHA.text_sent,
+  badgeBg = ALPHA.unread_badge,
+  badgeText = ALPHA.unread_badge_text,
   font = { path = "path/default", size = 14, flags = "" },
 }
 
@@ -97,6 +106,8 @@ local ROWS = {
       bubbleOut = BETA.bg_bubble_out,
       textIn = BETA.text_received,
       textOut = BETA.text_sent,
+      badgeBg = BETA.unread_badge,
+      badgeText = BETA.unread_badge_text,
     },
   },
   { "bubble_override_changes_only_bubbles", {}, { bubbleColorPreset = "ember" }, { bubbleIn = EMBER.bg_bubble_in, bubbleOut = EMBER.bg_bubble_out } },
@@ -114,6 +125,8 @@ local ROWS = {
       bubbleOut = EMBER.bg_bubble_out,
       textIn = BETA.text_received,
       textOut = BETA.text_sent,
+      badgeBg = BETA.unread_badge,
+      badgeText = BETA.unread_badge_text,
     },
   },
   {
@@ -127,6 +140,26 @@ local ROWS = {
       bubbleOut = BETA.bg_bubble_out,
       textIn = GOLD,
       textOut = GOLD,
+      badgeBg = BETA.unread_badge,
+      badgeText = BETA.unread_badge_text,
+    },
+  },
+  { "saved_circle_changes_only_the_circle", { badgeColor = "ff0000" }, nil, { badgeBg = RED } },
+  { "saved_number_changes_only_the_number", { badgeTextColor = "ff0000" }, nil, { badgeText = RED } },
+  { "broken_badge_color_follows_the_theme", { badgeColor = "red" }, nil, {} },
+  {
+    "theme_override_keeps_a_custom_circle",
+    { badgeColor = "ff0000" },
+    { themePreset = "beta" },
+    {
+      surface = BETA.bg_primary,
+      meta = BETA.text_secondary,
+      bubbleIn = BETA.bg_bubble_in,
+      bubbleOut = BETA.bg_bubble_out,
+      textIn = BETA.text_received,
+      textOut = BETA.text_sent,
+      badgeBg = RED,
+      badgeText = BETA.unread_badge_text,
     },
   },
   { "font_size_override_ignored", {}, { fontSize = 20 }, {} },
@@ -144,7 +177,7 @@ return function()
       saved[k] = v
     end
     local look = LookPreview.Resolve(saved, overrides, fakeDeps(false))
-    for _, field in ipairs({ "surface", "meta", "bubbleIn", "bubbleOut", "textIn", "textOut" }) do
+    for _, field in ipairs({ "surface", "meta", "bubbleIn", "bubbleOut", "textIn", "textOut", "badgeBg", "badgeText" }) do
       assert(same(look[field], changes[field] or BASE[field]), "test_" .. name .. ": " .. field)
     end
     local font = changes.font or BASE.font

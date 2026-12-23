@@ -55,6 +55,22 @@ local function ingested(state, payload)
   return assert(conversation, "the line was stored")
 end
 
+-- A line naming the player in the selected Trade chat, on screen or not.
+local function mentionInSelectedTrade(onScreen)
+  local savedUnitName = _G.UnitName
+  rawset(_G, "UnitName", function()
+    return "Arthas"
+  end)
+  local state = makeState()
+  state.activeConversationKey = TRADE_KEY
+  state.isConversationOpen = function(key)
+    return onScreen and key == TRADE_KEY
+  end
+  local conversation = ingested(state, tradeLine("Arthas, still need ore?", "Seller", 9118))
+  rawset(_G, "UnitName", savedUnitName)
+  return conversation
+end
+
 return function()
   -- test_disabled_channel_stores_nothing
   do
@@ -188,6 +204,18 @@ return function()
     local conversation = ingested(state, tradeLine("Arthas, still need ore?", "Seller", 9116))
     rawset(_G, "UnitName", savedUnitName)
     assert(conversation.unreadCount == 1, "a line naming the player is unread, got " .. tostring(conversation.unreadCount))
+  end
+
+  -- test_channel_mention_in_selected_chat_off_screen_stays_unread
+  do
+    local conversation = mentionInSelectedTrade(false)
+    assert(conversation.unreadCount == 1, "a mention behind a closed window is unread, got " .. tostring(conversation.unreadCount))
+  end
+
+  -- test_channel_mention_in_selected_chat_on_screen_is_read
+  do
+    local conversation = mentionInSelectedTrade(true)
+    assert(conversation.unreadCount == 0, "a mention in the chat on screen is read, got " .. tostring(conversation.unreadCount))
   end
 
   -- test_channel_line_carries_sender_class

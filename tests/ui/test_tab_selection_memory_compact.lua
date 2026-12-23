@@ -126,4 +126,23 @@ return function()
     memory.onTabModeSwapSelection("groups", "whispers")
     assert(cleared == 0 and refreshed == 1, "cleared " .. cleared .. " refreshed " .. refreshed)
   end
+
+  -- test_a_target_changes_nothing_on_the_compact_list
+  do
+    local selected, refreshed = 0, 0
+    local memory = TabSelectionMemory.Create({
+      rememberSelections = false,
+      getCurrentContacts = function()
+        return { { conversationKey = "guild::x", channel = "GUILD" } }
+      end,
+      refreshSelection = function()
+        refreshed = refreshed + 1
+      end,
+      handleContactSelected = function()
+        selected = selected + 1
+      end,
+    })
+    memory.onTabModeSwapSelection("whispers", "groups", "guild::x")
+    assert(selected == 0 and refreshed == 1, "selected " .. selected .. " refreshed " .. refreshed)
+  end
 end

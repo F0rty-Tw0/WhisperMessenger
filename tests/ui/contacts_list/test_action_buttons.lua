@@ -47,6 +47,16 @@ return function()
     assert(row.pinButton:IsShown() == true, "showActions should show pinButton")
   end
 
+  -- test_show_actions_shows_buttons_when_the_unread_count_is_hidden
+  do
+    local row = makeRow()
+    row.item = { conversationKey = "me::WOW::bob", unreadCount = 2, unreadHidden = true, channel = "WOW" }
+    row.removeButton = ActionButtons.createRemoveButton(factory, row, 260, makeOptions({}))
+    row.removeButton:Hide()
+    ActionButtons.showActions(row)
+    assert(row.removeButton:IsShown() == true, "no badge in the way, so the actions show")
+  end
+
   -- test_hide_actions_hides_button_frames
   do
     local row = makeRow()

@@ -36,6 +36,32 @@ local function click(data, buttonName)
   data.func(data, { buttonName = buttonName }, {})
 end
 
+-- The entry's tooltip lines after setUnreadCount(...), and whether leaving hid it.
+local function hoverLines(...)
+  local lines = {}
+  local savedTooltip = rawget(_G, "GameTooltip")
+  local hidden = false
+  local function addLine(_, text)
+    lines[#lines + 1] = text
+  end
+  rawset(_G, "GameTooltip", {
+    SetOwner = function() end,
+    SetText = addLine,
+    AddLine = addLine,
+    Show = function() end,
+    Hide = function()
+      hidden = true
+    end,
+  })
+  local entry = AddonCompartment.Register({})
+  local data = _G.AddonCompartmentFrame.entries[1]
+  entry.setUnreadCount(...)
+  data.funcOnEnter({})
+  data.funcOnLeave({})
+  rawset(_G, "GameTooltip", savedTooltip)
+  return lines, hidden
+end
+
 return function()
   Localization.Configure({ language = "enUS" })
 
@@ -100,32 +126,17 @@ return function()
 
   -- test_tooltip_shows_the_unread_split_and_hints
   withCompartment(fakeCompartment(), function()
-    local lines = {}
-    local savedTooltip = rawget(_G, "GameTooltip")
-    local hidden = false
-    rawset(_G, "GameTooltip", {
-      SetOwner = function() end,
-      SetText = function(_, text)
-        lines[#lines + 1] = text
-      end,
-      AddLine = function(_, text)
-        lines[#lines + 1] = text
-      end,
-      Show = function() end,
-      Hide = function()
-        hidden = true
-      end,
-    })
-    local entry = AddonCompartment.Register({})
-    local data = _G.AddonCompartmentFrame.entries[1]
-    entry.setUnreadCount(3, 1)
-    data.funcOnEnter({})
-    data.funcOnLeave({})
-    rawset(_G, "GameTooltip", savedTooltip)
+    local lines, hidden = hoverLines(3, 1)
     local text = table.concat(lines, "\n")
     assert(lines[1] == "Whisper Messenger", "title first, got " .. tostring(lines[1]))
     assert(string.find(text, "1 unread, 2 in addon pages", 1, true), "unread split, got " .. text)
     assert(string.find(text, "Shift-click: mark all as read", 1, true), "click hint, got " .. text)
     assert(hidden, "leaving hides the tooltip")
+  end)
+
+  -- test_tooltip_names_the_group_chats
+  withCompartment(fakeCompartment(), function()
+    local text = table.concat(hoverLines(6, 2, 3), "\n")
+    assert(string.find(text, "2 unread, 3 in group chats, 1 in addon pages", 1, true), "group chats split out, got " .. text)
   end)
 end

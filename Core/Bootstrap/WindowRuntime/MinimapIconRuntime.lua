@@ -42,7 +42,7 @@ function MinimapIconRuntime.Create(options)
     return accountState.settings or {}
   end
 
-  local total, unread = IconSurfaces.Counts(buildContacts(), runtime.panelRegistry)
+  local total, whispers, groups = IconSurfaces.Counts(buildContacts(), runtime.panelRegistry)
 
   local minimapIcon = minimapIconModule.Create(uiFactory, {
     state = positionSlots.read("minimapIcon"),
@@ -76,14 +76,14 @@ function MinimapIconRuntime.Create(options)
     onOpenPreview = options.onOpenPreview,
     quickReply = options.quickReply,
   })
-  IconSurfaces.ShowCounts(total, unread, minimapIcon)
+  IconSurfaces.ShowCounts(total, whispers, groups, nil, minimapIcon)
 
   local ldbObject
   dataBroker.Register({
     onToggle = onToggle,
     onRegistered = function(obj)
       ldbObject = obj
-      IconSurfaces.ShowCounts(total, unread, nil, nil, obj)
+      IconSurfaces.ShowCounts(total, whispers, groups, nil, nil, obj)
     end,
   })
 

@@ -10,6 +10,7 @@ local ConversationOps = ns.BootstrapAutoOpenConversationOps or require("WhisperM
 local Poller = ns.BootstrapAutoOpenPoller or require("WhisperMessenger.Core.Bootstrap.AutoOpenCoordinator.Poller")
 local GameChatRead = ns.BootstrapGameChatRead or require("WhisperMessenger.Core.Bootstrap.GameChatRead")
 local GameWhisperTab = ns.BootstrapWindowRuntimeGameWhisperTab or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GameWhisperTab")
+local ConversationSelector = ns.BootstrapWindowRuntimeConversationSelector or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.ConversationSelector")
 local WhoLookup = ns.WhoLookup or require("WhisperMessenger.Transport.WhoLookup")
 local RestrictedActions = ns.BootstrapRestrictedActions or require("WhisperMessenger.Core.Bootstrap.RestrictedActions")
 -- stylua: ignore end
@@ -111,11 +112,8 @@ function AutoOpenCoordinator.Attach(options)
         window.hidePanel(true)
       end
     end,
-    setTabMode = function(mode)
-      local window = runtime.window
-      if window and type(window.setTabMode) == "function" then
-        window.setTabMode(mode)
-      end
+    showTabFor = function(conversationKey)
+      ConversationSelector.ShowTabFor(runtime, runtime.window, conversationKey)
     end,
   })
 

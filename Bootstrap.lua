@@ -40,6 +40,7 @@ function Bootstrap.Initialize(factory, options)
   local accountState, characterState = SavedState.Initialize(options.accountState, options.characterState, localProfileId)
   local freshInstall = FirstRunTip.IsFreshInstall(accountState)
   accountState.settings = accountState.settings or {}
+  loadModule("WhisperMessenger.Model.NewFeatureTracker", "NewFeatureTracker").Configure(accountState.settings, freshInstall)
   accountState.settings.windowScale = WindowScale.Normalize(accountState.settings.windowScale)
   loadModule("WhisperMessenger.UI.TwitchEmotes.Source", "TwitchEmoteSource").SetEnabled(accountState.settings.showTwitchEmotes ~= false)
   local defaultCharacterState = Schema.NewCharacterState()
@@ -113,6 +114,9 @@ function Bootstrap.Initialize(factory, options)
   if Theme.SetBubblePreset then
     Theme.SetBubblePreset(accountState.settings.bubbleColorPreset or "default")
   end
+  if Theme.SetBadgeColors then
+    Theme.SetBadgeColors(accountState.settings.badgeColor, accountState.settings.badgeTextColor)
+  end
   -- Initialize time format/source from saved settings
   local TimeFormat = loadModule("WhisperMessenger.Util.TimeFormat", "TimeFormat")
   if TimeFormat.Configure then
@@ -138,6 +142,8 @@ function Bootstrap.Initialize(factory, options)
     hideBattleTagNumbers = accountState.settings.hideBattleTagNumbers ~= false,
     showPlayerLevels = accountState.settings.showPlayerLevels ~= false,
   })
+  -- After the language is set, before the window's first contact build.
+  loadModule("WhisperMessenger.Core.NearbyChat", "NearbyChat").Sync(runtime)
   -- Initialize guild/community presence cache
   local presenceTTL = (accountState.settings and accountState.settings.presenceRefreshInterval) or 30
   PresenceCache.Initialize(options.clubApi or _G["C_Club"], {
@@ -195,6 +201,7 @@ function Bootstrap.Initialize(factory, options)
   runtime.isChannelIngestSuspended = function()
     return runtime.isMythicLockdown() or runtime.isCompetitiveContent()
   end
+  loadModule("WhisperMessenger.Core.NearbyEvents", "NearbyEvents").Init(runtime)
 
   Bootstrap.onCompetitiveStateChanged = function(isActive)
     local ic = windowRuntime.getIcon()

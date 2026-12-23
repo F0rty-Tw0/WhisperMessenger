@@ -15,6 +15,7 @@ local ConversationKey = ns.GroupChatIngestConversationKey or require("WhisperMes
 local InstanceName = ns.GroupChatIngestInstanceName or require("WhisperMessenger.Core.Ingest.GroupChatIngest.InstanceName")
 local Protocol = ns.MessageReactionProtocol or require("WhisperMessenger.Model.MessageReactionProtocol")
 local MessageReactions = ns.MessageReactions or require("WhisperMessenger.Model.MessageReactions")
+local ConversationOpen = ns.IngestConversationOpen or require("WhisperMessenger.Core.Ingest.ConversationOpen")
 -- stylua: ignore end
 
 local GroupChatIngest = {}
@@ -71,8 +72,7 @@ local function appendAndStamp(state, conversationKey, channel, eventName, payloa
   if direction == "out" then
     Store.AppendOutgoing(state.store, conversationKey, msg)
   else
-    local isActive = state.activeConversationKey == conversationKey
-    Store.AppendIncoming(state.store, conversationKey, msg, isActive)
+    Store.AppendIncoming(state.store, conversationKey, msg, ConversationOpen.Is(state, conversationKey))
   end
   local conversation = state.store.conversations[conversationKey]
   if conversation then
@@ -114,8 +114,7 @@ local function appendGroupMessage(state, conversationKey, channel, eventName, pa
     if senderKey and canCorrelate then
       MessageReactions.AttachIncomingIdentity(state, senderKey, conversationKey, message, sentAt)
       local function appendDegraded(controlMessage)
-        local isActive = state.activeConversationKey == conversationKey
-        Store.InsertIncomingChronological(state.store, conversationKey, controlMessage, isActive)
+        Store.InsertIncomingChronological(state.store, conversationKey, controlMessage, ConversationOpen.Is(state, conversationKey))
         local degraded = state.store.conversations[conversationKey]
         if degraded then
           degraded.conversationKey = conversationKey
@@ -151,8 +150,7 @@ local function appendGroupMessage(state, conversationKey, channel, eventName, pa
         return state.store.conversations[conversationKey], { reactionDegraded = true }
       end
     end
-    local isActive = state.activeConversationKey == conversationKey
-    Store.AppendIncoming(state.store, conversationKey, message, isActive)
+    Store.AppendIncoming(state.store, conversationKey, message, ConversationOpen.Is(state, conversationKey))
   end
   local conversation = state.store.conversations[conversationKey]
   if conversation then

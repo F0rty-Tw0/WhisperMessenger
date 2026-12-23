@@ -17,6 +17,9 @@ ChannelKey.ZONE_CHANNEL_IDS = {
   [42] = "tradeservices",
 }
 
+-- The slug of the Nearby chat (/say and /yell), which is not a game channel.
+ChannelKey.NEARBY = "nearby"
+
 local CUSTOM_PREFIX = "c:"
 
 -- "General - Stormwind City" -> "General"; names without a zone unchanged.
@@ -53,6 +56,18 @@ end
 function ChannelKey.ContactKey(zoneChannelID, channelBaseName)
   local slug = ChannelKey.Slug(zoneChannelID, channelBaseName)
   return slug and ("CHANNEL::" .. slug) or nil
+end
+
+-- The whole slug of "channel::<profile>::<slug>"; nil for any other key.
+function ChannelKey.SlugOf(conversationKey)
+  if type(conversationKey) ~= "string" then
+    return nil
+  end
+  return string.match(conversationKey, "^channel::.-::(.+)$")
+end
+
+function ChannelKey.IsNearby(conversationKey)
+  return ChannelKey.SlugOf(conversationKey) == ChannelKey.NEARBY
 end
 
 -- "1. General - Stormwind City" -> "Stormwind City"; nil without a zone part.

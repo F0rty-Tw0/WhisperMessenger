@@ -8,6 +8,7 @@ local Availability = ns.Availability or require("WhisperMessenger.Transport.Avai
 local QuestLinkExchange = ns.QuestLinkExchange or require("WhisperMessenger.Model.QuestLinkExchange")
 local QuestLinkText = ns.QuestLinkText or require("WhisperMessenger.Model.QuestLinkText")
 local LocalPlayer = ns.LocalPlayer or require("WhisperMessenger.Core.LocalPlayer")
+local ConversationOpen = ns.IngestConversationOpen or require("WhisperMessenger.Core.Ingest.ConversationOpen")
 
 -- What every whisper branch of the router shares: the contact and stored
 -- message built from a chat payload, and the conversation lookups.
@@ -165,13 +166,7 @@ local function conversationWithKey(state, conversationKey)
   return conversation
 end
 
--- On screen: the window's own answer when it gives one, else the selected key.
-local function isOpen(state, conversationKey)
-  if state.isConversationOpen then
-    return state.isConversationOpen(conversationKey) == true
-  end
-  return state.activeConversationKey == conversationKey
-end
+local isOpen = ConversationOpen.Is
 
 WhisperMessage.BuildConversationContact = buildConversationContact
 WhisperMessage.IsWhisperProofFresh = isWhisperProofFresh

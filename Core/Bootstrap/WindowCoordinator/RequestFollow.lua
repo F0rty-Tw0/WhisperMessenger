@@ -36,7 +36,7 @@ function RequestFollow.Create(getWindow, selectConversation)
     if selectConversation == nil or window == nil or type(window.setTabMode) ~= "function" then
       return nil
     end
-    window.setTabMode("whispers")
+    window.setTabMode("whispers", conversationKey)
     if window.getTabMode() ~= "whispers" then
       return nil
     end
@@ -51,7 +51,9 @@ function RequestFollow.Create(getWindow, selectConversation)
   -- or requests) with the active one and drop it on mismatch.
   -- Returns the state to show, plus true when the selection was followed to
   -- Whispers (that state then comes from selectConversation).
-  function follow.reconcile(nextState, previousRequestKeys)
+  -- Following reads the chat, so it waits while the player cannot see it:
+  -- selectionFollows (another chat or a page opens next) or a page on top.
+  function follow.reconcile(nextState, previousRequestKeys, selectionFollows)
     local window = getWindow()
     local tabMode = window and type(window.getTabMode) == "function" and window.getTabMode() or nil
     local selectedMode = tabMode and nextState and nextState.selectedContact and ContactsTabFilter.ModeOf(nextState.selectedContact)
@@ -60,9 +62,13 @@ function RequestFollow.Create(getWindow, selectConversation)
     end
     local selectedKey = nextState.selectedContact.conversationKey
     if tabMode == "requests" and selectedMode == "whispers" and previousRequestKeys[selectedKey] then
-      local followed = followToWhispers(window, selectedKey)
-      if followed then
-        return followed, true
+      if selectionFollows or (type(window.isConversationPaneShown) == "function" and window.isConversationPaneShown() == false) then
+        requestKeys[selectedKey] = true
+      else
+        local followed = followToWhispers(window, selectedKey)
+        if followed then
+          return followed, true
+        end
       end
     end
     return { contacts = nextState.contacts }, false

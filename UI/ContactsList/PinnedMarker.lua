@@ -9,13 +9,17 @@ local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
 -- Small solid pushpin shown in the pin slot (under the timestamp) on pinned
 -- rows. It is the "pinned" signal at rest; on hover the Unpin button takes
 -- the same slot. The unread badge owns that corner, so the marker hides
--- while a row has unread messages.
+-- while a row shows an unread count.
 local PinnedMarker = {}
 
 -- Not in the collapsed rail: the marker's slot is outside the icon.
 local function wanted(row)
   local item = row.item
-  return item ~= nil and item.pinned == true and (item.unreadCount or 0) == 0 and not row._wmCompact
+  if item == nil or item.pinned ~= true or row._wmCompact then
+    return false
+  end
+
+  return item.unreadHidden == true or (item.unreadCount or 0) == 0
 end
 
 -- Create once per pooled row (centered on the pin button) and refresh.

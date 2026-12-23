@@ -4,6 +4,7 @@ if type(ns) ~= "table" then
 end
 
 local MessageRequests = ns.MessageRequests or require("WhisperMessenger.Model.MessageRequests")
+local Store = ns.ConversationStore or require("WhisperMessenger.Model.ConversationStore")
 
 local ConversationSelector = {}
 
@@ -40,9 +41,21 @@ local function updateUnreadDivider(runtime, conversationKey, conversation)
   end
 end
 
--- Callers that open a whisper force the Whispers tab first; a message
--- request lives in the Requests tab, so switch there instead. Runs before
--- the selection is stored: the tab swap restores that tab's own selection.
+-- For a caller about to select a whisper: shows the tab that lists it,
+-- Requests for a message request, else Whispers. The tab opens on that chat,
+-- not on its last one, which the player would never see yet would be read.
+function ConversationSelector.ShowTabFor(runtime, window, conversationKey)
+  if window == nil or type(window.setTabMode) ~= "function" then
+    return
+  end
+  local conversation = runtime.store and Store.Find(runtime.store, conversationKey)
+  local settings = runtime.accountState and runtime.accountState.settings
+  window.setTabMode(MessageRequests.IsRequest(conversation, settings) and "requests" or "whispers", conversationKey)
+end
+
+-- A selected message request lives in the Requests tab: switch there if
+-- another tab is open. Runs before the selection is stored: the tab swap
+-- restores that tab's own selection.
 local function showRequestsTab(runtime, conversation)
   local window = runtime.window
   if window == nil or type(window.getTabMode) ~= "function" or type(window.setTabMode) ~= "function" then

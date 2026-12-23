@@ -678,6 +678,10 @@ local function makeCreateFrame(options)
       return insets[1], insets[2], insets[3], insets[4]
     end
 
+    function frame:SetHitRectInsets(left, right, top, bottom)
+      self.hitRectInsets = { left, right, top, bottom }
+    end
+
     function frame:SetEnabled(value)
       self.enabled = value
     end

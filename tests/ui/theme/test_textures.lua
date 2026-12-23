@@ -18,6 +18,12 @@ return function()
     assert(actual == expected, slug .. ": expected " .. expected .. ", got " .. tostring(actual))
   end
 
+  -- test_nearby_gets_the_war_cry_icon
+  do
+    local actual = Theme.ChannelIcon("CHANNEL", "channel::arthas-area52::nearby")
+    assert(actual == "Interface\\ICONS\\Ability_Warrior_WarCry", "Nearby icon, got " .. tostring(actual))
+  end
+
   -- test_custom_channel_keeps_the_shared_channel_icon
   do
     local actual = Theme.ChannelIcon("CHANNEL", "channel::me-realm::c:trade")

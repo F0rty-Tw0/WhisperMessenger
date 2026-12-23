@@ -44,6 +44,8 @@ return function()
     fontOutline = "OUTLINE",
     fontColor = "custom",
     bubbleColorPreset = "azeroth",
+    badgeColor = "ff0000",
+    badgeTextColor = "ffffff",
     windowOpacityInactive = 0.4,
     windowOpacityActive = 0.9,
     hudStyle = "classic",
@@ -64,6 +66,7 @@ return function()
     autoOpenOutgoing = true,
     doubleEscapeToClose = true,
     escapeClosesWindow = false,
+    lockWindowPosition = true,
     allowAddonIntegration = false,
     showGroupChats = false,
     requestsInbox = true,
@@ -85,6 +88,10 @@ return function()
     showUnreadBadge = false,
     notificationSound = "chime",
     flashTaskbarOnWhisper = false,
+    unreadCountWhispers = "list",
+    unreadCountGuild = "widget",
+    unreadCountGroups = "hidden",
+    unreadCountCommunities = "widget",
     playSoundOnRequest = true,
     requestSound = "bell",
     mentionSound = "orb",
@@ -153,6 +160,7 @@ return function()
   assert(behaviorCapture.config.deselectComposerOnSend == true, "behavior config should carry deselectComposerOnSend")
   assert(behaviorCapture.config.sendQuickReplyOnPick == true, "behavior config should carry sendQuickReplyOnPick")
   assert(behaviorCapture.config.escapeClosesWindow == false, "behavior config should carry escapeClosesWindow")
+  assert(behaviorCapture.config.lockWindowPosition == true, "behavior config should carry lockWindowPosition")
   assert(behaviorCapture.config.hideFromDefaultChat == nil, "whisper keys moved off the Behavior page")
   assert(behaviorCapture.config.showGroupChats == nil, "group chat key moved off the Behavior page")
 
@@ -185,6 +193,8 @@ return function()
     appearanceCapture.config.bubbleColorPreset == "azeroth",
     "expected appearance config.bubbleColorPreset=azeroth, got: " .. tostring(appearanceCapture.config.bubbleColorPreset)
   )
+  assert(appearanceCapture.config.badgeColor == "ff0000", "appearance config should carry badgeColor")
+  assert(appearanceCapture.config.badgeTextColor == "ffffff", "appearance config should carry badgeTextColor")
   assert(
     appearanceCapture.config.hudStyle == "classic",
     "appearance config should carry hudStyle, got: " .. tostring(appearanceCapture.config.hudStyle)
@@ -212,6 +222,10 @@ return function()
     "expected notification config.notificationSound=chime, got: " .. tostring(notificationCapture.config.notificationSound)
   )
   assert(notificationCapture.config.flashTaskbarOnWhisper == false, "Notifications config should forward flashTaskbarOnWhisper")
+  assert(notificationCapture.config.unreadCountWhispers == "list", "Notifications config should forward unreadCountWhispers")
+  assert(notificationCapture.config.unreadCountGuild == "widget", "Notifications config should forward unreadCountGuild")
+  assert(notificationCapture.config.unreadCountGroups == "hidden", "Notifications config should forward unreadCountGroups")
+  assert(notificationCapture.config.unreadCountCommunities == "widget", "Notifications config should forward unreadCountCommunities")
   assert(notificationCapture.config.playSoundOnRequest == true, "Notifications config should forward playSoundOnRequest")
   assert(notificationCapture.config.requestSound == "bell", "Notifications config should forward requestSound")
   assert(notificationCapture.config.mentionSound == "orb", "Notifications config should forward mentionSound")

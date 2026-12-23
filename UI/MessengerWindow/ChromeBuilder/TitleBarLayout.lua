@@ -135,6 +135,15 @@ function TitleBarLayout.Apply(parts, theme)
   end
 end
 
+-- Whether a button sits directly left of the gear: back outside the compact
+-- chat view, or delete all in the compact layout.
+function TitleBarLayout.IsGearSideTaken(parts)
+  if parts.backButton:IsShown() and not parts.compactChatView then
+    return true
+  end
+  return parts.compactLayout and parts.deleteAllButton ~= nil and parts.deleteAllButton:IsShown()
+end
+
 function TitleBarLayout.ApplyLook(parts, theme)
   if not parts.buttons then
     parts.buttons = {

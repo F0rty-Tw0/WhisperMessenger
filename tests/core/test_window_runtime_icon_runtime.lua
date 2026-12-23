@@ -33,7 +33,7 @@ return function()
   local unreadInputs = {}
   local previewInputs = {}
   local contacts = {
-    { conversationKey = "wow::WOW::jaina", unreadCount = 2, channel = "WOW" },
+    { conversationKey = "wow::WOW::jaina", unreadCount = 2, channel = "WOW", countsOnIcons = true },
     { conversationKey = "party::jaina", unreadCount = 7, channel = "PARTY" },
   }
 

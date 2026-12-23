@@ -3,7 +3,7 @@ local Theme = require("WhisperMessenger.UI.Theme")
 local ComposerRelayout = require("WhisperMessenger.UI.Composer.ComposerRelayout")
 
 -- Fake composer parts on a 600px pane, plus a rows stub that records each fit width.
-local function setup(getButtonCount)
+local function setup(getShownButtons)
   local factory = FakeUI.NewFactory()
   local parent = factory.CreateFrame("Frame", "parent", nil)
   parent:SetSize(600, 44)
@@ -42,13 +42,13 @@ local function setup(getButtonCount)
     onHeightChanged = function(height)
       env.heights[#env.heights + 1] = height
     end,
-    getButtonCount = getButtonCount,
+    getShownButtons = getShownButtons,
   })
   return env
 end
 
 local function two()
-  return 2
+  return { count = 2, emoji = false, speech = false }
 end
 
 return function()
@@ -78,7 +78,7 @@ return function()
   do
     local count = 3
     local env = setup(function()
-      return count
+      return { count = count, emoji = count == 3, speech = false }
     end)
     env.relayout.refresh()
     local first = env.fits[#env.fits]

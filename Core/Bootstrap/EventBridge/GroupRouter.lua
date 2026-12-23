@@ -210,8 +210,15 @@ function GroupRouter.RouteGroupEvent(runtime, eventName, ...)
 
   runtime.onGroupReactionFallbackDegraded = function(conversation)
     pcall(function()
-      if conversation and type(runtime.isWindowVisible) == "function" and runtime.isWindowVisible() and type(runtime.refreshWindow) == "function" then
-        runtime.refreshWindow()
+      if conversation == nil then
+        return
+      end
+      if type(runtime.isWindowVisible) == "function" and runtime.isWindowVisible() then
+        if type(runtime.refreshWindow) == "function" then
+          runtime.refreshWindow()
+        end
+      elseif conversation.conversationKey ~= nil and type(runtime.scheduleIncomingRefresh) == "function" then
+        runtime.scheduleIncomingRefresh(conversation.conversationKey)
       end
     end)
   end
@@ -223,7 +230,8 @@ function GroupRouter.RouteGroupEvent(runtime, eventName, ...)
     IncomingAlerts.Notify(runtime.accountState and runtime.accountState.settings, "mention")
   end
   -- Coalesced: a busy chat must not rebuild the window per line. The
-  -- scheduler ignores lines while the window is hidden.
+  -- scheduler ignores lines while the window is hidden, except for chats that
+  -- count on the icons.
   if handled then
     PerfCounters.Increment("groupLines")
     if type(runtime.scheduleIncomingRefresh) == "function" then

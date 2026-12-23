@@ -7,13 +7,14 @@ local KEY = "wow::WOW::stranger"
 -- Request banner buttons: Accept moves the conversation to Whispers and keeps
 -- it open there; Delete removes it like the row's remove action.
 return function()
-  local tabCalls, selected, refreshes = {}, {}, 0
+  local tabCalls, tabTargets, selected, refreshes = {}, {}, {}, 0
   -- A real runtime: deleting the open request clears the selection through
   -- the store's removal hook, which only RuntimeFactory installs.
   local runtime = RuntimeFactory.CreateRuntimeState({ conversations = {} }, {}, "wow", { maxMessagesPerConversation = 10 })
   runtime.window = {
-    setTabMode = function(mode)
+    setTabMode = function(mode, openKey)
       tabCalls[#tabCalls + 1] = mode
+      tabTargets[#tabTargets + 1] = openKey
     end,
   }
   local conversation = Store.EnsureConversation(runtime.store, KEY)
@@ -34,6 +35,7 @@ return function()
   callbacks.onAcceptRequest({ conversationKey = KEY })
   assert(conversation.request == nil, "flag cleared")
   assert(tabCalls[1] == "whispers", "switched to Whispers")
+  assert(tabTargets[1] == KEY, "opened on the accepted chat, so the tab's last chat is not read")
   assert(selected[1] == KEY, "the accepted conversation stays open")
 
   -- test_delete_removes_the_conversation

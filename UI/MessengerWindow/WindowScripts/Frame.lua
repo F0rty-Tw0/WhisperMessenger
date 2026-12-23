@@ -265,6 +265,7 @@ function Frame.WireFrame(refs, options)
     composerInput = options.composerInput,
     getAutoFocusChatInput = options.getAutoFocusChatInput,
     getEscapeClosesWindow = options.getEscapeClosesWindow,
+    isWindowLocked = options.isWindowLocked,
     onStrataChanged = options.onStrataChanged,
     isWindowPart = options.isWindowPart,
     isPinned = options.isPinned,
