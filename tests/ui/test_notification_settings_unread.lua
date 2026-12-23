@@ -136,8 +136,9 @@ return function()
     local page = build({})
     local unreadTable = FindUI.byLabel(page.frame, "Unread counts").parent
     local function assertBelow(region, above, case)
-      local point, relative, relativePoint = unpack(region.point or {})
+      local point, relative, relativePoint, _, offsetY = unpack(region.point or {})
       assert(point == "TOPLEFT" and relative == above and relativePoint == "BOTTOMLEFT", case)
+      assert((offsetY or 0) < 0, case .. ", with a gap and no overlap")
     end
     assertBelow(unreadTable, FindUI.byLabel(page.frame, "Flash taskbar on new whisper"), "table below the taskbar row")
     assertBelow(FindUI.byLabel(page.frame, "Reset to Defaults"), unreadTable, "reset button below the table")
