@@ -1,6 +1,7 @@
 local FakeUI = require("tests.helpers.fake_ui")
 local FindUI = require("tests.helpers.find_ui")
 local Hud = require("WhisperMessenger.UI.Theme.Hud")
+local Shapes = require("WhisperMessenger.UI.Helpers.Shapes")
 local Theme = require("WhisperMessenger.UI.Theme")
 local UnreadCountTable = require("WhisperMessenger.UI.MessengerWindow.NotificationSettings.UnreadCountTable")
 
@@ -169,6 +170,7 @@ local function test_line_and_stripes_use_the_theme()
   local divider, stripe = Theme.COLORS.divider, Theme.COLORS.bg_contact_hover
   local lines, plain, striped = textures("Unread counts"), textures("Whispers"), textures("Guild")
   assert(#lines == 1 and lines[1].color[4] == divider[4], "a line under the header")
+  assert(lines[1].height == Shapes.hairlineThickness(lines[1], 1), "the line is a pixel hairline")
   assert(#plain == 0, "no stripe on the first row")
   assert(#striped == 1 and striped[1].color[4] == stripe[4], "a stripe on the second row")
 end
