@@ -25,13 +25,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Run release script tests
-        run: python -m unittest tests.scripts.test_gen_patch_notes tests.scripts.test_promote_changelog tests.scripts.test_compose_gold_ring tests.scripts.test_release_products tests.scripts.test_new_features
 
       - name: Install Lua
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends lua5.1
+
+      - name: Run release script tests
+        run: python -m unittest tests.scripts.test_gen_patch_notes tests.scripts.test_promote_changelog tests.scripts.test_compose_gold_ring tests.scripts.test_release_products tests.scripts.test_new_features tests.scripts.test_bundle tests.scripts.test_build_release
 
       - name: Run tests
         run: |
@@ -39,3 +40,36 @@ jobs:
           while IFS= read -r -d '' test_file; do
             lua5.1 tests/run.lua "${test_file}"
           done < <(find tests -type f -name 'test_*.lua' -print0 | sort -z)
+
+  # The exact package a release would upload, to test in game before the merge.
+  package:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Lua
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends lua5.1
+
+      - name: Build the one-file release
+        run: bash scripts/build_release.sh --delete-sources
+
+      - name: Build the package without uploading
+        uses: BigWigsMods/packager@v2
+        with:
+          args: -u -d
+
+      - name: Check the package
+        run: python scripts/bundle.py check-package .release/WhisperMessenger
+
+      - name: Offer the package for testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: WhisperMessenger
+          path: .release/WhisperMessenger
+          include-hidden-files: true
+          if-no-files-found: error
