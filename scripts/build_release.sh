@@ -13,6 +13,12 @@ fi
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
+changes="$(git status --porcelain --untracked-files=normal)"
+if [ -n "${changes}" ]; then
+  printf 'Error: these uncommitted changes would be lost. Use a throwaway clone.\n%s\n' "${changes}" >&2
+  exit 1
+fi
+
 LUASRCDIET_REV=e9ceefdd1b3a03bc6c444e8fbb41c506adbbf25f
 LOAD_TEST=tests/integration/test_toc_load_order.lua
 WORK_DIR="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/build-release.XXXXXX")"
