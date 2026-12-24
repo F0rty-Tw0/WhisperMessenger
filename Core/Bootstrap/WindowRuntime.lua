@@ -168,8 +168,7 @@ function WindowRuntime.Create(options)
   local controller = {}
 
   -- Every surface that exists moves to the spot its slot now reads.
-  local function onShareWidgetPositionChanged(enabled)
-    positionSlots.onToggle(enabled)
+  local function reapplyPositions()
     PositionSlots.Reapply(positionSlots, {
       icon = surfaces.getIcon(),
       window = window,
@@ -180,6 +179,14 @@ function WindowRuntime.Create(options)
       uiParent = uiParent,
     })
   end
+
+  local function onShareWidgetPositionChanged(enabled)
+    positionSlots.onToggle(enabled)
+    reapplyPositions()
+  end
+
+  -- Each Edit Mode layout keeps its own spots.
+  PositionSlots.WatchLayout(uiFactory, reapplyPositions)
 
   -- Show and hide, refresh, select, start a conversation, the window callbacks.
   actions = WindowActions.Create({

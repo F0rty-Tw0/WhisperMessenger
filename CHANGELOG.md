@@ -7,6 +7,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 ## [Unreleased]
 
 - The game now loads the addon much faster the first time you log in after installing or updating it.
+- The messenger window, the widget and the settings window now remember where you put them for each Edit Mode layout, so switching layouts brings each one back to its own spot. A layout you have not placed them in yet keeps the spot you had before.
 
 ## [2.2.5] - 2026-12-24
 
