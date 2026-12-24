@@ -6,6 +6,8 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 
 ## [Unreleased]
 
+- The game now loads the addon much faster the first time you log in after installing or updating it.
+
 ## [2.2.5] - 2026-12-24
 
 - New Notifications settings choose where unread numbers show, separately for whispers, guild, party/raid/instance chats and communities: hidden, in the chat list, or everywhere, which adds the widget and the minimap button. Mentions of your name in group chats still show in the list.

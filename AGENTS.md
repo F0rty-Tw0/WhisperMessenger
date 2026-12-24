@@ -58,15 +58,15 @@ python scripts/run_tests.py
 # Same runner, chosen files only (--jobs N, --lua default for lupa's own Lua version):
 python scripts/run_tests.py tests/ui/test_theme_presets.lua tests/model/test_conversation_store.lua
 
-# Release script tests (Python):
-python -m unittest tests.scripts.test_gen_patch_notes tests.scripts.test_promote_changelog tests.scripts.test_run_tests tests.scripts.test_compose_gold_ring tests.scripts.test_release_products tests.scripts.test_new_features
+# Release script tests (Python; on Windows, run them from Git Bash):
+python -m unittest tests.scripts.test_gen_patch_notes tests.scripts.test_promote_changelog tests.scripts.test_run_tests tests.scripts.test_compose_gold_ring tests.scripts.test_release_products tests.scripts.test_new_features tests.scripts.test_bundle tests.scripts.test_build_release
 ```
 
 Lua 5.1 needs lupa 2.x (`pip install -U lupa`); with an older lupa the runner warns and falls back to lupa's default Lua (5.5 in lupa 2.x), which can fail tests that pass in WoW. `run_test.py` always uses lupa's default Lua.
 
 Fake the chat lock in game with `/console addonChatRestrictionsForced 1`; set it back to 0 afterwards — the CVar is saved.
 
-The release pipeline minifies the shipped Lua, renames local variables and runs every test again on the minified code, so neither code nor tests may depend on comments, exact source formatting or local names.
+The release pipeline minifies the shipped Lua, renames local variables and runs every test again on the minified code, so neither code nor tests may depend on comments, exact source formatting or local names. It then joins the TOC's files into one `WhisperMessenger.lua`; each file becomes a function there, so it has its own limit of 199 locals.
 
 ## Development Workflow — TDD (Red-Green-Refactor)
 
@@ -151,9 +151,13 @@ When in doubt, read the 1.1.0 - 1.1.7 sections in `archive/changelog/1.1.md` —
 
 1. Notes sit under `## [Unreleased]` in `CHANGELOG.md`, and the working tree is clean (the script refuses otherwise).
 2. `bash scripts/release.sh <version>` — needs internet (it reads live game version numbers from Blizzard). It promotes the notes, regenerates `Core/PatchNotes.lua` (the in-game What's New), dates and retires the "New" labels in `Core/NewFeatures.lua`, bumps the TOC + `Core/Constants.lua`, commits and tags.
-3. `git push origin master v<version>` — CI lints, minifies, re-runs the tests, and uploads to CurseForge, Wago and GitHub Releases.
+3. `git push origin master v<version>` — CI lints, minifies, re-runs the tests, joins the files into one, checks the package, and uploads to CurseForge, Wago and GitHub Releases.
 
 No local setup? Run the "Package and release" workflow by hand on GitHub (`workflow_dispatch`); it runs the same script.
+
+- **Test the package in game before merging to master:** every PR to master offers it as the artifact `WhisperMessenger`.
+- **A player's error in `WhisperMessenger.lua:<line>`:** `python scripts/bundle.py where v<version> <line>` prints the source file and line.
+- **`scripts/build_release.sh` deletes the source files.** Run it in a throwaway clone only.
 
 What's New shows only the **top** changelog section. For a hotfix right after a big release, rename the big section to the new version and add the fix to it, leaving `[Unreleased]` empty — players who skipped the big release still see all of it.
 
