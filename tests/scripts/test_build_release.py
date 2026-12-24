@@ -115,6 +115,23 @@ class BuildScriptTests(unittest.TestCase):
                 self.assertIn("throwaway clone", result.stderr)
                 self.assertEqual(snapshot(self.root), before)
 
+    def test_refuses_uncommitted_work(self):
+        for path in ("Bootstrap.lua", "Core/New.lua"):
+            with self.subTest(path=path):
+                self.commit()
+                write(self.root, path, "return 2\n")
+
+                result = self.build()
+
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("uncommitted changes", result.stderr)
+                self.assertEqual(read(path, self.root), "return 2\n")
+                self.assertFalse(os.path.exists(self.git_calls))
+
+    def test_refuses_a_folder_without_git(self):
+        self.assertNotEqual(self.build().returncode, 0)
+        self.assertEqual(read("Bootstrap.lua", self.root), "return 1\n")
+
     def test_leaves_one_minified_joined_file_tracked_by_git(self):
         self.commit()
 
@@ -146,16 +163,18 @@ class BuildScriptTests(unittest.TestCase):
         )
 
     def test_a_failing_lua_test_stops_the_build(self):
-        self.commit()
         for stage, joined in (("sources", False), ("joined", True)):
             with self.subTest(stage=stage):
+                self.commit()
                 self.assertNotEqual(self.build(FAIL_STAGE=stage).returncode, 0)
                 self.assertEqual(self.exists(JOINED), joined)
                 self.assertTrue(self.exists("Bootstrap.lua"))
 
     def test_a_lost_module_stops_the_build(self):
+        bundler = read("scripts/bundle.py")
+        self.assertIn("join(modules))", bundler)
+        write(self.root, "scripts/bundle.py", bundler.replace("join(modules))", "join(modules[:-1]))"))
         self.commit()
-        write(self.root, TOC, toc(MODULES[:-1]))
 
         result = self.build()
 
@@ -210,6 +229,11 @@ class WorkflowTests(unittest.TestCase):
         self.assert_no_step_is_optional(jobs[1])
         self.assertNotIn("args: -u\n", jobs[1])
         self.assertNotIn("secrets.", jobs[1])
+
+    def test_the_pull_request_package_job_can_only_read_the_repository(self):
+        job = read(".github/workflows/ci.yml").split("\n  package:\n", 1)[1]
+
+        self.assertIn("\n    permissions:\n      contents: read\n    runs-on:", job)
 
     def test_script_tests_run_after_lua_is_installed(self):
         job = read(".github/workflows/ci.yml").split("\n  test:\n", 1)[1].split("\n  package:\n", 1)[0]
