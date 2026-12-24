@@ -8,7 +8,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 
 - Fixed: Guild chat could appear read-only during login or lose text typed just as your guild name became available.
 - Turn on “Show separate guild widget” in Settings → Widget for a movable button with your guild’s unread count. Click to open Guild in the messenger, or Shift-click to mark just your current guild chat as read.
-- In Settings → Widget, choose which side of each button shows its message preview. The guild and main widgets remember separate positions.
+- In Settings → Widget, choose where each preview appears and how long it stays. The main and guild widgets remember separate settings.
 - Choose a sound for unread guild messages in Settings → Notifications. Guild sounds are off by default.
 - Press Ctrl+G to open or close Guild. You can change the shortcut under Key Bindings → Whisper Messenger.
 - The guild widget can show the sender and latest message. Click the preview to open Guild or right-click to dismiss it without marking it read. Turn previews off separately in Settings → Widget.

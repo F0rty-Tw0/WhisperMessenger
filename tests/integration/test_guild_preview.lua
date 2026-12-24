@@ -35,7 +35,7 @@ return function()
   end)
 
   -- test_newest_line_replaces_the_preview_and_expires_without_clearing_unread
-  CompactRuntime.Run({ showGuildWidget = true, showGuildPreview = true, widgetPreviewAutoDismissSeconds = 5 }, function(runtime)
+  CompactRuntime.Run({ showGuildWidget = true, widgetPreviewAutoDismissSeconds = 60, guildPreviewAutoDismissSeconds = 5 }, function(runtime)
     local timers = {}
     local originalTimer = _G.C_Timer
     rawset(_G, "C_Timer", {
@@ -255,6 +255,34 @@ return function()
     assert(select(3, preview:GetPoint()) == "TOP", "moving the main preview should leave Guild alone")
     receive(runtime, "Next", 2)
     assert(select(3, assert(card("Next")):GetPoint()) == "TOP", "next Guild message uses the new side")
+  end)
+
+  -- test_guild_timer_restores_the_saved_delay_and_can_be_switched_off_independently
+  CompactRuntime.Run({ showGuildWidget = true, widgetPreviewAutoDismissSeconds = 60, guildPreviewAutoDismissSeconds = 15 }, function(runtime)
+    runtime.toggle()
+    runtime.window.setOptionsVisible(true)
+    FindUI.click(runtime.window.iconsTab)
+    local page = runtime.window.iconSettings.frame
+    local slider = FindUI.slider(page, "Auto-dismiss guild preview")
+    assert(slider:GetValue() == 15, "restore the saved Guild delay")
+    slider:SetValue(0)
+    local originalTimer = _G.C_Timer
+    local delays = {}
+    rawset(_G, "C_Timer", {
+      NewTimer = function(seconds, expire)
+        delays[seconds] = expire
+        return {}
+      end,
+    })
+    receive(runtime, "Stay", 1)
+    assert(card("Stay") and not delays[60] and not delays[15], "Off leaves the Guild preview visible")
+    slider:SetValue(10)
+    receive(runtime, "Timed", 2)
+    rawset(_G, "C_Timer", originalTimer)
+    assert(delays[10], "the next message uses the new duration")
+    delays[10]()
+    assert(not card("Timed") and FindUI.text(widget(), "2"), "dismiss only the preview")
+    assert(FindUI.slider(page, "Auto-dismiss main preview"):GetValue() == 60, "leave the main timer alone")
   end)
 
   -- test_the_guild_selector_opens_with_its_own_saved_direction

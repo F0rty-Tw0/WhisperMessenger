@@ -25,6 +25,7 @@ Options.DEFAULTS = {
   shareWidgetPosition = false,
   widgetTransparency = 0,
   widgetPreviewAutoDismissSeconds = 30,
+  guildPreviewAutoDismissSeconds = 30,
   widgetPreviewPosition = "right",
   iconMode = "widget",
 }
@@ -95,10 +96,14 @@ local function attachedPositions()
   return options
 end
 
+function Options.GuildPreviewDisabledReason()
+  return text('Turn on "Show guild message preview" to use this.')
+end
+
 function Options.BuildGuildPositionOptions(enabled)
   local options = attachedPositions()
   if not enabled then
-    local reason = text('Turn on "Show guild message preview" to use this.')
+    local reason = Options.GuildPreviewDisabledReason()
     for _, option in ipairs(options) do
       option.disabled = true
       option.disabledReason = reason

@@ -86,6 +86,42 @@ return function()
     assert(not FindUI.disabledCover(buttons[1]) and buttons[1]._selected, "reset restores enabled previews on the right")
   end
 
+  -- test_guild_and_main_delays_are_independent_and_zero_turns_off_only_one_timer
+  do
+    local changes = {}
+    local frame = build({ widgetPreviewAutoDismissSeconds = 60 }, function(key, value)
+      changes[key] = value
+    end)
+    local guild = FindUI.slider(frame, "Auto-dismiss guild preview")
+    local main = FindUI.slider(frame, "Auto-dismiss main preview")
+    assert(guild:GetValue() == 30 and main:GetValue() == 60, "Guild defaults to 30 even with a custom main delay")
+    guild:SetValue(0)
+    assert(changes.guildPreviewAutoDismissSeconds == 0 and changes.widgetPreviewAutoDismissSeconds == nil, "disable only Guild expiry")
+    main:SetValue(120)
+    assert(changes.widgetPreviewAutoDismissSeconds == 120 and guild:GetValue() == 0, "main delay leaves Guild unchanged")
+  end
+
+  -- test_disabling_guild_previews_locks_the_timer_without_losing_its_saved_delay
+  do
+    local changes = {}
+    local frame, rows, _, panel = build({ showGuildPreview = false, guildPreviewAutoDismissSeconds = 15 }, function(key, value)
+      changes[key] = value
+    end)
+    local slider = FindUI.slider(frame, "Auto-dismiss guild preview")
+    local toggle = FindUI.toggle(frame, "Show guild message preview")
+    assert(FindUI.disabledCover(slider.parent), "dim the timer when previews are off")
+    slider._wmPadStep(1)
+    assert(slider:GetValue() == 15 and not changes.guildPreviewAutoDismissSeconds, "ignore controller input while disabled")
+    FindUI.click(toggle)
+    assert(not FindUI.disabledCover(slider.parent), "enable with previews")
+    slider:SetValue(10)
+    FindUI.click(toggle)
+    rows.setLanguage()
+    assert(FindUI.disabledCover(slider.parent) and slider:GetValue() == 10, "keep the chosen value")
+    panel:reset(rows.changed)
+    assert(not FindUI.disabledCover(slider.parent) and changes.guildPreviewAutoDismissSeconds == 30, "reset enables the default delay")
+  end
+
   -- test_auto_dismiss_row_sits_under_badge_pulse
 
   do

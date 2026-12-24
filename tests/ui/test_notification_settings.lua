@@ -47,7 +47,8 @@ return function()
       "Icon Mode",
       "Lock icon position",
       "Show widget message preview",
-      "Auto-dismiss widget preview",
+      "Auto-dismiss main preview",
+      "Auto-dismiss guild preview",
       "Main widget preview position",
       "Guild widget preview position",
     }) do

@@ -154,6 +154,7 @@ function SettingsPanels.Create(factory, options)
         showGuildWidget = settingsConfig.showGuildWidget,
         showGuildPreview = settingsConfig.showGuildPreview,
         guildPreviewPosition = settingsConfig.guildPreviewPosition,
+        guildPreviewAutoDismissSeconds = settingsConfig.guildPreviewAutoDismissSeconds,
         iconSize = settingsConfig.iconSize,
         iconDesaturated = settingsConfig.iconDesaturated,
         iconBackground = settingsConfig.iconBackground,

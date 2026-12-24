@@ -99,7 +99,7 @@ function GuildWidgetRuntime.Create(options, selectConversation)
         onOpen = toggleGuild,
         getPreviewPosition = previewPosition,
         getPreviewAutoDismissSeconds = function()
-          return IconRuntime.ResolveAutoDismissSeconds(settings)
+          return IconRuntime.ResolveAutoDismissSeconds(settings, "guildPreviewAutoDismissSeconds")
         end,
         onMarkRead = function()
           local keyToRead = currentGuild()

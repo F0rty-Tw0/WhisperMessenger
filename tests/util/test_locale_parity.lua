@@ -22,6 +22,8 @@ local WIDGET_SHAPE_KEYS = {
   "Square",
 }
 local GUILD_WIDGET_KEYS = {
+  "Auto-dismiss main preview",
+  "Auto-dismiss guild preview",
   "Guild widget",
   "Main widget preview position",
   "Guild widget preview position",

@@ -11,7 +11,7 @@ local Localization = ns.Localization or require("WhisperMessenger.Locale.Localiz
 local Options = ns.IconSettingsOptions or require("WhisperMessenger.UI.MessengerWindow.IconSettings.Options")
 local WidgetPreview = ns.IconSettingsWidgetPreview or require("WhisperMessenger.UI.MessengerWindow.IconSettings.WidgetPreview")
 
--- The main and Guild previews share a timer. Only the main card can detach.
+-- The main and Guild previews have independent timers and positions.
 local UnreadRows = {}
 
 local DEFAULTS = Options.DEFAULTS
@@ -55,25 +55,40 @@ function UnreadRows.Create(factory, frame, panel, config, onChange, controls)
     WidgetPreview.HoverToggle(badgePulseToggle, "badgePulse", controls.preview)
   end
 
-  local initialAutoDismiss = tonumber(config.widgetPreviewAutoDismissSeconds)
-  if initialAutoDismiss == nil then
-    initialAutoDismiss = DEFAULTS.widgetPreviewAutoDismissSeconds
+  local function durationRow(key, label, anchor)
+    local saved = tonumber(config[key]) or DEFAULTS[key]
+    local restoring = false
+    local control
+    control = panel:bind(
+      SettingsControls.CreateSliderRow(factory, frame, {
+        label = text(label),
+        min = 0,
+        max = 120,
+        step = 5,
+        initial = saved,
+        formatFn = Options.SecondsFormat,
+        onChange = function(value)
+          -- Controller steps can reach a slider through its disabled cover.
+          if control.row._wmDisabled then
+            if not restoring and value ~= saved then
+              restoring = true
+              control.slider:SetValue(saved)
+              restoring = false
+            end
+            return
+          end
+          saved = value
+          onChange(key, value)
+        end,
+      }),
+      { type = "slider", key = key, default = DEFAULTS[key] }
+    )
+    control.row:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, rowSpacing)
+    return control
   end
-  local autoDismissRow = panel:bind(
-    SettingsControls.CreateSliderRow(factory, frame, {
-      label = text("Auto-dismiss widget preview"),
-      min = 0,
-      max = 120,
-      step = 5,
-      initial = initialAutoDismiss,
-      formatFn = Options.SecondsFormat,
-      onChange = function(value)
-        onChange("widgetPreviewAutoDismissSeconds", value)
-      end,
-    }),
-    { type = "slider", key = "widgetPreviewAutoDismissSeconds", default = DEFAULTS.widgetPreviewAutoDismissSeconds }
-  )
-  autoDismissRow.row:SetPoint("TOPLEFT", badgePulseToggle.row, "BOTTOMLEFT", 0, rowSpacing)
+
+  local mainTimerLabel = "Auto-dismiss main preview"
+  local autoDismissRow = durationRow("widgetPreviewAutoDismissSeconds", mainTimerLabel, badgePulseToggle.row)
 
   local function positionRow(key, label, optionsList, anchor)
     local selector = panel:bind(
@@ -117,12 +132,19 @@ function UnreadRows.Create(factory, frame, panel, config, onChange, controls)
   guildToggle.row:SetPoint("TOPLEFT", guildSection.region, "BOTTOMLEFT", 0, rowSpacing)
 
   local enabled = config.showGuildPreview ~= false
-  local guildPosition
+  local guildPosition, timerAvailability
+  local function refreshGuildControls()
+    timerAvailability.set(enabled, not enabled and Options.GuildPreviewDisabledReason() or nil)
+    if guildPosition then
+      guildPosition.setOptionsList(Options.BuildGuildPositionOptions(enabled))
+    end
+  end
+
   -- Both toggle clicks and Reset to Defaults go through this callback.
   local function changed(key, value)
     if key == "showGuildPreview" then
       enabled = value
-      guildPosition.setOptionsList(Options.BuildGuildPositionOptions(enabled))
+      refreshGuildControls()
     end
     onChange(key, value)
   end
@@ -139,20 +161,25 @@ function UnreadRows.Create(factory, frame, panel, config, onChange, controls)
   )
   guildPreview.row:SetPoint("TOPLEFT", guildToggle.row, "BOTTOMLEFT", 0, rowSpacing)
 
+  local guildTimerLabel = "Auto-dismiss guild preview"
+  local guildTimer = durationRow("guildPreviewAutoDismissSeconds", guildTimerLabel, guildPreview.row)
+  timerAvailability = UIHelpers.attachDisabledState(factory, guildTimer.row)
+  refreshGuildControls()
   local guildPositionLabel = "Guild widget preview position"
-  guildPosition = positionRow("guildPreviewPosition", guildPositionLabel, Options.BuildGuildPositionOptions(enabled), guildPreview.row)
+  guildPosition = positionRow("guildPreviewPosition", guildPositionLabel, Options.BuildGuildPositionOptions(enabled), guildTimer.row)
 
   local function setLanguage()
     showBadgeToggle.label:SetText(text("Show unread badge"))
     badgePulseToggle.label:SetText(text("Badge pulse animation"))
-    autoDismissRow.label:SetText(text("Auto-dismiss widget preview"))
+    autoDismissRow.label:SetText(text(mainTimerLabel))
+    guildTimer.label:SetText(text(guildTimerLabel))
     positionSelector.label:SetText(text(mainLabel))
     positionSelector.setOptionsList(Options.BuildPositionOptions())
     guildSection.label:SetText(text("Guild widget"))
     guildToggle.label:SetText(text(guildLabel))
     guildPreview.label:SetText(text(previewLabel))
     guildPosition.label:SetText(text(guildPositionLabel))
-    guildPosition.setOptionsList(Options.BuildGuildPositionOptions(enabled))
+    refreshGuildControls()
   end
 
   return {
