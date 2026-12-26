@@ -13,6 +13,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 - The guild widget can show the sender and latest message. Click the preview to open Guild or right-click to dismiss it without marking it read. Turn previews off separately in Settings → Widget.
 - Fixed: Guild chat stays editable during login. Messages, unread counts and drafts follow your guild when its name becomes available.
 - The game now loads the addon much faster the first time you log in after installing or updating it.
+- Twitch Emotes: emotes in chat bubbles are now about twice as big, so they are easier to see. The chat list, tooltips and message previews keep the small size.
 - Fixed: a whisper from a Pandaren, Dracthyr or Earthen no longer marks that player as your own faction when the messenger does not know theirs.
 - Fixed: item links from Battle.net friends no longer stay white in the chat list and on the widget's message preview after a login or reload. They get their quality color as soon as the game has loaded the item.
 - Fixed: after you turned group chats off on one character, another character last used on the Groups tab opened on that hidden tab, and a whisper you opened there went blank and stayed unread when the next message came in.

@@ -29,7 +29,9 @@ local TwitchEmoteAnimator = ns.TwitchEmoteAnimator or require("WhisperMessenger.
 
 -- Queued / not-sent bubbles fade so they read as "didn't go out".
 local UNSENT_BUBBLE_ALPHA = 0.55
--- Reused per bubble (maxWidth and animated set each call), so formatting builds no table.
+-- Twitch emotes are hard to make out at text size; chat lists and previews keep it.
+local TWITCH_EMOTE_SCALE = 2
+-- Reused per bubble (every field set each call), so formatting builds no table.
 local FORMAT_OPTIONS = {}
 
 local BubbleFrame = {}
@@ -173,6 +175,7 @@ function BubbleFrame.CreateBubble(factory, parent, message, options)
   for i = #animated, 1, -1 do
     animated[i] = nil
   end
+  FORMAT_OPTIONS.emoteHeight = ReactionAssets.GetIconSize() * TWITCH_EMOTE_SCALE
   FORMAT_OPTIONS.maxWidth = textAvailWidth
   FORMAT_OPTIONS.animated = animated
   local displayText = Hyperlinks.FormatTextForDisplay(AddonGreetingText.ForDisplay(message), FORMAT_OPTIONS)

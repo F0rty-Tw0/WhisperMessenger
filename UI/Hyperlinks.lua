@@ -64,7 +64,7 @@ local NO_HOVER_TOOLTIP_TYPES = { trade = true }
 
 local Hyperlinks = {}
 
--- opts (maxWidth, animated) reach the Twitch emote pass unchanged.
+-- opts (emoteHeight, maxWidth, animated) reach the Twitch emote pass unchanged.
 function Hyperlinks.FormatTextForDisplay(text, opts)
   local value = ItemLinkColor.Apply(QuestLinkText.Rewrite(tostring(text or "")))
   if value == "" then
