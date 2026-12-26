@@ -6,13 +6,12 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 
 ## [Unreleased]
 
-- Fixed: Guild chat could appear read-only during login or lose text typed just as your guild name became available.
 - In Settings → Widget, look for “Show separate guild widget” under the new Guild widget section. Turn it on for a movable button with your guild’s unread count. Click to open Guild or Shift-click to mark just guild chat as read.
 - In Settings → Widget, choose where each preview appears and how long it stays. The main and guild widgets remember separate settings.
 - Choose a sound for unread guild messages in Settings → Notifications. Guild sounds are off by default.
 - Press Ctrl+G to open or close Guild. You can change the shortcut under Key Bindings → Whisper Messenger.
 - The guild widget can show the sender and latest message. Click the preview to open Guild or right-click to dismiss it without marking it read. Turn previews off separately in Settings → Widget.
-- Fixed: guild messages received while logging in now appear in the right chat and unread count once the game reports your guild name.
+- Fixed: Guild chat stays editable during login. Messages, unread counts and drafts follow your guild when its name becomes available.
 - The game now loads the addon much faster the first time you log in after installing or updating it.
 
 ## [2.2.5] - 2026-12-24
