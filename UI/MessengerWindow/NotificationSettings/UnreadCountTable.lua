@@ -233,6 +233,10 @@ function UnreadCountTable.Create(factory, parent, options)
 
   return {
     row = row,
+    label = header.label,
+    labelRoom = function()
+      return header.label:GetWidth()
+    end,
     setTexts = setTexts,
     applyTheme = applyTheme,
     setSelected = function(rowKey, choiceKey)

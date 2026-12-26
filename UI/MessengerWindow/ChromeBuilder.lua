@@ -20,6 +20,7 @@ local MarkAllReadButton = ns.MessengerWindowChromeBuilderMarkAllReadButton
   or require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder.MarkAllReadButton")
 local DeleteAllButton = ns.MessengerWindowChromeBuilderDeleteAllButton or require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder.DeleteAllButton")
 local TitleBarLayout = ns.MessengerWindowChromeBuilderTitleBarLayout or require("WhisperMessenger.UI.MessengerWindow.ChromeBuilder.TitleBarLayout")
+local NewFeatureLabels = ns.NewFeatureLabels or require("WhisperMessenger.UI.Shared.NewFeatureLabels")
 local ChromeBuilder = {}
 
 -- The icon spot for a look with no portrait of its own, in both layouts.
@@ -86,7 +87,7 @@ end
 --   deleteAllButton, patchNotesButton, closeButton, optionsButton, backButton,
 --   resizeGrip, applyTheme, refreshScale, setOptionsActive, setBackVisible,
 --   setPatchNotesGlow, setMarkAllReadShown, setDeleteAllShown, iconSlot (the docked button's
---   spot), setIconSlotOccupied } in every case. Non-chrome
+--   spot), setIconSlotOccupied, isGearSideTaken } in every case. Non-chrome
 -- layout (rows, composer margins, content positioning) is shared and
 -- applied universally by callers regardless of which chrome was built.
 function ChromeBuilder.Build(factory, parent, initialState, options)
@@ -218,6 +219,7 @@ function ChromeBuilder.Build(factory, parent, initialState, options)
   local function refreshBack()
     back.button:SetShown(backForCover or inCompactChat)
     deleteAll.setShown(deleteAllWanted and not inCompactChat and not backForCover)
+    NewFeatureLabels.PlaceGear()
   end
 
   -- Back for an addon panel; the gear keeps its resting paint.
@@ -282,6 +284,9 @@ function ChromeBuilder.Build(factory, parent, initialState, options)
     setDeleteAllShown = setDeleteAllShown,
     setCompactChatView = setCompactChatView,
     setIconSlotOccupied = setIconSlotOccupied,
+    isGearSideTaken = function()
+      return TitleBarLayout.IsGearSideTaken(titleBarParts)
+    end,
     iconSlot = iconSlot,
     titleBar = chrome.titleBar,
     windowEdges = chrome.edges,

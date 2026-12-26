@@ -144,12 +144,13 @@ function IconSettingReactions.Apply(key, value, icon, minimap)
 end
 
 -- Settings that show or hide a contacts tab. Turning a tab off while it is
--- open falls back to the whispers tab.
+-- open falls back to the whispers tab with no chat open there: settings can
+-- cover the chat, so opening the tab's last one would read lines not yet seen.
 local TabVisibilitySetting = {}
 
 local function leaveTab(window, tabMode)
   if window and window.getTabMode and window.getTabMode() == tabMode and window.setTabMode then
-    window.setTabMode("whispers")
+    window.setTabMode("whispers", false)
   end
 end
 

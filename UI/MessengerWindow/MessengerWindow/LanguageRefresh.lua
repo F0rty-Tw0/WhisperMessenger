@@ -5,6 +5,7 @@ end
 
 local ConversationPane = ns.ConversationPane or require("WhisperMessenger.UI.ConversationPane")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
+local NewFeatureLabels = ns.NewFeatureLabels or require("WhisperMessenger.UI.Shared.NewFeatureLabels")
 local SettingsPanels = ns.MessengerWindowSettingsPanels or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.SettingsPanels")
 
 local LanguageRefresh = {}
@@ -78,6 +79,7 @@ function LanguageRefresh.Create(options)
     if refreshContacts then
       refreshContacts(options.getCurrentContacts(), selectionController and selectionController.getSelectedConversationKey() or nil, false)
     end
+    NewFeatureLabels.Refresh()
   end
 end
 

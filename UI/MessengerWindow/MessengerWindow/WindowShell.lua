@@ -19,6 +19,7 @@ local WindowSurface = ns.MessengerWindowWindowSurface or require("WhisperMesseng
 local CompactDock = ns.MessengerWindowCompactDock or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.CompactDock")
 local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
 local StyledTextInputPopup = ns.StyledTextInputPopup or require("WhisperMessenger.UI.Shared.StyledTextInputPopup")
+local NewFeatureLabels = ns.NewFeatureLabels or require("WhisperMessenger.UI.Shared.NewFeatureLabels")
 local TwitchEmoteAnimator = ns.TwitchEmoteAnimator or require("WhisperMessenger.UI.TwitchEmotes.Animator")
 local sizeValue = UIHelpers.sizeValue
 local captureFramePosition = UIHelpers.captureFramePosition
@@ -82,6 +83,8 @@ function WindowShell.Build(factory, options)
     optionsParent = settingsWindow.contentArea,
     optionsHeight = settingsWindow.contentHeight,
   })
+  -- After the layout: its settings tabs start the labels over.
+  NewFeatureLabels.AttachGear(factory, chrome.optionsButton, chrome.isGearSideTaken)
   -- Retail look: the settings window's insets frame its nav and page.
   RetailChrome.AnchorInsets(settingsWindow.frame, layout.optionsMenu, layout.optionsContentPane)
   layout.settingsWindow = settingsWindow

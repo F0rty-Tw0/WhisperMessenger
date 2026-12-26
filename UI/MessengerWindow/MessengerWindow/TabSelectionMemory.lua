@@ -93,6 +93,7 @@ function TabSelectionMemory.Create(options)
   return {
     -- openKey (optional): the chat to open on newMode. It replaces the tab's
     -- last chat before restoring: selecting that one first would mark it read.
+    -- false opens newMode with no chat.
     onTabModeSwapSelection = function(oldMode, newMode, openKey)
       saveLiveSelection(oldMode)
       if openKey ~= nil and rememberSelections then

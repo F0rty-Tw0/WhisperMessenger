@@ -19,6 +19,14 @@ local function applyOne(frame, template, createFrame)
         self.TitleContainer.TitleText:SetText(text)
       end
     end
+  elseif template == "NewFeatureLabelTemplate" then
+    -- Hidden until shown; its text is Blizzard's NEW_CAPS.
+    frame:SetSize(40, 20)
+    frame.Label = frame:CreateFontString(nil, "OVERLAY")
+    frame.Label:SetText("NEW")
+    function frame:GetTextWidth()
+      return self.Label:GetStringWidth()
+    end
   elseif template == "ButtonFrameTemplate" then
     -- Only the child keys probed on a live Retail client (2026-10-02). The
     -- live mixin methods (SetTitle, SetPortraitToAsset) were not probed, so

@@ -197,8 +197,11 @@ function Controls.createToggleRow(factory, parent, label, initial, colors, layou
   -- Long labels wrap short of the control and the row grows to fit them.
   local rowWidth = toggleWidth
   local controlWidth = check and NativeControls.CHECK_SIZE or ToggleSwitch.TRACK_WIDTH
+  local function labelRoom()
+    return rowWidth - controlWidth - TOGGLE_LABEL_GAP
+  end
   local function fitLabel()
-    labelFs:SetWidth(math.max(1, rowWidth - controlWidth - TOGGLE_LABEL_GAP))
+    labelFs:SetWidth(math.max(1, labelRoom()))
     local labelHeight = labelFs.GetStringHeight and labelFs:GetStringHeight() or 0
     row:SetSize(rowWidth, math.max(toggleHeight, math.ceil(labelHeight)))
   end
@@ -242,6 +245,7 @@ function Controls.createToggleRow(factory, parent, label, initial, colors, layou
     label = labelFs,
     dot = dot,
     switch = switch,
+    labelRoom = labelRoom,
     setValue = function(val)
       enabled = val == true
       updateVisual()

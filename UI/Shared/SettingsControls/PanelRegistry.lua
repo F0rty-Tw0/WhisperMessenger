@@ -3,6 +3,8 @@ if type(ns) ~= "table" then
   ns = {}
 end
 
+local NewFeatureLabels = ns.NewFeatureLabels or require("WhisperMessenger.UI.Shared.NewFeatureLabels")
+
 -- Panel registry --------------------------------------------------------------
 --
 -- Owns the lifecycle wiring shared by every settings panel:
@@ -21,6 +23,8 @@ end
 --   default     — default value used by reset (omit for non-resetting)
 --   reset       — function(control, onChange) override for non-standard resets
 --                 (e.g. profanity filter writes a CVar instead of onChange)
+--   newFeature  — the row's id in Core/NewFeatures.lua when it has no key;
+--                 a listed row gets the "New" label
 
 local PanelRegistry = {}
 
@@ -64,6 +68,7 @@ function PanelRegistry.New(builders)
       default = opts.default,
       reset = opts.reset,
     }
+    NewFeatureLabels.AttachRow(nil, control, opts.newFeature or opts.key)
     return control
   end
 
@@ -110,6 +115,7 @@ function PanelRegistry.New(builders)
         control.setWidth(width)
       end
     end
+    NewFeatureLabels.Refresh()
   end
 
   return registry

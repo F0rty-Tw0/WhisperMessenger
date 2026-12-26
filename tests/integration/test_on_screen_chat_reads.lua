@@ -1,6 +1,8 @@
 local LifecycleHandlers = require("WhisperMessenger.Core.Bootstrap.LifecycleHandlers")
 local GroupChatIngest = require("WhisperMessenger.Core.Ingest.GroupChatIngest")
+local NearbyChat = require("WhisperMessenger.Core.NearbyChat")
 local PublicApi = require("WhisperMessenger.Core.PublicApi")
+local FindUI = require("tests.helpers.find_ui")
 local SeenWorld = require("tests.helpers.seen_world")
 
 -- A chat counts as read exactly when the player can see it: not while its tab
@@ -8,6 +10,7 @@ local SeenWorld = require("tests.helpers.seen_world")
 
 local LAST = SeenWorld.LAST
 local CLASSIC = { compactLayout = false }
+local REQUESTS = { compactLayout = false, requestsInbox = true }
 local HIDE_IN_COMBAT = { compactLayout = false, hideOnCombat = true }
 local COMPACT_HIDE_IN_COMBAT = { compactLayout = true, hideOnCombat = true }
 
@@ -172,6 +175,47 @@ local function test_closing_an_addon_page_on_a_tab_with_no_chat_open_leaves_the_
   end)
 end
 
+-- Settings can sit over the chat. Turning off the open tab there moves to
+-- Whispers, where the last whisper has a line the player has not seen.
+local function turnOffOpenTab(settings, openTab, page, toggleLabel)
+  SeenWorld.Run(settings, function(runtime, seen)
+    openLast(runtime)
+    openTab(runtime)
+    SeenWorld.Receive(runtime, LAST)
+    runtime.window.setOptionsVisible(true)
+    local options = runtime.window.optionsPanel
+    FindUI.click(FindUI.byLabel(options, page))
+    FindUI.click(FindUI.toggle(options, toggleLabel))
+    assert(runtime.window.getTabMode() == "whispers", "the tab that went away hands over to Whispers")
+    SeenWorld.AssertUnseen(runtime, seen, "")
+    runtime.window.setOptionsVisible(false)
+    SeenWorld.AssertUnseen(runtime, seen, "")
+    SeenWorld.Select(runtime, LAST)
+    assertRead(runtime, seen)
+  end)
+end
+
+local function test_turning_nearby_off_on_its_tab_leaves_the_last_whisper_unread()
+  turnOffOpenTab(CLASSIC, function(runtime)
+    runtime.window.setTabMode("channels")
+    SeenWorld.Select(runtime, NearbyChat.Key(runtime))
+  end, "Chats", "Nearby")
+end
+
+local function test_turning_group_chats_off_on_their_tab_leaves_the_last_whisper_unread()
+  turnOffOpenTab(CLASSIC, SeenWorld.OpenGuild, "Chats", "Show group chats")
+end
+
+local function test_turning_requests_off_on_their_tab_leaves_the_last_whisper_unread()
+  turnOffOpenTab(REQUESTS, function(runtime)
+    runtime.store.conversations[SeenWorld.TARGET].request = true
+    runtime.refreshWindow()
+    runtime.window.setTabMode("requests")
+    SeenWorld.Select(runtime, SeenWorld.TARGET)
+    assert(runtime.window.getTabMode() == "requests", "the request is open on its own tab")
+  end, "Whispers", "Put whispers from strangers in Requests")
+end
+
 return function()
   test_a_whisper_on_a_tab_with_no_chat_open_stays_unread_until_its_tab_returns()
   test_a_group_chat_on_its_own_tab_counts_as_open()
@@ -183,4 +227,7 @@ return function()
   test_combat_end_leaves_a_whisper_under_an_addon_page_unread()
   test_closing_settings_on_a_tab_with_no_chat_open_leaves_the_whisper_unread()
   test_closing_an_addon_page_on_a_tab_with_no_chat_open_leaves_the_whisper_unread()
+  test_turning_nearby_off_on_its_tab_leaves_the_last_whisper_unread()
+  test_turning_group_chats_off_on_their_tab_leaves_the_last_whisper_unread()
+  test_turning_requests_off_on_their_tab_leaves_the_last_whisper_unread()
 end
