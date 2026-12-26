@@ -123,10 +123,10 @@ function BadgeFilter.SumIconGroups(contacts)
 end
 
 -- First counted chat in list order, or nil.
-local function firstIconKey(contacts, wantGroups)
+local function firstIconContact(contacts, wantGroups)
   for _, contact in ipairs(contacts or {}) do
     if isGroupChannel(contact.channel) == wantGroups and BadgeFilter.IconUnread(contact) > 0 then
-      return contact.conversationKey
+      return contact
     end
   end
 
@@ -134,11 +134,12 @@ local function firstIconKey(contacts, wantGroups)
 end
 
 function BadgeFilter.FirstIconGroupKey(contacts)
-  return firstIconKey(contacts, true)
+  local group = firstIconContact(contacts, true)
+  return group and group.conversationKey
 end
 
-function BadgeFilter.FirstIconWhisperKey(contacts)
-  return firstIconKey(contacts, false)
+function BadgeFilter.FirstIconWhisper(contacts)
+  return firstIconContact(contacts, false)
 end
 
 ns.ToggleIconBadgeFilter = BadgeFilter

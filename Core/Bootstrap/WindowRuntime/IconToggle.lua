@@ -60,9 +60,7 @@ end
 -- A whisper card on the active surface opens its chat. The button docked on an
 -- open window hides its card, so a click there closes the window instead.
 -- Otherwise a visible window hides, and a hidden one opens on what the icon
--- counts, in this order: waiting whispers return from Guild or run the plain toggle, then the first
--- waiting group chat opens (openGroupChat(contacts), optional: true when it
--- opened one),
+-- counts, in this order: a waiting whisper, the first waiting group chat,
 -- then an addon page with something waiting. With none of these, or when
 -- opening them is refused, the plain toggle runs. A toggle that opens onto a
 -- chat gets a /who for that chat first, inside this click and before the
@@ -86,13 +84,12 @@ function IconToggle.Wrap(runtime, toggle, buildContacts, openTargetKey, openGrou
       return toggle()
     end
     local contacts = buildContacts()
-    if BadgeFilter.SumIconWhispers(contacts) > 0 then
+    local whisper = BadgeFilter.FirstIconWhisper(contacts)
+    if whisper then
       -- A user returning from Guild may have dismissed the card or disabled previews.
-      if openWhisper and runtime.guildWidget and runtime.guildWidget.isGuildSelected() then
-        local key = BadgeFilter.FirstIconWhisperKey(contacts)
-        if key and openWhisper(key) then
-          return
-        end
+      local key = whisper.conversationKey
+      if key and openWhisper and runtime.guildWidget and runtime.guildWidget.isGuildSelected() and openWhisper(key) then
+        return
       end
       return open()
     end

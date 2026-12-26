@@ -4,6 +4,7 @@ if type(ns) ~= "table" then
 end
 
 local GuildWidget = ns.GuildWidget or require("WhisperMessenger.UI.ToggleIcon.GuildWidget")
+local Guards = ns.PublicApiGuards or require("WhisperMessenger.Core.PublicApi.Guards")
 local BadgeFilter = ns.ToggleIconBadgeFilter or require("WhisperMessenger.UI.ToggleIcon.BadgeFilter")
 local ConversationKey = ns.GroupChatIngestConversationKey or require("WhisperMessenger.Core.Ingest.GroupChatIngest.ConversationKey")
 local Store = ns.ConversationStore or require("WhisperMessenger.Model.ConversationStore")
@@ -52,7 +53,7 @@ function GuildWidgetRuntime.Create(options, selectConversation)
 
   local function toggleGuild()
     local key, name = currentGuild()
-    if not key or runtime.isCompetitiveContent() or runtime.isMythicLockdown() then
+    if not key or Guards.IsContentRestricted(runtime) then
       return
     end
     -- Settings hold read state but leave the current chat selected.

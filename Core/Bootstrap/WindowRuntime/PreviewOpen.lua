@@ -55,7 +55,7 @@ function PreviewOpen.Create(options)
 
   -- An explicit click on the whisper button is a toggle, allowed in combat.
   local function openFromIcon(conversationKey)
-    if runtime.isCompetitiveContent() or runtime.isMythicLockdown() then
+    if Guards.IsContentRestricted(runtime) then
       return false
     end
     return openChat(conversationKey)

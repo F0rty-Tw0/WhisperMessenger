@@ -80,6 +80,17 @@ return function()
     end)
   end
 
+  -- test_guild_stays_closed_during_content_restrictions
+  for _, restricted in ipairs({ "isCompetitiveContent", "isMythicLockdown" }) do
+    CompactRuntime.Run({ showGuildWidget = true }, function(runtime)
+      runtime[restricted] = function()
+        return true
+      end
+      toggle(runtime)
+      assert(not runtime.isWindowVisible(), restricted)
+    end)
+  end
+
   -- test_empty_guild_composer_has_an_owner_before_the_first_line
   CompactRuntime.Run({ showGuildWidget = true }, function(runtime)
     toggle(runtime)
