@@ -12,6 +12,7 @@ local GroupMembership = ns.BootstrapLifecycleHandlersGroupMembership or require(
 local OnlineNotify = ns.BootstrapLifecycleHandlersOnlineNotify or require("WhisperMessenger.Core.Bootstrap.LifecycleHandlers.OnlineNotify")
 local RelationshipRefresh = ns.BootstrapLifecycleHandlersRelationshipRefresh
   or require("WhisperMessenger.Core.Bootstrap.LifecycleHandlers.RelationshipRefresh")
+local ConversationKey = ns.GroupChatIngestConversationKey or require("WhisperMessenger.Core.Ingest.GroupChatIngest.ConversationKey")
 local MessageReactions = ns.MessageReactions or require("WhisperMessenger.Model.MessageReactions")
 
 local LifecycleHandlers = {}
@@ -19,6 +20,19 @@ local LifecycleHandlers = {}
 function LifecycleHandlers.Handle(Bootstrap, event, deps, ...)
   -- Runs first and never consumes the event: the branches below return.
   RelationshipRefresh.handle(Bootstrap, event, ...)
+  -- The live guild can become available after the widget is first built.
+  if event == "PLAYER_GUILD_UPDATE" or event == "GUILD_ROSTER_UPDATE" or event == "PLAYER_ENTERING_WORLD" then
+    local runtime = Bootstrap.runtime
+    local moved = ConversationKey.RefreshGuild(runtime)
+    -- Rebind the composer before another keystroke can write to the old key.
+    if moved and runtime.isWindowVisible and runtime.isWindowVisible() then
+      runtime.refreshWindow()
+    end
+    local guildWidget = runtime and runtime.guildWidget
+    if guildWidget then
+      guildWidget.refresh()
+    end
+  end
   if event == "PLAYER_GUILD_UPDATE" then
     return true
   end
@@ -50,6 +64,7 @@ function LifecycleHandlers.Handle(Bootstrap, event, deps, ...)
   if event == "PLAYER_LOGOUT" then
     if Bootstrap.runtime then
       MessageReactions.FlushControls(Bootstrap.runtime)
+      ConversationKey.RefreshGuild(Bootstrap.runtime, true)
       MessageReactions.ClearTransient(Bootstrap.runtime)
     end
     -- Group chats (party, raid, instance) are persisted across /reload and

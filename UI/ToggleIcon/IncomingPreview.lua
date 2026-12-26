@@ -13,6 +13,7 @@ local PreviewReplyHold = ns.ToggleIconPreviewReplyHold or require("WhisperMessen
 local PreviewCard = ns.ToggleIconPreviewCard or require("WhisperMessenger.UI.ToggleIcon.PreviewCard")
 local GlyphCoverage = ns.ThemeGlyphCoverage or require("WhisperMessenger.UI.Theme.GlyphCoverage")
 local Hyperlinks = ns.UIHyperlinks or require("WhisperMessenger.UI.Hyperlinks")
+local ItemLinkColor = ns.UIHyperlinksItemLinkColor or require("WhisperMessenger.UI.Hyperlinks.ItemLinkColor")
 local applyClassColor = UIHelpers.applyClassColor
 local setTextColor = UIHelpers.setTextColor
 
@@ -29,12 +30,14 @@ function IncomingPreview.Create(factory, frame, options)
   local previewSenderLabel, previewMessageLabel = card.senderLabel, card.messageLabel
   local dismiss = card.dismiss
   local detailRow = card.detailRow
+  ItemLinkColor.Watch(previewMessageLabel, ItemLinkColor.Refresh)
 
   local autoDismiss
   local hold
   local lastPreviewSenderName = nil
   local lastPreviewMessageText = nil
   local lastPreviewClassTag = nil
+  local lastLineID = nil
   -- A preview another addon put here; its callbacks come pre-wrapped.
   local externalEntry = nil
   local suppressed = false
@@ -161,7 +164,7 @@ function IncomingPreview.Create(factory, frame, options)
     if classIconPath then
       previewClassIcon:SetTexture(classIconPath)
     else
-      previewClassIcon:SetTexture(theme.TEXTURES.bnet_icon)
+      previewClassIcon:SetTexture(options.fallbackIcon or theme.TEXTURES.bnet_icon)
     end
     previewClassIconFrame:Show()
 
@@ -176,7 +179,7 @@ function IncomingPreview.Create(factory, frame, options)
     classIconAnchor = PreviewMetrics.AnchorClassIcon(previewClassIconFrame, previewFrame, replyHeight, classIconAnchor)
   end
 
-  -- meta (optional) = { conversationKey, sentAt, channel } for the reply row.
+  -- Optional meta identifies the reply target or a distinct line with repeated text.
   local function setIncomingPreview(senderName, messageText, classTag, meta)
     local hadExternal = externalEntry ~= nil
     local hasMessage = type(messageText) == "string" and messageText ~= ""
@@ -196,7 +199,9 @@ function IncomingPreview.Create(factory, frame, options)
     renderContent(senderName, messageText, classTag)
     previewFrame:Show()
 
-    if not isSameContent then
+    local lineID = meta and meta.lineID
+    if not isSameContent or lineID ~= lastLineID then
+      lastLineID = lineID
       lastPreviewSenderName = senderName
       lastPreviewMessageText = messageText
       lastPreviewClassTag = classTag

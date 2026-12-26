@@ -10,12 +10,12 @@ local find, sub, concat = string.find, string.sub, table.concat
 -- colour back from the item's quality. A link that already has a colour is
 -- left as it is. One whose item the game has not loaded yet (right after a
 -- /reload) stays white: Apply asks the game to load it, and once it arrives
--- the watchers (conversation panes) redraw their bubbles.
+-- the watchers (conversation panes, the chat list, the preview cards) redraw.
 local ItemLinkColor = {}
 
--- itemID -> true while a drawn bubble waits for that item's data.
+-- itemID -> true while a drawn link waits for that item's data.
 local pendingItems = {}
--- owner -> callback; weak keys so a released pane drops out on its own.
+-- owner -> callback; weak keys so a released owner drops out on its own.
 local watchers = setmetatable({}, { __mode = "k" })
 local notifyQueued = false
 local eventFrame
@@ -64,8 +64,8 @@ end
 
 local function notifyWatchers()
   notifyQueued = false
-  for _, callback in pairs(watchers) do
-    callback()
+  for owner, callback in pairs(watchers) do
+    callback(owner)
   end
 end
 
@@ -101,14 +101,24 @@ function ItemLinkColor.Apply(text)
   return concat(output)
 end
 
--- callback runs (no arguments) after item data a bubble waited for arrives;
--- nil stops watching. Several items arriving in one frame call it once.
+-- Colours the links a label already shows, once their items are loaded. Only
+-- the colour codes are new, so nothing around the label has to be redrawn.
+function ItemLinkColor.Refresh(label)
+  local shown = label:GetText()
+  local coloured = ItemLinkColor.Apply(shown)
+  if coloured ~= shown then
+    label:SetText(coloured)
+  end
+end
+
+-- callback(owner) runs after item data a drawn link waited for arrives; nil
+-- stops watching. Several items arriving in one frame call it once.
 function ItemLinkColor.Watch(owner, callback)
   watchers[owner] = callback
 end
 
 -- GET_ITEM_INFO_RECEIVED fires for every item any addon or tooltip asks
--- about; only items a bubble waits for go further.
+-- about; only items a drawn link waits for go further.
 function ItemLinkColor.HandleItemInfo(itemID, success)
   if itemID == nil or not pendingItems[itemID] then
     return

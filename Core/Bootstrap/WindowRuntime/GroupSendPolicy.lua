@@ -53,7 +53,7 @@ local function isForeignCharacterGroup(runtime, conversation, getPlayerGuildName
     end
 
     -- Legacy per-character guild key: fall back to profileId compare.
-    local owner = string.sub(conversationKey, 8)
+    local owner = Identity.GuildKeyOwner(conversationKey)
     return owner ~= "" and owner ~= runtime.localProfileId
   end
 

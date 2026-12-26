@@ -116,7 +116,7 @@ return function()
     assert(shownEmptyText(runtime) == WHISPERS_EMPTY_MSG, "whispers tab with only group chats shows the whispers hint")
   end
 
-  -- test_groups_tab_with_group_chats_turned_off_stays_hidden
+  -- test_saved_groups_tab_with_group_chats_turned_off_shows_whispers_message
   do
     local factory = FakeUI.NewFactory()
     local runtime = makeRuntime(factory, { makeItem(ChannelType.PARTY) }, nil, {
@@ -126,6 +126,6 @@ return function()
 
     runtime.refreshContacts(nil, nil, true)
 
-    assert(shownEmptyText(runtime) == nil, "no groups hint while group chats are turned off")
+    assert(shownEmptyText(runtime) == WHISPERS_EMPTY_MSG, "opens on Whispers, so its hint shows, not the groups one")
   end
 end

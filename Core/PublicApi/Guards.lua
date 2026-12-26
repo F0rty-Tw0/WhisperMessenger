@@ -5,10 +5,15 @@ end
 
 local Guards = {}
 
+-- Direct button and keybinding toggles are available in ordinary combat.
+function Guards.IsContentRestricted(runtime)
+  return runtime.isCompetitiveContent() or runtime.isMythicLockdown()
+end
+
 -- Same rule as AutoOpenHooks: content restrictions always refuse; combat
 -- refuses only a cold open, so a player mid-conversation is not stranded.
 function Guards.IsRefused(runtime)
-  if runtime.isCompetitiveContent() or runtime.isMythicLockdown() then
+  if Guards.IsContentRestricted(runtime) then
     return true
   end
   local inCombat = type(_G.InCombatLockdown) == "function" and _G.InCombatLockdown() == true
