@@ -21,6 +21,8 @@ local DEFAULTS = {
   playSoundOnRequest = false,
   requestSound = "ping",
   mentionSound = SoundSelector.DEFAULT_SOUND,
+  playSoundOnGuild = false,
+  guildSound = "bell",
   playSoundOnSend = false,
   sentSound = "chime",
 }
@@ -93,17 +95,23 @@ function NotificationSettings.Create(factory, parent, config, options)
   )
   playSoundToggle.row:SetPoint("TOPLEFT", muteToggle.row, "BOTTOMLEFT", 0, rowSpacing)
 
-  local soundSelector = panel:bind(
-    SoundSelector.Create(factory, frame, {
-      initial = config.notificationSound or DEFAULTS.notificationSound,
-      colors = selectorColors,
-      onChange = function(value)
-        onChange("notificationSound", value)
-      end,
-    }),
-    { type = "selector", key = "notificationSound", default = DEFAULTS.notificationSound }
-  )
-  soundSelector.row:SetPoint("TOPLEFT", playSoundToggle.row, "BOTTOMLEFT", 0, rowSpacing)
+  local function soundPicker(key, label, anchor, fallback)
+    local selector = panel:bind(
+      SoundSelector.Create(factory, frame, {
+        labelText = text(label),
+        initial = config[key] or fallback or DEFAULTS[key],
+        colors = selectorColors,
+        onChange = function(value)
+          onChange(key, value)
+        end,
+      }),
+      { type = "selector", key = key, default = DEFAULTS[key] }
+    )
+    selector.row:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, rowSpacing)
+    return selector
+  end
+
+  local soundSelector = soundPicker("notificationSound", "Notification sound", playSoundToggle.row)
 
   local requestSoundToggle = panel:bind(
     UIHelpers.createToggleRow(
@@ -126,32 +134,22 @@ function NotificationSettings.Create(factory, parent, config, options)
   )
   requestSoundToggle.row:SetPoint("TOPLEFT", soundSelector.row, "BOTTOMLEFT", 0, rowSpacing)
 
-  local requestSoundSelector = panel:bind(
-    SoundSelector.Create(factory, frame, {
-      labelText = text("Request sound"),
-      initial = config.requestSound or DEFAULTS.requestSound,
-      colors = selectorColors,
-      onChange = function(value)
-        onChange("requestSound", value)
-      end,
-    }),
-    { type = "selector", key = "requestSound", default = DEFAULTS.requestSound }
-  )
-  requestSoundSelector.row:SetPoint("TOPLEFT", requestSoundToggle.row, "BOTTOMLEFT", 0, rowSpacing)
-
+  local requestSoundSelector = soundPicker("requestSound", "Request sound", requestSoundToggle.row)
   -- Unset, a mention plays the whisper pick, so the picker shows that.
-  local mentionSoundSelector = panel:bind(
-    SoundSelector.Create(factory, frame, {
-      labelText = text("Mention sound"),
-      initial = config.mentionSound or config.notificationSound or DEFAULTS.notificationSound,
-      colors = selectorColors,
-      onChange = function(value)
-        onChange("mentionSound", value)
-      end,
+  local mentionSoundSelector = soundPicker("mentionSound", "Mention sound", requestSoundSelector.row, config.notificationSound)
+
+  local guildLabel = "Play sound on guild message"
+  local guildSoundToggle = panel:bind(
+    UIHelpers.createToggleRow(factory, frame, text(guildLabel), config.playSoundOnGuild == true, toggleColors, toggleLayout, function(value)
+      onChange("playSoundOnGuild", value)
+    end, {
+      text(guildLabel),
+      text("Plays a sound for unread guild messages. Pick the sound below."),
     }),
-    { type = "selector", key = "mentionSound", default = DEFAULTS.mentionSound }
+    { type = "toggle", key = "playSoundOnGuild", default = DEFAULTS.playSoundOnGuild }
   )
-  mentionSoundSelector.row:SetPoint("TOPLEFT", requestSoundSelector.row, "BOTTOMLEFT", 0, rowSpacing)
+  guildSoundToggle.row:SetPoint("TOPLEFT", mentionSoundSelector.row, "BOTTOMLEFT", 0, rowSpacing)
+  local guildSoundSelector = soundPicker("guildSound", "Guild message sound", guildSoundToggle.row)
 
   local sentSoundToggle = panel:bind(
     UIHelpers.createToggleRow(
@@ -171,23 +169,12 @@ function NotificationSettings.Create(factory, parent, config, options)
     ),
     { type = "toggle", key = "playSoundOnSend", default = DEFAULTS.playSoundOnSend }
   )
-  sentSoundToggle.row:SetPoint("TOPLEFT", mentionSoundSelector.row, "BOTTOMLEFT", 0, rowSpacing)
+  sentSoundToggle.row:SetPoint("TOPLEFT", guildSoundSelector.row, "BOTTOMLEFT", 0, rowSpacing)
 
-  local sentSoundSelector = panel:bind(
-    SoundSelector.Create(factory, frame, {
-      labelText = text("Sent whisper sound"),
-      initial = config.sentSound or DEFAULTS.sentSound,
-      colors = selectorColors,
-      onChange = function(value)
-        onChange("sentSound", value)
-      end,
-    }),
-    { type = "selector", key = "sentSound", default = DEFAULTS.sentSound }
-  )
-  sentSoundSelector.row:SetPoint("TOPLEFT", sentSoundToggle.row, "BOTTOMLEFT", 0, rowSpacing)
+  local sentSoundSelector = soundPicker("sentSound", "Sent whisper sound", sentSoundToggle.row)
 
   local soundToggleStates = {}
-  for _, toggle in ipairs({ playSoundToggle, requestSoundToggle, sentSoundToggle }) do
+  for _, toggle in ipairs({ playSoundToggle, requestSoundToggle, guildSoundToggle, sentSoundToggle }) do
     soundToggleStates[#soundToggleStates + 1] = UIHelpers.attachDisabledState(factory, toggle.row)
   end
   refreshMuted = function()
@@ -250,6 +237,9 @@ function NotificationSettings.Create(factory, parent, config, options)
     requestSoundSelector.setOptionsList(SoundSelector.Options())
     mentionSoundSelector.label:SetText(text("Mention sound"))
     mentionSoundSelector.setOptionsList(SoundSelector.Options())
+    guildSoundToggle.label:SetText(text(guildLabel))
+    guildSoundSelector.label:SetText(text("Guild message sound"))
+    guildSoundSelector.setOptionsList(SoundSelector.Options())
     sentSoundToggle.label:SetText(text("Play sound when you send a whisper"))
     sentSoundSelector.label:SetText(text("Sent whisper sound"))
     sentSoundSelector.setOptionsList(SoundSelector.Options())

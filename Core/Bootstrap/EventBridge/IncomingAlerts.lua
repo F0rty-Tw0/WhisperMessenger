@@ -6,11 +6,11 @@ end
 local SoundPlayer = ns.SoundPlayer or require("WhisperMessenger.Core.SoundPlayer")
 local MessageRequests = ns.MessageRequests or require("WhisperMessenger.Model.MessageRequests")
 
--- Sound + taskbar flash for an alerting message: a whisper that passed
--- AlertPolicy.ShouldAlert, or a group line mentioning the player.
+-- Sounds for message events and taskbar flashes for whispers and mentions.
 local IncomingAlerts = {}
 
 IncomingAlerts.REQUEST_SOUND_DEFAULT = "ping"
+IncomingAlerts.GUILD_SOUND_DEFAULT = "bell"
 IncomingAlerts.SENT_SOUND_DEFAULT = "chime"
 
 -- A request the player asked to hear: inbox on, sound on, not muted.
@@ -46,6 +46,17 @@ function IncomingAlerts.PlaySound(settings, kind)
   else
     SoundPlayer.Play(settings)
   end
+end
+
+-- A mention already played its own sound when whisper alerts are enabled.
+function IncomingAlerts.PlayGuildSound(settings, message)
+  if not settings or settings.playSoundOnGuild ~= true or isMuted(settings) then
+    return
+  end
+  if message.mention and settings.playSoundOnWhisper == true then
+    return
+  end
+  SoundPlayer.PlayKey(settings.guildSound or IncomingAlerts.GUILD_SOUND_DEFAULT)
 end
 
 -- A whisper sent from the window, when the player turned its sound on.

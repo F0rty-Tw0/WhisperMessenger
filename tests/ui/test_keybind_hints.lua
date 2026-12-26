@@ -25,6 +25,9 @@ end
 return function()
   Localization.Configure({ language = "enUS" })
 
+  -- test_guild_hints_are_safe_on_clients_without_a_tooltip
+  KeybindHints.AddGuildHints(nil)
+
   -- test_toggle_binding_shown_with_display_text_in_grey
   stubBindings({ WHISPERMESSENGER_TOGGLE = { "CTRL-O" }, REPLY = { "R" } })
   local tooltip = newTooltip()

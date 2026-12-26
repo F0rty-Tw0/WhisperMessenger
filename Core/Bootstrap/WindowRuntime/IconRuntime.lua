@@ -10,8 +10,8 @@ local PositionSlots = ns.BootstrapWindowRuntimePositionSlots or require("Whisper
 
 local IconRuntime = {}
 
-local function resolveAutoDismissSeconds(settings)
-  local value = settings.widgetPreviewAutoDismissSeconds
+local function resolveAutoDismissSeconds(settings, key)
+  local value = settings[key or "widgetPreviewAutoDismissSeconds"]
   if value == nil then
     return 30
   end

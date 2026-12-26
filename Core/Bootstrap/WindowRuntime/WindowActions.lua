@@ -3,6 +3,8 @@ if type(ns) ~= "table" then
   ns = {}
 end
 
+local WidgetPreview = ns.BootstrapWindowRuntimeWidgetPreview or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.WidgetPreview")
+
 local ConversationSelector = ns.BootstrapWindowRuntimeConversationSelector
   or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.ConversationSelector")
 local StartConversation = ns.BootstrapWindowRuntimeStartConversation or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.StartConversation")
@@ -32,10 +34,7 @@ end
 local function createSetWindowVisible(options, actions)
   local runtime = options.runtime
   return function(nextVisible, showOptions)
-    -- Acknowledge on both open and close: a whisper that arrived while the
-    -- window was open was already on screen, so closing must not let the
-    -- next background refresh pop it on the widget as if it were new.
-    options.acknowledgeLatestWidgetPreview(options.buildContacts())
+    WidgetPreview.AcknowledgeWindowChange(options)
     -- Reopening shows the "New messages" divider again only if new
     -- whispers arrived meanwhile.
     if not nextVisible then

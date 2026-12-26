@@ -47,8 +47,10 @@ return function()
       "Icon Mode",
       "Lock icon position",
       "Show widget message preview",
-      "Auto-dismiss widget preview",
-      "Widget preview position",
+      "Auto-dismiss main preview",
+      "Auto-dismiss guild preview",
+      "Main widget preview position",
+      "Guild widget preview position",
     }) do
       assert(FindUI.text(result.frame, label) == nil, "test_notifications_owns_only_sound_controls: Notifications should not render " .. label)
     end
@@ -106,7 +108,8 @@ return function()
     for _ in pairs(changes) do
       resetCount = resetCount + 1
     end
-    assert(resetCount == 13, "test_reset_restores_only_sound_defaults: reset should emit only notification keys")
+    assert(changes.playSoundOnGuild == false and changes.guildSound == "bell", "reset restores Guild defaults")
+    assert(resetCount == 15, "test_reset_restores_only_sound_defaults: reset should emit only notification keys")
     assert(shownSound(result) == "Whisper", "test_reset_restores_only_sound_defaults: Whisper should be chosen again")
   end
 

@@ -82,18 +82,21 @@ function LivePresence.HasPeer(state, key)
   return conversation ~= nil and conversation.peerHasAddon == true
 end
 
+-- Returns whether the window needs a redraw. An expired entry stays on screen
+-- until something redraws, so removing one counts as a change too.
 function LivePresence.SetTyping(state, key, active, now)
   if type(state) ~= "table" or key == nil then
     return false
   end
-  local wasTyping = LivePresence.IsTyping(state, key, now)
   state.typingByConversation = state.typingByConversation or {}
   if active then
+    local wasTyping = LivePresence.IsTyping(state, key, now)
     state.typingByConversation[key] = (now or 0) + TYPING_TTL
-  else
-    state.typingByConversation[key] = nil
+    return not wasTyping
   end
-  return wasTyping ~= (active == true)
+  local hadEntry = state.typingByConversation[key] ~= nil
+  state.typingByConversation[key] = nil
+  return hadEntry
 end
 
 function LivePresence.IsTyping(state, key, now)
