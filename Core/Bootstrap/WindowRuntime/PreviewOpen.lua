@@ -22,19 +22,7 @@ function PreviewOpen.Create(options)
   local buildLatestIncomingPreview = options.buildLatestIncomingPreview
   local selectConversation = options.selectConversation
 
-  return function(conversationKey)
-    if Guards.IsRefused(runtime) then
-      return false
-    end
-
-    if conversationKey == nil then
-      local preview = buildLatestIncomingPreview(buildContacts())
-      conversationKey = preview and preview.conversationKey or nil
-    end
-    if conversationKey == nil then
-      return false
-    end
-
+  local function openChat(conversationKey)
     -- A click on a preview card is a hardware event: ask /who inside it, before
     -- the window opens. Asked after the open, the game blocked SendWho.
     WhoTriggers.AskFor(runtime, conversationKey)
@@ -48,6 +36,32 @@ function PreviewOpen.Create(options)
     selectConversation(conversationKey)
     return true
   end
+
+  local function openPreview(conversationKey)
+    if Guards.IsRefused(runtime) then
+      return false
+    end
+
+    if conversationKey == nil then
+      local preview = buildLatestIncomingPreview(buildContacts())
+      conversationKey = preview and preview.conversationKey or nil
+    end
+    if conversationKey == nil then
+      return false
+    end
+
+    return openChat(conversationKey)
+  end
+
+  -- An explicit click on the whisper button is a toggle, allowed in combat.
+  local function openFromIcon(conversationKey)
+    if Guards.IsContentRestricted(runtime) then
+      return false
+    end
+    return openChat(conversationKey)
+  end
+
+  return openPreview, openFromIcon
 end
 
 ns.BootstrapWindowRuntimePreviewOpen = PreviewOpen

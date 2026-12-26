@@ -3,13 +3,13 @@ local FindUI = require("tests.helpers.find_ui")
 local Localization = require("WhisperMessenger.Locale.Localization")
 local NotificationSettings = require("WhisperMessenger.UI.MessengerWindow.NotificationSettings")
 
--- "Mute all sounds" at the top of Notifications greys out the three sound
+-- "Mute all sounds" at the top of Notifications greys out the sound
 -- toggles while it is on; the sound pickers stay usable and still preview.
 
 local MUTE = "Mute all sounds"
 local WHISPER_TOGGLE = "Play sound on new whisper"
-local TOGGLES = { WHISPER_TOGGLE, "Play sound on message request", "Play sound when you send a whisper" }
-local SELECTORS = { "Notification sound", "Request sound", "Mention sound", "Sent whisper sound" }
+local TOGGLES = { WHISPER_TOGGLE, "Play sound on guild message", "Play sound on message request", "Play sound when you send a whisper" }
+local SELECTORS = { "Notification sound", "Request sound", "Guild message sound", "Mention sound", "Sent whisper sound" }
 local REASON = "Turn off Mute all sounds to change this."
 
 local function build(config)
