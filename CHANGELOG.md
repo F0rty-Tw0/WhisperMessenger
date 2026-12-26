@@ -7,6 +7,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 ## [Unreleased]
 
 - The game now loads the addon much faster the first time you log in after installing or updating it.
+- Twitch Emotes: emotes in chat bubbles are now about twice as big, so they are easier to see. The chat list, tooltips and message previews keep the small size.
 
 ## [2.2.5] - 2026-12-24
 
