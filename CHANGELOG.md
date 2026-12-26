@@ -7,6 +7,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 ## [Unreleased]
 
 - The game now loads the addon much faster the first time you log in after installing or updating it.
+- Fixed: after you turned group chats off on one character, another character last used on the Groups tab opened on that hidden tab, and a whisper you opened there went blank and stayed unread when the next message came in.
 
 ## [2.2.5] - 2026-12-24
 
