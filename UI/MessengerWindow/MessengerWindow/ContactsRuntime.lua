@@ -49,10 +49,14 @@ function ContactsRuntime.Create(factory, options)
     return modes
   end
 
-  -- Tab toggle mode — persists in characterState via onTabModeChanged
-  local currentTabMode = (options.initialTabMode and options.initialTabMode ~= "") and options.initialTabMode or "whispers"
-  if (currentTabMode == "requests" and not getRequestsInbox()) or (currentTabMode == "channels" and not getChannelsTab()) then
-    currentTabMode = "whispers"
+  -- Tab toggle mode — persists in characterState via onTabModeChanged. The
+  -- saved tab may be hidden now: the settings that hide tabs are shared by all
+  -- characters, so another one may have turned it off.
+  local currentTabMode = "whispers"
+  for _, mode in ipairs(visibleTabModes()) do
+    if mode == options.initialTabMode then
+      currentTabMode = mode
+    end
   end
 
   -- Forward-declare so the tab toggle callback can call it after
