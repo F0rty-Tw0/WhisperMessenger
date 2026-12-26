@@ -155,5 +155,21 @@ return function()
     end)
   end
 
+  -- test_clicking_the_guild_card_never_closes_the_messenger
+  for _, compact in ipairs({ false, true }) do
+    CompactRuntime.Run({ showGuildWidget = true, compactLayout = compact, iconDock = false }, function(runtime)
+      toggle(runtime)
+      CompactRuntime.FinishSlide(runtime)
+      runtime.window.setOptionsVisible(true)
+      EventBridge.RouteGroupEvent(runtime, "CHAT_MSG_GUILD", "Raid?", "Jaina-Area52", "", "", "", "", 0, 0, "", 0, 7, "Player-1-JAINA")
+      local card = assert(FindUI.text(circle(), "Raid?"), "a guild line behind settings shows its card").parent
+      assert(card:IsVisible())
+      card:GetScript("OnMouseUp")(card, "LeftButton")
+      assert(runtime.isWindowVisible(), "the card closed the messenger")
+      assert(runtime.activeConversationKey == "guild::knights" and runtime.window.isConversationPaneShown(), "show Guild")
+      assert(not card:IsShown(), "an opened card goes away")
+    end)
+  end
+
   rawset(_G, "GetGuildInfo", savedInfo)
 end

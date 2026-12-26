@@ -51,16 +51,7 @@ function GuildWidgetRuntime.Create(options, selectConversation)
     return key ~= nil and runtime.activeConversationKey == key and window and window.getTabMode() == "groups"
   end
 
-  local function toggleGuild()
-    local key, name = currentGuild()
-    if not key or Guards.IsContentRestricted(runtime) then
-      return
-    end
-    -- Settings hold read state but leave the current chat selected.
-    if runtime.isWindowVisible() and isGuildSelected(key) and runtime.window.isConversationPaneShown() then
-      runtime.toggle()
-      return
-    end
+  local function openGuild(key, name)
     runtime.ensureWindow()
     runtime.window.hidePanel(true)
     runtime.window.setTabMode("groups", key)
@@ -74,6 +65,30 @@ function GuildWidgetRuntime.Create(options, selectConversation)
     guild.guildName = name
     guild.ownerProfileId = runtime.localProfileId
     selectConversation(key)
+  end
+
+  local function toggleGuild()
+    local key, name = currentGuild()
+    if not key or Guards.IsContentRestricted(runtime) then
+      return
+    end
+    -- Settings hold read state but leave the current chat selected.
+    if runtime.isWindowVisible() and isGuildSelected(key) and runtime.window.isConversationPaneShown() then
+      runtime.toggle()
+      return
+    end
+    openGuild(key, name)
+  end
+
+  -- While settings cover the chat, a line shows its card although Guild is
+  -- already open, so the card only opens. Returns true when it did.
+  local function openPreview()
+    local key, name = currentGuild()
+    if not key or Guards.IsContentRestricted(runtime) then
+      return false
+    end
+    openGuild(key, name)
+    return true
   end
 
   local function applySavedSpot()
@@ -97,7 +112,8 @@ function GuildWidgetRuntime.Create(options, selectConversation)
   local function ensureWidget()
     if not widget then
       widget = GuildWidget.Create(options.uiFactory, options.uiParent, settings, {
-        onOpen = toggleGuild,
+        onToggle = toggleGuild,
+        onOpenPreview = openPreview,
         getPreviewPosition = previewPosition,
         getPreviewAutoDismissSeconds = function()
           return IconRuntime.ResolveAutoDismissSeconds(settings, "guildPreviewAutoDismissSeconds")

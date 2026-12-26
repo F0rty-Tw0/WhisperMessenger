@@ -42,7 +42,7 @@ local function attachInteraction(frame, settings, callbacks)
     return settings.lockToggleIcon == true
   end
   local drag = IconInteraction.IconDrag.Attach(frame, isLocked, callbacks)
-  frame:SetScript("OnClick", IconClick.Create({ onToggle = callbacks.onOpen, onMarkAllRead = callbacks.onMarkRead }))
+  frame:SetScript("OnClick", IconClick.Create({ onToggle = callbacks.onToggle, onMarkAllRead = callbacks.onMarkRead }))
   local hover = { active = false }
   local transparency = IconLooks.IconTransparency.Create(frame, {
     hover = hover,
@@ -87,7 +87,7 @@ local function createOverlays(factory, parent, frame, callbacks, isLocked)
     fallbackIcon = Theme.ChannelIcon("GUILD"),
     getPreviewPosition = callbacks.getPreviewPosition,
     getPreviewAutoDismissSeconds = callbacks.getPreviewAutoDismissSeconds,
-    onOpenPreview = callbacks.onOpen,
+    onOpenPreview = callbacks.onOpenPreview,
   })
   badge.frame:SetPoint("TOPRIGHT", frame, "TOPRIGHT", BADGE_OFFSET, BADGE_OFFSET)
   local ride = IconRide.Create(frame, {
