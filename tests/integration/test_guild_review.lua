@@ -80,14 +80,29 @@ return function()
     end)
   end
 
-  -- test_guild_stays_closed_during_content_restrictions
   for _, restricted in ipairs({ "isCompetitiveContent", "isMythicLockdown" }) do
-    CompactRuntime.Run({ showGuildWidget = true }, function(runtime)
+    -- test_guild_controls_open_and_close_guild_during_content_restrictions
+    for _, shortcut in ipairs({ false, true }) do
+      CompactRuntime.Run({ showGuildWidget = true }, function(runtime)
+        runtime[restricted] = function()
+          return true
+        end
+        toggle(runtime, shortcut)
+        assert(runtime.isWindowVisible() and runtime.activeConversationKey == "guild::knights", "open in " .. restricted)
+        toggle(runtime, shortcut)
+        assert(not runtime.isWindowVisible(), "close in " .. restricted)
+      end)
+    end
+
+    -- test_whisper_button_leaves_guild_for_a_waiting_whisper_during_content_restrictions
+    CompactRuntime.Run({ showGuildWidget = true, showWidgetMessagePreview = false }, function(runtime)
       runtime[restricted] = function()
         return true
       end
       toggle(runtime)
-      assert(not runtime.isWindowVisible(), restricted)
+      toggle(runtime)
+      FindUI.click(runtime.icon.frame)
+      assert(runtime.activeConversationKey == CompactRuntime.KEY, "expected the waiting whisper in " .. restricted)
     end)
   end
 
@@ -152,6 +167,22 @@ return function()
       FindUI.click(runtime.icon.frame)
       rawset(_G, "InCombatLockdown", savedCombat)
       assert(runtime.activeConversationKey == CompactRuntime.KEY and runtime.window.isConversationPaneShown(), "expected a whisper in combat")
+    end)
+  end
+
+  -- test_clicking_the_guild_card_never_closes_the_messenger
+  for _, compact in ipairs({ false, true }) do
+    CompactRuntime.Run({ showGuildWidget = true, compactLayout = compact, iconDock = false }, function(runtime)
+      toggle(runtime)
+      CompactRuntime.FinishSlide(runtime)
+      runtime.window.setOptionsVisible(true)
+      EventBridge.RouteGroupEvent(runtime, "CHAT_MSG_GUILD", "Raid?", "Jaina-Area52", "", "", "", "", 0, 0, "", 0, 7, "Player-1-JAINA")
+      local card = assert(FindUI.text(circle(), "Raid?"), "a guild line behind settings shows its card").parent
+      assert(card:IsVisible())
+      card:GetScript("OnMouseUp")(card, "LeftButton")
+      assert(runtime.isWindowVisible(), "the card closed the messenger")
+      assert(runtime.activeConversationKey == "guild::knights" and runtime.window.isConversationPaneShown(), "show Guild")
+      assert(not card:IsShown(), "an opened card goes away")
     end)
   end
 

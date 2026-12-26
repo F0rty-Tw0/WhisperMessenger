@@ -53,15 +53,9 @@ function PreviewOpen.Create(options)
     return openChat(conversationKey)
   end
 
-  -- An explicit click on the whisper button is a toggle, allowed in combat.
-  local function openFromIcon(conversationKey)
-    if Guards.IsContentRestricted(runtime) then
-      return false
-    end
-    return openChat(conversationKey)
-  end
-
-  return openPreview, openFromIcon
+  -- A click on the whisper button opens the chat directly: the button is a
+  -- toggle, allowed in combat and under content restrictions.
+  return openPreview, openChat
 end
 
 ns.BootstrapWindowRuntimePreviewOpen = PreviewOpen

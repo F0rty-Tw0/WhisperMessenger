@@ -5,7 +5,8 @@ end
 
 local Guards = {}
 
--- Direct button and keybinding toggles are available in ordinary combat.
+-- For preview cards and opens the player did not start. The buttons and key
+-- bindings that toggle the messenger work everywhere and never ask this.
 function Guards.IsContentRestricted(runtime)
   return runtime.isCompetitiveContent() or runtime.isMythicLockdown()
 end

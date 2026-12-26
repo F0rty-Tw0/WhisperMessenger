@@ -180,6 +180,37 @@ return function()
   end)
   rawset(_G, "C_Timer", savedTimer)
 
+  -- Types into the temporary login chat while the saved guild chat holds an
+  -- older draft, then lets the guild name arrive.
+  local function resolveWithSavedDraft(typed)
+    name = nil
+    local draft, shown
+    CompactRuntime.Run({ compactLayout = false }, function(runtime)
+      Store.AppendIncoming(runtime.store, "guild::knights", { channel = "GUILD", text = "Saved", sentAt = 0 })
+      Store.Find(runtime.store, "guild::knights").draft = "Old draft"
+      receive(runtime, 17)
+      runtime.toggle()
+      local window = runtime.window
+      window.setTabMode("groups")
+      assert(window.selectConversation(runtime.store.pendingGuildKey))
+      local input = window.composer.input
+      input:SetText(typed)
+      input.scripts.OnTextChanged(input)
+      name = "Knights"
+      update(runtime)
+      draft, shown = Store.Find(runtime.store, "guild::knights").draft, input:GetText()
+    end)
+    return draft, shown
+  end
+
+  -- test_text_typed_during_login_replaces_an_older_saved_draft
+  local draft, shown = resolveWithSavedDraft("Typed just now")
+  assert(draft == "Typed just now" and shown == "Typed just now", "typed text lost, kept " .. tostring(draft))
+
+  -- test_an_empty_login_chat_keeps_the_saved_draft
+  draft, shown = resolveWithSavedDraft("  ")
+  assert(draft == "Old draft" and shown == "Old draft", "saved draft lost, kept " .. tostring(draft))
+
   rawset(_G, "GetGuildInfo", savedInfo)
   rawset(_G, "IsInGuild", savedMembership)
 end

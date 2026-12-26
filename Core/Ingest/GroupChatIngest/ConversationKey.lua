@@ -100,6 +100,8 @@ local function finishPending(state, key, name)
   ConversationMerge.Rekey(store.conversations, oldKey, key, store.config.maxMessagesPerConversation, store.messageRetentionAt)
   local guild = store.conversations[key]
   guild.hasUnreadMention = guild.hasUnreadMention or pending.hasUnreadMention
+  -- The pending chat only exists since this login, so its draft is the newer one.
+  guild.draft = pending.draft or guild.draft
   if name then
     guild.guildName = name
     guild.ownerProfileId = state.localProfileId

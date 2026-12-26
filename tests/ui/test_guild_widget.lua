@@ -7,7 +7,7 @@ local IconArt = require("WhisperMessenger.UI.ToggleIcon.IconArt")
 return function()
   local factory = FakeUI.NewFactory({ masks = true })
   local parent = factory.CreateFrame("Frame", "UIParent", nil)
-  local widget = GuildWidget.Create(factory, parent, { widgetTransparency = 0.5 }, { onOpen = function() end })
+  local widget = GuildWidget.Create(factory, parent, { widgetTransparency = 0.5 }, { onToggle = function() end })
   local frame = widget.frame
 
   -- test_round_guild_art_matches_the_groups_list
@@ -17,7 +17,7 @@ return function()
   assert(icon and #icon.masks == 1, "the guild icon should be clipped to a circle")
 
   -- test_clients_without_mask_support_still_have_a_round_face
-  local legacy = GuildWidget.Create(FakeUI.NewFactory(), parent, { iconBorder = false }, { onOpen = function() end })
+  local legacy = GuildWidget.Create(FakeUI.NewFactory(), parent, { iconBorder = false }, { onToggle = function() end })
   local face = FindUI.find(legacy.frame, function(node)
     return node.parent == legacy.frame and node.texturePath == IconArt.CIRCLE_TEX
   end)
