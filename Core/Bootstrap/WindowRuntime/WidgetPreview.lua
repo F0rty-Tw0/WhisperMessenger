@@ -10,6 +10,14 @@ local AddonGreetingText = ns.ChatBubbleAddonGreetingText or require("WhisperMess
 
 local WidgetPreview = {}
 
+-- ESC and close-all can bypass setWindowVisible, so both paths use this rule.
+function WidgetPreview.AcknowledgeWindowChange(options)
+  local guild = options.runtime.guildWidget
+  if not (guild and guild.keepsWhisperPreview()) then
+    options.acknowledgeLatestWidgetPreview(options.buildContacts())
+  end
+end
+
 function WidgetPreview.Create(options)
   options = options or {}
 
@@ -24,12 +32,12 @@ function WidgetPreview.Create(options)
     local storeConversations = runtimeStore.conversations or {}
     local savedConversations = accountState.conversations or {}
     local latest = nil
+    local latestChat
 
     for _, item in ipairs(contacts or {}) do
       local conversation = savedConversations[item.conversationKey] or storeConversations[item.conversationKey]
-      -- Group chats never produce a widget preview — per user requirement,
-      -- the popup is reserved for whispers. Muted whispers and message requests
-      -- never pop it either.
+      -- Only whispers share this acknowledgement timestamp. Guild previews
+      -- are driven by live lines and never enter the whisper queue.
       if not badgeFilter.IsGroupChannel(item.channel) and (includeQuiet or AlertPolicy.ShouldAlert(conversation, accountState.settings)) then
         local sentAt = conversation and tonumber(conversation.lastIncomingAt) or nil
         local messageText = conversation and conversation.lastIncomingPreview or nil
@@ -37,6 +45,7 @@ function WidgetPreview.Create(options)
           local senderName = DisplayName.Format(conversation.lastIncomingSender or item.displayName or conversation.displayName)
           if type(senderName) == "string" and senderName ~= "" then
             if latest == nil or sentAt > latest.sentAt then
+              latestChat = conversation
               latest = {
                 sentAt = sentAt,
                 conversationKey = item.conversationKey,
@@ -51,6 +60,11 @@ function WidgetPreview.Create(options)
       end
     end
 
+    -- Switching back to Groups after reading a whisper must not replay it.
+    -- Check after choosing the latest so no older card takes its place.
+    if not includeQuiet and latestChat and latestChat.unreadCount == 0 then
+      return nil
+    end
     return latest
   end
 

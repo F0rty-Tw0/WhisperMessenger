@@ -43,13 +43,13 @@ function Flows.Create(options)
     runtime = runtime,
     selectConversation = selectConversation,
   })
-  local onIconToggle = IconToggle.Wrap(runtime, toggle, buildContacts, toggleFlow.openTargetKey, openGroupChat)
-  local onOpenPreview = PreviewOpen.Create({
+  local onOpenPreview, openFromIcon = PreviewOpen.Create({
     runtime = runtime,
     buildContacts = buildContacts,
     buildLatestIncomingPreview = options.buildLatestIncomingPreview,
     selectConversation = selectConversation,
   })
+  local onIconToggle = IconToggle.Wrap(runtime, toggle, buildContacts, toggleFlow.openTargetKey, openGroupChat, openFromIcon)
   local previewReply = PreviewReplyRuntime.Create({
     runtime = runtime,
     accountState = options.accountState,
@@ -65,6 +65,7 @@ function Flows.Create(options)
     toggle = toggle,
     openTargetKey = toggleFlow.openTargetKey,
     surfaceHandlers = {
+      selectConversation = selectConversation,
       onToggle = onIconToggle,
       onOpenPreview = onOpenPreview,
       onMarkAllRead = windowCallbacks.onMarkAllRead,

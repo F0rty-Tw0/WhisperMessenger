@@ -25,6 +25,9 @@ function StoreRetention.Remove(state, key, reason)
     state.messageRetentionAt[key] = nil
   end
   state.conversations[key] = nil
+  if state.pendingGuildKey == key then
+    state.pendingGuildKey = nil
+  end
   if type(state.onConversationRemoved) == "function" then
     state.onConversationRemoved(key, conversation, reason)
   end
@@ -57,6 +60,16 @@ local function isUnused(conversation)
   return (messages == nil or #messages == 0) and (conversation.lastActivityAt or 0) == 0
 end
 
+-- Opening Guild creates a composer before there is history. Do not save an
+-- unused row across characters, but keep any draft or customization.
+function StoreRetention.PruneEmptyGuilds(state)
+  for key, chat in pairs(state.conversations) do
+    if chat.channel == "GUILD" and isUnused(chat) and not (chat.draft or chat.pinned or chat.muted or chat.note or chat.nickname) then
+      StoreRetention.Remove(state, key, StoreRetention.REASON_RETENTION)
+    end
+  end
+end
+
 -- Removes the least recently active conversation while over capacity.
 -- isNew: protectedKey was just created for a line, so it counts while unused.
 -- Returns the removed key, or nil when nothing was evicted.
@@ -68,7 +81,10 @@ function StoreRetention.EvictOldest(state, protectedKey, isNew)
 
   local count = 0
   for key, conv in pairs(state.conversations) do
-    if (isNew and key == protectedKey) or not isUnused(conv) then
+    -- Guild can open an empty composer. A pending login thread may still
+    -- merge into an existing chat, so count it only after identification.
+    local newLine = isNew and key == protectedKey and conv.channel ~= "GUILD"
+    if key ~= state.pendingGuildKey and (newLine or not isUnused(conv)) then
       count = count + 1
     end
   end
@@ -83,7 +99,7 @@ function StoreRetention.EvictOldest(state, protectedKey, isNew)
     -- Retained conversations are exempt from every retention path. The key
     -- currently being appended is also protected so all-retained histories
     -- soft-overflow instead of dropping the new message.
-    if key ~= protectedKey and not isUnused(conv) and not isRetained(conv) then
+    if key ~= protectedKey and key ~= state.pendingGuildKey and not isUnused(conv) and not isRetained(conv) then
       local activity = conv.lastActivityAt or 0
       if activity < oldestTime or (activity == oldestTime and (oldestKey == nil or key < oldestKey)) then
         oldestTime = activity
@@ -154,6 +170,10 @@ function StoreRetention.AfterAppend(state, key, conversation, message)
   -- a second. Apply still does the full pass on window open and status tick.
   local lastSweepAt = state.lastRetentionSweepAt
   if lastSweepAt ~= nil and type(now) == "number" and now >= lastSweepAt and now - lastSweepAt < StoreRetention.SWEEP_INTERVAL then
+    -- A first guild line can consume a slot even when the record already existed.
+    if conversation.channel == "GUILD" and #conversation.messages == 1 then
+      StoreRetention.EvictOldest(state, key)
+    end
     expireConversationMessages(state, key, conversation, now, false)
     return
   end
