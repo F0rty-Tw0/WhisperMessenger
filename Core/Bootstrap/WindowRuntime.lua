@@ -167,10 +167,10 @@ function WindowRuntime.Create(options)
 
   local controller = {}
 
-  -- Every surface that exists moves to the spot its slot now reads.
   local function onShareWidgetPositionChanged(enabled)
     positionSlots.onToggle(enabled)
     PositionSlots.Reapply(positionSlots, {
+      guildWidget = runtime.guildWidget,
       icon = surfaces.getIcon(),
       window = window,
       settingsWindow = window and window.settingsWindow,
