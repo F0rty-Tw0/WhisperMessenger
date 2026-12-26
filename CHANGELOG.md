@@ -12,6 +12,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 - Press Ctrl+G to open or close Guild. You can change the shortcut under Key Bindings → Whisper Messenger.
 - The guild widget can show the sender and latest message. Click the preview to open Guild or right-click to dismiss it without marking it read. Turn previews off separately in Settings → Widget.
 - Fixed: Guild chat stays editable during login. Messages, unread counts and drafts follow your guild when its name becomes available.
+- Fixed: The whisper preview now goes away once you have read or answered that whisper in the game's own chat.
 - The game now loads the addon much faster the first time you log in after installing or updating it.
 
 ## [2.2.5] - 2026-12-24
