@@ -11,6 +11,7 @@ local TranscriptSetup = ns.ConversationPaneTranscriptSetup or require("WhisperMe
 local HeaderMenu = ns.ConversationPaneHeaderMenu or require("WhisperMessenger.UI.ConversationPane.HeaderMenu")
 local EdgeFade = ns.ConversationPaneEdgeFade or require("WhisperMessenger.UI.ConversationPane.EdgeFade")
 local ChannelContextMerger = ns.ConversationPaneChannelContextMerger or require("WhisperMessenger.UI.ConversationPane.ChannelContextMerger")
+local TypingRow = ns.ConversationPaneTypingRow or require("WhisperMessenger.UI.ConversationPane.TypingRow")
 local BottomBanner = ns.ConversationPaneBottomBanner or require("WhisperMessenger.UI.ConversationPane.BottomBanner")
 local RequestBanner = ns.ConversationPaneRequestBanner or require("WhisperMessenger.UI.ConversationPane.RequestBanner")
 local ReplyBanner = ns.ConversationPaneReplyBanner or require("WhisperMessenger.UI.ConversationPane.ReplyBanner")
@@ -62,7 +63,7 @@ ConversationPane.Refresh = function(view, selectedContact, conversation, status,
   view.transcript.chatLocked = (noticeText or "") ~= ""
   local isContextShown = view.isChannelContextShown == nil or view.isChannelContextShown() == true
   local messages = ChannelContextMerger.ForPane(conversation and conversation.messages or {}, selectedContact, conversation, isContextShown)
-  ConversationPane.RenderTranscript(view.transcript, messages)
+  ConversationPane.RenderTranscript(view.transcript, TypingRow.ForPane(view.transcript, messages, selectedContact))
   ConversationPane.SetNotice(view, noticeText)
   ConversationPane.RefreshActiveStatus(view, conversation and conversation.activeStatus or nil)
   if InfoStrip.Apply(view, selectedContact) then

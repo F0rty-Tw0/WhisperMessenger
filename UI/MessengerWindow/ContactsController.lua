@@ -9,9 +9,18 @@ local Navigation = ns.ScrollViewNavigation or require("WhisperMessenger.UI.Scrol
 local DragController = ns.MessengerWindowDragController or require("WhisperMessenger.UI.MessengerWindow.DragController")
 local Theme = ns.Theme or require("WhisperMessenger.UI.Theme")
 local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
+local ItemLinkColor = ns.UIHyperlinksItemLinkColor or require("WhisperMessenger.UI.Hyperlinks.ItemLinkColor")
 local sizeValue = UIHelpers.sizeValue
 
 local ContactsController = {}
+
+-- A refresh skips rows whose contact did not change, so previews drawn before
+-- their item loaded get its colour here.
+local function colourPreviewLinks(controller)
+  for _, row in ipairs(controller.rows) do
+    ItemLinkColor.Refresh(row.preview)
+  end
+end
 
 -- Creates contact management state and wires infinite-scroll hooks.
 --
@@ -41,6 +50,7 @@ function ContactsController.Create(factory, contactsView, initialContacts, optio
     scrollBar = contactsView.scrollBar,
     view = contactsView,
   }
+  ItemLinkColor.Watch(controller, colourPreviewLinks)
 
   local dragHandlers = DragController.Create(factory, controller, function()
     return currentContacts

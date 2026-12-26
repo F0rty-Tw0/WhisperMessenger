@@ -94,7 +94,8 @@ local function collect(animated, entry, markup, height, width)
 end
 
 local function emoteMarkup(entry, opts)
-  local height, width = TwitchEmoteMarkup.Size(entry, ReactionAssets.GetIconSize(), opts and opts.maxWidth)
+  local wanted = opts and opts.emoteHeight or ReactionAssets.GetIconSize()
+  local height, width = TwitchEmoteMarkup.Size(entry, wanted, opts and opts.maxWidth)
   local markup = TwitchEmoteMarkup.Build(entry, height, width, 0)
   local animated = opts and opts.animated
   if entry.anim and type(animated) == "table" then
@@ -103,6 +104,8 @@ local function emoteMarkup(entry, opts)
   return markup
 end
 
+-- opts, all optional: emoteHeight (default: our emoji size), maxWidth, and
+-- animated, a list that collects the animated emotes for the Animator.
 function TwitchEmoteMarkup.Replace(text, opts)
   if type(text) ~= "string" or not Source.IsActive() then
     return text

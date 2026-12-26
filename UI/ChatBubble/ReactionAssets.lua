@@ -65,9 +65,10 @@ function ReactionAssets.GetInlineTextureMarkup(key)
   )
 end
 
--- opts (maxWidth, animated) go to the Twitch emote pass unchanged. Markup
--- loads after this file in the TOC, so it is looked up per call. Item links
--- without a colour (Battle.net whispers) get their quality colour back.
+-- opts (emoteHeight, maxWidth, animated) go to the Twitch emote pass
+-- unchanged. Markup loads after this file in the TOC, so it is looked up per
+-- call. Item links without a colour (Battle.net whispers) get their quality
+-- colour back.
 function ReactionAssets.FormatTextForDisplay(text, opts)
   local result = ItemLinkColor.Apply(tostring(text or "")):gsub(":([%a%d_]+):", function(key)
     return ReactionAssets.GetInlineTextureMarkup(key) or ":" .. key .. ":"

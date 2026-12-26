@@ -36,7 +36,7 @@ return function()
   FakeClock.Install(0)
 
   local entry = assert(TwitchEmoteSource.Lookup("modCheck"), "fixture has modCheck")
-  local h, w = TwitchEmoteMarkup.Size(entry, ReactionAssets.GetIconSize(), nil)
+  local h, w = TwitchEmoteMarkup.Size(entry, ReactionAssets.GetIconSize() * 2, nil)
   local function at(frame)
     return TwitchEmoteMarkup.Build(entry, h, w, frame)
   end
