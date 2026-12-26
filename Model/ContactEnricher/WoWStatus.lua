@@ -49,9 +49,11 @@ function WoWStatus.ApplyCached(item, runtime)
   -- Infer and persist faction from CanWhisper status when faction is unknown.
   -- CanWhisper for a WoW contact strongly implies same faction as local player.
   -- Only the game's plain CanWhisper counts: CanWhisperGuild (resolved above)
-  -- and WrongFaction say nothing reliable about faction.
+  -- and WrongFaction say nothing reliable about faction, and neither does a
+  -- whisper that went through (confirmedByWhisper): the other side can whisper too.
   -- Faction doesn't change per character, so we persist it once inferred.
-  if item.factionName == nil and localFaction and item.channel ~= "BN" and item.availability.status == "CanWhisper" then
+  local isGameAnswer = item.availability.status == "CanWhisper" and not item.availability.confirmedByWhisper
+  if item.factionName == nil and localFaction and item.channel ~= "BN" and isGameAnswer then
     item.factionName = localFaction
     -- Persist to conversation so we don't lose it across refreshes
     if runtime.store and item.conversationKey then
