@@ -210,6 +210,9 @@ function GroupRouter.RouteGroupEvent(runtime, eventName, ...)
 
   runtime.onGroupReactionFallbackDegraded = function(conversation)
     pcall(function()
+      if conversation and conversation.channel == "GUILD" and runtime.guildWidget then
+        runtime.guildWidget.refresh()
+      end
       if conversation == nil then
         return
       end
@@ -223,18 +226,28 @@ function GroupRouter.RouteGroupEvent(runtime, eventName, ...)
     end)
   end
 
-  local handled, conv, meta = GroupChatIngest.HandleEvent(runtime, eventName, payload)
-  -- Only a line naming the player alerts in group chats (sound + flash, no
-  -- popup or auto-open), even when the chat is muted.
+  local pendingGuild = eventName == "CHAT_MSG_GUILD" and runtime.store and runtime.store.pendingGuildKey
+  local handled, conv, meta, incoming = GroupChatIngest.HandleEvent(runtime, eventName, payload)
   if meta and meta.mention then
-    IncomingAlerts.Notify(runtime.accountState and runtime.accountState.settings, "mention")
+    IncomingAlerts.Notify(settings, "mention")
+  end
+  if eventName == "CHAT_MSG_GUILD" and incoming and conv and not conv.muted then
+    IncomingAlerts.PlayGuildSound(settings, incoming)
   end
   -- Coalesced: a busy chat must not rebuild the window per line. The
   -- scheduler ignores lines while the window is hidden, except for chats that
   -- count on the icons.
   if handled then
     PerfCounters.Increment("groupLines")
-    if type(runtime.scheduleIncomingRefresh) == "function" then
+    -- The normal group refresh sleeps while hidden. Read just the guild record.
+    if eventName == "CHAT_MSG_GUILD" and runtime.guildWidget then
+      runtime.guildWidget.refresh(conv and conv.conversationKey, incoming)
+    end
+    -- A named line may arrive before the roster event. Rebind the composer
+    -- immediately when its old key has gone away.
+    if pendingGuild and not runtime.store.pendingGuildKey and runtime.isWindowVisible and runtime.isWindowVisible() then
+      runtime.refreshWindow()
+    elseif type(runtime.scheduleIncomingRefresh) == "function" then
       runtime.scheduleIncomingRefresh(conv and conv.conversationKey)
     end
   end

@@ -48,4 +48,15 @@ return function()
 
   -- test_first_icon_group_key_skips_whispers
   assert(BadgeFilter.FirstIconGroupKey({ contacts[1], guild() }) == "g", "a whisper is not a group chat")
+
+  -- test_first_icon_whisper_skips_groups_and_whispers_that_do_not_count
+  local whisper = { channel = "BN", conversationKey = "bn::jaina", unreadCount = 1, countsOnIcons = true }
+  local mixed = {
+    guild(),
+    { channel = "WOW", unreadCount = 3, countsOnIcons = false },
+    { channel = "WOW", unreadCount = 2, countsOnIcons = true, muted = true },
+    whisper,
+    { channel = "WOW", conversationKey = "wow::arthas", unreadCount = 4, countsOnIcons = true },
+  }
+  assert(BadgeFilter.FirstIconWhisper(mixed) == whisper, "open the first counted whisper in list order")
 end
