@@ -54,6 +54,17 @@ return function()
     assert(not LivePresence.IsTyping(state, key, now.value), "the message they were typing arrived")
   end
 
+  -- test_whisper_from_a_namesake_keeps_the_other_players_typing
+  do
+    local now = { value = 130 }
+    local state = newState(now)
+    Router.HandleEvent(state, "CHAT_MSG_WHISPER", whisperEvent("hi", 1))
+    Router.HandleEvent(state, "CHAT_MSG_ADDON", addonEvent(LivePresence.EncodeTyping(true)))
+    local other = Router.HandleEvent(state, "CHAT_MSG_WHISPER", { text = "hello", playerName = "Arthas", guid = "Player-2", lineID = 2 })
+    assert(other and other.conversationKey ~= key, "the namesake has a chat of their own")
+    assert(LivePresence.IsTyping(state, key, now.value), "a namesake's whisper does not end this player's typing")
+  end
+
   -- test_typing_payload_reports_typing_changed
   do
     local now = { value = 150 }

@@ -161,7 +161,7 @@ function IncomingWhisper.Handle(state, eventName, payload, contact, conversation
   -- What they were typing has arrived: it takes the typing bubble's place
   -- without waiting for the "stopped" packet, which can come late or never.
   if not payload.replayedAt then
-    LivePresence.SetTyping(state, identityConversationKey, false)
+    LivePresence.SetTyping(state, conversationKey, false)
   end
   storeIncoming(state, eventName, payload, contact, conversationKey, incomingMessage, isActive, opensNewChat)
   return conversationWithKey(state, conversationKey), { outgoingFromPendingSend = false }
