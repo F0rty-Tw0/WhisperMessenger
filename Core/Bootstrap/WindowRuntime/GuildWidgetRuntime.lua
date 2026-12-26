@@ -67,9 +67,11 @@ function GuildWidgetRuntime.Create(options, selectConversation)
     selectConversation(key)
   end
 
+  -- Opens and closes everywhere, content restrictions included, like the
+  -- whisper button and the Toggle Window key.
   local function toggleGuild()
     local key, name = currentGuild()
-    if not key or Guards.IsContentRestricted(runtime) then
+    if not key then
       return
     end
     -- Settings hold read state but leave the current chat selected.
@@ -81,7 +83,8 @@ function GuildWidgetRuntime.Create(options, selectConversation)
   end
 
   -- While settings cover the chat, a line shows its card although Guild is
-  -- already open, so the card only opens. Returns true when it did.
+  -- already open, so the card only opens. Refused under content restrictions
+  -- like a whisper card. Returns true when it opened.
   local function openPreview()
     local key, name = currentGuild()
     if not key or Guards.IsContentRestricted(runtime) then

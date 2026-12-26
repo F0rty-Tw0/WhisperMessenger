@@ -80,14 +80,29 @@ return function()
     end)
   end
 
-  -- test_guild_stays_closed_during_content_restrictions
   for _, restricted in ipairs({ "isCompetitiveContent", "isMythicLockdown" }) do
-    CompactRuntime.Run({ showGuildWidget = true }, function(runtime)
+    -- test_guild_controls_open_and_close_guild_during_content_restrictions
+    for _, shortcut in ipairs({ false, true }) do
+      CompactRuntime.Run({ showGuildWidget = true }, function(runtime)
+        runtime[restricted] = function()
+          return true
+        end
+        toggle(runtime, shortcut)
+        assert(runtime.isWindowVisible() and runtime.activeConversationKey == "guild::knights", "open in " .. restricted)
+        toggle(runtime, shortcut)
+        assert(not runtime.isWindowVisible(), "close in " .. restricted)
+      end)
+    end
+
+    -- test_whisper_button_leaves_guild_for_a_waiting_whisper_during_content_restrictions
+    CompactRuntime.Run({ showGuildWidget = true, showWidgetMessagePreview = false }, function(runtime)
       runtime[restricted] = function()
         return true
       end
       toggle(runtime)
-      assert(not runtime.isWindowVisible(), restricted)
+      toggle(runtime)
+      FindUI.click(runtime.icon.frame)
+      assert(runtime.activeConversationKey == CompactRuntime.KEY, "expected the waiting whisper in " .. restricted)
     end)
   end
 
