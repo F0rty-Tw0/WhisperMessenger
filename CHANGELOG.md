@@ -13,6 +13,8 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 - The guild widget can show the sender and latest message. Click the preview to open Guild or right-click to dismiss it without marking it read. Turn previews off separately in Settings → Widget.
 - Fixed: Guild chat stays editable during login. Messages, unread counts and drafts follow your guild when its name becomes available.
 - The game now loads the addon much faster the first time you log in after installing or updating it.
+- When the person you're whispering is typing, a "…" bubble with their name and picture now appears at the end of the chat, like on a phone, instead of "typing…" at the top. It matches the look you use, and their message takes its place when it arrives. The top of the chat keeps showing whether they're online.
+- Fixed: the sign that someone is typing no longer stays on after they stop.
 
 ## [2.2.5] - 2026-12-24
 

@@ -58,7 +58,7 @@ end
 
 -- Native WoW HUD bubble background: a tooltip-bordered child frame, so it
 -- hides with the bubble. Filled by applyColor.
-local function createNativeBackdrop(factory, frame)
+function BubbleStructure.createNativeBackdrop(factory, frame)
   local backdrop = PickerPopup.CreateTooltipFrame(factory, frame)
   backdrop:SetAllPoints(frame)
   return backdrop
@@ -103,7 +103,7 @@ function BubbleStructure.createStructure(frame, factory)
 
   local bgFills, bgCorners
   if Hud.IsOn() and factory then
-    frame._nativeBackdrop = createNativeBackdrop(factory, frame)
+    frame._nativeBackdrop = BubbleStructure.createNativeBackdrop(factory, frame)
     bgFills, bgCorners = {}, {}
   else
     local rounded = UIHelpers.createRoundedBackground(frame, CORNER_R)

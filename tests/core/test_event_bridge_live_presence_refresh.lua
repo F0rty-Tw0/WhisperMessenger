@@ -78,6 +78,18 @@ return function()
     assert(#refreshed == 4, "restarted indicator refreshes exactly once on expiry")
   end
 
+  -- test_stop_after_the_deadline_but_before_the_expiry_timer_redraws
+  do
+    local runtime, refreshed, receive, advance = newHarness()
+    receive("1|T|1")
+    -- The clock counts whole seconds, so typing is over at 6 while the timer
+    -- waits until 6.2.
+    advance(LivePresence.TYPING_TTL)
+    assert(runtime.typingExpiryPending[KEY] == true, "the expiry timer has not fired yet")
+    receive("1|T|0")
+    assert(#refreshed == 2, "a late stop still takes the typing indicator off the screen, got " .. #refreshed .. " redraws")
+  end
+
   -- test_duplicate_and_unknown_receipts_do_not_redraw
   do
     local runtime, refreshed, receive = newHarness()
