@@ -7,6 +7,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 ## [Unreleased]
 
 - The game now loads the addon much faster the first time you log in after installing or updating it.
+- Fixed: item links from Battle.net friends no longer stay white in the chat list and on the widget's message preview after a login or reload. They get their quality color as soon as the game has loaded the item.
 
 ## [2.2.5] - 2026-12-24
 

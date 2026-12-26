@@ -13,6 +13,7 @@ local PreviewReplyHold = ns.ToggleIconPreviewReplyHold or require("WhisperMessen
 local PreviewCard = ns.ToggleIconPreviewCard or require("WhisperMessenger.UI.ToggleIcon.PreviewCard")
 local GlyphCoverage = ns.ThemeGlyphCoverage or require("WhisperMessenger.UI.Theme.GlyphCoverage")
 local Hyperlinks = ns.UIHyperlinks or require("WhisperMessenger.UI.Hyperlinks")
+local ItemLinkColor = ns.UIHyperlinksItemLinkColor or require("WhisperMessenger.UI.Hyperlinks.ItemLinkColor")
 local applyClassColor = UIHelpers.applyClassColor
 local setTextColor = UIHelpers.setTextColor
 
@@ -29,6 +30,7 @@ function IncomingPreview.Create(factory, frame, options)
   local previewSenderLabel, previewMessageLabel = card.senderLabel, card.messageLabel
   local dismiss = card.dismiss
   local detailRow = card.detailRow
+  ItemLinkColor.Watch(previewMessageLabel, ItemLinkColor.Refresh)
 
   local autoDismiss
   local hold
