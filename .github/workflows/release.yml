@@ -77,37 +77,16 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends lua5.1
 
-      - name: Minify release Lua
-        env:
-          LUASRCDIET_REV: e9ceefdd1b3a03bc6c444e8fbb41c506adbbf25f
-        run: |
-          set -euo pipefail
-          MINIFIER_DIR="${RUNNER_TEMP}/luasrcdiet"
-          git clone --quiet https://github.com/jirutka/luasrcdiet.git "${MINIFIER_DIR}"
-          git -C "${MINIFIER_DIR}" checkout --quiet --detach "${LUASRCDIET_REV}"
-          export LUA_PATH="${MINIFIER_DIR}/?.lua;${MINIFIER_DIR}/?/init.lua;;"
+      - name: Build the one-file release
+        run: bash scripts/build_release.sh --delete-sources
 
-          while IFS= read -r -d '' file; do
-            lua5.1 "${MINIFIER_DIR}/bin/luasrcdiet" \
-              --basic \
-              --noopt-emptylines \
-              --opt-locals \
-              --quiet \
-              "${file}" \
-              -o "${file}.min"
-            mv "${file}.min" "${file}"
-          done < <(
-            find Bootstrap.lua Core Locale Model Persistence Transport UI Util \
-              -type f -name '*.lua' -print0
-          )
+      - name: Build the package without uploading
+        uses: BigWigsMods/packager@v2
+        with:
+          args: -u -d
 
-      - name: Test minified release
-        run: |
-          set -euo pipefail
-          while IFS= read -r -d '' test_file; do
-            lua5.1 tests/run.lua "${test_file}"
-          done < <(find tests -type f -name 'test_*.lua' -print0 | sort -z)
-
+      - name: Check the package
+        run: python scripts/bundle.py check-package .release/WhisperMessenger
 
       - name: Package and release
         uses: BigWigsMods/packager@v2

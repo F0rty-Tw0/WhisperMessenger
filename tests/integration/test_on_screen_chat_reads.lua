@@ -10,6 +10,7 @@ local SeenWorld = require("tests.helpers.seen_world")
 
 local LAST = SeenWorld.LAST
 local CLASSIC = { compactLayout = false }
+local REQUESTS = { compactLayout = false, requestsInbox = true }
 local HIDE_IN_COMBAT = { compactLayout = false, hideOnCombat = true }
 local COMPACT_HIDE_IN_COMBAT = { compactLayout = true, hideOnCombat = true }
 
@@ -176,8 +177,8 @@ end
 
 -- Settings can sit over the chat. Turning off the open tab there moves to
 -- Whispers, where the last whisper has a line the player has not seen.
-local function turnOffOpenTab(openTab, page, toggleLabel)
-  SeenWorld.Run(CLASSIC, function(runtime, seen)
+local function turnOffOpenTab(settings, openTab, page, toggleLabel)
+  SeenWorld.Run(settings, function(runtime, seen)
     openLast(runtime)
     openTab(runtime)
     SeenWorld.Receive(runtime, LAST)
@@ -195,14 +196,24 @@ local function turnOffOpenTab(openTab, page, toggleLabel)
 end
 
 local function test_turning_nearby_off_on_its_tab_leaves_the_last_whisper_unread()
-  turnOffOpenTab(function(runtime)
+  turnOffOpenTab(CLASSIC, function(runtime)
     runtime.window.setTabMode("channels")
     SeenWorld.Select(runtime, NearbyChat.Key(runtime))
   end, "Chats", "Nearby")
 end
 
 local function test_turning_group_chats_off_on_their_tab_leaves_the_last_whisper_unread()
-  turnOffOpenTab(SeenWorld.OpenGuild, "Chats", "Show group chats")
+  turnOffOpenTab(CLASSIC, SeenWorld.OpenGuild, "Chats", "Show group chats")
+end
+
+local function test_turning_requests_off_on_their_tab_leaves_the_last_whisper_unread()
+  turnOffOpenTab(REQUESTS, function(runtime)
+    runtime.store.conversations[SeenWorld.TARGET].request = true
+    runtime.refreshWindow()
+    runtime.window.setTabMode("requests")
+    SeenWorld.Select(runtime, SeenWorld.TARGET)
+    assert(runtime.window.getTabMode() == "requests", "the request is open on its own tab")
+  end, "Whispers", "Put whispers from strangers in Requests")
 end
 
 return function()
@@ -218,4 +229,5 @@ return function()
   test_closing_an_addon_page_on_a_tab_with_no_chat_open_leaves_the_whisper_unread()
   test_turning_nearby_off_on_its_tab_leaves_the_last_whisper_unread()
   test_turning_group_chats_off_on_their_tab_leaves_the_last_whisper_unread()
+  test_turning_requests_off_on_their_tab_leaves_the_last_whisper_unread()
 end
