@@ -132,6 +132,50 @@ return function()
     end)
   end
 
+  -- test_the_button_opens_the_guild_card_where_a_card_click_is_refused
+  for _, compact in ipairs({ false, true }) do
+    for _, refused in ipairs({ "combat", "isCompetitiveContent", "isMythicLockdown" }) do
+      Rig.Run({ compactLayout = compact }, function(rig, runtime)
+        rig.whisper("Hello!")
+        rig.guild("Raid at eight")
+        local function click()
+          FindUI.click(runtime.icon.frame)
+        end
+        if refused == "combat" then
+          inCombat(click)
+        else
+          runtime[refused] = function()
+            return true
+          end
+          click()
+        end
+        assertOpen(runtime, GUILD, "groups", "button click, " .. refused)
+        assert(rig.chat(WHISPER).unreadCount == 3, "the whisper stays unread, " .. refused)
+      end)
+    end
+  end
+
+  -- test_the_minimap_button_opens_its_guild_card_before_an_older_whisper
+  for _, compact in ipairs({ false, true }) do
+    Rig.Run({ compactLayout = compact, iconMode = "minimap" }, function(rig, runtime)
+      rig.whisper("Hello!")
+      rig.guild("Raid at eight")
+      rig.expectOn(rig.minimap, "Raid at eight", "minimap card")
+      FindUI.click(rig.minimap.frame)
+      assertOpen(runtime, GUILD, "groups", "minimap button")
+      assert(rig.chat(WHISPER).unreadCount == 3, "the whisper stays unread")
+    end)
+  end
+
+  -- test_the_button_opens_the_waiting_whisper_once_the_guild_card_is_closed
+  Rig.Run(nil, function(rig, runtime)
+    rig.whisper("Hello!")
+    rig.guild("Raid at eight")
+    rig.close()
+    FindUI.click(runtime.icon.frame)
+    assertOpen(runtime, WHISPER, "whispers", "no card shows")
+  end)
+
   -- test_after_a_guild_card_the_widget_still_opens_a_waiting_whisper
   Rig.Run(nil, function(rig, runtime)
     rig.whisper("Hello!")

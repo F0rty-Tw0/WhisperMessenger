@@ -172,6 +172,7 @@ function DetachedPreviewRuntime.Create(options)
     setExternalPreview = card.setExternalPreview,
     isExternalPreviewShown = card.isExternalShown,
     openShownPreview = card.openShownPreview,
+    shownPreviewKey = card.shownPreviewKey,
     refreshTheme = function()
       card.applyTheme(Theme)
     end,

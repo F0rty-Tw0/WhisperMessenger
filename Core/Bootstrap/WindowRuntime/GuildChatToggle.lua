@@ -58,6 +58,17 @@ function GuildChatToggle.Create(options)
     return true
   end
 
+  -- Opens the chat of a preview card when it is a guild chat, else returns
+  -- false. The card may still carry the key from before the name arrived.
+  local function openGuildCard(cardKey)
+    local key = ConversationKey.Follow(runtime, cardKey)
+    local conversation = key and runtime.store and Store.Find(runtime.store, key)
+    if not conversation or conversation.channel ~= "GUILD" then
+      return false
+    end
+    return openGuildKey(key)
+  end
+
   -- Opens and closes everywhere, combat and content restrictions included,
   -- like the widget and the Toggle Window key.
   local function toggle()
@@ -76,12 +87,12 @@ function GuildChatToggle.Create(options)
   return {
     toggle = toggle,
     openGuildKey = openGuildKey,
+    openGuildCard = openGuildCard,
     -- True while the guild chat opened last is still the selected chat, also
     -- after the window closed.
     isGuildSelected = function()
       return isSelected(ConversationKey.Follow(runtime, lastOpenedGuild))
     end,
-    liveGuild = liveGuild,
   }
 end
 

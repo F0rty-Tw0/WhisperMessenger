@@ -118,6 +118,11 @@ function IncomingPreview.Create(factory, frame, options)
     dismiss.button:SetScript("OnClick", dismissCurrent)
   end
 
+  -- The chat of WM's own card on screen; nil without one.
+  local function shownPreviewKey()
+    return previewFrame:IsVisible() and shownKey or nil
+  end
+
   if previewFrame.SetScript then
     PreviewLinks.SetMouseUp(previewFrame, function(_self, button)
       if options.shouldIgnoreMouseUp and options.shouldIgnoreMouseUp() == true then
@@ -264,6 +269,7 @@ function IncomingPreview.Create(factory, frame, options)
     applyTheme = applyTheme,
     replyHold = hold,
   }
+    shownPreviewKey = shownPreviewKey,
 end
 
 ns.ToggleIconIncomingPreview = IncomingPreview

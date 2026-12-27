@@ -250,6 +250,7 @@ function ToggleIcon.Create(factory, options)
     setExternalPreview = incomingPreview.setExternalPreview,
     isExternalPreviewShown = incomingPreview.isExternalShown,
     openShownPreview = incomingPreview.openShownPreview,
+    shownPreviewKey = incomingPreview.shownPreviewKey,
     setExternalPulse = pulseState.setExternal,
     refreshPulse = pulseState.refresh,
     applyPreviewPosition = incomingPreview.applyPreviewPosition,

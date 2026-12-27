@@ -287,6 +287,7 @@ function WindowRuntime.Create(options)
     externalPreview = externalPreview,
     getWidgetIcon = surfaces.getWidgetIcon,
     updateIconSurfaces = coordinator.updateIconSurfaces,
+  runtime.getMinimapIcon = surfaces.getMinimapIcon
   })
 
   runtime.getActivePreviewSurface = function()

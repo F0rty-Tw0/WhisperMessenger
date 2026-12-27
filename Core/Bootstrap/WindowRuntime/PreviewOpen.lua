@@ -6,8 +6,6 @@ end
 local Guards = ns.PublicApiGuards or require("WhisperMessenger.Core.PublicApi.Guards")
 local ConversationSelector = ns.BootstrapWindowRuntimeConversationSelector
   or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.ConversationSelector")
-local ConversationKey = ns.GroupChatIngestConversationKey or require("WhisperMessenger.Core.Ingest.GroupChatIngest.ConversationKey")
-local Store = ns.ConversationStore or require("WhisperMessenger.Model.ConversationStore")
 local WhoTriggers = ns.BootstrapWindowRuntimeWhoTriggers or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.WhoTriggers")
 
 local PreviewOpen = {}
@@ -39,11 +37,6 @@ function PreviewOpen.Create(options)
     return true
   end
 
-  local function isGuildChat(conversationKey)
-    local conversation = runtime.store and Store.Find(runtime.store, conversationKey)
-    return conversation ~= nil and conversation.channel == "GUILD"
-  end
-
   local function openPreview(conversationKey)
     if Guards.IsRefused(runtime) then
       return false
@@ -57,12 +50,10 @@ function PreviewOpen.Create(options)
       return false
     end
 
-    -- The card may still carry the key from before the guild name arrived.
-    conversationKey = ConversationKey.Follow(runtime, conversationKey)
     -- Never through openChat: its open acknowledges every card, even when the
     -- messenger was open already, and it knows no Groups tab.
-    if isGuildChat(conversationKey) then
-      return runtime.guildChat.openGuildKey(conversationKey)
+    if runtime.guildChat and runtime.guildChat.openGuildCard(conversationKey) then
+      return true
     end
     return openChat(conversationKey)
   end

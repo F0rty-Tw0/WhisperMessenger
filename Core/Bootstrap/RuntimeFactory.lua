@@ -229,6 +229,7 @@ function RuntimeFactory.CreateRuntimeState(accountState, characterState, localPr
     startConversation = returnFalse,
     canReact = returnFalse,
     getWidgetIcon = noop,
+    getMinimapIcon = noop,
     getGroupSendNotice = noop,
 
     -- Callbacks other modules replace with their own.
