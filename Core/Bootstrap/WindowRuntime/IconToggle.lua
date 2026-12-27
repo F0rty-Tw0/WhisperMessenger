@@ -44,11 +44,11 @@ local function targetPanelKey(runtime)
   return registry.firstBadgedKey()
 end
 
--- The active surface's whisper card on screen opens its chat, as a click on
+-- The active surface's message card on screen opens its chat, as a click on
 -- the card would. False when no such card shows, the open was refused, or the
 -- widget sits docked on the window (it hides its card, even while the detached
 -- card could open).
-local function openShownWhisperPreview(runtime)
+local function openShownMessagePreview(runtime)
   local widget = runtime.getWidgetIcon and runtime.getWidgetIcon() or nil
   if widget ~= nil and widget.isRiding ~= nil and widget.isRiding() then
     return false
@@ -57,7 +57,7 @@ local function openShownWhisperPreview(runtime)
   return surface ~= nil and surface.openShownPreview ~= nil and surface.openShownPreview() == true
 end
 
--- A whisper card on the active surface opens its chat. The button docked on an
+-- A whisper or guild card on the active surface opens its chat. The button docked on an
 -- open window hides its card, so a click there closes the window instead.
 -- Otherwise a visible window hides, and a hidden one opens on what the icon
 -- counts, in this order: a waiting whisper, the first waiting group chat,
@@ -77,7 +77,7 @@ function IconToggle.Wrap(runtime, toggle, buildContacts, openTargetKey, openGrou
   end
 
   return function()
-    if openShownWhisperPreview(runtime) then
+    if openShownMessagePreview(runtime) then
       return
     end
     if runtime.isWindowVisible() then

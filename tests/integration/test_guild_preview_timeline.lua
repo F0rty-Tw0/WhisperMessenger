@@ -70,6 +70,14 @@ return function()
     assert(#rig.timers == started + 1, "a new line with the same text gets its own time")
   end)
 
+  -- test_a_repeated_whisper_restarts_the_timer
+  Rig.Run(nil, function(rig)
+    rig.whisper("hi")
+    local started = #rig.timers
+    rig.whisper("hi")
+    assert(#rig.timers == started + 1, "a second hi gets its own time")
+  end)
+
   -- test_a_redraw_does_not_restart_the_timer
   Rig.Run(nil, function(rig, runtime)
     rig.guild("inv")

@@ -6,16 +6,18 @@ end
 local Guards = ns.PublicApiGuards or require("WhisperMessenger.Core.PublicApi.Guards")
 local ConversationSelector = ns.BootstrapWindowRuntimeConversationSelector
   or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.ConversationSelector")
+local ConversationKey = ns.GroupChatIngestConversationKey or require("WhisperMessenger.Core.Ingest.GroupChatIngest.ConversationKey")
+local Store = ns.ConversationStore or require("WhisperMessenger.Model.ConversationStore")
 local WhoTriggers = ns.BootstrapWindowRuntimeWhoTriggers or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.WhoTriggers")
 
 local PreviewOpen = {}
 
--- Left-click on the widget or minimap whisper preview: open the messenger on
--- the whisper it shows. Same refusals as OpenConversation. Opening the window
+-- Left-click on the widget, minimap or detached preview: open the messenger on
+-- the chat it shows. Same refusals as OpenConversation. Opening the window
 -- acknowledges the preview and the selection's refresh clears it. runtime
 -- members are read at click time: they are bound after this is built.
--- An explicit conversationKey (the reply card's held chat) wins over the
--- latest preview. Returns true when the chat was opened.
+-- The card passes the conversationKey it shows; without one the latest
+-- preview's chat opens. Returns true when the chat was opened.
 function PreviewOpen.Create(options)
   local runtime = options.runtime
   local buildContacts = options.buildContacts
@@ -37,6 +39,11 @@ function PreviewOpen.Create(options)
     return true
   end
 
+  local function isGuildChat(conversationKey)
+    local conversation = runtime.store and Store.Find(runtime.store, conversationKey)
+    return conversation ~= nil and conversation.channel == "GUILD"
+  end
+
   local function openPreview(conversationKey)
     if Guards.IsRefused(runtime) then
       return false
@@ -50,11 +57,18 @@ function PreviewOpen.Create(options)
       return false
     end
 
+    -- The card may still carry the key from before the guild name arrived.
+    conversationKey = ConversationKey.Follow(runtime, conversationKey)
+    -- Never through openChat: its open acknowledges every card, even when the
+    -- messenger was open already, and it knows no Groups tab.
+    if isGuildChat(conversationKey) then
+      return runtime.guildChat.openGuildKey(conversationKey)
+    end
     return openChat(conversationKey)
   end
 
-  -- A click on the whisper button opens the chat directly: the button is a
-  -- toggle, allowed in combat and under content restrictions.
+  -- A click on the widget opens the chat directly: the widget is a toggle,
+  -- allowed in combat and under content restrictions.
   return openPreview, openChat
 end
 

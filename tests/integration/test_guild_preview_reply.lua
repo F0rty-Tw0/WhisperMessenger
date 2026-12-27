@@ -1,0 +1,132 @@
+-- The reply box under a guild card.
+local FindUI = require("tests.helpers.find_ui")
+local Localization = require("WhisperMessenger.Locale.Localization")
+local Rig = require("tests.helpers.guild_preview_rig")
+
+local GUILD, WHISPER = Rig.GUILD, Rig.WHISPER
+
+-- body(rig, runtime, box): replies on, and what the player sent in rig.sent.
+local function run(body, before)
+  Rig.Run({ widgetPreviewReply = true }, function(rig, runtime)
+    rig.sent = {}
+    runtime.chatApi = {
+      SendChatMessage = function(text, channel)
+        rig.sent[#rig.sent + 1] = channel .. ":" .. text
+      end,
+    }
+    local box = {}
+    local function input()
+      return FindUI.find(runtime.icon.previewFrame, function(node)
+        return node.frameType == "EditBox"
+      end)
+    end
+    function box.type(text)
+      input():SetFocus()
+      input():SetText(text)
+      input().scripts.OnTextChanged(input())
+    end
+    function box.blur()
+      input():ClearFocus()
+    end
+    function box.enter()
+      input().scripts.OnEnterPressed(input())
+    end
+    function box.text()
+      return input():GetText()
+    end
+    body(rig, runtime, box)
+  end, before)
+end
+
+local function withoutGuildName(rig)
+  rig.guildName = nil
+end
+
+local function clickCard(runtime)
+  local card = runtime.icon.previewFrame
+  card:GetScript("OnMouseUp")(card, "LeftButton")
+end
+
+-- Types into the login card, then lets the guild name arrive.
+local function typeDuringLogin(rig, box, text)
+  rig.guild("Early line")
+  box.type(text)
+  rig.guildName = "Knights"
+  rig.guildEvent()
+  assert(box.text() == text, "the typed text stays in the box")
+end
+
+return function()
+  -- test_text_that_could_not_be_sent_stays_in_the_box
+  run(function(rig, runtime, box)
+    rig.guild("Raid at eight")
+    box.type("On my way")
+    runtime.isCompetitiveContent = function()
+      return true
+    end
+    box.enter()
+    assert(#rig.sent == 0 and box.text() == "On my way", "nothing sent, nothing lost")
+    assert(#rig.chat().messages == 1, "and nothing queued")
+    rig.expect("Raid at eight", "the card stays")
+  end)
+
+  -- test_a_chat_lock_disables_the_reply_box_with_its_reason
+  run(function(rig, runtime)
+    runtime.isMythicLockdown = function()
+      return true
+    end
+    rig.guild("Raid at eight")
+    assert(FindUI.text(runtime.icon.previewFrame, Localization.Text("Mythic Lockdown")), "the reason shows in the box")
+  end)
+
+  -- test_a_guild_card_stays_while_a_reply_is_typed
+  run(function(rig, _runtime, box)
+    rig.guild("Raid at eight")
+    box.type("On my")
+    rig.whisper("Hello!")
+    rig.expect("Raid at eight", "the card stays on guild")
+    box.type("On my way")
+    box.enter()
+    assert(rig.sent[1] == "GUILD:On my way", "sent to guild, got " .. tostring(rig.sent[1]))
+    rig.expect("Hello!", "the whisper that waited")
+  end)
+
+  -- test_opening_a_held_guild_card_moves_the_text_and_shows_the_waiting_whisper
+  run(function(rig, runtime, box)
+    rig.openOnParty()
+    rig.guild("Raid at eight")
+    box.type("On my")
+    rig.whisper("Hello!")
+    clickCard(runtime)
+    assert(runtime.activeConversationKey == GUILD and rig.chat().draft == "On my", "the text moves to the guild chat")
+    rig.expect("Hello!", "the read guild card is gone")
+    assert(rig.chat(WHISPER).unreadCount == 1, "the whisper stays unread")
+  end)
+
+  -- test_a_reply_typed_during_login_is_sent_after_the_name_arrives
+  run(function(rig, _runtime, box)
+    typeDuringLogin(rig, box, "Hi all")
+    box.enter()
+    assert(rig.sent[1] == "GUILD:Hi all", "sent to guild, got " .. tostring(rig.sent[1]))
+    rig.expect(nil, "the answered card goes away")
+  end, withoutGuildName)
+
+  -- test_a_reply_typed_during_login_becomes_the_named_guilds_draft
+  for _, finish in ipairs({ "close", "timeOut" }) do
+    run(function(rig, _runtime, box)
+      typeDuringLogin(rig, box, "Hi al")
+      -- The cursor in the box holds the timer.
+      box.blur()
+      rig[finish]()
+      assert(rig.chat().draft == "Hi al", finish .. ": expected the draft, got " .. tostring(rig.chat().draft))
+    end, withoutGuildName)
+  end
+
+  -- test_a_reply_typed_during_login_opens_the_named_guild
+  run(function(rig, runtime, box)
+    typeDuringLogin(rig, box, "Hi al")
+    clickCard(runtime)
+    assert(runtime.activeConversationKey == GUILD, "opens the named guild, got " .. tostring(runtime.activeConversationKey))
+    assert(rig.chat().draft == "Hi al", "with the typed text")
+  end, withoutGuildName)
+end

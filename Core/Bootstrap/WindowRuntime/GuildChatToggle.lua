@@ -79,7 +79,7 @@ function GuildChatToggle.Create(options)
     -- True while the guild chat opened last is still the selected chat, also
     -- after the window closed.
     isGuildSelected = function()
-      return isSelected(lastOpenedGuild)
+      return isSelected(ConversationKey.Follow(runtime, lastOpenedGuild))
     end,
     liveGuild = liveGuild,
   }

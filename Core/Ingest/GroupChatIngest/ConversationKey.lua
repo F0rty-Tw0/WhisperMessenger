@@ -106,6 +106,10 @@ local function finishPending(state, key, name)
     guild.guildName = name
     guild.ownerProfileId = state.localProfileId
   end
+  if oldKey ~= key then
+    state.renamedGuildKeys = state.renamedGuildKeys or {}
+    state.renamedGuildKeys[oldKey] = key
+  end
   if state.activeConversationKey == oldKey then
     state.activeConversationKey = key
   end
@@ -117,6 +121,17 @@ local function finishPending(state, key, name)
   end
   StoreRetention.EvictOldest(store, key)
   return oldKey ~= key
+end
+
+-- The key a chat has now, for a caller that kept one from before the guild
+-- name arrived. A later login chat can use the old key again: a chat stored
+-- under the key itself wins.
+function ConversationKey.Follow(state, key)
+  local renamed = key ~= nil and state.renamedGuildKeys and state.renamedGuildKeys[key]
+  if renamed and state.store.conversations[key] == nil then
+    return renamed
+  end
+  return key
 end
 
 -- On leave or logout keep any still-unidentified lines under the original
