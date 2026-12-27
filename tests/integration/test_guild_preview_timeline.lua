@@ -80,6 +80,24 @@ return function()
     end
   end
 
+  -- test_the_minimap_and_the_detached_card_keep_a_newer_guild_line_too
+  for _, settings in ipairs({ { iconMode = "minimap" }, { widgetPreviewPosition = "detached" } }) do
+    Rig.Run(settings, function(rig, runtime)
+      local where = settings.iconMode or settings.widgetPreviewPosition
+      rig.whisper("On the card")
+      local surface = settings.iconMode and rig.minimap or runtime.getActivePreviewSurface()
+      local schedule = runtime.scheduleIncomingRefresh
+      runtime.scheduleIncomingRefresh = function() end
+      rig.guild("Not drawn yet")
+      runtime.scheduleIncomingRefresh = schedule
+      rig.expectOn(surface, "On the card", where .. ", the redraw still waits")
+      rig.timeOut()
+      rig.expectOn(surface, "Not drawn yet", where)
+      rig.timeOut()
+      assert(not surface.previewFrame:IsVisible(), where .. ": the newer line was closed too")
+    end)
+  end
+
   -- test_a_repeated_guild_line_restarts_the_timer
   Rig.Run(nil, function(rig)
     rig.guild("inv")
