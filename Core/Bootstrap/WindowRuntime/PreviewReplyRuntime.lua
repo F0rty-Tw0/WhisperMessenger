@@ -46,6 +46,11 @@ function PreviewReplyRuntime.Create(options)
     if contact == nil then
       return false
     end
+    -- A card held while the player changed guild: the game would send the text
+    -- to the new one.
+    if runtime.getGroupSendNotice and runtime.getGroupSendNotice(contact) ~= nil then
+      return false
+    end
 
     -- Built from the contact (not the preview), so channel, BN ids and guid
     -- always match the window's send.

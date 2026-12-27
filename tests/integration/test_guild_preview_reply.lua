@@ -91,6 +91,32 @@ return function()
     rig.expect("Hello!", "the whisper that waited")
   end)
 
+  -- test_a_reply_typed_for_a_guild_the_player_left_never_reaches_the_next_one
+  run(function(rig, _runtime, box)
+    rig.whisper("Hello!")
+    rig.guild("Raid at eight")
+    box.type("Only for Knights")
+    rig.inGuild, rig.guildName = false, nil
+    rig.guildEvent()
+    rig.inGuild, rig.guildName = true, "Raiders"
+    rig.guildEvent()
+    box.enter()
+    assert(#rig.sent == 0, "sent to the wrong guild: " .. tostring(rig.sent[1]))
+    assert(box.text() == "Only for Knights", "the text stays in the box")
+  end)
+
+  -- test_the_button_moves_a_typed_reply_to_the_guild_chat_in_a_lockdown
+  run(function(rig, runtime, box)
+    rig.guild("Raid at eight")
+    box.type("On my")
+    runtime.isMythicLockdown = function()
+      return true
+    end
+    FindUI.click(runtime.icon.frame)
+    assert(runtime.activeConversationKey == GUILD, "opens guild, got " .. tostring(runtime.activeConversationKey))
+    assert(rig.chat().draft == "On my", "with the typed text, got " .. tostring(rig.chat().draft))
+  end)
+
   -- test_opening_a_held_guild_card_moves_the_text_and_shows_the_waiting_whisper
   run(function(rig, runtime, box)
     rig.openOnParty()
