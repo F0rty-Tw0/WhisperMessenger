@@ -38,7 +38,7 @@ end
 -- The window repaints two seconds after a guild change, and not at all in a
 -- lockdown: the text is sent before that.
 local function joinNextGuild(rig)
-  _G.C_Timer.After = function() end
+  rawset(_G.C_Timer, "After", function() end)
   rig.inGuild, rig.guildName = false, nil
   rig.guildEvent()
   rig.inGuild, rig.guildName = true, "Raiders"
