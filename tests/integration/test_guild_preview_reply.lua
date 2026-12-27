@@ -105,6 +105,20 @@ return function()
     assert(box.text() == "Only for Knights", "the text stays in the box")
   end)
 
+  -- test_a_reply_typed_before_the_guild_name_arrived_never_reaches_the_next_guild
+  run(function(rig, _runtime, box)
+    rig.whisper("Hello!")
+    rig.guild("Early line")
+    box.type("Only for my guild")
+    rig.inGuild = false
+    rig.guildEvent()
+    rig.inGuild, rig.guildName = true, "Raiders"
+    rig.guildEvent()
+    box.enter()
+    assert(#rig.sent == 0, "sent to the wrong guild: " .. tostring(rig.sent[1]))
+    assert(box.text() == "Only for my guild", "the text stays in the box")
+  end, withoutGuildName)
+
   -- test_the_button_moves_a_typed_reply_to_the_guild_chat_in_a_lockdown
   run(function(rig, runtime, box)
     rig.guild("Raid at eight")
