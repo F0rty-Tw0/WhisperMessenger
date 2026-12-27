@@ -125,10 +125,4 @@ function FindUI.click(button)
   onClick(button)
 end
 
-function FindUI.guildWidget()
-  return FindUI.find(_G.UIParent, function(frame)
-    return frame.name == "WhisperMessengerGuildWidget"
-  end)
-end
-
 return FindUI

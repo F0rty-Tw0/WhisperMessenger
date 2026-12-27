@@ -6,13 +6,14 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 
 ## [Unreleased]
 
-- In Settings → Widget, look for “Show separate guild widget” under the new Guild widget section. Turn it on for a movable button with your guild’s unread count. Click to open Guild or Shift-click to mark just guild chat as read.
-- In Settings → Widget, choose where each preview appears and how long it stays. The main and guild widgets remember separate settings.
 - Choose a sound for unread guild messages in Settings → Notifications. Guild sounds are off by default.
+- In Settings → Whispers, turn on “Show guild messages in the preview” to see new guild messages in the widget's preview, next to your whispers. The newest message shows, and a click opens that chat. It is off by default.
 - Press Ctrl+G to open or close Guild. You can change the shortcut under Key Bindings → Whisper Messenger.
-- The guild widget can show the sender and latest message. Click the preview to open Guild or right-click to dismiss it without marking it read. Turn previews off separately in Settings → Widget.
 - Fixed: Guild chat stays editable during login. Messages, unread counts and drafts follow your guild when its name becomes available.
+- Fixed: text you typed in guild chat for your old guild no longer goes to your new guild when you press Enter right after changing guilds. It stays in the message box.
 - Fixed: The whisper preview now goes away once you have read or answered that whisper in the game's own chat.
+- Fixed: clicking a message preview now always opens the chat it shows, even if another message arrives at that moment.
+- Fixed: when someone sends you the same message twice in a row, the message preview now stays up for its full time after the second one.
 - The game now loads the addon much faster the first time you log in after installing or updating it.
 - Twitch Emotes: emotes in chat bubbles are now about twice as big, so they are easier to see. The chat list, tooltips and message previews keep the small size.
 - Fixed: a whisper from a Pandaren, Dracthyr or Earthen no longer marks that player as your own faction when the messenger does not know theirs.

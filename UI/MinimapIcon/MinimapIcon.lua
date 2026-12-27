@@ -285,6 +285,7 @@ function MinimapIcon.Create(factory, options)
     previewFrame = incomingPreview.frame,
     setUnreadCount = setUnreadCount,
     setIncomingPreview = setIncomingPreview,
+    shownPreviewKey = incomingPreview.shownPreviewKey,
     applyPreviewPosition = incomingPreview.applyPreviewPosition,
     refreshDesaturation = refreshDesaturation,
     accentGlyph = accentGlyph.texture,

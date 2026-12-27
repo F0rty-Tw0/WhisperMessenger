@@ -117,11 +117,11 @@ return function()
     assert(tooltipState.hidden == true, "test_share_widget_position_tooltip: tooltip should hide on leave")
     _G.GameTooltip = savedTooltip
     assert(
-      FindUI.slider(result.frame, "Auto-dismiss main preview") ~= nil,
+      FindUI.slider(result.frame, "Auto-dismiss widget preview") ~= nil,
       "test_icons_owns_all_icon_and_widget_controls: auto-dismiss slider should exist"
     )
     assert(
-      #FindUI.selectorButtons(result.frame, "Main widget preview position") > 0,
+      #FindUI.selectorButtons(result.frame, "Widget preview position") > 0,
       "test_icons_owns_all_icon_and_widget_controls: preview position selector should exist"
     )
     assert(
@@ -133,6 +133,22 @@ return function()
       "test_icons_owns_all_icon_and_widget_controls: Icons should not render the sound selector"
     )
     assert(result.frame._wmBottomMarker ~= nil, "test_icons_owns_all_icon_and_widget_controls: panel should retain bottom marker")
+  end
+
+  -- test_page_has_no_guild_widget_section
+
+  do
+    local result = IconSettings.Create(factory, parent, {}, { onChange = function() end })
+    assert(FindUI.text(result.frame, "Guild widget") == nil, "test_page_has_no_guild_widget_section")
+  end
+
+  -- test_preview_rows_keep_their_released_labels
+
+  do
+    local result = IconSettings.Create(factory, parent, {}, { onChange = function() end })
+    for _, label in ipairs({ "Auto-dismiss widget preview", "Widget preview position" }) do
+      assert(FindUI.text(result.frame, label), "test_preview_rows_keep_their_released_labels: missing " .. label)
+    end
   end
 
   -- test_icon_and_widget_controls_fire_existing_keys
@@ -158,8 +174,8 @@ return function()
       transparencySlider.parent.children[2].text == "40%",
       "test_icon_and_widget_controls_fire_existing_keys: widget transparency should display a percent"
     )
-    FindUI.slider(result.frame, "Auto-dismiss main preview"):SetValue(60)
-    FindUI.click(FindUI.selectorButtons(result.frame, "Main widget preview position")[2])
+    FindUI.slider(result.frame, "Auto-dismiss widget preview"):SetValue(60)
+    FindUI.click(FindUI.selectorButtons(result.frame, "Widget preview position")[2])
     local shapeButtons = FindUI.selectorButtons(result.frame, "Widget shape")
     assert(
       #shapeButtons == 2 and shapeButtons[1]._key == "circle" and shapeButtons[2]._key == "square",
@@ -206,14 +222,10 @@ return function()
       iconSize = 56,
       iconDesaturated = false,
       lockToggleIcon = true,
-      showGuildWidget = true,
-      showGuildPreview = false,
-      guildPreviewPosition = "left",
       showUnreadBadge = false,
       badgePulse = false,
       widgetTransparency = 0.25,
       widgetPreviewAutoDismissSeconds = 60,
-      guildPreviewAutoDismissSeconds = 10,
       widgetPreviewPosition = "top",
     }, {
       onChange = function(key, value)
@@ -234,14 +246,10 @@ return function()
       widgetStrata = "HIGH",
       lockToggleIcon = false,
       shareWidgetPosition = false,
-      showGuildWidget = false,
-      showGuildPreview = true,
-      guildPreviewPosition = "right",
       showUnreadBadge = true,
       badgePulse = true,
       widgetTransparency = 0,
       widgetPreviewAutoDismissSeconds = 30,
-      guildPreviewAutoDismissSeconds = 30,
       widgetPreviewPosition = "right",
     }
     local resetCount = 0
@@ -252,7 +260,7 @@ return function()
     for key, value in pairs(expected) do
       assert(changes[key] == value, "test_icons_reset_emits_only_icon_and_widget_defaults: wrong default for " .. key)
     end
-    assert(resetCount == 19, "test_icons_reset_emits_only_icon_and_widget_defaults: reset should emit nineteen icon/widget keys")
+    assert(resetCount == 15, "test_icons_reset_emits_only_icon_and_widget_defaults: reset should emit fifteen icon/widget keys")
   end
 
   -- test_icons_refresh_layout_and_language
@@ -262,7 +270,7 @@ return function()
     result.refreshLayout(260)
     assert(FindUI.byLabel(result.frame, "Badge pulse animation").width == 260, "test_icons_refresh_layout_and_language: toggle rows should resize")
     assert(
-      FindUI.byLabel(result.frame, "Main widget preview position").width == 260,
+      FindUI.byLabel(result.frame, "Widget preview position").width == 260,
       "test_icons_refresh_layout_and_language: selector rows should resize"
     )
 

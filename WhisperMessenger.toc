@@ -387,6 +387,7 @@ UI/ToggleIcon/PreviewDismissButton.lua
 UI/ToggleIcon/PreviewReplyRow.lua
 UI/ToggleIcon/PreviewReplyHold.lua
 UI/ToggleIcon/PreviewCard.lua
+UI/ToggleIcon/PreviewContent.lua
 UI/ToggleIcon/IncomingPreview.lua
 UI/ToggleIcon/PulseGlow.lua
 UI/ToggleIcon/ScreenEdgeGlow.lua
@@ -405,7 +406,6 @@ UI/MessengerWindow/IconSettings/Options.lua
 UI/ToggleIcon/IconLooks.lua
 UI/ToggleIcon/IconFace.lua
 UI/ToggleIcon/ToggleIcon.lua
-UI/ToggleIcon/GuildWidget.lua
 UI/MinimapIcon/IconTooltip.lua
 UI/MinimapIcon/MinimapIcon.lua
 UI/MinimapIcon/DataBroker.lua
@@ -606,6 +606,7 @@ Core/Bootstrap/LifecycleHandlers/ZoneNotify.lua
 Core/Bootstrap/WindowCoordinator/ChatCover.lua
 Core/Bootstrap/WindowCoordinator/IconSurfaces.lua
 Core/Bootstrap/WindowCoordinator/RequestFollow.lua
+Core/Bootstrap/WindowRuntime/GuildPreview.lua
 Core/Bootstrap/WindowCoordinator/IncomingRefresh.lua
 Core/Bootstrap/WindowCoordinator.lua
 Core/Bootstrap/LifecycleHandlers/Common.lua
@@ -661,7 +662,7 @@ Core/Bootstrap/WindowRuntime/DetachedPreviewRuntime.lua
 Core/Bootstrap/WindowRuntime/LiveThemeSync.lua
 Core/Bootstrap/WindowRuntime/GrowSource.lua
 Core/Bootstrap/WindowRuntime/IconMode.lua
-Core/Bootstrap/WindowRuntime/GuildWidgetRuntime.lua
+Core/Bootstrap/WindowRuntime/GuildChatToggle.lua
 Core/Bootstrap/WindowRuntime/Surfaces.lua
 Core/Bootstrap/WindowRuntime/ScreenEdgeSetting.lua
 Core/Bootstrap/WindowRuntime/WindowBuilder.lua

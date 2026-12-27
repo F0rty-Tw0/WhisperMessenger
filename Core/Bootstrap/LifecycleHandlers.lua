@@ -13,6 +13,7 @@ local OnlineNotify = ns.BootstrapLifecycleHandlersOnlineNotify or require("Whisp
 local RelationshipRefresh = ns.BootstrapLifecycleHandlersRelationshipRefresh
   or require("WhisperMessenger.Core.Bootstrap.LifecycleHandlers.RelationshipRefresh")
 local ConversationKey = ns.GroupChatIngestConversationKey or require("WhisperMessenger.Core.Ingest.GroupChatIngest.ConversationKey")
+local GuildPreview = ns.BootstrapWindowRuntimeGuildPreview or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GuildPreview")
 local MessageReactions = ns.MessageReactions or require("WhisperMessenger.Model.MessageReactions")
 
 local LifecycleHandlers = {}
@@ -20,7 +21,7 @@ local LifecycleHandlers = {}
 function LifecycleHandlers.Handle(Bootstrap, event, deps, ...)
   -- Runs first and never consumes the event: the branches below return.
   RelationshipRefresh.handle(Bootstrap, event, ...)
-  -- The live guild can become available after the widget is first built.
+  -- The guild name can arrive after the first guild lines of a login.
   if event == "PLAYER_GUILD_UPDATE" or event == "GUILD_ROSTER_UPDATE" or event == "PLAYER_ENTERING_WORLD" then
     local runtime = Bootstrap.runtime
     local moved = ConversationKey.RefreshGuild(runtime)
@@ -28,9 +29,12 @@ function LifecycleHandlers.Handle(Bootstrap, event, deps, ...)
     if moved and runtime.isWindowVisible and runtime.isWindowVisible() then
       runtime.refreshWindow()
     end
-    local guildWidget = runtime and runtime.guildWidget
-    if guildWidget then
-      guildWidget.refresh()
+    -- Joining, leaving or a late name changes the guild the icons show. Only
+    -- then: roster updates are frequent. A redraw between the name and this
+    -- event has noted the new guild already, but not its moved lines.
+    local changed = GuildPreview.NoteLiveKey(runtime)
+    if (changed or moved) and runtime.updateIconSurfaces then
+      runtime.updateIconSurfaces()
     end
   end
   if event == "PLAYER_GUILD_UPDATE" then

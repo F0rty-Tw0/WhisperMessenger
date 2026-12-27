@@ -6,6 +6,7 @@ end
 local BadgeFilter = ns.ToggleIconBadgeFilter or require("WhisperMessenger.UI.ToggleIcon.BadgeFilter")
 local PerfCounters = ns.PerfCounters or require("WhisperMessenger.Util.PerfCounters")
 local UnreadVisibility = ns.UnreadVisibility or require("WhisperMessenger.Model.UnreadVisibility")
+local GuildPreview = ns.BootstrapWindowRuntimeGuildPreview or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GuildPreview")
 
 -- Coalesced window refreshes. Busy chats deliver several lines a second;
 -- each line records its key and one timer refreshes the window once for all.
@@ -128,8 +129,9 @@ function IncomingRefresh.NextFrame(options)
 end
 
 -- Returns countsWhileClosed(key): true for a stored group chat that counts on
--- the icons. Group chats only: seen-level updates use this schedule with
--- whisper keys, and whispers refresh a closed window through NextFrame.
+-- the icons or, as the player's guild, can show in the widget preview. Group
+-- chats only: seen-level updates use this schedule with whisper keys, and
+-- whispers refresh a closed window through NextFrame.
 function IncomingRefresh.GroupChatCounts(runtime)
   return function(key)
     local store = runtime.store
@@ -139,7 +141,7 @@ function IncomingRefresh.GroupChatCounts(runtime)
     end
     local settings = runtime.accountState and runtime.accountState.settings
 
-    return UnreadVisibility.CountsOnIcons(conversation, settings)
+    return UnreadVisibility.CountsOnIcons(conversation, settings) or GuildPreview.RefreshesWhileClosed(runtime, key, settings)
   end
 end
 

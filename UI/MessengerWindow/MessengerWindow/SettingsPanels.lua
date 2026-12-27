@@ -99,6 +99,7 @@ function SettingsPanels.Create(factory, options)
         showInviteLink = settingsConfig.showInviteLink,
         showChannelContext = settingsConfig.showChannelContext,
         showWidgetMessagePreview = settingsConfig.showWidgetMessagePreview,
+        widgetPreviewGuild = settingsConfig.widgetPreviewGuild,
         widgetPreviewReply = settingsConfig.widgetPreviewReply,
         addonGreetings = settingsConfig.addonGreetings,
       },
@@ -151,10 +152,6 @@ function SettingsPanels.Create(factory, options)
       config = {
         badgePulse = settingsConfig.badgePulse,
         showUnreadBadge = settingsConfig.showUnreadBadge,
-        showGuildWidget = settingsConfig.showGuildWidget,
-        showGuildPreview = settingsConfig.showGuildPreview,
-        guildPreviewPosition = settingsConfig.guildPreviewPosition,
-        guildPreviewAutoDismissSeconds = settingsConfig.guildPreviewAutoDismissSeconds,
         iconSize = settingsConfig.iconSize,
         iconDesaturated = settingsConfig.iconDesaturated,
         iconBackground = settingsConfig.iconBackground,

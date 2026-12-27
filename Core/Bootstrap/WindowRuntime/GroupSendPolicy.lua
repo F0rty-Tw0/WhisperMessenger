@@ -10,6 +10,7 @@ local NearbyChat = ns.NearbyChat or require("WhisperMessenger.Core.NearbyChat")
 local AddonComm = ns.AddonComm or require("WhisperMessenger.Transport.AddonComm")
 local Protocol = ns.MessageReactionProtocol or require("WhisperMessenger.Model.MessageReactionProtocol")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
+local ConversationKey = ns.GroupChatIngestConversationKey or require("WhisperMessenger.Core.Ingest.GroupChatIngest.ConversationKey")
 local Pending = ns.BootstrapWindowRuntimeGroupSendPending or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GroupSendPending")
 
 local GroupSendPolicy = {}
@@ -32,6 +33,17 @@ local function isWhisperChannel(channel)
   return channel == "WOW" or channel == "BN"
 end
 
+local function isGuildKey(conversationKey)
+  return type(conversationKey) == "string" and string.find(conversationKey, "guild::", 1, true) == 1
+end
+
+-- This character's guild lines from an earlier login, stored before the guild
+-- name was known: they may be another guild's.
+local function isUnnamedGuildHistory(runtime, conversation)
+  local key = conversation.conversationKey
+  return isGuildKey(key) and (conversation.guildName or "") == "" and not ConversationKey.IsLiveGuild(runtime, key)
+end
+
 local function isForeignCharacterGroup(runtime, conversation, getPlayerGuildName)
   local conversationKey = conversation and conversation.conversationKey
   if type(conversationKey) ~= "string" then
@@ -42,7 +54,7 @@ local function isForeignCharacterGroup(runtime, conversation, getPlayerGuildName
   -- conversation, so "foreign" is decided by whether the current
   -- character is in the conversation's stored guild rather than by
   -- a trailing profileId on the key.
-  if string.find(conversationKey, "guild::", 1, true) == 1 then
+  if isGuildKey(conversationKey) then
     local storedGuildName = conversation.guildName
     if type(storedGuildName) == "string" and storedGuildName ~= "" then
       local playerGuildName = getPlayerGuildName()
@@ -112,7 +124,7 @@ function GroupSendPolicy.Create(options)
 
     -- A GUID-scoped conversation stays closed after the character joins a
     -- later group of the same channel type.
-    if conversation.leftGroup then
+    if conversation.leftGroup or isUnnamedGuildHistory(runtime, conversation) then
       return Localization.Text("Historical group chat — read-only.")
     end
 
@@ -154,6 +166,12 @@ function GroupSendPolicy.Create(options)
     return addonComm.SendGroup(runtime.chatApi, AddonComm.PREFIX_REACTION, encoded, payload.channel)
   end
 
+  -- The game sends guild text to the guild the player is in now. The box may
+  -- still be open on another one: the window repaints late after a change.
+  local function isForeignGuildSend(payload)
+    return isGuildKey(payload.conversationKey) and not ConversationKey.IsLiveGuild(runtime, payload.conversationKey)
+  end
+
   local function sendPayload(payload)
     if type(payload) ~= "table" then
       return false
@@ -164,7 +182,7 @@ function GroupSendPolicy.Create(options)
     if not isSupportedGroupChannel(payload.channel) then
       return sendNormal(payload, payload.text)
     end
-    if isCompetitive(runtime) or not hasConversationKey(payload) then
+    if isCompetitive(runtime) or not hasConversationKey(payload) or isForeignGuildSend(payload) then
       return false
     end
 

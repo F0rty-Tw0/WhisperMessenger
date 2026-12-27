@@ -80,6 +80,7 @@ local REFRESHING_KEYS = {
   whoLookups = true,
   showRelationshipMarks = true,
   showWidgetMessagePreview = true,
+  widgetPreviewGuild = true,
   widgetPreviewReply = true,
   fontFamily = true,
   fontSize = true,

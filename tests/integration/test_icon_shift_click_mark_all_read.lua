@@ -94,9 +94,9 @@ return function()
   assert(runtime.window == nil, "widget shift-click does not open the window")
 
   -- test_minimap_shift_click_marks_all_read_and_clears_badge_and_preview
-  local _, anyConversation = next(runtime.store.conversations)
-  anyConversation.unreadCount = 4
-  anyConversation.lastIncomingAt = 20
+  local jaina = runtime.store.conversations["wow::WOW::jaina-proudmoore"]
+  jaina.unreadCount = 4
+  jaina.lastIncomingAt = 20
   runtime.refreshWindow()
   assert(runtime.icon.badge.shown == true, "badge shows the new unread")
   assert(widgetPreview:IsShown() == true, "widget preview shows the new whisper")

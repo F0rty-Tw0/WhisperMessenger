@@ -37,8 +37,8 @@ end
 function _G.WhisperMessenger_ToggleGuild()
   KeySettle.After(function()
     local runtime = ns.Bootstrap and ns.Bootstrap.runtime
-    if runtime and runtime.guildWidget then
-      runtime.guildWidget.toggle()
+    if runtime and runtime.guildChat then
+      runtime.guildChat.toggle()
     end
   end)
 end

@@ -21,19 +21,14 @@ local WIDGET_SHAPE_KEYS = {
   "Circle",
   "Square",
 }
-local GUILD_WIDGET_KEYS = {
-  "Auto-dismiss main preview",
-  "Auto-dismiss guild preview",
-  "Guild widget",
-  "Main widget preview position",
-  "Guild widget preview position",
-  'Turn on "Show guild message preview" to use this.',
-  "Show guild message preview",
-  "Show the sender and latest incoming message beside the guild widget. Dismissing the preview leaves the message unread.",
+local WIDGET_PREVIEW_KEYS = {
+  "Auto-dismiss widget preview",
+  "Widget preview position",
+}
+local GUILD_CHAT_KEYS = {
   "Toggle Guild Chat",
-  "Shift-click: mark guild chat as read",
-  "Show separate guild widget",
-  "Shows unread guild messages on a movable button. Click it to open guild chat. Requires group chats and a visible widget.",
+  "Show guild messages in the preview",
+  "Shows new messages from your guild in the same preview. The newest message wins, so a guild message can replace a whisper.",
 }
 local COMMUNITY_NOTICE_KEYS = {
   "Read-only here. Reply in the game's Communities window.",
@@ -209,7 +204,8 @@ return function()
   local allKeys = {}
   for _, keys in ipairs({
     WIDGET_SHAPE_KEYS,
-    GUILD_WIDGET_KEYS,
+    WIDGET_PREVIEW_KEYS,
+    GUILD_CHAT_KEYS,
     WIDGET_LAYER_KEYS,
     COMPACT_WINDOW_KEYS,
     DOCK_KEYS,

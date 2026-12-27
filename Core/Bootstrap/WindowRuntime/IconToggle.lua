@@ -44,11 +44,11 @@ local function targetPanelKey(runtime)
   return registry.firstBadgedKey()
 end
 
--- The active surface's whisper card on screen opens its chat, as a click on
+-- The active surface's message card on screen opens its chat, as a click on
 -- the card would. False when no such card shows, the open was refused, or the
 -- widget sits docked on the window (it hides its card, even while the detached
 -- card could open).
-local function openShownWhisperPreview(runtime)
+local function openShownMessagePreview(runtime)
   local widget = runtime.getWidgetIcon and runtime.getWidgetIcon() or nil
   if widget ~= nil and widget.isRiding ~= nil and widget.isRiding() then
     return false
@@ -57,15 +57,24 @@ local function openShownWhisperPreview(runtime)
   return surface ~= nil and surface.openShownPreview ~= nil and surface.openShownPreview() == true
 end
 
--- A whisper card on the active surface opens its chat. The button docked on an
--- open window hides its card, so a click there closes the window instead.
--- Otherwise a visible window hides, and a hidden one opens on what the icon
--- counts, in this order: a waiting whisper, the first waiting group chat,
--- then an addon page with something waiting. With none of these, or when
--- opening them is refused, the plain toggle runs. A toggle that opens onto a
--- chat gets a /who for that chat first, inside this click and before the
--- window opens: openTargetKey names the chat the toggle will select (nil:
--- none, or no resolver, no ask).
+-- A guild card on screen that openShownMessagePreview left closed: refused in
+-- combat or under content restrictions, or on the minimap button without a
+-- widget. A whisper needs no such step: a waiting one opens below.
+local function openShownGuildCard(runtime)
+  local surface = activeSurface(runtime) or (runtime.getMinimapIcon and runtime.getMinimapIcon())
+  local key = surface and surface.shownPreviewKey and surface.shownPreviewKey()
+  return key ~= nil and runtime.guildChat ~= nil and runtime.guildChat.openGuildCard(key)
+end
+
+-- A whisper or guild card on the active surface opens its chat. The button
+-- docked on an open window hides its card, so a click there closes the window
+-- instead. Otherwise a visible window hides, and a hidden one opens on what
+-- the icon shows or counts, in this order: a guild card, a waiting whisper,
+-- the first waiting group chat, then an addon page with something waiting.
+-- With none of these, or when opening them is refused, the plain toggle runs.
+-- A toggle that opens onto a chat gets a /who for that chat first, inside this
+-- click and before the window opens: openTargetKey names the chat the toggle
+-- will select (nil: none, or no resolver, no ask).
 function IconToggle.Wrap(runtime, toggle, buildContacts, openTargetKey, openGroupChat, openWhisper)
   local function open()
     local targetKey = openTargetKey and openTargetKey()
@@ -77,18 +86,21 @@ function IconToggle.Wrap(runtime, toggle, buildContacts, openTargetKey, openGrou
   end
 
   return function()
-    if openShownWhisperPreview(runtime) then
+    if openShownMessagePreview(runtime) then
       return
     end
     if runtime.isWindowVisible() then
       return toggle()
+    end
+    if openShownGuildCard(runtime) then
+      return
     end
     local contacts = buildContacts()
     local whisper = BadgeFilter.FirstIconWhisper(contacts)
     if whisper then
       -- A user returning from Guild may have dismissed the card or disabled previews.
       local key = whisper.conversationKey
-      if key and openWhisper and runtime.guildWidget and runtime.guildWidget.isGuildSelected() and openWhisper(key) then
+      if key and openWhisper and runtime.guildChat and runtime.guildChat.isGuildSelected() and openWhisper(key) then
         return
       end
       return open()

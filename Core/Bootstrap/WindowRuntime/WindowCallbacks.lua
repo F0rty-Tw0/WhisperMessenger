@@ -288,8 +288,9 @@ function WindowCallbacks.Create(options)
     end,
 
     onResetIconPosition = function()
-      local icons = { icon = getIcon(), guildWidget = runtime.guildWidget, uiParent = uiParent }
-      return PositionSlots.ResetIcons(positionSlots, defaultCharacterState.icon, icons)
+      local nextState = positionSlots.reset("icon", defaultCharacterState.icon)
+
+      return WindowCallbacks.ApplyIconPosition(getIcon(), nextState, uiParent)
     end,
   }
 end

@@ -222,7 +222,7 @@ function PreviewReplyHold.Create(factory, previewFrame, options)
     checkLock()
   end
 
-  -- While holding, ack only through the held whisper so a newer one still shows.
+  -- While holding, ack only through the held message so a newer one still shows.
   function hold.onDismiss()
     if not holding() then
       return false
@@ -237,6 +237,8 @@ function PreviewReplyHold.Create(factory, previewFrame, options)
 
   -- The open re-enters the card (selectConversation -> refresh -> clear),
   -- whose stash must not write the runtime's draft a second time.
+  -- An update ignored during the hold is fetched after: opening a guild chat
+  -- in an open messenger dismisses nothing, so another card may be waiting.
   -- Returns handled (the hold owned the click) and opened (the chat opened).
   function hold.onOpen()
     if not holding() then
@@ -250,8 +252,12 @@ function PreviewReplyHold.Create(factory, previewFrame, options)
     end
     local opened = result == true
     if opened then
+      local missedUpdate = stale
       stale = false
       clearRow(true)
+      if missedUpdate then
+        quickReply.onRefresh()
+      end
     end
     return true, opened
   end

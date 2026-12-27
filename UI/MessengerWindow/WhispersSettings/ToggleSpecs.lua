@@ -20,6 +20,7 @@ ToggleSpecs.DEFAULTS = {
   showInviteLink = true,
   showChannelContext = true,
   showWidgetMessagePreview = true,
+  widgetPreviewGuild = false,
   widgetPreviewReply = false,
 }
 
@@ -158,6 +159,18 @@ function ToggleSpecs.Build(config, onChange)
       tooltipLines = {
         text("Show widget message preview"),
         text("Shows sender name and the latest incoming whisper preview on the draggable widget."),
+      },
+    },
+    {
+      key = "widgetPreviewGuild",
+      labelKey = "Show guild messages in the preview",
+      initial = config.widgetPreviewGuild == true,
+      onChange = function(value)
+        onChange("widgetPreviewGuild", value)
+      end,
+      tooltipLines = {
+        text("Show guild messages in the preview"),
+        text("Shows new messages from your guild in the same preview. The newest message wins, so a guild message can replace a whisper."),
       },
     },
     {

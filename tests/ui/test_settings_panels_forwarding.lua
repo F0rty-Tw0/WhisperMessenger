@@ -111,6 +111,7 @@ return function()
     iconBorder = false,
     iconBorderThemed = false,
     widgetPreviewPosition = "top",
+    widgetPreviewGuild = true,
     widgetPreviewReply = true,
   }
 
@@ -176,6 +177,7 @@ return function()
   assert(whispersCapture.config.closeGameWhisperTab == true, "whispers config should carry closeGameWhisperTab")
   assert(whispersCapture.config.addonGreetings == "hide", "whispers config should carry addonGreetings")
   assert(whispersCapture.config.showWidgetMessagePreview == false, "whispers config should carry showWidgetMessagePreview")
+  assert(whispersCapture.config.widgetPreviewGuild == true, "whispers config should carry widgetPreviewGuild")
   assert(whispersCapture.config.widgetPreviewReply == true, "whispers config should carry widgetPreviewReply")
 
   -- Chats owns group chats and channels.

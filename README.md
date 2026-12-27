@@ -143,7 +143,7 @@ Pick the default font or any font from SharedMedia addons like ElvUI. Resize the
 
 Choose a notification sound from one dropdown: 16 built-in game sounds (Whisper, Ping, Chime, Bell, Raid Warning and more), plus any sound shared by SharedMedia addons like ElvUI. It plays even when in-game sound effects are muted.
 
-The floating button shows an unread badge and a short preview of the newest message.
+The floating button shows an unread badge and a short preview of the newest whisper. Turn on "Show guild messages in the preview" in Settings → Whispers to see new guild messages there too.
 
 <p align="center">
   <img src=".github/assets/widget-preview.png" alt="Floating button with an unread badge and a message preview">
@@ -209,13 +209,7 @@ Download the latest ZIP from [GitHub Releases](https://github.com/F0rty-Tw0/Whis
 
 Press **Ctrl+O** to toggle the messenger or **Ctrl+G** to toggle guild chat. Change either shortcut in the game's **Key Bindings → Whisper Messenger** menu.
 
-To add a guild circle, turn on **Settings → Chats → Show group chats**. Under **Settings → Widget**, set **Icon Mode** to **Widget** or **Both** and enable **Show separate guild widget** in the **Guild widget** section. The circle follows your current guild and disappears when you leave it.
-
-Drag the circle to move it independently. Click it to open Guild or Shift-click it to mark only your current guild chat as read. Shift-clicking the original messenger button still marks all conversations as read. The badge shows **99+** for larger counts. Hover to see the exact number.
-
-**Show guild message preview** is on by default with the guild circle. Click the preview to open Guild, or right-click to hide it and keep the unread count. Choose the side of the circle and how long the preview stays on screen independently of the main widget. Set **Auto-dismiss guild preview** to **Off** to keep the preview until you dismiss it or read the chat. Hiding Guild unread counts also hides the guild badge and preview.
-
-For an audible alert, enable **Settings → Notifications → Play sound on guild message** and choose a **Guild message sound**. This is off by default and works even with the circle hidden.
+For an audible alert, enable **Settings → Notifications → Play sound on guild message** and choose a **Guild message sound**. This is off by default.
 
 Open settings with the gear icon in the messenger window, or type:
 

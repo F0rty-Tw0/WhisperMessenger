@@ -210,9 +210,6 @@ function GroupRouter.RouteGroupEvent(runtime, eventName, ...)
 
   runtime.onGroupReactionFallbackDegraded = function(conversation)
     pcall(function()
-      if conversation and conversation.channel == "GUILD" and runtime.guildWidget then
-        runtime.guildWidget.refresh()
-      end
       if conversation == nil then
         return
       end
@@ -236,13 +233,9 @@ function GroupRouter.RouteGroupEvent(runtime, eventName, ...)
   end
   -- Coalesced: a busy chat must not rebuild the window per line. The
   -- scheduler ignores lines while the window is hidden, except for chats that
-  -- count on the icons.
+  -- count on the icons or can show in the widget preview.
   if handled then
     PerfCounters.Increment("groupLines")
-    -- The normal group refresh sleeps while hidden. Read just the guild record.
-    if eventName == "CHAT_MSG_GUILD" and runtime.guildWidget then
-      runtime.guildWidget.refresh(conv and conv.conversationKey, incoming)
-    end
     -- A named line may arrive before the roster event. Rebind the composer
     -- immediately when its old key has gone away.
     if pendingGuild and not runtime.store.pendingGuildKey and runtime.isWindowVisible and runtime.isWindowVisible() then

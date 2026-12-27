@@ -3,8 +3,6 @@ if type(ns) ~= "table" then
   ns = {}
 end
 
-local WidgetPreview = ns.BootstrapWindowRuntimeWidgetPreview or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.WidgetPreview")
-
 local SettingsHandler = ns.BootstrapWindowRuntimeSettingsHandler or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.SettingsHandler")
 local DetachedPreviewRuntime = ns.BootstrapWindowRuntimeDetachedPreviewRuntime
   or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.DetachedPreviewRuntime")
@@ -55,13 +53,13 @@ local function createSettingsHandler(options, settingsState)
   })
 end
 
-local function createGrowSource(options, settingsState, getDockIcon)
+local function createGrowSource(options, settingsState)
   local accountState = options.accountState
   return GrowSource.Create({
     resolveIconMode = function()
       return IconMode.Resolve(accountState.settings)
     end,
-    getWidgetIcon = getDockIcon,
+    getWidgetIcon = options.surfaces.getWidgetIcon,
     getMinimapIcon = options.surfaces.getMinimap,
     settings = settingsState,
   })
@@ -71,12 +69,7 @@ end
 local function buildWindowOptions(options, parts)
   local runtime = options.runtime
   local settingsState = parts.settingsState
-  -- Only the animation and dock follow the opener. Whisper alerts keep their own button.
-  local function getDockIcon()
-    local guild = runtime.guildWidget
-    return (guild and guild.openingIcon()) or options.surfaces.getWidgetIcon()
-  end
-  local growSource = createGrowSource(options, settingsState, getDockIcon)
+  local growSource = createGrowSource(options, settingsState)
   local windowOptions = {
     contacts = parts.contacts,
     selectedContact = parts.selectedState.selectedContact,
@@ -85,7 +78,7 @@ local function buildWindowOptions(options, parts)
     state = options.positionSlots.read(parts.compactLayout and "compactWindow" or "window"),
     settingsWindowState = options.positionSlots.read("settingsWindow"),
     compactLayout = parts.compactLayout,
-    getDockIcon = getDockIcon,
+    getDockIcon = options.surfaces.getWidgetIcon,
     getGrowSource = growSource.getGrowSource,
     isGrowAnimationOn = growSource.isGrowAnimationOn,
     isIconDockOn = growSource.isIconDockOn,
@@ -134,11 +127,7 @@ local function hideAndHook(window, options)
   -- the widget after the window closes.
   if window.frame.HookScript then
     window.frame:HookScript("OnHide", function()
-      local guild = options.runtime.guildWidget
-      WidgetPreview.AcknowledgeWindowChange(options)
-      if guild and not options.isWindowVisible() then
-        guild.onWindowHidden()
-      end
+      options.acknowledgeLatestWidgetPreview(options.buildContacts())
       refreshEdgeSurface()
     end)
     window.frame:HookScript("OnShow", refreshEdgeSurface)

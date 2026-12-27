@@ -6,6 +6,7 @@ end
 local Guards = ns.PublicApiGuards or require("WhisperMessenger.Core.PublicApi.Guards")
 local SendHandler = ns.BootstrapSendHandler or require("WhisperMessenger.Core.Bootstrap.SendHandler")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
+local ConversationKey = ns.GroupChatIngestConversationKey or require("WhisperMessenger.Core.Ingest.GroupChatIngest.ConversationKey")
 local ConversationSnapshot = ns.ConversationSnapshot or require("WhisperMessenger.Model.ConversationSnapshot")
 
 local PreviewReplyRuntime = {}
@@ -19,10 +20,11 @@ local function findContact(contacts, conversationKey)
   return nil
 end
 
--- Runtime side of the reply row under the widget / minimap whisper preview.
+-- Runtime side of the reply row under the widget / minimap message preview.
 -- meta is the preview table ({ conversationKey, sentAt, channel }). submit
 -- never checks Guards.IsRefused: a reply in combat with the window closed is
--- the main use, and under a lock the send path queues the message instead.
+-- the main use, and under a lock the send path queues a whisper and refuses
+-- a guild line, whose text then stays in the row.
 -- Nothing here opens the window except open().
 function PreviewReplyRuntime.Create(options)
   local runtime = options.runtime
@@ -34,8 +36,13 @@ function PreviewReplyRuntime.Create(options)
   local refreshWindow = options.refreshWindow
   local openConversation = options.openConversation
 
+  -- A reply typed during login outlives the guild chat's first key.
+  local function keyOf(meta)
+    return ConversationKey.Follow(runtime, meta.conversationKey)
+  end
+
   local function submit(meta, text)
-    local contact = findContact(buildContacts(), meta.conversationKey)
+    local contact = findContact(buildContacts(), keyOf(meta))
     if contact == nil then
       return false
     end
@@ -47,13 +54,13 @@ function PreviewReplyRuntime.Create(options)
       return false
     end
 
-    -- Only the answered whisper: a newer one from someone else still shows.
+    -- Only the answered message: a newer one from someone else still shows.
     acknowledgeThrough(meta.sentAt)
     return true
   end
 
   local function saveDraft(meta, text)
-    setDraft(meta.conversationKey, text)
+    setDraft(keyOf(meta), text)
   end
 
   local function dismissThrough(meta)
@@ -62,7 +69,7 @@ function PreviewReplyRuntime.Create(options)
   end
 
   local function open(meta, text)
-    local key = meta.conversationKey
+    local key = keyOf(meta)
     if key == nil or Guards.IsRefused(runtime) then
       return false
     end
