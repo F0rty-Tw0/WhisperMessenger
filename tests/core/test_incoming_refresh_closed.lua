@@ -1,4 +1,5 @@
--- While the window is closed only chats that count on the icons refresh it.
+-- While the window is closed only chats that count on the icons, or can show
+-- in the widget preview, refresh it.
 -- Every other line costs nothing: no timer, no refresh.
 
 local IncomingRefresh = require("WhisperMessenger.Core.Bootstrap.WindowCoordinator.IncomingRefresh")
@@ -170,5 +171,51 @@ return function()
     assert(#timers == 1, "a counted guild line arms the refresh, got " .. #timers)
     timers[1]()
     assert(#builds == 1 and builds[1] and builds[1]["guild::x"] == true, "only the counted chat is rebuilt")
+  end
+
+  -- test_a_busy_guild_refreshes_a_closed_window_once_when_it_can_show_in_the_preview
+  do
+    local savedInfo = rawget(_G, "GetGuildInfo")
+    rawset(_G, "GetGuildInfo", function()
+      return "Knights"
+    end)
+    local timers, builds = {}, 0
+    local settings = {}
+    local coordinator = WindowCoordinator.Create({
+      runtime = {
+        localProfileId = "me",
+        store = { conversations = { ["guild::knights"] = { channel = "GUILD" }, ["guild::raiders"] = { channel = "GUILD" } } },
+        accountState = { settings = settings },
+      },
+      buildContacts = function()
+        builds = builds + 1
+        return {}
+      end,
+      cTimer = {
+        After = function(_delay, fn)
+          timers[#timers + 1] = fn
+        end,
+      },
+    })
+    local function tenLines(key)
+      timers, builds = {}, 0
+      for _ = 1, 10 do
+        coordinator.scheduleIncomingRefresh(key)
+      end
+      for _, fire in ipairs(timers) do
+        fire()
+      end
+      return #timers, builds
+    end
+
+    local armed, built = tenLines("guild::knights")
+    local wasOff = armed == 0 and built == 0
+    settings.widgetPreviewGuild = true
+    armed, built = tenLines("guild::knights")
+    local foreignArmed = tenLines("guild::raiders")
+    rawset(_G, "GetGuildInfo", savedInfo)
+    assert(wasOff, "switched off, a closed window does nothing")
+    assert(armed == 1 and built == 1, "ten lines refresh once, got " .. armed .. " timers and " .. built .. " builds")
+    assert(foreignArmed == 0, "another guild's chat never refreshes for the preview")
   end
 end

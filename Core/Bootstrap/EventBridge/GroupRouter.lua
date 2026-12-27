@@ -233,7 +233,7 @@ function GroupRouter.RouteGroupEvent(runtime, eventName, ...)
   end
   -- Coalesced: a busy chat must not rebuild the window per line. The
   -- scheduler ignores lines while the window is hidden, except for chats that
-  -- count on the icons.
+  -- count on the icons or can show in the widget preview.
   if handled then
     PerfCounters.Increment("groupLines")
     -- A named line may arrive before the roster event. Rebind the composer
