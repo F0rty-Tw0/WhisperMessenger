@@ -20,8 +20,8 @@ return function()
     return "Knights"
   end)
 
-  -- test_guild_alert_uses_its_own_sound_without_whisper_sounds_or_a_widget
-  CompactRuntime.Run({ playSoundOnGuild = true, guildSound = "chime", showGuildWidget = false, playSoundOnWhisper = false }, function(runtime)
+  -- test_guild_alert_uses_its_own_sound_without_whisper_sounds
+  CompactRuntime.Run({ playSoundOnGuild = true, guildSound = "chime", playSoundOnWhisper = false }, function(runtime)
     receive(runtime, 1)
     assert(#played == 1 and played[1] == CHIME, "expected one Guild chime")
   end)
@@ -83,8 +83,8 @@ return function()
   end)
 
   -- test_visible_guild_chat_stays_quiet
-  CompactRuntime.Run({ playSoundOnGuild = true, showGuildWidget = true }, function(runtime)
-    FindUI.click(FindUI.guildWidget())
+  CompactRuntime.Run({ playSoundOnGuild = true }, function(runtime)
+    CompactRuntime.PressGuildKey(runtime)
     CompactRuntime.FinishSlide(runtime)
     played = {}
     receive(runtime, 1)
@@ -92,7 +92,7 @@ return function()
   end)
 
   -- test_selecting_a_guild_sound_previews_it_and_uses_it_for_the_next_message
-  CompactRuntime.Run({ showGuildWidget = false, notificationSound = "ping" }, function(runtime)
+  CompactRuntime.Run({ notificationSound = "ping" }, function(runtime)
     runtime.toggle()
     runtime.window.setOptionsVisible(true)
     FindUI.click(runtime.window.notificationsTab)

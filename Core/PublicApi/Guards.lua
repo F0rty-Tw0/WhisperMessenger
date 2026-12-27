@@ -5,16 +5,12 @@ end
 
 local Guards = {}
 
--- For preview cards and opens the player did not start. The buttons and key
--- bindings that toggle the messenger work everywhere and never ask this.
-function Guards.IsContentRestricted(runtime)
-  return runtime.isCompetitiveContent() or runtime.isMythicLockdown()
-end
-
 -- Same rule as AutoOpenHooks: content restrictions always refuse; combat
 -- refuses only a cold open, so a player mid-conversation is not stranded.
+-- For preview cards and opens the player did not start. The buttons and key
+-- bindings that toggle the messenger work everywhere and never ask this.
 function Guards.IsRefused(runtime)
-  if Guards.IsContentRestricted(runtime) then
+  if runtime.isCompetitiveContent() or runtime.isMythicLockdown() then
     return true
   end
   local inCombat = type(_G.InCombatLockdown) == "function" and _G.InCombatLockdown() == true

@@ -88,7 +88,7 @@ function IconToggle.Wrap(runtime, toggle, buildContacts, openTargetKey, openGrou
     if whisper then
       -- A user returning from Guild may have dismissed the card or disabled previews.
       local key = whisper.conversationKey
-      if key and openWhisper and runtime.guildWidget and runtime.guildWidget.isGuildSelected() and openWhisper(key) then
+      if key and openWhisper and runtime.guildChat and runtime.guildChat.isGuildSelected() and openWhisper(key) then
         return
       end
       return open()

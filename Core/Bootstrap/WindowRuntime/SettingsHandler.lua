@@ -282,9 +282,6 @@ function SettingsHandler.Create(options)
     end
 
     IconSettingReactions.Apply(key, persistedValue, icon, minimap)
-    if runtime.guildWidget then
-      runtime.guildWidget.onSettingChanged(key)
-    end
 
     if options.onDetachedSetting then
       options.onDetachedSetting(key, persistedValue)

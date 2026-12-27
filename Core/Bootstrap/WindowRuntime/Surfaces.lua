@@ -5,7 +5,6 @@ end
 
 local IconMode = ns.BootstrapWindowRuntimeIconMode or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.IconMode")
 local IconRuntime = ns.BootstrapWindowRuntimeIconRuntime or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.IconRuntime")
-local GuildWidgetRuntime = ns.BootstrapWindowRuntimeGuildWidgetRuntime or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GuildWidgetRuntime")
 local MinimapIconRuntime = ns.BootstrapWindowRuntimeMinimapIconRuntime or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.MinimapIconRuntime")
 local IconSurfaces = ns.BootstrapWindowCoordinatorIconSurfaces or require("WhisperMessenger.Core.Bootstrap.WindowCoordinator.IconSurfaces")
 local EdgeWiring = ns.MessengerWindowEdgeWiring or require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.EdgeWiring")
@@ -92,9 +91,6 @@ function Surfaces.Create(options)
   -- Left nil until then, so a surface built too early raises instead of
   -- getting no handlers.
   local handlers
-  runtime.guildWidget = GuildWidgetRuntime.Create(options, function(key)
-    handlers.selectConversation(key)
-  end)
   local icon
   local minimapRuntime
   local minimapIcon
@@ -166,7 +162,6 @@ function Surfaces.Create(options)
   -- startup and whenever the setting changes.
   local function applyIconMode()
     IconMode.Apply(resolveIconMode(), modeSurfaces)
-    runtime.guildWidget.refresh()
   end
 
   -- The entry exists in every icon mode; nil where the game has no compartment.
@@ -213,7 +208,6 @@ function Surfaces.Create(options)
   -- theme picked while it was away.
   local function refreshTheme()
     repaint(icon)
-    repaint(runtime.guildWidget)
     repaint(minimapIcon)
     repaint(detachedPreview)
     repaint(edgeSurface)

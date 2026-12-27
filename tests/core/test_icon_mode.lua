@@ -103,7 +103,7 @@ local function test_apply_hides_the_minimap_button_in_widget_mode()
 end
 
 return function()
-  -- test_both_floating_buttons_follow_the_same_icon_mode
+  -- test_each_icon_mode_names_the_buttons_it_shows
   for _, mode in ipairs({ "widget", "both", "minimap", "none" }) do
     assert(IconMode.ShowsWidget(mode) == (mode == "widget" or mode == "both"))
     assert(IconMode.ShowsMinimap(mode) == (mode == "minimap" or mode == "both"))

@@ -205,7 +205,6 @@ function WindowCoordinator.Create(options)
     isWindowVisible = coordinator.isWindowVisible,
     buildMessagePreview = buildMessagePreview,
     getIcon = getIcon,
-    guildWidget = runtime.guildWidget,
     getMinimapIcon = getMinimapIcon,
     getLdbObject = getLdbObject,
     getCompartment = options.getCompartment,

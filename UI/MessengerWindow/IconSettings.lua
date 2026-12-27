@@ -203,7 +203,7 @@ function IconSettings.Create(factory, parent, config, options)
   )
   iconModeSelector.row:SetPoint("TOPLEFT", shareWidgetPositionToggle.row, "BOTTOMLEFT", 0, rowSpacing)
 
-  local unreadRows = UnreadRows.Create(factory, frame, panel, config, lookRows.changed, {
+  local unreadRows = UnreadRows.Create(factory, frame, panel, config, changed, {
     toggleColors = toggleColors,
     toggleLayout = toggleLayout,
     selectorColors = selectorColors,
@@ -213,9 +213,9 @@ function IconSettings.Create(factory, parent, config, options)
   })
 
   local resetButton = PageFooter.CreateResetButton(factory, frame, panel, text("Reset to Defaults"), function()
-    panel:reset(unreadRows.changed)
+    panel:reset(lookRows.changed)
   end)
-  resetButton:SetPoint("TOPLEFT", unreadRows.guildPosition.row, "BOTTOMLEFT", 0, -24)
+  resetButton:SetPoint("TOPLEFT", unreadRows.positionSelector.row, "BOTTOMLEFT", 0, -24)
   PageFooter.AddBottomMarker(factory, frame, resetButton)
 
   local function refreshTheme(activeTheme)
@@ -223,7 +223,6 @@ function IconSettings.Create(factory, parent, config, options)
     header.refreshTheme(activeTheme)
     panel:refreshTheme(activeTheme)
     lookRows.refreshAvailability()
-    unreadRows.guildSection.refreshTheme(activeTheme)
     preview.refreshTheme()
   end
 
@@ -253,7 +252,6 @@ function IconSettings.Create(factory, parent, config, options)
       return
     end
     header.refreshLayout(effective)
-    unreadRows.guildSection.refreshLayout(effective)
     panel:refreshLayout(effective)
   end
 

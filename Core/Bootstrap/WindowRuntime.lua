@@ -170,7 +170,6 @@ function WindowRuntime.Create(options)
   local function onShareWidgetPositionChanged(enabled)
     positionSlots.onToggle(enabled)
     PositionSlots.Reapply(positionSlots, {
-      guildWidget = runtime.guildWidget,
       icon = surfaces.getIcon(),
       window = window,
       settingsWindow = window and window.settingsWindow,

@@ -80,6 +80,12 @@ function CompactRuntime.ClickBack(runtime)
   CompactRuntime.FinishSlide(runtime)
 end
 
+-- Presses the Toggle Guild Chat key (Ctrl+G).
+function CompactRuntime.PressGuildKey(runtime)
+  assert(loadfile("Core/Bindings.lua"))("WhisperMessenger", { Bootstrap = { runtime = runtime } })
+  _G.WhisperMessenger_ToggleGuild()
+end
+
 -- One live whisper from Arthas-Area52, then the slide it may start.
 function CompactRuntime.ReceiveWhisper(runtime)
   local saved = rawget(_G, "InCombatLockdown")

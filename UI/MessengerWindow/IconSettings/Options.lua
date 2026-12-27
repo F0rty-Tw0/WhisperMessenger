@@ -11,9 +11,6 @@ local Options = {}
 Options.DEFAULTS = {
   badgePulse = true,
   showUnreadBadge = true,
-  showGuildWidget = false,
-  showGuildPreview = true,
-  guildPreviewPosition = "right",
   iconSize = 42,
   iconDesaturated = true,
   iconBackground = true,
@@ -25,7 +22,6 @@ Options.DEFAULTS = {
   shareWidgetPosition = false,
   widgetTransparency = 0,
   widgetPreviewAutoDismissSeconds = 30,
-  guildPreviewAutoDismissSeconds = 30,
   widgetPreviewPosition = "right",
   iconMode = "widget",
 }
@@ -82,39 +78,18 @@ local POSITION_OPTION_SPECS = {
   { key = "left", label = "Left" },
   { key = "top", label = "Above" },
   { key = "bottom", label = "Below" },
+  { key = "detached", label = "Detached" },
 }
 
 local function text(key)
   return Localization.Text(key)
 end
 
-local function attachedPositions()
+function Options.BuildPositionOptions()
   local options = {}
   for _, spec in ipairs(POSITION_OPTION_SPECS) do
     options[#options + 1] = { key = spec.key, label = text(spec.label) }
   end
-  return options
-end
-
-function Options.GuildPreviewDisabledReason()
-  return text('Turn on "Show guild message preview" to use this.')
-end
-
-function Options.BuildGuildPositionOptions(enabled)
-  local options = attachedPositions()
-  if not enabled then
-    local reason = Options.GuildPreviewDisabledReason()
-    for _, option in ipairs(options) do
-      option.disabled = true
-      option.disabledReason = reason
-    end
-  end
-  return options
-end
-
-function Options.BuildPositionOptions()
-  local options = attachedPositions()
-  options[#options + 1] = { key = "detached", label = text("Detached") }
   return options
 end
 

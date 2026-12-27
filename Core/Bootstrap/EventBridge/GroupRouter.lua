@@ -210,9 +210,6 @@ function GroupRouter.RouteGroupEvent(runtime, eventName, ...)
 
   runtime.onGroupReactionFallbackDegraded = function(conversation)
     pcall(function()
-      if conversation and conversation.channel == "GUILD" and runtime.guildWidget then
-        runtime.guildWidget.refresh()
-      end
       if conversation == nil then
         return
       end
@@ -239,10 +236,6 @@ function GroupRouter.RouteGroupEvent(runtime, eventName, ...)
   -- count on the icons.
   if handled then
     PerfCounters.Increment("groupLines")
-    -- The normal group refresh sleeps while hidden. Read just the guild record.
-    if eventName == "CHAT_MSG_GUILD" and runtime.guildWidget then
-      runtime.guildWidget.refresh(conv and conv.conversationKey, incoming)
-    end
     -- A named line may arrive before the roster event. Rebind the composer
     -- immediately when its old key has gone away.
     if pendingGuild and not runtime.store.pendingGuildKey and runtime.isWindowVisible and runtime.isWindowVisible() then

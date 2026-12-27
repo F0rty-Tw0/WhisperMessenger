@@ -20,17 +20,13 @@ local LifecycleHandlers = {}
 function LifecycleHandlers.Handle(Bootstrap, event, deps, ...)
   -- Runs first and never consumes the event: the branches below return.
   RelationshipRefresh.handle(Bootstrap, event, ...)
-  -- The live guild can become available after the widget is first built.
+  -- The guild name can arrive after the first guild lines of a login.
   if event == "PLAYER_GUILD_UPDATE" or event == "GUILD_ROSTER_UPDATE" or event == "PLAYER_ENTERING_WORLD" then
     local runtime = Bootstrap.runtime
     local moved = ConversationKey.RefreshGuild(runtime)
     -- Rebind the composer before another keystroke can write to the old key.
     if moved and runtime.isWindowVisible and runtime.isWindowVisible() then
       runtime.refreshWindow()
-    end
-    local guildWidget = runtime and runtime.guildWidget
-    if guildWidget then
-      guildWidget.refresh()
     end
   end
   if event == "PLAYER_GUILD_UPDATE" then

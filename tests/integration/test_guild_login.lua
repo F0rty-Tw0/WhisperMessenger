@@ -1,7 +1,6 @@
 local CompactRuntime = require("tests.helpers.compact_runtime")
 local EventBridge = require("WhisperMessenger.Core.Bootstrap.EventBridge")
 local Lifecycle = require("WhisperMessenger.Core.Bootstrap.LifecycleHandlers")
-local FindUI = require("tests.helpers.find_ui")
 local Store = require("WhisperMessenger.Model.ConversationStore")
 local ConversationKey = require("WhisperMessenger.Core.Ingest.GroupChatIngest.ConversationKey")
 
@@ -24,7 +23,7 @@ return function()
   end)
 
   -- test_login_messages_appear_once_when_the_guild_name_becomes_available
-  CompactRuntime.Run({ showGuildWidget = true }, function(runtime)
+  CompactRuntime.Run(nil, function(runtime)
     receive(runtime, 1)
     receive(runtime, 2)
     name = "Knights"
@@ -32,10 +31,7 @@ return function()
     update(runtime)
     local guild = assert(Store.Find(runtime.store, "guild::knights"), "early guild messages must follow the live guild")
     assert(#guild.messages == 2 and guild.unreadCount == 2)
-    local button = FindUI.guildWidget()
-    assert(FindUI.text(button, "2"), "the badge should include both lines")
-    assert(not FindUI.text(button, "Hello 2"), "a roster refresh must not replay previews")
-    FindUI.click(button)
+    CompactRuntime.PressGuildKey(runtime)
     assert(guild.unreadCount == 0 and runtime.activeConversationKey == "guild::knights")
   end)
 
@@ -111,7 +107,7 @@ return function()
 
   -- test_leaving_before_resolution_never_assigns_old_messages_to_the_next_guild
   name = nil
-  CompactRuntime.Run({ showGuildWidget = true }, function(runtime)
+  CompactRuntime.Run(nil, function(runtime)
     receive(runtime, 5)
     member = false
     update(runtime)

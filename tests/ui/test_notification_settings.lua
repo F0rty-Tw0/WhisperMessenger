@@ -47,10 +47,8 @@ return function()
       "Icon Mode",
       "Lock icon position",
       "Show widget message preview",
-      "Auto-dismiss main preview",
-      "Auto-dismiss guild preview",
-      "Main widget preview position",
-      "Guild widget preview position",
+      "Auto-dismiss widget preview",
+      "Widget preview position",
     }) do
       assert(FindUI.text(result.frame, label) == nil, "test_notifications_owns_only_sound_controls: Notifications should not render " .. label)
     end
