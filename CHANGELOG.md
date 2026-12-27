@@ -10,7 +10,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 - In Settings → Whispers, turn on “Show guild messages in the preview” to see new guild messages in the widget's preview, next to your whispers. The newest message shows, and a click opens that chat. It is off by default.
 - Press Ctrl+G to open or close Guild. You can change the shortcut under Key Bindings → Whisper Messenger.
 - Fixed: Guild chat stays editable during login. Messages, unread counts and drafts follow your guild when its name becomes available.
-- Fixed: text you typed for your old guild no longer goes to your new guild when you press Enter right after changing guilds. It stays in the message box.
+- Fixed: text you typed in guild chat for your old guild no longer goes to your new guild when you press Enter right after changing guilds. It stays in the message box.
 - Fixed: The whisper preview now goes away once you have read or answered that whisper in the game's own chat.
 - Fixed: clicking a message preview now always opens the chat it shows, even if another message arrives at that moment.
 - Fixed: when someone sends you the same message twice in a row, the message preview now stays up for its full time after the second one.

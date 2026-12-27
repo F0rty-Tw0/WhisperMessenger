@@ -104,19 +104,20 @@ return function()
         end,
       },
     })
-    local function isReadOnly(key)
-      return policy.getNotice({ channel = ChannelType.GUILD, conversationKey = key }) ~= nil
+    local function notice(key)
+      return policy.getNotice({ channel = ChannelType.GUILD, conversationKey = key })
     end
 
     rawset(_G, "GetGuildInfo", function() end)
-    local loginChat, history = isReadOnly("guild::jaina-area52::pending1"), isReadOnly("guild::jaina-area52")
+    local loginChat, history = notice("guild::jaina-area52::pending1"), notice("guild::jaina-area52")
     rawset(_G, "GetGuildInfo", nil)
-    local withoutApi = isReadOnly("guild::jaina-area52")
+    local withoutApi, altWithoutApi = notice("guild::jaina-area52"), notice("guild::thrall-draenor")
     rawset(_G, "GetGuildInfo", savedInfo)
 
-    assert(not loginChat, "this login's own guild chat should be sendable")
-    assert(history, "unnamed history from an earlier login should be read-only")
-    assert(not withoutApi, "without the guild name API the chat should stay sendable")
+    assert(loginChat == nil, "this login's own guild chat should be sendable")
+    assert(history == "Historical group chat — read-only.", "unnamed history from an earlier login should be read-only")
+    assert(withoutApi == nil, "without the guild name API the chat should stay sendable")
+    assert(altWithoutApi == "Another character's history — read-only.", "another character's guild chat should be read-only")
   end
 
   -- Current-character group without membership shows the group send notice.

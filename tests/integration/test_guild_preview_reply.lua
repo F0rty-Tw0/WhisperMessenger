@@ -119,6 +119,26 @@ return function()
     assert(box.text() == "Only for my guild", "the text stays in the box")
   end, withoutGuildName)
 
+  -- test_a_reply_never_reaches_the_next_guild_whose_first_line_comes_before_its_name
+  for _, firstGuild in ipairs({ "Knights", false }) do
+    run(function(rig, _runtime, box)
+      rig.whisper("Hello!")
+      rig.guild("Early line")
+      box.type("Only for my guild")
+      rig.guildName = firstGuild or nil
+      rig.guildEvent()
+      rig.inGuild, rig.guildName = false, nil
+      rig.guildEvent()
+      rig.inGuild = true
+      rig.guildEvent()
+      rig.guild("Next guild's line")
+      box.enter()
+      assert(#rig.sent == 0, "sent to the wrong guild: " .. tostring(rig.sent[1]))
+    end, function(rig)
+      rig.guildName = nil
+    end)
+  end
+
   -- test_the_button_moves_a_typed_reply_to_the_guild_chat_in_a_lockdown
   run(function(rig, runtime, box)
     rig.guild("Raid at eight")

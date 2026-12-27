@@ -10,6 +10,7 @@ local NearbyChat = ns.NearbyChat or require("WhisperMessenger.Core.NearbyChat")
 local AddonComm = ns.AddonComm or require("WhisperMessenger.Transport.AddonComm")
 local Protocol = ns.MessageReactionProtocol or require("WhisperMessenger.Model.MessageReactionProtocol")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
+local ConversationKey = ns.GroupChatIngestConversationKey or require("WhisperMessenger.Core.Ingest.GroupChatIngest.ConversationKey")
 local Pending = ns.BootstrapWindowRuntimeGroupSendPending or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GroupSendPending")
 
 local GroupSendPolicy = {}
@@ -32,17 +33,15 @@ local function isWhisperChannel(channel)
   return channel == "WOW" or channel == "BN"
 end
 
--- A guild chat stored without its guild's name. While this login waits for the
--- name, only its own chat is known to be the current guild's; older unnamed
--- history may be another one's.
-local function isForeignUnnamedGuild(runtime, conversationKey)
-  local owner = Identity.GuildKeyOwner(conversationKey)
-  if owner ~= "" and owner ~= runtime.localProfileId then
-    return true
-  end
-  local store = runtime.store
-  -- Without this API no guild chat ever gets a name.
-  return store ~= nil and type(_G.GetGuildInfo) == "function" and conversationKey ~= store.pendingGuildKey
+local function isGuildKey(conversationKey)
+  return type(conversationKey) == "string" and string.find(conversationKey, "guild::", 1, true) == 1
+end
+
+-- This character's guild lines from an earlier login, stored before the guild
+-- name was known: they may be another guild's.
+local function isUnnamedGuildHistory(runtime, conversation)
+  local key = conversation.conversationKey
+  return isGuildKey(key) and (conversation.guildName or "") == "" and not ConversationKey.IsLiveGuild(runtime, key)
 end
 
 local function isForeignCharacterGroup(runtime, conversation, getPlayerGuildName)
@@ -55,7 +54,7 @@ local function isForeignCharacterGroup(runtime, conversation, getPlayerGuildName
   -- conversation, so "foreign" is decided by whether the current
   -- character is in the conversation's stored guild rather than by
   -- a trailing profileId on the key.
-  if string.find(conversationKey, "guild::", 1, true) == 1 then
+  if isGuildKey(conversationKey) then
     local storedGuildName = conversation.guildName
     if type(storedGuildName) == "string" and storedGuildName ~= "" then
       local playerGuildName = getPlayerGuildName()
@@ -65,7 +64,9 @@ local function isForeignCharacterGroup(runtime, conversation, getPlayerGuildName
       return true
     end
 
-    return isForeignUnnamedGuild(runtime, conversationKey)
+    -- Legacy per-character guild key: fall back to profileId compare.
+    local owner = Identity.GuildKeyOwner(conversationKey)
+    return owner ~= "" and owner ~= runtime.localProfileId
   end
 
   for _, prefix in ipairs(FOREIGN_PROFILE_GROUP_PREFIXES) do
@@ -123,7 +124,7 @@ function GroupSendPolicy.Create(options)
 
     -- A GUID-scoped conversation stays closed after the character joins a
     -- later group of the same channel type.
-    if conversation.leftGroup then
+    if conversation.leftGroup or isUnnamedGuildHistory(runtime, conversation) then
       return Localization.Text("Historical group chat — read-only.")
     end
 
@@ -168,11 +169,7 @@ function GroupSendPolicy.Create(options)
   -- The game sends guild text to the guild the player is in now. The box may
   -- still be open on another one: the window repaints late after a change.
   local function isForeignGuildSend(payload)
-    if payload.channel ~= ChannelType.GUILD then
-      return false
-    end
-    local conversation = runtime.store and runtime.store.conversations[payload.conversationKey] or payload
-    return isForeignCharacterGroup(runtime, conversation, getPlayerGuildName)
+    return isGuildKey(payload.conversationKey) and not ConversationKey.IsLiveGuild(runtime, payload.conversationKey)
   end
 
   local function sendPayload(payload)

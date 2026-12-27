@@ -74,14 +74,17 @@ end
 
 -- A guild line can arrive before GetGuildInfo resolves at login. Only a
 -- fresh thread from this session is safe to move. Older per-character
--- history may belong to a different guild, even on the same character.
-local function pendingKey(store, fallback)
+-- history may belong to a different guild, even on the same character. A key
+-- whose chat moved is not used again: a held card may still carry it.
+local function pendingKey(state, fallback)
+  local store = state.store
   if store.pendingGuildKey then
     return store.pendingGuildKey
   end
+  local renamed = state.renamedGuildKeys or {}
   local key = fallback
   local index = 0
-  while store.conversations[key] do
+  while store.conversations[key] or renamed[key] do
     index = index + 1
     key = fallback .. "::pending" .. index
   end
@@ -124,14 +127,25 @@ local function finishPending(state, key, name)
 end
 
 -- The key a chat has now, for a caller that kept one from before the guild
--- name arrived. A later login chat can use the old key again: a chat stored
--- under the key itself wins.
+-- name arrived. A chat stored under the key itself wins: lines of a guild left
+-- before its name was known can move back under the character's own key.
 function ConversationKey.Follow(state, key)
   local renamed = key ~= nil and state.renamedGuildKeys and state.renamedGuildKeys[key]
   if renamed and state.store.conversations[key] == nil then
     return renamed
   end
   return key
+end
+
+-- Whether key is the chat of the guild the character is in now. While the name
+-- is unknown, only this login's own chat is known to be; without the name API
+-- no guild chat ever gets a name.
+function ConversationKey.IsLiveGuild(state, key)
+  if state.store and key == state.store.pendingGuildKey then
+    return true
+  end
+  local liveKey, _, _, name = ConversationKey.Resolve(state, ChannelType.GUILD)
+  return key == liveKey and (name ~= nil or type(_G.GetGuildInfo) ~= "function")
 end
 
 -- On leave or logout keep any still-unidentified lines under the original
@@ -152,7 +166,7 @@ function ConversationKey.ForMessage(state, channel)
     if name and state.store.pendingGuildKey then
       finishPending(state, key, name)
     elseif not name and type(_G.GetGuildInfo) == "function" then
-      key = pendingKey(state.store, key)
+      key = pendingKey(state, key)
     end
   end
   return key, category, guid, name

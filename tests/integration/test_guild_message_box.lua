@@ -64,6 +64,14 @@ return function()
     typeAndJoinNextGuild(rig, box)
   end)
 
+  -- test_the_open_guild_chat_still_sends_after_its_stored_history_was_removed
+  run("Knights", function(rig, runtime, box)
+    box.type("Hi all")
+    runtime.store.conversations[Rig.GUILD] = nil
+    box.enter()
+    assert(rig.sent[1] == "GUILD:Hi all", "sent to guild, got " .. tostring(rig.sent[1]))
+  end)
+
   -- test_a_login_chat_sends_before_the_guild_name_arrives
   run(nil, function(rig, _runtime, box)
     box.type("Hi all")

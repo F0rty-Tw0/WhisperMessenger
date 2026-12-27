@@ -226,7 +226,7 @@ return function()
     assertOpen(runtime, WHISPER, "whispers", "widget click after the rename")
   end, withoutGuildName)
 
-  -- test_a_key_used_again_after_a_rename_names_the_new_chat
+  -- test_the_key_of_a_renamed_chat_is_never_given_to_the_next_guild
   Rig.Run(nil, function(rig, runtime)
     rig.guild("Early line")
     local pending = assert(runtime.store.pendingGuildKey)
@@ -235,8 +235,8 @@ return function()
     assert(ConversationKey.Follow(runtime, pending) == GUILD, "the old key leads to the named guild")
     rig.guildName = nil
     rig.guild("Next guild")
-    assert(runtime.store.pendingGuildKey == pending, "the key is used again")
-    assert(ConversationKey.Follow(runtime, pending) == pending, "a chat of its own wins over the rename")
+    assert(runtime.store.pendingGuildKey ~= pending, "the next guild's chat gets a key of its own")
+    assert(ConversationKey.Follow(runtime, pending) == GUILD, "the old key still leads to the first guild")
   end, withoutGuildName)
 
   -- test_a_guild_card_shows_the_guild_icon_only_without_a_class
