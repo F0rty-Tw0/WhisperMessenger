@@ -93,9 +93,7 @@ function WindowRuntime.Create(options)
     return widgetPreview.buildLatestIncomingPreview(contacts)
   end
 
-  local function acknowledgeLatestWidgetPreview(contacts)
-    return widgetPreview.acknowledgeLatestWidgetPreview(contacts)
-  end
+  local acknowledgeLatestWidgetPreview = widgetPreview.acknowledgeLatestWidgetPreview
 
   -- The widget icon, minimap button, detached preview and compartment entry.
   -- Nothing is built until setHandlers and applyIconMode run below.
@@ -287,9 +285,9 @@ function WindowRuntime.Create(options)
     externalPreview = externalPreview,
     getWidgetIcon = surfaces.getWidgetIcon,
     updateIconSurfaces = coordinator.updateIconSurfaces,
-  runtime.getMinimapIcon = surfaces.getMinimapIcon
   })
 
+  runtime.getMinimapIcon = surfaces.getMinimapIcon
   runtime.getActivePreviewSurface = function()
     return DetachedPreviewRuntime.ActiveSurface(accountState.settings, surfaces.getDetachedPreview, surfaces.getWidgetIcon)
   end

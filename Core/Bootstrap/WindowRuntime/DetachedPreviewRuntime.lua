@@ -99,8 +99,8 @@ function DetachedPreviewRuntime.Create(options)
     getPreviewAutoDismissSeconds = function()
       return IconRuntime.ResolveAutoDismissSeconds(settings())
     end,
-    onDismissPreview = function()
-      options.acknowledgeLatestWidgetPreview(options.buildContacts())
+    onDismissPreview = function(sentAt)
+      options.acknowledgeLatestWidgetPreview(options.buildContacts(), sentAt)
       options.refreshWindow()
     end,
     onOpenPreview = options.onOpenPreview,

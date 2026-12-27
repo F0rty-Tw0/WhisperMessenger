@@ -101,18 +101,6 @@ function WidgetPreview.Create(options)
     return latest
   end
 
-  local function acknowledgeLatestWidgetPreview(contacts)
-    local latest = findLatestIncomingPreview(contacts, true)
-    if latest == nil then
-      return
-    end
-
-    local acknowledgedAt = tonumber(accountState.widgetPreviewAcknowledgedAt) or 0
-    if latest.sentAt > acknowledgedAt then
-      accountState.widgetPreviewAcknowledgedAt = latest.sentAt
-    end
-  end
-
   -- Acknowledge one message (the one being answered) without touching newer ones.
   local function acknowledgeWidgetPreviewThrough(sentAt)
     local stamp = tonumber(sentAt)
@@ -124,6 +112,19 @@ function WidgetPreview.Create(options)
     if stamp > acknowledgedAt then
       accountState.widgetPreviewAcknowledgedAt = stamp
     end
+  end
+
+  -- closedSentAt: the message on the card that was closed (nil: the messenger
+  -- opened or closed). A newer one that could show still waits for its redraw:
+  -- guild lines take a moment.
+  local function acknowledgeLatestWidgetPreview(contacts, closedSentAt)
+    local showable = closedSentAt and findLatestIncomingPreview(contacts)
+    if showable and showable.sentAt > closedSentAt then
+      acknowledgeWidgetPreviewThrough(closedSentAt)
+      return
+    end
+    local latest = findLatestIncomingPreview(contacts, true)
+    acknowledgeWidgetPreviewThrough(latest and latest.sentAt)
   end
 
   return {

@@ -69,8 +69,8 @@ function MinimapIconRuntime.Create(options)
     getPreviewAutoDismissSeconds = function()
       return IconRuntime.ResolveAutoDismissSeconds(settings())
     end,
-    onDismissPreview = function()
-      acknowledgeLatestWidgetPreview(buildContacts())
+    onDismissPreview = function(sentAt)
+      acknowledgeLatestWidgetPreview(buildContacts(), sentAt)
       refreshWindow()
     end,
     onOpenPreview = options.onOpenPreview,

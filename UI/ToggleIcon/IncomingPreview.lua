@@ -34,6 +34,7 @@ function IncomingPreview.Create(factory, frame, options)
   local lastLineID = nil
   -- The chat of the message on the card; nil: none given.
   local shownKey = nil
+  local shownSentAt = nil
   -- A preview another addon put here; its callbacks come pre-wrapped.
   local externalEntry = nil
   local suppressed = false
@@ -49,17 +50,20 @@ function IncomingPreview.Create(factory, frame, options)
     local hadExternal = externalEntry ~= nil
     autoDismiss.cancel()
     lastPreviewSenderName, lastPreviewMessageText, lastPreviewClassTag = nil, nil, nil
-    shownKey = nil
+    shownKey, shownSentAt = nil, nil
     externalEntry = nil
     content.clear()
     previewFrame:Hide()
     notifyExternalChanged(hadExternal)
   end
 
+  -- The owner gets the time of the closed message: a newer one may wait for
+  -- its redraw.
   local function triggerDismiss()
+    local sentAt = shownSentAt
     clearIncomingPreview()
     if options.onDismissPreview then
-      options.onDismissPreview()
+      options.onDismissPreview(sentAt)
     end
   end
 
@@ -114,13 +118,13 @@ function IncomingPreview.Create(factory, frame, options)
     return openOwnPreview()
   end
 
-  if dismiss.button.SetScript then
-    dismiss.button:SetScript("OnClick", dismissCurrent)
-  end
-
   -- The chat of WM's own card on screen; nil without one.
   local function shownPreviewKey()
     return previewFrame:IsVisible() and shownKey or nil
+  end
+
+  if dismiss.button.SetScript then
+    dismiss.button:SetScript("OnClick", dismissCurrent)
   end
 
   if previewFrame.SetScript then
@@ -184,6 +188,7 @@ function IncomingPreview.Create(factory, frame, options)
 
     -- Also for the same message: a login chat's key changes under its card.
     shownKey = meta and meta.conversationKey
+    shownSentAt = meta and meta.sentAt
     local lineID = meta and meta.lineID
     if not isSameContent or lineID ~= lastLineID then
       lastLineID = lineID
@@ -214,7 +219,7 @@ function IncomingPreview.Create(factory, frame, options)
     hold.onCleared()
     autoDismiss.cancel()
     lastPreviewSenderName, lastPreviewMessageText, lastPreviewClassTag = nil, nil, nil
-    shownKey = nil
+    shownKey, shownSentAt = nil, nil
     externalEntry = entry
     renderContent(entry.sender, entry.text, entry.classTag, nil, entry.detail)
     fitWidth()
@@ -264,12 +269,12 @@ function IncomingPreview.Create(factory, frame, options)
     setExternalPreview = setExternalPreview,
     isExternalShown = isExternalShown,
     openShownPreview = openShownPreview,
+    shownPreviewKey = shownPreviewKey,
     setSuppressed = setSuppressed,
     applyPreviewPosition = positioner.apply,
     applyTheme = applyTheme,
     replyHold = hold,
   }
-    shownPreviewKey = shownPreviewKey,
 end
 
 ns.ToggleIconIncomingPreview = IncomingPreview

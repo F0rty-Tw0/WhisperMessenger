@@ -62,6 +62,24 @@ return function()
     rig.expect("Raid at eight", "a whisper without a line ID")
   end)
 
+  -- test_closing_a_card_keeps_a_newer_guild_line_it_did_not_show_yet
+  for _, finish in ipairs({ "close", "timeOut" }) do
+    for _, first in ipairs({ "whisper", "guild" }) do
+      Rig.Run(nil, function(rig, runtime)
+        rig[first]("On the card")
+        local schedule = runtime.scheduleIncomingRefresh
+        runtime.scheduleIncomingRefresh = function() end
+        rig.guild("Not drawn yet")
+        runtime.scheduleIncomingRefresh = schedule
+        rig.expect("On the card", "the redraw still waits")
+        rig[finish]()
+        rig.expect("Not drawn yet", finish .. " of a " .. first .. " card")
+        rig[finish]()
+        rig.expect(nil, "the newer line was closed too")
+      end)
+    end
+  end
+
   -- test_a_repeated_guild_line_restarts_the_timer
   Rig.Run(nil, function(rig)
     rig.guild("inv")
