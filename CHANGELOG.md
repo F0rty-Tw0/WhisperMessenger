@@ -12,6 +12,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 - Fixed: Guild chat stays editable during login. Messages, unread counts and drafts follow your guild when its name becomes available.
 - Fixed: The whisper preview now goes away once you have read or answered that whisper in the game's own chat.
 - Fixed: clicking a message preview now always opens the chat it shows, even if another message arrives at that moment.
+- Fixed: when someone sends you the same message twice in a row, the message preview now stays up for its full time after the second one.
 - The game now loads the addon much faster the first time you log in after installing or updating it.
 - Twitch Emotes: emotes in chat bubbles are now about twice as big, so they are easier to see. The chat list, tooltips and message previews keep the small size.
 - Fixed: a whisper from a Pandaren, Dracthyr or Earthen no longer marks that player as your own faction when the messenger does not know theirs.
