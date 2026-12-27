@@ -114,9 +114,9 @@ return function()
     }
     rig.whisper("Hello!")
     rig.guild("Raid at eight")
-    local input = FindUI.find(runtime.icon.previewFrame, function(node)
+    local input = assert(FindUI.find(runtime.icon.previewFrame, function(node)
       return node.frameType == "EditBox"
-    end)
+    end))
     input:SetText("On my way")
     input.scripts.OnEnterPressed(input)
     assert(#sent == 1 and sent[1] == "GUILD:On my way", "answered in guild chat, got " .. tostring(sent[1]))

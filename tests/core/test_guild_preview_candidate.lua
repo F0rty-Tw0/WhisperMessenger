@@ -120,6 +120,7 @@ end
 
 return function()
   local savedInfo = rawget(_G, "GetGuildInfo")
+  ---@type string?
   local guildName = "Knights"
   rawset(_G, "GetGuildInfo", function()
     return guildName

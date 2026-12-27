@@ -47,6 +47,15 @@ return function()
     assert(runtime.window.optionsPanel:IsShown(), "leave the separate settings window open")
   end)
 
+  -- test_the_guild_key_returns_to_guild_from_the_whispers_tab
+  CompactRuntime.Run({ compactLayout = false }, function(runtime)
+    pressGuildKey(runtime)
+    runtime.window.setTabMode("whispers")
+    pressGuildKey(runtime)
+    assert(runtime.isWindowVisible() and runtime.window.getTabMode() == "groups", "Guild was not on screen, so the key opens it")
+    assert(runtime.activeConversationKey == GUILD)
+  end)
+
   -- test_opening_guild_with_the_key_clears_a_whisper_card_and_keeps_it_unread
   CompactRuntime.Run({ iconDock = false }, function(runtime)
     local card = receiveWhisper(runtime)
@@ -195,12 +204,20 @@ return function()
     saved[CompactRuntime.KEY].lastActivityAt = os.time() - 60
     pressGuildKey(runtime)
     assert(saved[CompactRuntime.KEY], "opening Guild must keep the oldest whisper")
+    pressGuildKey(runtime)
+    pressGuildKey(runtime)
+    assert(saved[CompactRuntime.KEY], "opening it again must keep it too")
+    runtime.store.lastRetentionSweepAt = runtime.now()
+    receiveGroupLine(runtime, "CHAT_MSG_GUILD", 1)
+    assert(saved[CompactRuntime.KEY] == nil and saved[CompactRuntime.OTHER], "the first real line enforces the limit")
   end)
 
   -- test_empty_guild_composer_has_an_owner_before_the_first_line
   CompactRuntime.Run(nil, function(runtime)
     pressGuildKey(runtime)
-    assert(runtime.store.conversations[GUILD].ownerProfileId == runtime.localProfileId, "missing owner")
+    local chat = runtime.store.conversations[GUILD]
+    assert(chat.ownerProfileId == runtime.localProfileId, "missing owner")
+    assert(chat.guildName == "Knights", "missing guild name")
   end)
 
   -- test_opening_an_empty_guild_does_not_leave_a_permanent_row
