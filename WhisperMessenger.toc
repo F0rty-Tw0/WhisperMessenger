@@ -605,6 +605,7 @@ Core/Bootstrap/LifecycleHandlers/ZoneNotify.lua
 Core/Bootstrap/WindowCoordinator/ChatCover.lua
 Core/Bootstrap/WindowCoordinator/IconSurfaces.lua
 Core/Bootstrap/WindowCoordinator/RequestFollow.lua
+Core/Bootstrap/WindowRuntime/GuildPreview.lua
 Core/Bootstrap/WindowCoordinator/IncomingRefresh.lua
 Core/Bootstrap/WindowCoordinator.lua
 Core/Bootstrap/LifecycleHandlers/Common.lua
