@@ -85,7 +85,7 @@ function WindowRuntime.Create(options)
 
   local widgetPreview = WidgetPreview.Create({
     accountState = accountState,
-    runtimeStore = runtime.store or {},
+    runtime = runtime,
     badgeFilter = BadgeFilter,
   })
 

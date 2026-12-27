@@ -13,6 +13,7 @@ local OnlineNotify = ns.BootstrapLifecycleHandlersOnlineNotify or require("Whisp
 local RelationshipRefresh = ns.BootstrapLifecycleHandlersRelationshipRefresh
   or require("WhisperMessenger.Core.Bootstrap.LifecycleHandlers.RelationshipRefresh")
 local ConversationKey = ns.GroupChatIngestConversationKey or require("WhisperMessenger.Core.Ingest.GroupChatIngest.ConversationKey")
+local GuildPreview = ns.BootstrapWindowRuntimeGuildPreview or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GuildPreview")
 local MessageReactions = ns.MessageReactions or require("WhisperMessenger.Model.MessageReactions")
 
 local LifecycleHandlers = {}
@@ -27,6 +28,11 @@ function LifecycleHandlers.Handle(Bootstrap, event, deps, ...)
     -- Rebind the composer before another keystroke can write to the old key.
     if moved and runtime.isWindowVisible and runtime.isWindowVisible() then
       runtime.refreshWindow()
+    end
+    -- Joining, leaving or a late name changes the guild the icons show. Only
+    -- then: roster updates are frequent.
+    if GuildPreview.NoteLiveKey(runtime) and runtime.updateIconSurfaces then
+      runtime.updateIconSurfaces()
     end
   end
   if event == "PLAYER_GUILD_UPDATE" then
