@@ -75,19 +75,23 @@ end
 -- A guild line can arrive before GetGuildInfo resolves at login. Only a
 -- fresh thread from this session is safe to move. Older per-character
 -- history may belong to a different guild, even on the same character. A key
--- whose chat moved is not used again: a held card may still carry it.
+-- is given out once per session, also when its chat moved or was deleted: a
+-- held card may still carry it. The fallback counts too, because a chat left
+-- without a name moves back under it.
 local function pendingKey(state, fallback)
   local store = state.store
   if store.pendingGuildKey then
     return store.pendingGuildKey
   end
-  local renamed = state.renamedGuildKeys or {}
+  local used = state.usedGuildKeys or {}
   local key = fallback
   local index = 0
-  while store.conversations[key] or renamed[key] do
+  while store.conversations[key] or used[key] do
     index = index + 1
     key = fallback .. "::pending" .. index
   end
+  used[key], used[fallback] = true, true
+  state.usedGuildKeys = used
   store.pendingGuildKey = key
   return key
 end

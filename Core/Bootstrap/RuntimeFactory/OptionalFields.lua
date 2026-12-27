@@ -20,6 +20,7 @@ local OptionalFields = {
   "guildChat",
   "iconGuildKey",
   "renamedGuildKeys",
+  "usedGuildKeys",
   "compactLayoutActive",
   "externalPreview",
   "hiddenByCombat",

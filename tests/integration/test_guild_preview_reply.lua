@@ -1,4 +1,5 @@
 -- The reply box under a guild card.
+local ConversationStore = require("WhisperMessenger.Model.ConversationStore")
 local FindUI = require("tests.helpers.find_ui")
 local Localization = require("WhisperMessenger.Locale.Localization")
 local Rig = require("tests.helpers.guild_preview_rig")
@@ -137,6 +138,27 @@ return function()
     end, function(rig)
       rig.guildName = nil
     end)
+  end
+
+  -- test_a_reply_never_reaches_the_next_guild_after_its_own_chat_was_deleted
+  for _, olderHistory in ipairs({ false, true }) do
+    run(function(rig, runtime, box)
+      if olderHistory then
+        ConversationStore.AppendIncoming(runtime.store, "guild::me", { text = "Old line", sentAt = rig.now, channel = "GUILD" }, false)
+      end
+      rig.whisper("Hello!")
+      rig.guild("Early line")
+      box.type("Only for my guild")
+      rig.inGuild = false
+      rig.guildEvent()
+      ConversationStore.Remove(runtime.store, "guild::me")
+      runtime.refreshWindow()
+      rig.inGuild = true
+      rig.guildEvent()
+      rig.guild("Next guild's line")
+      box.enter()
+      assert(#rig.sent == 0, "sent to the wrong guild: " .. tostring(rig.sent[1]))
+    end, withoutGuildName)
   end
 
   -- test_the_button_moves_a_typed_reply_to_the_guild_chat_in_a_lockdown
