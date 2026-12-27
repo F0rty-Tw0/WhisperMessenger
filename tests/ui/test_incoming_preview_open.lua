@@ -12,8 +12,9 @@ local function build(onOpenPreview)
   parent:Show()
   local state = { opened = 0, dismissed = 0 }
   state.preview = IncomingPreview.Create(factory, parent, {
-    onOpenPreview = onOpenPreview and function()
+    onOpenPreview = onOpenPreview and function(key)
       state.opened = state.opened + 1
+      state.openedKey = key
     end or nil,
     onDismissPreview = function()
       state.dismissed = state.dismissed + 1
@@ -34,6 +35,29 @@ return function()
     state.preview.setIncomingPreview("Jaina", "Need help?", "MAGE")
     fire(state.preview.frame, "OnMouseUp", "LeftButton")
     assert(state.opened == 1, "left-click opens the chat once, got " .. state.opened)
+  end
+
+  local function test_left_click_names_the_chat_on_the_card()
+    local state = build(true)
+    state.preview.setIncomingPreview("Jaina", "Need help?", "MAGE", { conversationKey = "wow::jaina" })
+    fire(state.preview.frame, "OnMouseUp", "LeftButton")
+    assert(state.openedKey == "wow::jaina", "the click names Jaina's chat, got " .. tostring(state.openedKey))
+  end
+
+  local function test_the_key_follows_an_update_with_the_same_message()
+    local state = build(true)
+    state.preview.setIncomingPreview("Jaina", "Hi", "MAGE", { conversationKey = "guild::me", lineID = 7 })
+    state.preview.setIncomingPreview("Jaina", "Hi", "MAGE", { conversationKey = "guild::knights", lineID = 7 })
+    fire(state.preview.frame, "OnMouseUp", "LeftButton")
+    assert(state.openedKey == "guild::knights", "the renamed chat, got " .. tostring(state.openedKey))
+  end
+
+  local function test_no_key_outlives_its_card()
+    local state = build(true)
+    state.preview.setIncomingPreview("Jaina", "Hi", "MAGE", { conversationKey = "wow::jaina" })
+    state.preview.setIncomingPreview(nil, nil, nil)
+    fire(state.preview.frame, "OnMouseUp", "LeftButton")
+    assert(state.openedKey == nil, "cleared, got " .. tostring(state.openedKey))
   end
 
   local function test_left_click_without_an_open_callback_does_nothing()
@@ -84,6 +108,9 @@ return function()
   end
 
   test_left_click_on_a_whisper_preview_asks_to_open_it()
+  test_left_click_names_the_chat_on_the_card()
+  test_the_key_follows_an_update_with_the_same_message()
+  test_no_key_outlives_its_card()
   test_left_click_without_an_open_callback_does_nothing()
   test_right_click_still_dismisses_and_does_not_open()
   test_item_link_click_does_not_open_the_chat()

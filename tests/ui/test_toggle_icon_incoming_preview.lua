@@ -39,4 +39,12 @@ return function()
   assert(preview.frame.shown == false, "preview should hide after dismiss")
   assert(preview.senderLabel.text == "", "sender label should clear after dismiss")
   assert(preview.messageLabel.text == "", "message label should clear after dismiss")
+
+  -- test_a_message_without_a_class_shows_the_guild_icon_only_for_guild_chat
+  preview.setIncomingPreview("Jaina (Guild)", "hi", nil, { conversationKey = "guild::knights", channel = "GUILD" })
+  assert(preview.classIcon.texturePath == Theme.ChannelIcon("GUILD"), "guild line: the guild icon")
+  preview.setIncomingPreview("Jaina", "hi", nil, { conversationKey = "bnet::7", channel = "BN" })
+  assert(preview.classIcon.texturePath == Theme.TEXTURES.bnet_icon, "whisper: the Battle.net icon")
+  preview.setIncomingPreview("Jaina (Guild)", "hi", "MAGE", { conversationKey = "guild::knights", channel = "GUILD" })
+  assert(preview.classIcon.texturePath == Theme.ClassIcon("MAGE"), "a known class wins")
 end
