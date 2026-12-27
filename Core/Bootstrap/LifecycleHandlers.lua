@@ -30,8 +30,10 @@ function LifecycleHandlers.Handle(Bootstrap, event, deps, ...)
       runtime.refreshWindow()
     end
     -- Joining, leaving or a late name changes the guild the icons show. Only
-    -- then: roster updates are frequent.
-    if GuildPreview.NoteLiveKey(runtime) and runtime.updateIconSurfaces then
+    -- then: roster updates are frequent. A redraw between the name and this
+    -- event has noted the new guild already, but not its moved lines.
+    local changed = GuildPreview.NoteLiveKey(runtime)
+    if (changed or moved) and runtime.updateIconSurfaces then
       runtime.updateIconSurfaces()
     end
   end

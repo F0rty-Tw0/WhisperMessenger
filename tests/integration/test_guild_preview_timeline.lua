@@ -189,6 +189,17 @@ return function()
     rig.guildName = nil
   end)
 
+  -- test_the_login_card_returns_when_a_redraw_came_between_the_name_and_its_event
+  Rig.Run(nil, function(rig, runtime)
+    rig.guild("Early line")
+    rig.guildName = "Knights"
+    runtime.updateIconSurfaces()
+    rig.guildEvent()
+    rig.expect("Early line", "after the event")
+  end, function(rig)
+    rig.guildName = nil
+  end)
+
   -- test_an_unread_line_from_before_a_reload_shows_unless_it_was_dismissed
   for _, dismissed in ipairs({ false, true }) do
     Rig.Run(nil, function(rig, runtime)
