@@ -7,7 +7,6 @@ local Guards = ns.PublicApiGuards or require("WhisperMessenger.Core.PublicApi.Gu
 local SendHandler = ns.BootstrapSendHandler or require("WhisperMessenger.Core.Bootstrap.SendHandler")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 local ConversationKey = ns.GroupChatIngestConversationKey or require("WhisperMessenger.Core.Ingest.GroupChatIngest.ConversationKey")
-local GuildPreview = ns.BootstrapWindowRuntimeGuildPreview or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GuildPreview")
 local ConversationSnapshot = ns.ConversationSnapshot or require("WhisperMessenger.Model.ConversationSnapshot")
 
 local PreviewReplyRuntime = {}
@@ -45,11 +44,6 @@ function PreviewReplyRuntime.Create(options)
   local function submit(meta, text)
     local contact = findContact(buildContacts(), keyOf(meta))
     if contact == nil then
-      return false
-    end
-    -- A card held while the player changed guild: the game would send the text
-    -- to the new one. The key tells them apart also before the name is known.
-    if contact.channel == "GUILD" and contact.conversationKey ~= GuildPreview.LiveKey(runtime) then
       return false
     end
 

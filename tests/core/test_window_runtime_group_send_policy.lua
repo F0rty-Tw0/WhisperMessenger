@@ -90,6 +90,35 @@ return function()
     }) == "Another character's history — read-only.", "different guild history should be read-only")
   end
 
+  -- An unnamed guild chat is sendable only while it is this login's own; one
+  -- from an earlier login may belong to another guild. Without the guild name
+  -- API every guild chat is unnamed, so there it stays sendable.
+  do
+    local savedInfo = rawget(_G, "GetGuildInfo")
+    local store = { conversations = {}, pendingGuildKey = "guild::jaina-area52::pending1" }
+    local policy = GroupSendPolicy.Create({
+      runtime = RestrictionPredicates.Add({ localProfileId = "jaina-area52", chatApi = {}, store = store }),
+      chatGateway = {
+        CanSend = function()
+          return true
+        end,
+      },
+    })
+    local function isReadOnly(key)
+      return policy.getNotice({ channel = ChannelType.GUILD, conversationKey = key }) ~= nil
+    end
+
+    rawset(_G, "GetGuildInfo", function() end)
+    local loginChat, history = isReadOnly("guild::jaina-area52::pending1"), isReadOnly("guild::jaina-area52")
+    rawset(_G, "GetGuildInfo", nil)
+    local withoutApi = isReadOnly("guild::jaina-area52")
+    rawset(_G, "GetGuildInfo", savedInfo)
+
+    assert(not loginChat, "this login's own guild chat should be sendable")
+    assert(history, "unnamed history from an earlier login should be read-only")
+    assert(not withoutApi, "without the guild name API the chat should stay sendable")
+  end
+
   -- Current-character group without membership shows the group send notice.
   do
     local policy = GroupSendPolicy.Create({

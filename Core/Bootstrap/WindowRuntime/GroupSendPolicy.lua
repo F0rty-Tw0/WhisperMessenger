@@ -32,6 +32,19 @@ local function isWhisperChannel(channel)
   return channel == "WOW" or channel == "BN"
 end
 
+-- A guild chat stored without its guild's name. While this login waits for the
+-- name, only its own chat is known to be the current guild's; older unnamed
+-- history may be another one's.
+local function isForeignUnnamedGuild(runtime, conversationKey)
+  local owner = Identity.GuildKeyOwner(conversationKey)
+  if owner ~= "" and owner ~= runtime.localProfileId then
+    return true
+  end
+  local store = runtime.store
+  -- Without this API no guild chat ever gets a name.
+  return store ~= nil and type(_G.GetGuildInfo) == "function" and conversationKey ~= store.pendingGuildKey
+end
+
 local function isForeignCharacterGroup(runtime, conversation, getPlayerGuildName)
   local conversationKey = conversation and conversation.conversationKey
   if type(conversationKey) ~= "string" then
@@ -52,9 +65,7 @@ local function isForeignCharacterGroup(runtime, conversation, getPlayerGuildName
       return true
     end
 
-    -- Legacy per-character guild key: fall back to profileId compare.
-    local owner = Identity.GuildKeyOwner(conversationKey)
-    return owner ~= "" and owner ~= runtime.localProfileId
+    return isForeignUnnamedGuild(runtime, conversationKey)
   end
 
   for _, prefix in ipairs(FOREIGN_PROFILE_GROUP_PREFIXES) do
@@ -154,6 +165,16 @@ function GroupSendPolicy.Create(options)
     return addonComm.SendGroup(runtime.chatApi, AddonComm.PREFIX_REACTION, encoded, payload.channel)
   end
 
+  -- The game sends guild text to the guild the player is in now. The box may
+  -- still be open on another one: the window repaints late after a change.
+  local function isForeignGuildSend(payload)
+    if payload.channel ~= ChannelType.GUILD then
+      return false
+    end
+    local conversation = runtime.store and runtime.store.conversations[payload.conversationKey] or payload
+    return isForeignCharacterGroup(runtime, conversation, getPlayerGuildName)
+  end
+
   local function sendPayload(payload)
     if type(payload) ~= "table" then
       return false
@@ -164,7 +185,7 @@ function GroupSendPolicy.Create(options)
     if not isSupportedGroupChannel(payload.channel) then
       return sendNormal(payload, payload.text)
     end
-    if isCompetitive(runtime) or not hasConversationKey(payload) then
+    if isCompetitive(runtime) or not hasConversationKey(payload) or isForeignGuildSend(payload) then
       return false
     end
 
