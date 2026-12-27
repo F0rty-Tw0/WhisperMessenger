@@ -10,6 +10,7 @@ end
 -- line at the first release more than 30 days later; it reads one entry per
 -- line, so keep that form.
 local NewFeatures = {
+  { id = "widgetPreviewGuild", page = "whispers" },
   { id = "playSoundOnGuild", page = "notifications" },
   { id = "guildSound", page = "notifications" },
   { id = "unreadCounts", page = "notifications", released = "2026-12-24" },

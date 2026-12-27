@@ -99,6 +99,7 @@ function SettingsPanels.Create(factory, options)
         showInviteLink = settingsConfig.showInviteLink,
         showChannelContext = settingsConfig.showChannelContext,
         showWidgetMessagePreview = settingsConfig.showWidgetMessagePreview,
+        widgetPreviewGuild = settingsConfig.widgetPreviewGuild,
         widgetPreviewReply = settingsConfig.widgetPreviewReply,
         addonGreetings = settingsConfig.addonGreetings,
       },

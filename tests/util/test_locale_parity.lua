@@ -27,6 +27,8 @@ local WIDGET_PREVIEW_KEYS = {
 }
 local GUILD_CHAT_KEYS = {
   "Toggle Guild Chat",
+  "Show guild messages in the preview",
+  "Shows new messages from your guild in the same preview. The newest message wins, so a guild message can replace a whisper.",
 }
 local COMMUNITY_NOTICE_KEYS = {
   "Read-only here. Reply in the game's Communities window.",
