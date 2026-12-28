@@ -5,6 +5,7 @@ local SavedState = require("WhisperMessenger.Persistence.SavedState")
 local SettingReactions = require("WhisperMessenger.Core.Bootstrap.WindowRuntime.SettingReactions")
 local GroupSendPolicy = require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GroupSendPolicy")
 local DataBuilder = require("WhisperMessenger.UI.ContactsList.DataBuilder")
+local Store = require("WhisperMessenger.Model.ConversationStore")
 
 -- Joining a group gives it a chat to write in before anyone has said a word.
 return function()
@@ -27,7 +28,10 @@ return function()
     return grouped[category] == true
   end)
   rawset(_G, "IsInRaid", function(category)
-    return raid[category or HOME] == true
+    if category == nil then
+      return raid[HOME] == true or raid[INSTANCE] == true
+    end
+    return raid[category] == true
   end)
 
   local PROFILE = "arthas-area52"
@@ -152,6 +156,70 @@ return function()
     assert(refreshes.count == 0, "nothing changed, nothing redraws")
   end
 
+  -- test_roster_update_keeps_the_unused_instance_chat
+  do
+    local Bootstrap, conversations = setup()
+    join(Bootstrap, INSTANCE)
+    fire(Bootstrap, "GROUP_ROSTER_UPDATE")
+    assert(conversations[INSTANCE_KEY] ~= nil, "still in the instance group: its chat stays")
+  end
+
+  -- test_party_in_a_battleground_raid_keeps_its_party_chat
+  do
+    local Bootstrap, conversations = setup()
+    join(Bootstrap, HOME)
+    raid[INSTANCE] = true
+    join(Bootstrap, INSTANCE)
+    fire(Bootstrap, "GROUP_ROSTER_UPDATE")
+    assert(conversations[PARTY_KEY] and conversations[INSTANCE_KEY], "the party and the battleground each have a chat")
+    assert(conversations[RAID_KEY] == nil, "a battleground raid is not the player's own raid")
+  end
+
+  -- test_roster_update_before_the_join_opens_one_chat
+  do
+    local Bootstrap, conversations = setup()
+    grouped[HOME] = true
+    fire(Bootstrap, "GROUP_ROSTER_UPDATE")
+    join(Bootstrap, HOME)
+    assert(conversations[PARTY_KEY] and countOf(conversations) == 1, "one chat, whatever event comes first")
+  end
+
+  -- test_rejoining_the_same_group_reopens_its_chat_and_redraws
+  do
+    local Bootstrap, conversations, refreshes = setup()
+    join(Bootstrap, HOME)
+    say(Bootstrap, 4)
+    leave(Bootstrap, HOME)
+    refreshes.count = 0
+    join(Bootstrap, HOME)
+    assert(conversations[PARTY_KEY].leftGroup == nil, "the same group's chat is writable again")
+    assert(refreshes.count == 1, "the reopened chat redraws once, got " .. refreshes.count)
+  end
+
+  -- test_deleted_chat_stays_deleted_until_the_next_join
+  do
+    local Bootstrap, conversations = setup()
+    join(Bootstrap, HOME)
+    Store.Remove(Bootstrap.runtime.store, PARTY_KEY)
+    fire(Bootstrap, "GROUP_ROSTER_UPDATE")
+    fire(Bootstrap, "PLAYER_ENTERING_WORLD")
+    assert(conversations[PARTY_KEY] == nil, "a chat the player deleted must not come back by itself")
+    join(Bootstrap, HOME)
+    assert(conversations[PARTY_KEY] ~= nil, "joining again opens it again")
+  end
+
+  -- test_deleted_chat_that_a_line_created_stays_deleted
+  do
+    local Bootstrap, conversations = setup()
+    grouped[HOME] = true
+    Bootstrap.runtime.groupPartyGUIDsByCategory[HOME] = GUID
+    say(Bootstrap, 5)
+    fire(Bootstrap, "GROUP_ROSTER_UPDATE")
+    Store.Remove(Bootstrap.runtime.store, PARTY_KEY)
+    fire(Bootstrap, "GROUP_ROSTER_UPDATE")
+    assert(conversations[PARTY_KEY] == nil, "deleting a used chat holds too")
+  end
+
   -- test_leaving_removes_an_unused_chat
   do
     local Bootstrap, conversations = setup()
@@ -195,7 +263,11 @@ return function()
     join(Bootstrap, HOME)
     fire(Bootstrap, "PLAYER_LOGOUT")
     assert(conversations[PARTY_KEY] == nil, "an unused chat must not show up on other characters")
+    -- The game builds a new runtime from the saved variables.
+    local old = Bootstrap.runtime
+    Bootstrap.runtime = RuntimeFactory.CreateRuntimeState(old.accountState, old.characterState, PROFILE, { localPlayerGuid = "Player-1-42" })
     fire(Bootstrap, "PLAYER_ENTERING_WORLD")
+    conversations = Bootstrap.runtime.store.conversations
     assert(conversations[PARTY_KEY] ~= nil, "still in the party after a reload: the chat is back")
   end
 

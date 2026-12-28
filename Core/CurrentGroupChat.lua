@@ -49,10 +49,21 @@ local function channelFor(category)
   return isRaid and ChannelType.RAID or ChannelType.PARTY
 end
 
+-- Chats of the current groups that were in the list this session. One that is
+-- gone was deleted by the player, so only the next join opens it again.
+local function seenKeys(runtime)
+  runtime.seenGroupChats = runtime.seenGroupChats or {}
+  return runtime.seenGroupChats
+end
+
 local function ensureChat(runtime, channel)
   local key, groupCategory, partyGUID = ConversationKey.Resolve(runtime, channel)
   local conversations = runtime.store.conversations
-  if key == nil or areGroupChatsOff(runtime) or conversations[key] ~= nil then
+  if key == nil or areGroupChatsOff(runtime) then
+    return false
+  end
+  seenKeys(runtime)[key] = true
+  if conversations[key] ~= nil then
     return false
   end
   -- Stored directly: at the chat limit Store.EnsureConversation would delete
@@ -83,12 +94,14 @@ function CurrentGroupChat.Sync(runtime)
 
   local home = _G.IsInGroup(homeCategory()) and channelFor(homeCategory())
   local instance = _G.IsInGroup(instanceCategory()) and ChannelType.INSTANCE_CHAT
+  local seen = seenKeys(runtime)
   local changed = false
   for _, channel in ipairs({ ChannelType.PARTY, ChannelType.RAID, ChannelType.INSTANCE_CHAT }) do
     local key, _, partyGUID = ConversationKey.Resolve(runtime, channel)
     if channel ~= home and channel ~= instance then
+      seen[key] = nil
       changed = StoreRetention.RemoveUnused(runtime.store, key) or changed
-    elseif partyGUID then
+    elseif partyGUID and not seen[key] then
       -- Without a GUID the join is still on its way (or already gone), and a
       -- chat opened now would stand next to the one the join opens.
       changed = ensureChat(runtime, channel) or changed
