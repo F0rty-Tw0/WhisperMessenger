@@ -12,6 +12,7 @@ local GroupMembership = ns.BootstrapLifecycleHandlersGroupMembership or require(
 local OnlineNotify = ns.BootstrapLifecycleHandlersOnlineNotify or require("WhisperMessenger.Core.Bootstrap.LifecycleHandlers.OnlineNotify")
 local RelationshipRefresh = ns.BootstrapLifecycleHandlersRelationshipRefresh
   or require("WhisperMessenger.Core.Bootstrap.LifecycleHandlers.RelationshipRefresh")
+local CurrentGroupChat = ns.CurrentGroupChat or require("WhisperMessenger.Core.CurrentGroupChat")
 local ConversationKey = ns.GroupChatIngestConversationKey or require("WhisperMessenger.Core.Ingest.GroupChatIngest.ConversationKey")
 local GuildPreview = ns.BootstrapWindowRuntimeGuildPreview or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GuildPreview")
 local MessageReactions = ns.MessageReactions or require("WhisperMessenger.Model.MessageReactions")
@@ -112,6 +113,9 @@ function LifecycleHandlers.Handle(Bootstrap, event, deps, ...)
   end
 
   if event == "PLAYER_ENTERING_WORLD" then
+    if CurrentGroupChat.Sync(Bootstrap.runtime) and Bootstrap.runtime.refreshWindow then
+      Bootstrap.runtime.refreshWindow()
+    end
     return Presence.handlePlayerEnteringWorld(Bootstrap, deps)
   end
 

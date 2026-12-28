@@ -60,13 +60,25 @@ local function isUnused(conversation)
   return (messages == nil or #messages == 0) and (conversation.lastActivityAt or 0) == 0
 end
 
--- Opening Guild creates a composer before there is history. Do not save an
--- unused row across characters, but keep any draft or customization.
-function StoreRetention.PruneEmptyGuilds(state)
-  for key, chat in pairs(state.conversations) do
-    if chat.channel == "GUILD" and isUnused(chat) and not (chat.draft or chat.pinned or chat.muted or chat.note or chat.nickname) then
-      StoreRetention.Remove(state, key, StoreRetention.REASON_RETENTION)
-    end
+-- Guild and the current group (openedAt) open a composer before there is
+-- history. Removes such a chat while unused, but keeps any draft or
+-- customization. Returns true when it was removed.
+function StoreRetention.RemoveUnused(state, key)
+  local chat = state.conversations[key]
+  if chat == nil or not (chat.channel == "GUILD" or chat.openedAt) or not isUnused(chat) then
+    return false
+  end
+  if chat.draft or chat.pinned or chat.muted or chat.note or chat.nickname then
+    return false
+  end
+  StoreRetention.Remove(state, key, StoreRetention.REASON_RETENTION)
+  return true
+end
+
+-- On logout: an unused row must not be saved across characters.
+function StoreRetention.PruneUnused(state)
+  for key in pairs(state.conversations) do
+    StoreRetention.RemoveUnused(state, key)
   end
 end
 

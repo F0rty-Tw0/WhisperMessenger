@@ -4,6 +4,7 @@ if type(ns) ~= "table" then
 end
 
 local ConversationSnapshot = ns.ConversationSnapshot or require("WhisperMessenger.Model.ConversationSnapshot")
+local CurrentGroupChat = ns.CurrentGroupChat or require("WhisperMessenger.Core.CurrentGroupChat")
 local TwitchEmoteSource = ns.TwitchEmoteSource or require("WhisperMessenger.UI.TwitchEmotes.Source")
 local Badge = ns.Badge or require("WhisperMessenger.UI.Badge")
 
@@ -173,6 +174,8 @@ function TabVisibilitySetting.Apply(runtime, accountSettings, key, value)
   if key == "showGroupChats" then
     if value == false then
       leaveTab(window, "groups")
+    else
+      CurrentGroupChat.Sync(runtime)
     end
     refreshToggles(window)
     refreshWindow(runtime)

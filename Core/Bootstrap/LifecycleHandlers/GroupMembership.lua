@@ -6,6 +6,8 @@ end
 local Common = ns.BootstrapLifecycleHandlersCommon or require("WhisperMessenger.Core.Bootstrap.LifecycleHandlers.Common")
 
 local Store = ns.ConversationStore or require("WhisperMessenger.Model.ConversationStore")
+local StoreRetention = ns.ConversationStoreRetention or require("WhisperMessenger.Model.ConversationStore.StoreRetention")
+local CurrentGroupChat = ns.CurrentGroupChat or require("WhisperMessenger.Core.CurrentGroupChat")
 local TimeFormat = ns.TimeFormat or require("WhisperMessenger.Util.TimeFormat")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 local function L(key)
@@ -77,12 +79,13 @@ local function validPartyGUID(partyGUID)
   return type(partyGUID) == "string" and partyGUID ~= ""
 end
 
+-- Returns true when a chat was closed or, never used, removed.
 local function closeGroupSession(Bootstrap, category, partyGUID)
   local runtime = Bootstrap and Bootstrap.runtime
   local store = runtime and runtime.store
   local localProfileId = runtime and runtime.localProfileId
   if store == nil or store.conversations == nil or type(localProfileId) ~= "string" or localProfileId == "" then
-    return true
+    return false
   end
 
   local now = currentTime()
@@ -90,28 +93,27 @@ local function closeGroupSession(Bootstrap, category, partyGUID)
   for channel, prefix in pairs(CHANNEL_KEY_PREFIX) do
     local key = prefix .. localProfileId .. "::" .. category .. "::" .. partyGUID
     local conversation = store.conversations[key]
-    if conversation and not conversation.leftGroup then
+    if StoreRetention.RemoveUnused(store, key) then
+      changed = true
+    elseif conversation and not conversation.leftGroup then
       appendLeftMessage(store, key, channel, now)
       conversation.leftGroup = true
       changed = true
     end
   end
 
-  if changed then
-    Common.refreshRuntimeWindow(Bootstrap)
-  end
-
-  return true
+  return changed
 end
 
 -- Relog can report GROUP_LEFT then GROUP_JOINED for the same party GUID;
--- that is the same group, so its thread becomes writable again.
+-- that is the same group, so its thread becomes writable again. Returns true
+-- when a chat was reopened.
 local function reopenGroupSession(Bootstrap, category, partyGUID)
   local runtime = Bootstrap.runtime
   local store = runtime.store
   local localProfileId = runtime.localProfileId
   if store == nil or store.conversations == nil or type(localProfileId) ~= "string" or localProfileId == "" then
-    return
+    return false
   end
 
   local changed = false
@@ -123,24 +125,33 @@ local function reopenGroupSession(Bootstrap, category, partyGUID)
     end
   end
 
-  if changed then
-    Common.refreshRuntimeWindow(Bootstrap)
-  end
+  return changed
 end
 
 function GroupMembership.handleGroupJoined(Bootstrap, category, partyGUID)
   local runtime = Bootstrap and Bootstrap.runtime
-  if runtime == nil or type(category) ~= "number" or not validPartyGUID(partyGUID) then
+  if runtime == nil or type(category) ~= "number" then
+    return true
+  end
+  if not validPartyGUID(partyGUID) then
+    if CurrentGroupChat.Open(runtime, category) then
+      Common.refreshRuntimeWindow(Bootstrap)
+    end
     return true
   end
 
   runtime.groupPartyGUIDsByCategory = runtime.groupPartyGUIDsByCategory or {}
   local previousPartyGUID = runtime.groupPartyGUIDsByCategory[category]
+  local changed = false
   if validPartyGUID(previousPartyGUID) and previousPartyGUID ~= partyGUID then
-    closeGroupSession(Bootstrap, category, previousPartyGUID)
+    changed = closeGroupSession(Bootstrap, category, previousPartyGUID)
   end
   runtime.groupPartyGUIDsByCategory[category] = partyGUID
-  reopenGroupSession(Bootstrap, category, partyGUID)
+  changed = reopenGroupSession(Bootstrap, category, partyGUID) or changed
+  changed = CurrentGroupChat.Open(runtime, category) or changed
+  if changed then
+    Common.refreshRuntimeWindow(Bootstrap)
+  end
   return true
 end
 
@@ -155,7 +166,10 @@ function GroupMembership.handleGroupLeft(Bootstrap, category, partyGUID)
     partyGUIDs[category] = nil
   end
 
-  return closeGroupSession(Bootstrap, category, partyGUID)
+  if closeGroupSession(Bootstrap, category, partyGUID) then
+    Common.refreshRuntimeWindow(Bootstrap)
+  end
+  return true
 end
 
 -- GROUP_ROSTER_UPDATE is a fallback for legacy rows and clients that cannot
@@ -186,7 +200,7 @@ function GroupMembership.handleGroupRosterUpdate(Bootstrap)
 
   local partyGUIDs = runtime.groupPartyGUIDsByCategory
   local now = currentTime()
-  local changed = false
+  local changed = CurrentGroupChat.Sync(runtime)
 
   for channel, membership in pairs(inGroup) do
     local category = categoryForChannel(channel)
