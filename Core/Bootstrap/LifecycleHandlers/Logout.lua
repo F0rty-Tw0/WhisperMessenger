@@ -16,7 +16,7 @@ function Logout.handlePlayerLogout(Bootstrap)
   local settings = runtime and runtime.accountState and runtime.accountState.settings
   if not (settings and settings.clearOnLogout) then
     if runtime and runtime.store and runtime.store.conversations then
-      StoreRetention.PruneEmptyGuilds(runtime.store)
+      StoreRetention.PruneUnused(runtime.store)
     end
     return true
   end

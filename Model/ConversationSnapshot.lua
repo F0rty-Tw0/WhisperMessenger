@@ -35,6 +35,11 @@ function ConversationSnapshot.Build(conversationKey, conversation, settings)
   local displayName = conversation.displayName or conversation.contactDisplayName or conversationKey
   local lastPreview = conversation.lastPreview or ""
   local isRequest = MessageRequests.IsRequest(conversation, settings)
+  local lastActivityAt = conversation.lastActivityAt or 0
+  if lastActivityAt == 0 then
+    -- A group chat nobody wrote in yet sorts by when it opened, not last.
+    lastActivityAt = conversation.openedAt or 0
+  end
 
   return {
     conversation = conversation,
@@ -44,7 +49,7 @@ function ConversationSnapshot.Build(conversationKey, conversation, settings)
     title = conversation.title,
     lastPreview = lastPreview,
     unreadCount = conversation.unreadCount or 0,
-    lastActivityAt = conversation.lastActivityAt or 0,
+    lastActivityAt = lastActivityAt,
     leftGroup = conversation.leftGroup,
     channel = conversation.channel or "WOW",
     guid = conversation.guid,
