@@ -68,7 +68,7 @@ RulePresets.LIST = {
     },
   },
   { id = "communityRecruitment", name = "Community recruitment", words = { "hclubfinder:" } },
-  -- Buyers (WTB) show; the id is from when this rule hid them too.
+  -- Buyers have their own rule below; the id is from when this one hid them too.
   -- "lfw" quoted: as a bare substring it also caught "halfway" and "Wolfwood".
   {
     id = "wtsWtb",
@@ -76,6 +76,7 @@ RulePresets.LIST = {
     words = { 'wts/"lfw"/"looking for work"' },
     previousWords = { { "wts/wtb" }, { "wts/wtb/lfw" }, { 'wts/wtb/"lfw"' } },
   },
+  { id = "buyers", name = "WTB", words = { "wtb" } },
   -- Whole words: "port" is in "support" and "tip" in "multiple". Prices are
   -- left out: "LF TB port 50s" is a buyer.
   {

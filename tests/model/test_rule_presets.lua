@@ -85,6 +85,7 @@ return function()
     assert(matchesOnly(filters, "guildRecruitment", "<Raid Team> is recruiting for mythic"), "guild recruitment")
     assert(matchesOnly(filters, "wtsWtb", "WTS [Linen Cloth]"), "WTS")
     assert(not matchesOnly(filters, "wtsWtb", "WTB crusader enchant"), "a buyer shows")
+    assert(matchesOnly(filters, "buyers", "WTB crusader enchant"), "WTB has its own rule")
     assert(matchesOnly(filters, "wtsWtb", "Enchanter (300) looking for work"), "looking for work")
     assert(matchesOnly(filters, "wtsWtb", "LFW any enchanter, tips welcome"), "LFW")
     assert(not matchesOnly(filters, "wtsWtb", "gotta go halfway across the map"), "halfway is not LFW")
@@ -162,6 +163,7 @@ return function()
     RulePresets.Seed(filters)
     assert(ruleById(filters, "portalSellers").enabled == false, "portal rule added, off")
     assert(ruleById(filters, "lockpickingOffers").enabled == false, "lockpicking rule added, off")
+    assert(ruleById(filters, "buyers").enabled == false, "WTB rule added, off")
   end
 
   -- test_reset_restores_presets_and_drops_own_rules

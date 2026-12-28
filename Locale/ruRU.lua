@@ -595,6 +595,7 @@ local Russian = {
   ["Portal sellers"] = "Продавцы порталов",
   ["Lockpicking offers"] = "Предложения взлома замков",
   ["WTS / LFW"] = "WTS / LFW",
+  ["WTB"] = "WTB",
   -- Blocking: right-click menus, chat header, block list
   ["Block…"] = "Заблокировать…",
   ["Export conversation"] = "Экспортировать переписку",

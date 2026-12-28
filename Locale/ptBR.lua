@@ -595,6 +595,7 @@ local Portuguese = {
   ["Portal sellers"] = "Vendedores de portais",
   ["Lockpicking offers"] = "Ofertas de abrir fechaduras",
   ["WTS / LFW"] = "WTS / LFW",
+  ["WTB"] = "WTB",
   -- Blocking: right-click menus, chat header, block list
   ["Block…"] = "Bloquear…",
   ["Export conversation"] = "Exportar conversa",

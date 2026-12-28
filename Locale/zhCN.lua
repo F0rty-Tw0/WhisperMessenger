@@ -595,6 +595,7 @@ local SimplifiedChinese = {
   ["Portal sellers"] = "传送门代开",
   ["Lockpicking offers"] = "开锁服务",
   ["WTS / LFW"] = "WTS / LFW",
+  ["WTB"] = "WTB",
   -- Blocking: right-click menus, chat header, block list
   ["Block…"] = "屏蔽…",
   ["Export conversation"] = "导出对话",

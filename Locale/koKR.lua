@@ -595,6 +595,7 @@ local Korean = {
   ["Portal sellers"] = "차원문 판매",
   ["Lockpicking offers"] = "자물쇠 따기 광고",
   ["WTS / LFW"] = "WTS / LFW",
+  ["WTB"] = "WTB",
   -- Blocking: right-click menus, chat header, block list
   ["Block…"] = "차단…",
   ["Export conversation"] = "대화 내보내기",
