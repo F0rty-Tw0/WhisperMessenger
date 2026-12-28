@@ -177,18 +177,19 @@ local function matchesAll(words, lowerText)
   return true
 end
 
--- Whether a rule applies to a line kind ("group", "channel"). A rule without
--- a scope applies to every kind; a scoped one (the ready-made rules) only to
--- its own. A nil kind skips the check.
-local function inScope(rule, kind)
-  return kind == nil or rule.scope == nil or rule.scope == kind
+-- Whether a rule applies under a scope ("group", or "channel", which also
+-- stands for say and yell). A rule without a scope applies everywhere; a
+-- scoped one (the ready-made rules) only under its own. A nil scope skips the
+-- check.
+local function inScope(rule, scope)
+  return scope == nil or rule.scope == nil or rule.scope == scope
 end
 
 -- First enabled in-scope rule whose words all appear in the
 -- already-lowercased text.
-function KeywordRules.Match(filters, lowerText, kind)
+function KeywordRules.Match(filters, lowerText, scope)
   for _, rule in ipairs(filters.rules) do
-    if rule.enabled and inScope(rule, kind) and matchesAll(rule.words, lowerText) then
+    if rule.enabled and inScope(rule, scope) and matchesAll(rule.words, lowerText) then
       return rule
     end
   end

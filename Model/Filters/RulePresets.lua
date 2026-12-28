@@ -10,8 +10,8 @@ end
 -- lowercase. "|H<type>:" link codes match as "h<type>:" because rule text
 -- never contains "|", WoW's escape character. GIL's non-Latin and politics
 -- filters need whole-word or script matching and are left out. Presets only
--- filter channels (scope "channel"): guild, party and raid lines are people
--- the player plays with, not spam.
+-- filter channels, say and yell (scope "channel"): guild, party and raid lines
+-- are people the player plays with, not spam.
 local RulePresets = {}
 
 local ipairs = ipairs

@@ -1,6 +1,7 @@
 local ConditionalFilters = require("WhisperMessenger.Core.Bootstrap.ChatFilters.ConditionalFilters")
 local IgnoreList = require("WhisperMessenger.Model.Filters.IgnoreList")
 local KeywordRules = require("WhisperMessenger.Model.Filters.KeywordRules")
+local RulePresets = require("WhisperMessenger.Model.Filters.RulePresets")
 
 -- Bodies of the chat-frame filters for channels, say, yell and emote: hide
 -- lines of channels shown as chats (when hiding is on), ignored players and
@@ -161,12 +162,42 @@ return function()
     assert(speechLine(filters, "CHAT_MSG_SAY", { text = "hi", player = "Friend", lineID = 17 }) == false, "others show")
   end
 
-  -- test_rules_do_not_hide_say_lines
+  -- test_own_rule_hides_matching_say_and_yell
   do
     local runtime, state = makeRuntime({})
     KeywordRules.Add(state, "wts boost")
     local filters = ConditionalFilters.New(runtime)
-    assert(speechLine(filters, "CHAT_MSG_SAY", { text = "wts boost", player = "Seller", lineID = 18 }) == false, "rules apply to channels only")
+    assert(speechLine(filters, "CHAT_MSG_SAY", { text = "WTS boost", player = "Seller", lineID = 18 }) == true, "say hidden")
+    assert(speechLine(filters, "CHAT_MSG_YELL", { text = "WTS boost", player = "Seller", lineID = 30 }) == true, "yell hidden")
+    assert(speechLine(filters, "CHAT_MSG_YELL", { text = "hello all", player = "Seller", lineID = 31 }) == false, "a clean yell shows")
+  end
+
+  -- test_ready_made_rule_hides_matching_say_and_yell
+  do
+    local runtime, state = makeRuntime({})
+    RulePresets.Seed(state)
+    local filters = ConditionalFilters.New(runtime)
+    local link = "|cffff8000|Hitem:19019::::::::80:::::|h[Thunderfury]|h|r"
+    assert(speechLine(filters, "CHAT_MSG_SAY", { text = link, player = "Linker", lineID = 32 }) == true, "say hidden")
+    assert(speechLine(filters, "CHAT_MSG_YELL", { text = link, player = "Linker", lineID = 33 }) == true, "yell hidden")
+  end
+
+  -- test_rules_do_not_hide_emotes
+  do
+    local runtime, state = makeRuntime({})
+    KeywordRules.Add(state, "wts boost")
+    local filters = ConditionalFilters.New(runtime)
+    assert(speechLine(filters, "CHAT_MSG_EMOTE", { text = "wts boost", player = "Seller", lineID = 34 }) == false, "emote shows")
+  end
+
+  -- test_own_yell_is_never_hidden_by_a_rule
+  do
+    local runtime, state = makeRuntime({})
+    local rule = assert(KeywordRules.Add(state, "wts boost"))
+    local filters = ConditionalFilters.New(runtime)
+    local own = { text = "wts boost", player = "Me", lineID = 35, guid = SELF_GUID }
+    assert(speechLine(filters, "CHAT_MSG_YELL", own) == false, "own yell shows")
+    assert(rule.blocked == 0, "and is not counted")
   end
 
   -- test_own_say_line_is_never_hidden

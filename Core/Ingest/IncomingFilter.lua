@@ -9,7 +9,7 @@ local PerfCounters = ns.PerfCounters or require("WhisperMessenger.Util.PerfCount
 local SecretString = ns.GroupChatIngestSecretString or require("WhisperMessenger.Core.Ingest.GroupChatIngest.SecretString")
 
 -- Decides whether an incoming line reaches the store: ignore list first (every
--- kind), then keyword rules (group and channel lines only). Several chat
+-- kind), then keyword rules (not whispers or emotes). Several chat
 -- frames see the same line, so each decision is cached by lineID in a fixed
 -- ring and its counters move once. Per line, the ignore lookup builds one
 -- name-realm key while the ignore list is non-empty, and rule matching makes
@@ -21,9 +21,10 @@ local PASS = "pass"
 local IGNORED = "ignored"
 local BLOCKED = "blocked"
 local RING_SIZE = 64
--- Keyword rules cover group and channel lines, not whispers or say/yell/emote;
--- a rule's scope (ready-made rules: "channel") narrows that further.
-local RULE_KINDS = { group = true, channel = true }
+-- The rule scope each line kind is matched under. Says and yells count as
+-- channel lines, so the ready-made rules (scope "channel") cover them too.
+-- Kinds missing here (whisper, emote) skip keyword rules.
+local RULE_SCOPES = { group = "group", channel = "channel", speech = "channel" }
 
 local lower = string.lower
 local next = next
@@ -66,9 +67,9 @@ local function remember(lineID, decision)
   slotById[lineID] = cursor
 end
 
-local function hasEnabledRule(rules, kind)
+local function hasEnabledRule(rules, scope)
   for _, rule in ipairs(rules) do
-    if rule.enabled and (rule.scope == nil or rule.scope == kind) then
+    if rule.enabled and (rule.scope == nil or rule.scope == scope) then
       return true
     end
   end
@@ -92,10 +93,11 @@ local function decide(runtime, kind, playerName, text, channelLabel)
     end
   end
 
-  if not RULE_KINDS[kind] or type(filters.rules) ~= "table" or not hasEnabledRule(filters.rules, kind) then
+  local scope = RULE_SCOPES[kind]
+  if scope == nil or type(filters.rules) ~= "table" or not hasEnabledRule(filters.rules, scope) then
     return PASS
   end
-  local rule = KeywordRules.Match(filters, lower(text), kind)
+  local rule = KeywordRules.Match(filters, lower(text), scope)
   if rule ~= nil then
     rule.blocked = (rule.blocked or 0) + 1
     PerfCounters.Increment("ruleBlocked")
@@ -104,7 +106,7 @@ local function decide(runtime, kind, playerName, text, channelLabel)
   return PASS
 end
 
--- kind: "whisper", "group", "channel" or "speech" (say, yell, emote).
+-- kind: "whisper", "group", "channel", "speech" (say, yell) or "emote".
 -- isSelf: the caller found the line is the player's own
 -- (Direction.IsLocalSender); own lines always pass.
 -- Returns "pass", "ignored" or "blocked".

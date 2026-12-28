@@ -81,13 +81,14 @@ return function()
     end
   end)
 
-  -- test_enabled_rule_registers_only_the_channel_filter
+  -- test_enabled_rule_registers_channel_say_and_yell_filters
   run(function()
     local Bootstrap, active, _, restore = setup({}, { ignored = {}, rules = { { words = { "wts" }, enabled = true } } })
     Bootstrap.syncChatFilters()
     restore()
     assert(active.CHAT_MSG_CHANNEL ~= nil, "channel filter registered for rules")
-    assert(active.CHAT_MSG_SAY == nil, "rules never hide say")
+    assert(active.CHAT_MSG_SAY ~= nil and active.CHAT_MSG_YELL ~= nil, "say and yell filters registered for rules")
+    assert(active.CHAT_MSG_EMOTE == nil, "rules never hide emotes")
   end)
 
   -- test_nothing_hideable_registers_nothing
@@ -213,7 +214,7 @@ return function()
     assert(active.CHAT_MSG_CHANNEL ~= nil and active.CHAT_MSG_SAY ~= nil, "resume registers the conditional filters again")
   end)
 
-  -- test_ready_made_rules_register_the_channel_filter
+  -- test_ready_made_rules_register_channel_say_and_yell_filters
   run(function()
     local state = { ignored = {}, rules = {} }
     RulePresets.Seed(state)
@@ -221,6 +222,7 @@ return function()
     Bootstrap.syncChatFilters()
     restore()
     assert(active.CHAT_MSG_CHANNEL ~= nil, "the ready-made rules on by default still filter channels")
-    assert(active.CHAT_MSG_SAY == nil, "ready-made rules never hide say")
+    assert(active.CHAT_MSG_SAY ~= nil and active.CHAT_MSG_YELL ~= nil, "and says and yells")
+    assert(active.CHAT_MSG_EMOTE == nil, "ready-made rules never hide emotes")
   end)
 end

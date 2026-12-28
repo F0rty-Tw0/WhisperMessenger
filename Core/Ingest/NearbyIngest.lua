@@ -59,8 +59,7 @@ function NearbyIngest.HandleEvent(state, eventName, payload)
   end
 
   -- Same kind and label as the game-chat filter: both share one decision per
-  -- line, so "channel" here would let a keyword rule hide the say in the
-  -- game's own chat too.
+  -- line, so a blocked say or yell is hidden in both and counted once.
   local isSelf = Direction.IsLocalSender(eventName, payload.guid, nil, state)
   if IncomingFilter.Evaluate(state, "speech", payload.playerName, payload.text, payload.lineID, eventName, isSelf) ~= "pass" then
     return true, nil

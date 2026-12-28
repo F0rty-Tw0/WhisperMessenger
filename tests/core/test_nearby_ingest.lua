@@ -1,6 +1,6 @@
 local ChannelMessageStore = require("WhisperMessenger.Model.ChannelMessageStore")
+local ConditionalFilters = require("WhisperMessenger.Core.Bootstrap.ChatFilters.ConditionalFilters")
 local IgnoreList = require("WhisperMessenger.Model.Filters.IgnoreList")
-local IncomingFilter = require("WhisperMessenger.Core.Ingest.IncomingFilter")
 local KeywordRules = require("WhisperMessenger.Model.Filters.KeywordRules")
 local Localization = require("WhisperMessenger.Locale.Localization")
 local NearbyIngest = require("WhisperMessenger.Core.Ingest.NearbyIngest")
@@ -173,15 +173,27 @@ local function runTests()
     assert(state.store.conversations[OWN_KEY] == nil, "nothing stored")
   end
 
-  -- test_keyword_rules_do_not_apply
+  -- test_keyword_rules_hide_says_and_yells
   do
     local state = newState()
-    local filters = state.accountState.filters
-    KeywordRules.Add(filters, "boost")
-    assert(KeywordRules.Match(filters, "cheap boost here", "channel") ~= nil, "the rule matches in a channel")
+    KeywordRules.Add(state.accountState.filters, "boost")
     say(state, "cheap boost here")
-    assert(#ownRow(state).messages == 1, "stored in spite of the rule")
-    assert(IncomingFilter.DecisionFor(nextLineID) == "pass", "the game chat shows the line too")
+    NearbyIngest.HandleEvent(state, "CHAT_MSG_YELL", line("cheap BOOST here"))
+    assert(state.store.conversations[OWN_KEY] == nil, "nothing stored")
+    say(state, "hello")
+    assert(#ownRow(state).messages == 1, "a clean say is stored")
+  end
+
+  -- test_a_line_hidden_in_both_chats_counts_once
+  do
+    local state = newState()
+    local rule = assert(KeywordRules.Add(state.accountState.filters, "boost"))
+    local payload = line("cheap boost here")
+    local text, name, id, guid = payload.text, payload.playerName, payload.lineID, payload.guid
+    NearbyIngest.HandleEvent(state, "CHAT_MSG_YELL", payload)
+    local gameChat = ConditionalFilters.New(state)
+    assert(gameChat.Speech({}, "CHAT_MSG_YELL", text, name, "", "", "", "", 0, 0, "", 0, id, guid) == true, "hidden in the game's chat")
+    assert(rule.blocked == 1, "one line, one count, got " .. rule.blocked)
   end
 
   -- test_secret_text_is_dropped
