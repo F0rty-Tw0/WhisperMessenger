@@ -7,8 +7,8 @@ local FiltersSettings = require("WhisperMessenger.UI.MessengerWindow.FiltersSett
 local HELP_TITLE = "How filters work"
 local HELP_LINES = {
   "Blocked players: their whispers, group and channel messages are hidden in Whisper Messenger, and their say, yell, emote and channel messages in the game's chat too.",
-  "Keyword rules: hide matching group and channel messages in Whisper Messenger, and matching channel messages in the game's chat. Never whispers or your own messages.",
-  "Ready-made rules only filter channels such as Trade, never group chats.",
+  "Keyword rules: hide matching group, channel, say and yell messages in Whisper Messenger, and matching channel, say and yell messages in the game's chat. Never whispers, emotes or your own messages.",
+  "Ready-made rules only filter say, yell and channels such as Trade, never group chats.",
   "Whisper Messenger never hides anything from the game's chat in Mythic+, boss fights or PvP.",
   "gold + cheap: both words must appear, in any order.",
   "wts/wtb: either word is enough.",
