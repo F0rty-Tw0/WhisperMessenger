@@ -15,6 +15,8 @@ local CurrentGroupChat = {}
 
 local ipairs = ipairs
 
+local GROUP_CHANNELS = { ChannelType.PARTY, ChannelType.RAID, ChannelType.INSTANCE_CHAT }
+
 local function homeCategory()
   return type(_G.LE_PARTY_CATEGORY_HOME) == "number" and _G.LE_PARTY_CATEGORY_HOME or 1
 end
@@ -49,21 +51,10 @@ local function channelFor(category)
   return isRaid and ChannelType.RAID or ChannelType.PARTY
 end
 
--- Chats of the current groups that were in the list this session. One that is
--- gone was deleted by the player, so only the next join opens it again.
-local function seenKeys(runtime)
-  runtime.seenGroupChats = runtime.seenGroupChats or {}
-  return runtime.seenGroupChats
-end
-
 local function ensureChat(runtime, channel)
   local key, groupCategory, partyGUID = ConversationKey.Resolve(runtime, channel)
   local conversations = runtime.store.conversations
-  if key == nil or areGroupChatsOff(runtime) then
-    return false
-  end
-  seenKeys(runtime)[key] = true
-  if conversations[key] ~= nil then
+  if key == nil or areGroupChatsOff(runtime) or conversations[key] ~= nil then
     return false
   end
   -- Stored directly: at the chat limit Store.EnsureConversation would delete
@@ -81,12 +72,23 @@ end
 -- list changed.
 function CurrentGroupChat.Open(runtime, category)
   local channel = canHoldChats(runtime) and channelFor(category)
-  return channel and ensureChat(runtime, channel) or false
+  if not channel then
+    return false
+  end
+  -- Joining again is a fresh start for the chats the player had deleted. Both
+  -- home chats: the game may not say yet that this party is a raid.
+  for _, groupChannel in ipairs(GROUP_CHANNELS) do
+    local key, groupCategory = ConversationKey.Resolve(runtime, groupChannel)
+    if runtime.deletedChats and groupCategory == category then
+      runtime.deletedChats[key] = nil
+    end
+  end
+  return ensureChat(runtime, channel)
 end
 
 -- Brings the chats in line with the groups the player is in: after a reload,
--- which reports no join, and when a party turns into a raid. Returns true
--- when the list changed.
+-- which reports no join, and when a party turns into a raid. A chat the
+-- player deleted stays away. Returns true when the list changed.
 function CurrentGroupChat.Sync(runtime)
   if not canHoldChats(runtime) or type(_G.IsInGroup) ~= "function" then
     return false
@@ -94,14 +96,13 @@ function CurrentGroupChat.Sync(runtime)
 
   local home = _G.IsInGroup(homeCategory()) and channelFor(homeCategory())
   local instance = _G.IsInGroup(instanceCategory()) and ChannelType.INSTANCE_CHAT
-  local seen = seenKeys(runtime)
+  local deleted = runtime.deletedChats or {}
   local changed = false
-  for _, channel in ipairs({ ChannelType.PARTY, ChannelType.RAID, ChannelType.INSTANCE_CHAT }) do
+  for _, channel in ipairs(GROUP_CHANNELS) do
     local key, _, partyGUID = ConversationKey.Resolve(runtime, channel)
     if channel ~= home and channel ~= instance then
-      seen[key] = nil
       changed = StoreRetention.RemoveUnused(runtime.store, key) or changed
-    elseif partyGUID and not seen[key] then
+    elseif partyGUID and not deleted[key] then
       -- Without a GUID the join is still on its way (or already gone), and a
       -- chat opened now would stand next to the one the join opens.
       changed = ensureChat(runtime, channel) or changed

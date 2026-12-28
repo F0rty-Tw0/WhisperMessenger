@@ -198,6 +198,8 @@ function RuntimeFactory.CreateRuntimeState(accountState, characterState, localPr
     livePresencePeers = {},
     lastAlertAtByConversation = {},
     onlineWatch = {},
+    -- Chats the player deleted; CurrentGroupChat does not reopen them.
+    deletedChats = {},
     relationshipCache = {},
     questLinkInbox = {},
     questLinkCleanupScheduled = false,
@@ -260,6 +262,7 @@ function RuntimeFactory.CreateRuntimeState(accountState, characterState, localPr
 
   store.onConversationRemoved = function(key, conversation, reason)
     if reason == "explicit" then
+      runtime.deletedChats[key] = true
       MessageReactions.ClearConversation(runtime, key)
     end
     -- Characters merged into a removed Battle.net chat unmerge, whatever

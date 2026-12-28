@@ -208,6 +208,22 @@ return function()
     assert(conversations[PARTY_KEY] ~= nil, "joining again opens it again")
   end
 
+  -- test_rejoining_a_raid_opens_its_deleted_chat
+  do
+    local Bootstrap, conversations = setup()
+    join(Bootstrap, HOME)
+    raid[HOME] = true
+    fire(Bootstrap, "GROUP_ROSTER_UPDATE")
+    Store.Remove(Bootstrap.runtime.store, RAID_KEY)
+    raid[HOME] = nil
+    leave(Bootstrap, HOME)
+    -- The join can come before the game says it is a raid.
+    join(Bootstrap, HOME)
+    raid[HOME] = true
+    fire(Bootstrap, "GROUP_ROSTER_UPDATE")
+    assert(conversations[RAID_KEY] ~= nil, "joining again opens the raid chat too")
+  end
+
   -- test_deleted_chat_that_a_line_created_stays_deleted
   do
     local Bootstrap, conversations = setup()
@@ -218,6 +234,29 @@ return function()
     Store.Remove(Bootstrap.runtime.store, PARTY_KEY)
     fire(Bootstrap, "GROUP_ROSTER_UPDATE")
     assert(conversations[PARTY_KEY] == nil, "deleting a used chat holds too")
+  end
+
+  -- test_chat_that_aged_out_opens_again
+  do
+    local Bootstrap, conversations = setup()
+    join(Bootstrap, HOME)
+    say(Bootstrap, 6)
+    clock = clock + 48 * 3600
+    Store.ApplyRetention(Bootstrap.runtime.store, clock)
+    assert(conversations[PARTY_KEY] == nil, "two silent days age the chat out")
+    fire(Bootstrap, "GROUP_ROSTER_UPDATE")
+    assert(conversations[PARTY_KEY] ~= nil, "still in the party: there is a chat to write in")
+  end
+
+  -- test_raid_turned_back_into_a_party_gets_its_party_chat_back
+  do
+    local Bootstrap, conversations = setup()
+    join(Bootstrap, HOME)
+    raid[HOME] = true
+    fire(Bootstrap, "GROUP_ROSTER_UPDATE")
+    raid[HOME] = nil
+    fire(Bootstrap, "GROUP_ROSTER_UPDATE")
+    assert(conversations[PARTY_KEY] and conversations[RAID_KEY] == nil, "the party chat replaces the unused raid chat")
   end
 
   -- test_leaving_removes_an_unused_chat
