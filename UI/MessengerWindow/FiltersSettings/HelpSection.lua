@@ -6,6 +6,7 @@ end
 local Theme = ns.Theme or require("WhisperMessenger.UI.Theme")
 local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
 local SettingsControls = ns.SettingsControls or require("WhisperMessenger.UI.Shared.SettingsControls")
+local NewFeatureLabels = ns.NewFeatureLabels or require("WhisperMessenger.UI.Shared.NewFeatureLabels")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 
 -- "How filters work" section at the top of the Filters page: what the ignore
@@ -35,6 +36,9 @@ function HelpSection.Create(frame, anchor)
   local width = Theme.LAYOUT.SETTINGS_CONTROL_WIDTH
   local titleSection = SettingsControls.CreateSectionLabel(frame, text(TITLE))
   titleSection.region:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -Theme.LAYOUT.SETTINGS_SLIDER_ROW_SPACING)
+  -- Announces the exceptions line; can go once the release script has removed
+  -- "ruleExceptions" from Core/NewFeatures.lua.
+  NewFeatureLabels.AttachRow(nil, { row = frame, label = titleSection.label }, "ruleExceptions")
 
   local lines = {}
   local previous = titleSection.region

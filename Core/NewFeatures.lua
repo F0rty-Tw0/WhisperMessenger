@@ -13,6 +13,7 @@ local NewFeatures = {
   { id = "portalSellers", page = "filters" },
   { id = "lockpickingOffers", page = "filters" },
   { id = "buyers", page = "filters" },
+  { id = "ruleExceptions", page = "filters" },
   { id = "widgetPreviewGuild", page = "whispers" },
   { id = "playSoundOnGuild", page = "notifications" },
   { id = "guildSound", page = "notifications" },

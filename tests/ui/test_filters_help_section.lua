@@ -1,8 +1,11 @@
 local FakeUI = require("tests.helpers.fake_ui")
 local FindUI = require("tests.helpers.find_ui")
+local NewFeatureRig = require("tests.helpers.new_feature_rig")
 local Theme = require("WhisperMessenger.UI.Theme")
 local Localization = require("WhisperMessenger.Locale.Localization")
 local FiltersSettings = require("WhisperMessenger.UI.MessengerWindow.FiltersSettings")
+local NewFeatureLabels = require("WhisperMessenger.UI.Shared.NewFeatureLabels")
+local Tracker = require("WhisperMessenger.Model.NewFeatureTracker")
 
 local HELP_TITLE = "How filters work"
 local HELP_LINES = {
@@ -62,6 +65,22 @@ return function()
     for _, line in ipairs(HELP_LINES) do
       assert(FindUI.text(result.frame, line).width == 200, "help line follows the page width")
     end
+  end
+
+  -- test_new_rule_exceptions_are_announced_at_the_help_title
+  do
+    Tracker.Configure({}, false, { { id = "ruleExceptions", page = "filters" } })
+    NewFeatureLabels.Reset()
+    local savedCreateFrame = rawget(_G, "CreateFrame")
+    rawset(_G, "CreateFrame", FakeUI.NewFactory().CreateFrame)
+    local result = create()
+    NewFeatureLabels.OpenPage("filters")
+    local labels = NewFeatureRig.LabelsBelow(result.frame)
+    assert(#labels == 1 and labels[1]:IsShown(), "expected one visible label, got " .. #labels)
+    assert(NewFeatureRig.Anchor(labels[1]):GetText() == HELP_TITLE, "the label sits at the help title")
+    rawset(_G, "CreateFrame", savedCreateFrame)
+    Tracker.Configure(nil)
+    NewFeatureLabels.Reset()
   end
 
   -- test_syntax_hint_replaced_by_click_to_edit
