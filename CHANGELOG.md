@@ -14,7 +14,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 - The ready-made filters for profession sellers, portal sellers and lockpicking offers no longer hide people who are looking for one of those services.
 - Your own filter rules can now have exceptions: put a minus in front of a word, and lines with that word stay visible.
 - Three new ready-made filters: "Portal sellers", "Lockpicking offers" and "WTB" (people who want to buy). All are off by default; turn them on in Settings → Filters.
-- Fixed: the ready-made "Guild recruitment" filter now also hides guild ads that never say "recruit", such as "<Guild> needs you for our raid team" or "openings for all roles", ads that recruit without naming a guild, and ads in Spanish, French, German, Italian, Polish, Romanian and Czech. If you changed that filter's words yourself, your words stay.
+- Fixed: the ready-made "Guild recruitment" filter now also hides guild ads that never say "recruit", such as "<Guild> needs you for our raid team" or "openings for all roles", ads that recruit without naming a guild, and ads in Spanish, French, German, Italian, Polish, Romanian, Czech and Swedish. If you changed that filter's words yourself, your words stay.
 - Fixed: Guild chat stays editable during login. Messages, unread counts and drafts follow your guild when its name becomes available.
 - Fixed: text you typed in guild chat for your old guild no longer goes to your new guild when you press Enter right after changing guilds. It stays in the message box.
 - Fixed: The whisper preview now goes away once you have read or answered that whisper in the game's own chat.

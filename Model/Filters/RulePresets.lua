@@ -30,6 +30,11 @@ local GUILD_OR_RECRUITING = GUILD_NAMED .. "/recruiting/reclut/recrut/rekrut"
 -- Recruiting words in English, Spanish, Romanian, French, German and Czech.
 -- "hleda" quoted: "hledam" is a player looking for a guild.
 local GUILD_AD = 'recruit/reclut/recrut/rekrut/progress/seek/raidteam/"raid team"/openings/"active community"/"social"/hledame/"hleda"/nabira'
+-- Ads that say none of those: Spanish, Swedish and English. Not "busca" or
+-- "buscamos" alone: "Mago busca guild" is a player looking for one. "lkomna" is
+-- "välkomna" (welcome) without its "ä", which string.lower can damage.
+local MORE_GUILD_AD = '/"busca gente"/raidea/horario/lkomna/"active raiders"'
+local LOOKING_FOR_GUILD = '-"busco"'
 
 -- Ids are saved; never rename or reuse one. Names are English locale keys.
 RulePresets.LIST = {
@@ -59,12 +64,13 @@ RulePresets.LIST = {
   {
     id = "guildRecruitment",
     name = "Guild recruitment",
-    words = { GUILD_OR_RECRUITING, GUILD_AD },
+    words = { GUILD_OR_RECRUITING .. '/"active raiders"', GUILD_AD .. MORE_GUILD_AD, LOOKING_FOR_GUILD },
     previousWords = {
       { "guild/</hclubfinder:", "recruit/progress/seek" },
       { "guild/</hclubfinder:", 'recruit/progress/seek/raidteam/"raid team"/openings/"active community"' },
       { "guild/</hclubfinder:", GUILD_AD },
       { GUILD_NAMED, GUILD_AD },
+      { GUILD_OR_RECRUITING, GUILD_AD },
     },
   },
   { id = "communityRecruitment", name = "Community recruitment", words = { "hclubfinder:" } },

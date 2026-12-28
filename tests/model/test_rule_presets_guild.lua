@@ -81,6 +81,42 @@ return function()
     assert(not isGuildAd("Buscamos healer para RAID 20, /w me"), "a group ad is not recruitment")
   end
 
+  -- test_ads_without_a_recruiting_word_are_caught
+  do
+    for _, ad in ipairs({
+      "<Luna Roja> Hermandad Hispana con experiencia busca gente comprometida, muy buen ambiente",
+      "<Luna Roja> Guild con experiencia desde classic, horario L-M-X 22:30 a 00:30, buscamos Chaman",
+      "Cansado de guilds toxicas? En <Luna Roja> se raidea el finde por la tarde",
+      "<Luna Roja> Vill du raida med oss? Alla är välkomna!",
+      "[Blackrock] [EU] LF Active Raiders: Balance/Feral/Mage. We are a chill community",
+    }) do
+      assert(isGuildAd(ad), "not caught: " .. ad)
+    end
+  end
+
+  -- test_players_looking_for_a_guild_show
+  do
+    for _, line in ipairs({
+      "Busco guild para raidear, horario de tarde",
+      "busco hermandad con progress",
+      "Mago 70 busca guild",
+      "LF Swedish guild",
+    }) do
+      assert(not isGuildAd(line), "wrongly caught: " .. line)
+    end
+    assert(not isGuildAd("SELLING UC PORT - 50s - HAPPY HOLIDAYS <3"), "a heart is no guild name")
+  end
+
+  -- test_guild_words_from_the_recruiting_update_are_upgraded
+  do
+    local first = 'guild/gildia/"gilde"/gilda/hermandad/</hclubfinder:/recruiting/reclut/recrut/rekrut'
+    local second = 'recruit/reclut/recrut/rekrut/progress/seek/raidteam/"raid team"/openings/"active community"/"social"/hledame/"hleda"/nabira'
+    local saved = { presetId = "guildRecruitment", scope = "channel", words = { first, second }, enabled = true }
+    local filters = { rules = { saved }, seededPresets = { guildRecruitment = true } }
+    RulePresets.Seed(filters)
+    assert(KeywordRules.Match(filters, "<luna roja> busca gente", "channel") == saved, "the newest saved list is upgraded too")
+  end
+
   -- test_guild_words_saved_before_recruiting_was_enough_are_upgraded
   do
     local second = 'recruit/reclut/recrut/rekrut/progress/seek/raidteam/"raid team"/openings/"active community"/"social"/hledame/"hleda"/nabira'
