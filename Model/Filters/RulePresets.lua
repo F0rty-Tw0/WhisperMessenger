@@ -65,6 +65,18 @@ RulePresets.LIST = {
     words = { 'wts/wtb/"lfw"' },
     previousWords = { { "wts/wtb" }, { "wts/wtb/lfw" } },
   },
+  -- Whole words: "port" is in "support" and "tip" in "multiple". Prices are
+  -- left out: "LF TB port 50s" is a buyer.
+  {
+    id = "portalSellers",
+    name = "Portal sellers",
+    words = { '"port"/"ports"/"portal"/"portals"/"portas"', 'sell/"free"/"tip"/"tips"/"service"/"services"' },
+  },
+  {
+    id = "lockpickingOffers",
+    name = "Lockpicking offers",
+    words = { 'lockpick/"pick lock"/lockbox/junkbox', '"tip"/"tips"/"free"/"service"/"services"/offering' },
+  },
 }
 
 local function copyWords(words)

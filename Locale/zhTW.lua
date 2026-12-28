@@ -591,6 +591,8 @@ local TraditionalChinese = {
   ["Power-leveling sellers"] = "代練升級",
   ["Guild recruitment"] = "公會招募",
   ["Community recruitment"] = "社群招募",
+  ["Portal sellers"] = "傳送門代開",
+  ["Lockpicking offers"] = "開鎖服務",
   ["WTS / WTB / LFW"] = "WTS / WTB / LFW",
   -- Blocking: right-click menus, chat header, block list
   ["Block…"] = "封鎖…",

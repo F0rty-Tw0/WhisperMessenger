@@ -591,6 +591,8 @@ local Russian = {
   ["Power-leveling sellers"] = "Продавцы прокачки",
   ["Guild recruitment"] = "Набор в гильдии",
   ["Community recruitment"] = "Набор в сообщества",
+  ["Portal sellers"] = "Продавцы порталов",
+  ["Lockpicking offers"] = "Предложения взлома замков",
   ["WTS / WTB / LFW"] = "WTS / WTB / LFW",
   -- Blocking: right-click menus, chat header, block list
   ["Block…"] = "Заблокировать…",

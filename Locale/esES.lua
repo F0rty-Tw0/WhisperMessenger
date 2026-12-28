@@ -591,6 +591,8 @@ local Spanish = {
   ["Power-leveling sellers"] = "Vendedores de subida de nivel",
   ["Guild recruitment"] = "Reclutamiento de hermandades",
   ["Community recruitment"] = "Reclutamiento de comunidades",
+  ["Portal sellers"] = "Vendedores de portales",
+  ["Lockpicking offers"] = "Ofertas de forzar cerraduras",
   ["WTS / WTB / LFW"] = "WTS / WTB / LFW",
   -- Blocking: right-click menus, chat header, block list
   ["Block…"] = "Bloquear…",

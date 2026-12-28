@@ -102,7 +102,7 @@ Trade, General, Local Defense, World Defense, LFG and Trade (Services) each get 
 ### Spam Protection
 
 - **Block players** for a day, a week or forever, with an optional note. Their whispers, group and channel messages disappear, in the messenger and in the game's chat.
-- **Keyword rules** hide matching lines. Ready-made rules cover "Anal" link spam, Thunderfury links, Mythic+ and raid sellers, profession sellers, power-leveling sellers, guild and community recruitment, and WTS / WTB / LFW.
+- **Keyword rules** hide matching lines. Ready-made rules cover "Anal" link spam, Thunderfury links, Mythic+ and raid sellers, profession sellers, power-leveling sellers, guild and community recruitment, portal sellers, lockpicking offers, and WTS / WTB / LFW.
 - Ready-made rules only touch say, yell and channels such as Trade, never your guild, party or raid, and never whispers or emotes.
 - Nothing is hidden from the game's chat in Mythic+, boss fights or PvP.
 

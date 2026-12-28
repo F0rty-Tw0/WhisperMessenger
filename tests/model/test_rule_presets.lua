@@ -121,6 +121,45 @@ return function()
     assert(not matchesOnly(filters, "guildRecruitment", "hledam guildu"), "a player looking for a guild is no ad")
   end
 
+  -- test_portal_sellers_catches_offers_not_buyers
+  do
+    local filters = seeded()
+    for _, ad in ipairs({
+      "SELLING UC PORTS - 50s",
+      "Free portal from Orgrimmar to Undercity, tips welcome",
+      "Mage portals to Thunder Bluff, tip what you like",
+      "Liminal Portal Service - I come to you",
+    }) do
+      assert(matchesOnly(filters, "portalSellers", ad), "not caught: " .. ad)
+    end
+    for _, line in ipairs({ "LF TB port 50s", "need portal to UC pls", "free support for multiple addons" }) do
+      assert(not matchesOnly(filters, "portalSellers", line), "wrongly caught: " .. line)
+    end
+  end
+
+  -- test_lockpicking_offers_catches_offers_not_buyers
+  do
+    local filters = seeded()
+    for _, ad in ipairs({
+      "FREE Lockpicking 300/300 at Org Bank! Tips welcome!",
+      "Rogue offering Pick Lock. Whisper me",
+      "Opening ALL lockboxes at Org Bank! Tips appreciated!",
+    }) do
+      assert(matchesOnly(filters, "lockpickingOffers", ad), "not caught: " .. ad)
+    end
+    for _, line in ipairs({ "LF lockpicker", "Any Lockpicker for Reinforced Steel Lockbox ?" }) do
+      assert(not matchesOnly(filters, "lockpickingOffers", line), "wrongly caught: " .. line)
+    end
+  end
+
+  -- test_new_presets_start_off_for_players_who_have_the_older_ones
+  do
+    local filters = { rules = {}, seededPresets = { analSpam = true, thunderfury = true, wtsWtb = true } }
+    RulePresets.Seed(filters)
+    assert(ruleById(filters, "portalSellers").enabled == false, "portal rule added, off")
+    assert(ruleById(filters, "lockpickingOffers").enabled == false, "lockpicking rule added, off")
+  end
+
   -- test_untouched_guild_recruitment_words_are_upgraded
   do
     -- The second list shipped only to players on the nightly build.

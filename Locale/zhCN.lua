@@ -591,6 +591,8 @@ local SimplifiedChinese = {
   ["Power-leveling sellers"] = "代练升级",
   ["Guild recruitment"] = "公会招募",
   ["Community recruitment"] = "社区招募",
+  ["Portal sellers"] = "传送门代开",
+  ["Lockpicking offers"] = "开锁服务",
   ["WTS / WTB / LFW"] = "WTS / WTB / LFW",
   -- Blocking: right-click menus, chat header, block list
   ["Block…"] = "屏蔽…",
