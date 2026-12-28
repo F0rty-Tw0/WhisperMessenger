@@ -83,7 +83,9 @@ return function()
     assert(matchesOnly(filters, "mythicSellers", "WTS +10 keys, cheap carry"), "key seller")
     assert(matchesOnly(filters, "powerLeveling", "selling fast power leveling 10-80"), "power leveling seller")
     assert(matchesOnly(filters, "guildRecruitment", "<Raid Team> is recruiting for mythic"), "guild recruitment")
-    assert(matchesOnly(filters, "wtsWtb", "WTB [Linen Cloth]"), "WTB")
+    assert(matchesOnly(filters, "wtsWtb", "WTS [Linen Cloth]"), "WTS")
+    assert(not matchesOnly(filters, "wtsWtb", "WTB crusader enchant"), "a buyer shows")
+    assert(matchesOnly(filters, "wtsWtb", "Enchanter (300) looking for work"), "looking for work")
     assert(matchesOnly(filters, "wtsWtb", "LFW any enchanter, tips welcome"), "LFW")
     assert(not matchesOnly(filters, "wtsWtb", "gotta go halfway across the map"), "halfway is not LFW")
     assert(not matchesOnly(filters, "wtsWtb", "Wolfwood Guild LF members"), "Wolfwood is not LFW")
@@ -154,6 +156,37 @@ return function()
     end
     for _, line in ipairs({ "LF lockpicker", "Any Lockpicker for Reinforced Steel Lockbox ?" }) do
       assert(not matchesOnly(filters, "lockpickingOffers", line), "wrongly caught: " .. line)
+    end
+  end
+
+  -- test_seller_rules_never_hide_customers
+  do
+    local filters = seeded()
+    local item = "|Hitem:12345::::|h[Grimstitch Spaulders]|h"
+    assert(matchesOnly(filters, "professionSellers", "Crafting " .. item .. " your mats, tip"), "a crafter is caught")
+    for _, line in ipairs({
+      "LF LW to craft " .. item .. " I have all mats, tip 10g",
+      "WTB " .. item .. " craft, have mats",
+      "looking for a crafter for " .. item .. ", have mats",
+    }) do
+      assert(not matchesOnly(filters, "professionSellers", line), "customer hidden: " .. line)
+    end
+    assert(not matchesOnly(filters, "portalSellers", "LF portal to UC, tip 1g"), "a portal customer shows")
+    assert(not matchesOnly(filters, "lockpickingOffers", "LF lockpicker, will tip. tips ready"), "a lockbox owner shows")
+  end
+
+  -- test_untouched_seller_rules_are_upgraded
+  do
+    local filters = {
+      rules = {
+        { presetId = "professionSellers", words = { "lfw/trade/order/tip/%/max/free/craft/mats/pay", "htrade:/hitem:" } },
+        { presetId = "portalSellers", words = { '"port"/"ports"/"portal"/"portals"/"portas"', 'sell/"free"/"tip"/"tips"/"service"/"services"' } },
+        { presetId = "lockpickingOffers", words = { 'lockpick/"pick lock"/lockbox/junkbox', '"tip"/"tips"/"free"/"service"/"services"/offering' } },
+      },
+    }
+    RulePresets.Seed(filters)
+    for index = 1, 3 do
+      assert(#filters.rules[index].words == 3, filters.rules[index].presetId .. " got its exception")
     end
   end
 
@@ -247,8 +280,8 @@ return function()
     local old = { name = "WTS / WTB", presetId = "wtsWtb", scope = "channel", words = { "wts/wtb" }, enabled = true, blocked = 0 }
     local filters = { rules = { old }, seededPresets = { wtsWtb = true } }
     RulePresets.Seed(filters)
-    assert(old.name == "WTS / WTB / LFW", "title follows the preset, got " .. tostring(old.name))
-    assert(old.words[1] == 'wts/wtb/"lfw"' and #old.words == 1, "untouched default words upgraded, got " .. tostring(old.words[1]))
+    assert(old.name == "WTS / LFW", "title follows the preset, got " .. tostring(old.name))
+    assert(old.words[1] == 'wts/"lfw"/"looking for work"' and #old.words == 1, "untouched default words upgraded, got " .. tostring(old.words[1]))
     assert(old.enabled == true, "on/off state kept")
 
     local edited = { name = "WTS / WTB", presetId = "wtsWtb", scope = "channel", words = { "wts" }, enabled = false, blocked = 0 }
@@ -260,6 +293,6 @@ return function()
     local unquoted = { name = "WTS / WTB / LFW", presetId = "wtsWtb", scope = "channel", words = { "wts/wtb/lfw" }, enabled = true, blocked = 0 }
     filters = { rules = { unquoted }, seededPresets = { wtsWtb = true } }
     RulePresets.Seed(filters)
-    assert(unquoted.words[1] == 'wts/wtb/"lfw"', "unquoted lfw upgraded, got " .. tostring(unquoted.words[1]))
+    assert(unquoted.words[1] == 'wts/"lfw"/"looking for work"', "unquoted lfw upgraded, got " .. tostring(unquoted.words[1]))
   end
 end

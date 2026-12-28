@@ -598,7 +598,7 @@ local Spanish = {
   ["Community recruitment"] = "Reclutamiento de comunidades",
   ["Portal sellers"] = "Vendedores de portales",
   ["Lockpicking offers"] = "Ofertas de forzar cerraduras",
-  ["WTS / WTB / LFW"] = "WTS / WTB / LFW",
+  ["WTS / LFW"] = "WTS / LFW",
   -- Blocking: right-click menus, chat header, block list
   ["Block…"] = "Bloquear…",
   ["Export conversation"] = "Exportar conversación",

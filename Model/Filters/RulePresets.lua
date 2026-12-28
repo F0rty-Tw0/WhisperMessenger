@@ -20,6 +20,8 @@ local SCOPE = "channel"
 
 local ANY_LINK = "hitem:/hspell:/hachievement:/hmount:/hbattlepet:/hjournal:/hquest:"
 
+-- Someone asking for a service, who may be the player's next customer.
+local NOT_A_CUSTOMER = '-"lf"/"wtb"/"looking for"'
 -- "guild" in English, Polish, German, Italian and Spanish. "gilde" quoted:
 -- "gilded" is in item names.
 local GUILD_NAMED = 'guild/gildia/"gilde"/gilda/hermandad/</hclubfinder:'
@@ -42,7 +44,8 @@ RulePresets.LIST = {
   {
     id = "professionSellers",
     name = "Profession sellers",
-    words = { "lfw/trade/order/tip/%/max/free/craft/mats/pay", "htrade:/hitem:" },
+    words = { "lfw/trade/order/tip/%/max/free/craft/mats/pay", "htrade:/hitem:", NOT_A_CUSTOMER },
+    previousWords = { { "lfw/trade/order/tip/%/max/free/craft/mats/pay", "htrade:/hitem:" } },
   },
   {
     id = "powerLeveling",
@@ -62,24 +65,31 @@ RulePresets.LIST = {
     },
   },
   { id = "communityRecruitment", name = "Community recruitment", words = { "hclubfinder:" } },
+  -- Buyers (WTB) show; the id is from when this rule hid them too.
   -- "lfw" quoted: as a bare substring it also caught "halfway" and "Wolfwood".
   {
     id = "wtsWtb",
-    name = "WTS / WTB / LFW",
-    words = { 'wts/wtb/"lfw"' },
-    previousWords = { { "wts/wtb" }, { "wts/wtb/lfw" } },
+    name = "WTS / LFW",
+    words = { 'wts/"lfw"/"looking for work"' },
+    previousWords = { { "wts/wtb" }, { "wts/wtb/lfw" }, { 'wts/wtb/"lfw"' } },
   },
   -- Whole words: "port" is in "support" and "tip" in "multiple". Prices are
   -- left out: "LF TB port 50s" is a buyer.
   {
     id = "portalSellers",
     name = "Portal sellers",
-    words = { '"port"/"ports"/"portal"/"portals"/"portas"', 'sell/"free"/"tip"/"tips"/"service"/"services"' },
+    words = { '"port"/"ports"/"portal"/"portals"/"portas"', 'sell/"free"/"tip"/"tips"/"service"/"services"', NOT_A_CUSTOMER },
+    previousWords = {
+      { '"port"/"ports"/"portal"/"portals"/"portas"', 'sell/"free"/"tip"/"tips"/"service"/"services"' },
+    },
   },
   {
     id = "lockpickingOffers",
     name = "Lockpicking offers",
-    words = { 'lockpick/"pick lock"/lockbox/junkbox', '"tip"/"tips"/"free"/"service"/"services"/offering' },
+    words = { 'lockpick/"pick lock"/lockbox/junkbox', '"tip"/"tips"/"free"/"service"/"services"/offering', NOT_A_CUSTOMER },
+    previousWords = {
+      { 'lockpick/"pick lock"/lockbox/junkbox', '"tip"/"tips"/"free"/"service"/"services"/offering' },
+    },
   },
 }
 
