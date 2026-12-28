@@ -11,7 +11,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 - Press Ctrl+G to open or close Guild. You can change the shortcut under Key Bindings → Whisper Messenger.
 - Keyword filters, including the ready-made ones, now also hide matching says and yells, in Nearby and in the game's chat.
 - Two new ready-made filters: "Portal sellers" and "Lockpicking offers". Both are off by default; turn them on in Settings → Filters.
-- Fixed: the ready-made "Guild recruitment" filter now also hides guild ads that never say "recruit", such as "<Guild> needs you for our raid team" or "openings for all roles", and ads in Spanish, French, German, Romanian and Czech. If you changed that filter's words yourself, your words stay.
+- Fixed: the ready-made "Guild recruitment" filter now also hides guild ads that never say "recruit", such as "<Guild> needs you for our raid team" or "openings for all roles", and ads in Spanish, French, German, Italian, Polish, Romanian and Czech. If you changed that filter's words yourself, your words stay.
 - Fixed: Guild chat stays editable during login. Messages, unread counts and drafts follow your guild when its name becomes available.
 - Fixed: text you typed in guild chat for your old guild no longer goes to your new guild when you press Enter right after changing guilds. It stays in the message box.
 - Fixed: The whisper preview now goes away once you have read or answered that whisper in the game's own chat.

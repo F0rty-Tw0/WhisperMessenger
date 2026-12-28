@@ -115,10 +115,15 @@ return function()
       "<LATE NIGHT> nabiraji! CZ/SK Horde guilda",
       "CZ/SK guilda <Late Night> hleda novacky i veterany",
       "We are a new social, leveling guild. come join now",
+      "Gildia Pod Lasem rekrutuje! Hyjal Summit 9/13",
+      "Unsere Gilde rekrutiert Heiler",
+      "La gilda recluta nuovi membri",
+      "Hermandad nueva recluta gente activa",
     }) do
       assert(matchesOnly(filters, "guildRecruitment", ad), "not caught: " .. ad)
     end
     assert(not matchesOnly(filters, "guildRecruitment", "hledam guildu"), "a player looking for a guild is no ad")
+    assert(not matchesOnly(filters, "guildRecruitment", "seeking a Gilded Thorium Plate"), "gilded is not a guild")
   end
 
   -- test_portal_sellers_catches_offers_not_buyers
@@ -170,6 +175,15 @@ return function()
       assert(KeywordRules.Match(filters, "<late night> recluta", "channel") == saved, "a saved rule catches the new ads")
       assert(saved.enabled == true, "on/off state kept")
     end
+  end
+
+  -- test_guild_words_saved_from_nightly_are_upgraded
+  do
+    local second = 'recruit/reclut/recrut/rekrut/progress/seek/raidteam/"raid team"/openings/"active community"/"social"/hledame/"hleda"/nabira'
+    local saved = { presetId = "guildRecruitment", scope = "channel", words = { "guild/</hclubfinder:", second }, enabled = true }
+    local filters = { rules = { saved }, seededPresets = { guildRecruitment = true } }
+    RulePresets.Seed(filters)
+    assert(KeywordRules.Match(filters, "gildia pod lasem rekrutuje", "channel") == saved, "the newest saved list is upgraded too")
   end
 
   -- test_reset_restores_presets_and_drops_own_rules
