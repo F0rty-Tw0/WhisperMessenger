@@ -22,6 +22,7 @@ local LINES = {
   "gold + cheap: both words must appear, in any order.",
   "wts/wtb: either word is enough.",
   '"lf": whole word only, so "half" doesn\'t match.',
+  'wts -"lf": hides lines with WTS, unless LF appears too.',
 }
 local GAP = 6
 

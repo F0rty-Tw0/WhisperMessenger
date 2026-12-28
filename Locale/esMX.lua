@@ -583,6 +583,7 @@ local Spanish = {
   ["gold + cheap: both words must appear, in any order."] = "gold + cheap: deben aparecer ambas palabras, en cualquier orden.",
   ["wts/wtb: either word is enough."] = "wts/wtb: basta con una de las palabras.",
   ['"lf": whole word only, so "half" doesn\'t match.'] = '"lf": solo la palabra completa, así que "half" no coincide.',
+  ['wts -"lf": hides lines with WTS, unless LF appears too.'] = 'wts -"lf": oculta las líneas con WTS, salvo si también aparece LF.',
   ["Click a rule to edit its words."] = "Haz clic en una regla para editar sus palabras.",
   ["Reset keyword rules? Your own rules are deleted and the ready-made ones restored."] = "¿Restablecer las reglas de palabras clave? Se borrarán tus reglas y se restaurarán las predefinidas.",
   ["Edit rule…"] = "Editar regla…",

@@ -579,6 +579,7 @@ local TraditionalChinese = {
   ["gold + cheap: both words must appear, in any order."] = "gold + cheap：兩個字詞都必須出現，順序不限。",
   ["wts/wtb: either word is enough."] = "wts/wtb：出現任一字詞即可。",
   ['"lf": whole word only, so "half" doesn\'t match.'] = '"lf"：只比對完整單字，因此 "half" 不會符合。',
+  ['wts -"lf": hides lines with WTS, unless LF appears too.'] = 'wts -"lf"：隱藏含有 WTS 的訊息，但同時含有 LF 的除外。',
   ["Click a rule to edit its words."] = "點擊規則即可編輯其中的字詞。",
   ["Reset keyword rules? Your own rules are deleted and the ready-made ones restored."] = "重設關鍵字規則？你自己新增的規則將被刪除，預設規則將恢復。",
   ["Edit rule…"] = "編輯規則…",

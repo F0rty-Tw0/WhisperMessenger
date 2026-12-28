@@ -7,7 +7,8 @@ end
 -- when every one of its words appears; a word written "a/b" is satisfied by
 -- any one of its alternatives. An alternative in double quotes only matches
 -- as a whole word ("anal" skips "canal"); a quoted phrase ("gold seller") is
--- one such word. Letters are ASCII letters, digits and any non-ASCII byte,
+-- one such word. A word with a leading "-" is an exception: the rule leaves a
+-- line alone when it appears. Letters are ASCII letters, digits and any non-ASCII byte,
 -- so Cyrillic and CJK words keep their edges. Words are lowercased on save,
 -- so matching never lowers them again.
 local KeywordRules = {}
@@ -35,20 +36,28 @@ local function joinPhrase(quoted)
   return (gsub(quoted, "%s+", PHRASE_SPACE))
 end
 
+-- A lone "-" is a plain word.
+local function isException(word)
+  return find(word, "^%-.") ~= nil
+end
+
 -- A lone "+" only separates words, so formatted rules parse back unchanged.
 -- A quoted phrase ("gold seller") stays one whole-word word.
+-- Exceptions alone are no rule: it would hide every other line.
 local function parseWords(wordsText)
   if type(wordsText) ~= "string" then
     return nil
   end
   local text = gsub(dropUnpairedQuote(string.lower(wordsText)), '"[^"]*"', joinPhrase)
   local words = {}
+  local hasWord = false
   for word in gmatch(text, "%S+") do
     if word ~= "+" then
+      hasWord = hasWord or not isException(word)
       words[#words + 1] = (gsub(word, PHRASE_SPACE, " "))
     end
   end
-  if #words == 0 then
+  if not hasWord then
     return nil
   end
   return words
@@ -141,8 +150,8 @@ local alternativesByWord = {}
 local function alternativesOf(word)
   local alternatives = alternativesByWord[word]
   if alternatives == nil then
-    alternatives = {}
-    for alternative in gmatch(word, "[^/]+") do
+    alternatives = { isException = isException(word) }
+    for alternative in gmatch(alternatives.isException and sub(word, 2) or word, "[^/]+") do
       alternatives[#alternatives + 1] = parseAlternative(alternative)
     end
     alternativesByWord[word] = alternatives
@@ -150,8 +159,8 @@ local function alternativesOf(word)
   return alternatives
 end
 
-local function matchesAny(word, lowerText)
-  for _, alternative in ipairs(alternativesOf(word)) do
+local function matchesAny(alternatives, lowerText)
+  for _, alternative in ipairs(alternatives) do
     if alternative.pattern then
       if find(lowerText, alternative.pattern) then
         return true
@@ -163,18 +172,24 @@ local function matchesAny(word, lowerText)
   return false
 end
 
--- A damaged saved rule (no words, or words that are not text) matches
--- nothing, so it never hides a line.
+-- Every word appears and no exception does. A damaged saved rule (no words, or
+-- words that are not text) matches nothing, so it never hides a line.
 local function matchesAll(words, lowerText)
   if type(words) ~= "table" or words[1] == nil then
     return false
   end
+  local hasWord = false
   for _, word in ipairs(words) do
-    if type(word) ~= "string" or not matchesAny(word, lowerText) then
+    if type(word) ~= "string" then
       return false
     end
+    local alternatives = alternativesOf(word)
+    if matchesAny(alternatives, lowerText) == alternatives.isException then
+      return false
+    end
+    hasWord = hasWord or not alternatives.isException
   end
-  return true
+  return hasWord
 end
 
 -- Whether a rule applies under a scope ("group", or "channel", which also

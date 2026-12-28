@@ -579,6 +579,7 @@ local Russian = {
   ["gold + cheap: both words must appear, in any order."] = "gold + cheap: должны встретиться оба слова, в любом порядке.",
   ["wts/wtb: either word is enough."] = "wts/wtb: достаточно одного из слов.",
   ['"lf": whole word only, so "half" doesn\'t match.'] = '"lf": только целое слово, поэтому "half" не подходит.',
+  ['wts -"lf": hides lines with WTS, unless LF appears too.'] = 'wts -"lf": скрывает строки с WTS, если в них нет LF.',
   ["Click a rule to edit its words."] = "Нажмите на правило, чтобы изменить его слова.",
   ["Reset keyword rules? Your own rules are deleted and the ready-made ones restored."] = "Сбросить правила по ключевым словам? Ваши правила будут удалены, а готовые восстановлены.",
   ["Edit rule…"] = "Изменить правило…",

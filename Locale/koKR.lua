@@ -579,6 +579,7 @@ local Korean = {
   ["gold + cheap: both words must appear, in any order."] = "gold + cheap: 두 단어가 순서와 상관없이 모두 있어야 합니다.",
   ["wts/wtb: either word is enough."] = "wts/wtb: 둘 중 한 단어만 있으면 됩니다.",
   ['"lf": whole word only, so "half" doesn\'t match.'] = '"lf": 단어 전체만 일치하므로 "half"는 해당되지 않습니다.',
+  ['wts -"lf": hides lines with WTS, unless LF appears too.'] = 'wts -"lf": WTS가 있는 줄을 숨기지만, LF도 있으면 숨기지 않습니다.',
   ["Click a rule to edit its words."] = "규칙을 클릭하면 단어를 편집할 수 있습니다.",
   ["Reset keyword rules? Your own rules are deleted and the ready-made ones restored."] = "키워드 규칙을 초기화할까요? 직접 만든 규칙은 삭제되고 기본 규칙이 복원됩니다.",
   ["Edit rule…"] = "규칙 편집…",

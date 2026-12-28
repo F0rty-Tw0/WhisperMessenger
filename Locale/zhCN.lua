@@ -579,6 +579,7 @@ local SimplifiedChinese = {
   ["gold + cheap: both words must appear, in any order."] = "gold + cheap：两个词都必须出现，顺序不限。",
   ["wts/wtb: either word is enough."] = "wts/wtb：出现任意一个词即可。",
   ['"lf": whole word only, so "half" doesn\'t match.'] = '"lf"：只匹配完整单词，因此 "half" 不会匹配。',
+  ['wts -"lf": hides lines with WTS, unless LF appears too.'] = 'wts -"lf"：隐藏含有 WTS 的消息，但同时含有 LF 的除外。',
   ["Click a rule to edit its words."] = "点击规则即可编辑其中的词。",
   ["Reset keyword rules? Your own rules are deleted and the ready-made ones restored."] = "重置关键词规则？你自己添加的规则将被删除，预设规则将恢复。",
   ["Edit rule…"] = "编辑规则…",

@@ -579,6 +579,7 @@ local German = {
   ["gold + cheap: both words must appear, in any order."] = "gold + cheap: Beide Wörter müssen vorkommen, egal in welcher Reihenfolge.",
   ["wts/wtb: either word is enough."] = "wts/wtb: Eines der Wörter reicht.",
   ['"lf": whole word only, so "half" doesn\'t match.'] = '"lf": nur als ganzes Wort, „half“ passt also nicht.',
+  ['wts -"lf": hides lines with WTS, unless LF appears too.'] = 'wts -"lf": blendet Zeilen mit WTS aus, außer wenn auch LF vorkommt.',
   ["Click a rule to edit its words."] = "Klicke auf eine Regel, um ihre Wörter zu bearbeiten.",
   ["Reset keyword rules? Your own rules are deleted and the ready-made ones restored."] = "Stichwortregeln zurücksetzen? Deine eigenen Regeln werden gelöscht und die vorgefertigten wiederhergestellt.",
   ["Edit rule…"] = "Regel bearbeiten…",

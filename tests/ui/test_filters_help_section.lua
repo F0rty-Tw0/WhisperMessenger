@@ -13,6 +13,7 @@ local HELP_LINES = {
   "gold + cheap: both words must appear, in any order.",
   "wts/wtb: either word is enough.",
   '"lf": whole word only, so "half" doesn\'t match.',
+  'wts -"lf": hides lines with WTS, unless LF appears too.',
 }
 local OLD_SYNTAX_HINT = 'Words joined by + must all appear; words split by / need only one; "quoted" words match whole words only'
 local CLICK_HINT = "Click a rule to edit its words."
