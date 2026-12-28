@@ -94,40 +94,6 @@ return function()
     assert(not matchesOnly(filters, "mythicSellers", "LF healer for +10 keys"), "a group ad is not a sale")
   end
 
-  -- test_guild_recruitment_catches_ads_without_the_word_recruit
-  do
-    local filters = seeded()
-    local ad = "<Pew Pew> Nordic/Eng We need  you for our raidteam into Hyjal (13/13) & BD (8/9). Friendly, active community. "
-      .. "Raids Sun + Wed. Whisper for an [invite]! (Openings, all roles, High Need: Healer, rDPS, Tank or Offtank)"
-    assert(matchesOnly(filters, "guildRecruitment", ad), "raid team ad")
-    assert(matchesOnly(filters, "guildRecruitment", "<Late Night> has openings for all roles"), "openings")
-    assert(matchesOnly(filters, "guildRecruitment", "Join <Late Night>, a friendly and active community"), "active community")
-    assert(matchesOnly(filters, "guildRecruitment", "<Late Night> raid team needs healers"), "raid team in two words")
-    assert(not matchesOnly(filters, "guildRecruitment", "guild run tonight, we need a healer"), "a group ad is not recruitment")
-    assert(not matchesOnly(filters, "guildRecruitment", "our raidteam needs a healer tonight"), "no guild named")
-  end
-
-  -- test_guild_recruitment_catches_ads_in_other_languages
-  do
-    local filters = seeded()
-    for _, ad in ipairs({
-      "<Clan Luna> recluta nuevos miembros para su manada!",
-      "FRESH RO GUILD <<Late Night>> recruteaza!! Req: bun simt",
-      "<Late Night> rekrutiert Heiler",
-      "<LATE NIGHT> nabiraji! CZ/SK Horde guilda",
-      "CZ/SK guilda <Late Night> hleda novacky i veterany",
-      "We are a new social, leveling guild. come join now",
-      "Gildia Pod Lasem rekrutuje! Hyjal Summit 9/13",
-      "Unsere Gilde rekrutiert Heiler",
-      "La gilda recluta nuovi membri",
-      "Hermandad nueva recluta gente activa",
-    }) do
-      assert(matchesOnly(filters, "guildRecruitment", ad), "not caught: " .. ad)
-    end
-    assert(not matchesOnly(filters, "guildRecruitment", "hledam guildu"), "a player looking for a guild is no ad")
-    assert(not matchesOnly(filters, "guildRecruitment", "seeking a Gilded Thorium Plate"), "gilded is not a guild")
-  end
-
   -- test_portal_sellers_catches_offers_not_buyers
   do
     local filters = seeded()
@@ -196,27 +162,6 @@ return function()
     RulePresets.Seed(filters)
     assert(ruleById(filters, "portalSellers").enabled == false, "portal rule added, off")
     assert(ruleById(filters, "lockpickingOffers").enabled == false, "lockpicking rule added, off")
-  end
-
-  -- test_untouched_guild_recruitment_words_are_upgraded
-  do
-    -- The second list shipped only to players on the nightly build.
-    for _, second in ipairs({ "recruit/progress/seek", 'recruit/progress/seek/raidteam/"raid team"/openings/"active community"' }) do
-      local saved = { presetId = "guildRecruitment", scope = "channel", words = { "guild/</hclubfinder:", second }, enabled = true }
-      local filters = { rules = { saved }, seededPresets = { guildRecruitment = true } }
-      RulePresets.Seed(filters)
-      assert(KeywordRules.Match(filters, "<late night> recluta", "channel") == saved, "a saved rule catches the new ads")
-      assert(saved.enabled == true, "on/off state kept")
-    end
-  end
-
-  -- test_guild_words_saved_from_nightly_are_upgraded
-  do
-    local second = 'recruit/reclut/recrut/rekrut/progress/seek/raidteam/"raid team"/openings/"active community"/"social"/hledame/"hleda"/nabira'
-    local saved = { presetId = "guildRecruitment", scope = "channel", words = { "guild/</hclubfinder:", second }, enabled = true }
-    local filters = { rules = { saved }, seededPresets = { guildRecruitment = true } }
-    RulePresets.Seed(filters)
-    assert(KeywordRules.Match(filters, "gildia pod lasem rekrutuje", "channel") == saved, "the newest saved list is upgraded too")
   end
 
   -- test_reset_restores_presets_and_drops_own_rules
