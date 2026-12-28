@@ -105,13 +105,32 @@ return function()
     assert(not matchesOnly(filters, "guildRecruitment", "our raidteam needs a healer tonight"), "no guild named")
   end
 
+  -- test_guild_recruitment_catches_ads_in_other_languages
+  do
+    local filters = seeded()
+    for _, ad in ipairs({
+      "<Clan Luna> recluta nuevos miembros para su manada!",
+      "FRESH RO GUILD <<Late Night>> recruteaza!! Req: bun simt",
+      "<Late Night> rekrutiert Heiler",
+      "<LATE NIGHT> nabiraji! CZ/SK Horde guilda",
+      "CZ/SK guilda <Late Night> hleda novacky i veterany",
+      "We are a new social, leveling guild. come join now",
+    }) do
+      assert(matchesOnly(filters, "guildRecruitment", ad), "not caught: " .. ad)
+    end
+    assert(not matchesOnly(filters, "guildRecruitment", "hledam guildu"), "a player looking for a guild is no ad")
+  end
+
   -- test_untouched_guild_recruitment_words_are_upgraded
   do
-    local saved = { presetId = "guildRecruitment", scope = "channel", words = { "guild/</hclubfinder:", "recruit/progress/seek" }, enabled = true }
-    local filters = { rules = { saved }, seededPresets = { guildRecruitment = true } }
-    RulePresets.Seed(filters)
-    assert(KeywordRules.Match(filters, "<late night> has openings", "channel") == saved, "a saved rule catches the new ads")
-    assert(saved.enabled == true, "on/off state kept")
+    -- The second list shipped only to players on the nightly build.
+    for _, second in ipairs({ "recruit/progress/seek", 'recruit/progress/seek/raidteam/"raid team"/openings/"active community"' }) do
+      local saved = { presetId = "guildRecruitment", scope = "channel", words = { "guild/</hclubfinder:", second }, enabled = true }
+      local filters = { rules = { saved }, seededPresets = { guildRecruitment = true } }
+      RulePresets.Seed(filters)
+      assert(KeywordRules.Match(filters, "<late night> recluta", "channel") == saved, "a saved rule catches the new ads")
+      assert(saved.enabled == true, "on/off state kept")
+    end
   end
 
   -- test_reset_restores_presets_and_drops_own_rules

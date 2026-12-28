@@ -20,6 +20,10 @@ local SCOPE = "channel"
 
 local ANY_LINK = "hitem:/hspell:/hachievement:/hmount:/hbattlepet:/hjournal:/hquest:"
 
+-- Recruiting words in English, Spanish, Romanian, French, German and Czech.
+-- "hleda" quoted: "hledam" is a player looking for a guild.
+local GUILD_AD = 'recruit/reclut/recrut/rekrut/progress/seek/raidteam/"raid team"/openings/"active community"/"social"/hledame/"hleda"/nabira'
+
 -- Ids are saved; never rename or reuse one. Names are English locale keys.
 RulePresets.LIST = {
   { id = "analSpam", name = '"Anal" link spam', words = { '"anal"/analan', ANY_LINK }, enabled = true },
@@ -47,8 +51,11 @@ RulePresets.LIST = {
   {
     id = "guildRecruitment",
     name = "Guild recruitment",
-    words = { "guild/</hclubfinder:", 'recruit/progress/seek/raidteam/"raid team"/openings/"active community"' },
-    previousWords = { { "guild/</hclubfinder:", "recruit/progress/seek" } },
+    words = { "guild/</hclubfinder:", GUILD_AD },
+    previousWords = {
+      { "guild/</hclubfinder:", "recruit/progress/seek" },
+      { "guild/</hclubfinder:", 'recruit/progress/seek/raidteam/"raid team"/openings/"active community"' },
+    },
   },
   { id = "communityRecruitment", name = "Community recruitment", words = { "hclubfinder:" } },
   -- "lfw" quoted: as a bare substring it also caught "halfway" and "Wolfwood".
