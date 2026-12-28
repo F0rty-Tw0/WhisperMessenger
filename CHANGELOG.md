@@ -27,6 +27,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 - Fixed: after you turned group chats off on one character, another character last used on the Groups tab opened on that hidden tab, and a whisper you opened there went blank and stayed unread when the next message came in.
 - When the person you're whispering is typing, a "…" bubble with their name and picture now appears at the end of the chat, like on a phone, instead of "typing…" at the top. It matches the look you use, and their message takes its place when it arrives. The top of the chat keeps showing whether they're online.
 - Fixed: the sign that someone is typing no longer stays on after they stop.
+- Fixed: raid markers such as {skull} or {star} now show as icons in chat bubbles, the chat list, tooltips and message previews, like in the game's own chat.
 
 ## [2.2.5] - 2026-12-24
 
