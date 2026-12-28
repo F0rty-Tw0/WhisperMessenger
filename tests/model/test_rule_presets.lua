@@ -92,6 +92,28 @@ return function()
     assert(not matchesOnly(filters, "mythicSellers", "LF healer for +10 keys"), "a group ad is not a sale")
   end
 
+  -- test_guild_recruitment_catches_ads_without_the_word_recruit
+  do
+    local filters = seeded()
+    local ad = "<Pew Pew> Nordic/Eng We need  you for our raidteam into Hyjal (13/13) & BD (8/9). Friendly, active community. "
+      .. "Raids Sun + Wed. Whisper for an [invite]! (Openings, all roles, High Need: Healer, rDPS, Tank or Offtank)"
+    assert(matchesOnly(filters, "guildRecruitment", ad), "raid team ad")
+    assert(matchesOnly(filters, "guildRecruitment", "<Late Night> has openings for all roles"), "openings")
+    assert(matchesOnly(filters, "guildRecruitment", "Join <Late Night>, a friendly and active community"), "active community")
+    assert(matchesOnly(filters, "guildRecruitment", "<Late Night> raid team needs healers"), "raid team in two words")
+    assert(not matchesOnly(filters, "guildRecruitment", "guild run tonight, we need a healer"), "a group ad is not recruitment")
+    assert(not matchesOnly(filters, "guildRecruitment", "our raidteam needs a healer tonight"), "no guild named")
+  end
+
+  -- test_untouched_guild_recruitment_words_are_upgraded
+  do
+    local saved = { presetId = "guildRecruitment", scope = "channel", words = { "guild/</hclubfinder:", "recruit/progress/seek" }, enabled = true }
+    local filters = { rules = { saved }, seededPresets = { guildRecruitment = true } }
+    RulePresets.Seed(filters)
+    assert(KeywordRules.Match(filters, "<late night> has openings", "channel") == saved, "a saved rule catches the new ads")
+    assert(saved.enabled == true, "on/off state kept")
+  end
+
   -- test_reset_restores_presets_and_drops_own_rules
   do
     local filters = seeded()

@@ -42,9 +42,15 @@ RulePresets.LIST = {
     name = "Power-leveling sellers",
     words = { "wts/service/sell/fast/afk", "power/pwr", "level/lvl" },
   },
-  { id = "guildRecruitment", name = "Guild recruitment", words = { "guild/</hclubfinder:", "recruit/progress/seek" } },
-  { id = "communityRecruitment", name = "Community recruitment", words = { "hclubfinder:" } },
   -- previousWords: older default word lists, upgraded at load when unedited.
+  -- "we need" is left out: "guild run, we need a healer" is a group ad.
+  {
+    id = "guildRecruitment",
+    name = "Guild recruitment",
+    words = { "guild/</hclubfinder:", 'recruit/progress/seek/raidteam/"raid team"/openings/"active community"' },
+    previousWords = { { "guild/</hclubfinder:", "recruit/progress/seek" } },
+  },
+  { id = "communityRecruitment", name = "Community recruitment", words = { "hclubfinder:" } },
   -- "lfw" quoted: as a bare substring it also caught "halfway" and "Wolfwood".
   {
     id = "wtsWtb",
