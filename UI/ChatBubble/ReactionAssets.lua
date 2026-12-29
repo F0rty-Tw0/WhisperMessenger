@@ -65,6 +65,16 @@ function ReactionAssets.GetInlineTextureMarkup(key)
   )
 end
 
+-- {skull}, {star}, {rt1} and the like arrive as plain text: the game swaps them
+-- for icons only in its own chat frames. Group tags ({g1}) stay text.
+local function replaceRaidTargetTags(text)
+  local chatInfo = _G.C_ChatInfo
+  if type(chatInfo) ~= "table" or type(chatInfo.ReplaceIconAndGroupExpressions) ~= "function" then
+    return text
+  end
+  return chatInfo.ReplaceIconAndGroupExpressions(text, false, true)
+end
+
 -- opts (emoteHeight, maxWidth, animated) go to the Twitch emote pass
 -- unchanged. Markup loads after this file in the TOC, so it is looked up per
 -- call. Item links without a colour (Battle.net whispers) get their quality
@@ -74,7 +84,7 @@ function ReactionAssets.FormatTextForDisplay(text, opts)
     return ReactionAssets.GetInlineTextureMarkup(key) or ":" .. key .. ":"
   end)
   local Markup = ns.TwitchEmoteMarkup or require("WhisperMessenger.UI.TwitchEmotes.Markup")
-  return Markup.Replace(result, opts)
+  return Markup.Replace(replaceRaidTargetTags(result), opts)
 end
 function ReactionAssets.GetIconSize()
   local size = tonumber(Fonts.GetFontSize and Fonts.GetFontSize()) or 12
