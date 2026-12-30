@@ -1,18 +1,22 @@
 local FakeUI = require("tests.helpers.fake_ui")
 local FindUI = require("tests.helpers.find_ui")
+local NewFeatureRig = require("tests.helpers.new_feature_rig")
 local Theme = require("WhisperMessenger.UI.Theme")
 local Localization = require("WhisperMessenger.Locale.Localization")
 local FiltersSettings = require("WhisperMessenger.UI.MessengerWindow.FiltersSettings")
+local NewFeatureLabels = require("WhisperMessenger.UI.Shared.NewFeatureLabels")
+local Tracker = require("WhisperMessenger.Model.NewFeatureTracker")
 
 local HELP_TITLE = "How filters work"
 local HELP_LINES = {
   "Blocked players: their whispers, group and channel messages are hidden in Whisper Messenger, and their say, yell, emote and channel messages in the game's chat too.",
-  "Keyword rules: hide matching group and channel messages in Whisper Messenger, and matching channel messages in the game's chat. Never whispers or your own messages.",
-  "Ready-made rules only filter channels such as Trade, never group chats.",
+  "Keyword rules: hide matching group, channel, say and yell messages in Whisper Messenger, and matching channel, say and yell messages in the game's chat. Never whispers, emotes or your own messages.",
+  "Ready-made rules only filter say, yell and channels such as Trade, never group chats.",
   "Whisper Messenger never hides anything from the game's chat in Mythic+, boss fights or PvP.",
   "gold + cheap: both words must appear, in any order.",
   "wts/wtb: either word is enough.",
   '"lf": whole word only, so "half" doesn\'t match.',
+  'wts -"lf": hides lines with WTS, unless LF appears too.',
 }
 local OLD_SYNTAX_HINT = 'Words joined by + must all appear; words split by / need only one; "quoted" words match whole words only'
 local CLICK_HINT = "Click a rule to edit its words."
@@ -61,6 +65,22 @@ return function()
     for _, line in ipairs(HELP_LINES) do
       assert(FindUI.text(result.frame, line).width == 200, "help line follows the page width")
     end
+  end
+
+  -- test_new_rule_exceptions_are_announced_at_the_help_title
+  do
+    Tracker.Configure({}, false, { { id = "ruleExceptions", page = "filters" } })
+    NewFeatureLabels.Reset()
+    local savedCreateFrame = rawget(_G, "CreateFrame")
+    rawset(_G, "CreateFrame", FakeUI.NewFactory().CreateFrame)
+    local result = create()
+    NewFeatureLabels.OpenPage("filters")
+    local labels = NewFeatureRig.LabelsBelow(result.frame)
+    assert(#labels == 1 and labels[1]:IsShown(), "expected one visible label, got " .. #labels)
+    assert(NewFeatureRig.Anchor(labels[1]):GetText() == HELP_TITLE, "the label sits at the help title")
+    rawset(_G, "CreateFrame", savedCreateFrame)
+    Tracker.Configure(nil)
+    NewFeatureLabels.Reset()
   end
 
   -- test_syntax_hint_replaced_by_click_to_edit

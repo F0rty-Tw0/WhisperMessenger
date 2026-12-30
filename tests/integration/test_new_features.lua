@@ -1,9 +1,10 @@
--- A new setting must be announced in Core/NewFeatures.lua or be left out on
+-- A new setting or ready-made rule must be announced in Core/NewFeatures.lua or be left out on
 -- purpose, and every announced feature must get its label on the page its entry
 -- names. Nothing here reads source text: the release reruns this on minified code.
 local FakeUI = require("tests.helpers.fake_ui")
 local UnlabeledSettings = require("tests.helpers.unlabeled_settings")
 local NewFeatures = require("WhisperMessenger.Core.NewFeatures")
+local RulePresets = require("WhisperMessenger.Model.Filters.RulePresets")
 local Tracker = require("WhisperMessenger.Model.NewFeatureTracker")
 local NewFeatureLabels = require("WhisperMessenger.UI.Shared.NewFeatureLabels")
 local SettingsPanels = require("WhisperMessenger.UI.MessengerWindow.MessengerWindow.SettingsPanels")
@@ -24,7 +25,7 @@ local PAGE_INDEX = {
 }
 
 -- Every setting key the settings pages are given: SettingsPanels.Create reads
--- them all at once, before it builds a page.
+-- them all at once, before it builds a page. Ready-made rules count by their id.
 local function readSettingKeys()
   local keys = {}
   local recorder = setmetatable({}, {
@@ -34,6 +35,9 @@ local function readSettingKeys()
     end,
   })
   SettingsPanels.Create(nil, { settingsConfig = recorder, storeConfig = recorder })
+  for _, preset in ipairs(RulePresets.LIST) do
+    keys[#keys + 1] = preset.id
+  end
   table.sort(keys)
   return keys
 end
@@ -77,7 +81,9 @@ local function countLabelsOnPage(feature)
   NewFeatureLabels.Reset()
   Tracker.Configure({}, false, { feature })
   local parent = factory.CreateFrame("Frame", "UIParent", nil)
-  SettingsRuntime.Create(factory, { parent = parent, settingsConfig = {}, storeConfig = {} }).getPanel(index)
+  local filters = { ignored = {}, rules = {} }
+  RulePresets.Seed(filters)
+  SettingsRuntime.Create(factory, { parent = parent, settingsConfig = {}, storeConfig = {}, filters = filters }).getPanel(index)
   return count
 end
 

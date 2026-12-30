@@ -54,15 +54,21 @@ function Shapes.snapToPixelGrid(texture)
   end
 end
 
+-- Disable pixel-grid snapping on small scaled textures so edges don't jag.
+function Shapes.unsnapTexture(texture)
+  if texture and texture.SetSnapToPixelGrid then
+    texture:SetSnapToPixelGrid(false)
+  end
+  if texture and texture.SetTexelSnappingBias then
+    texture:SetTexelSnappingBias(0)
+  end
+end
+
 -- Unread-count badges: a small scaled circle jags at the edge when
 -- texel-snapped, and the font's inherited drop shadow smears the digits.
 function Shapes.polishBadge(label, ...)
   for i = 1, select("#", ...) do
-    local circle = select(i, ...)
-    if circle.SetSnapToPixelGrid then
-      circle:SetSnapToPixelGrid(false)
-      circle:SetTexelSnappingBias(0)
-    end
+    Shapes.unsnapTexture(select(i, ...))
   end
   if label.SetShadowOffset then
     label:SetShadowOffset(0, 0)

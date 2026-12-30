@@ -205,7 +205,7 @@ return function()
       for index = 1, 9 do
         runtime.getPanel(index)
       end
-      -- 9 = CreateSliderRow call sites: General 2, Appearance 4, Icons 2, Icons/UnreadRows 1 (all unconditional)
+      -- General 2, Appearance 4, Widget 2, and the preview timer.
       assert(#created == 9, "every settings slider built")
       GamepadSettings.Attach(nav, { panels = runtime.settingsPanels })
     end)

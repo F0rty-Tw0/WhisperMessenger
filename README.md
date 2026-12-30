@@ -102,8 +102,8 @@ Trade, General, Local Defense, World Defense, LFG and Trade (Services) each get 
 ### Spam Protection
 
 - **Block players** for a day, a week or forever, with an optional note. Their whispers, group and channel messages disappear, in the messenger and in the game's chat.
-- **Keyword rules** hide matching lines. Ready-made rules cover "Anal" link spam, Thunderfury links, Mythic+ and raid sellers, profession sellers, power-leveling sellers, guild and community recruitment, and WTS / WTB / LFW.
-- Ready-made rules only touch channels such as Trade, never your guild, party or raid, and never whispers.
+- **Keyword rules** hide matching lines. Ready-made rules cover "Anal" link spam, Thunderfury links, Mythic+ and raid sellers, profession sellers, power-leveling sellers, guild and community recruitment, portal sellers, lockpicking offers, WTS / LFW, and WTB.
+- Ready-made rules only touch say, yell and channels such as Trade, never your guild, party or raid, and never whispers or emotes.
 - Nothing is hidden from the game's chat in Mythic+, boss fights or PvP.
 
 <p align="center">
@@ -143,7 +143,7 @@ Pick the default font or any font from SharedMedia addons like ElvUI. Resize the
 
 Choose a notification sound from one dropdown: 16 built-in game sounds (Whisper, Ping, Chime, Bell, Raid Warning and more), plus any sound shared by SharedMedia addons like ElvUI. It plays even when in-game sound effects are muted.
 
-The floating button shows an unread badge and a short preview of the newest message.
+The floating button shows an unread badge and a short preview of the newest whisper. Turn on "Show guild messages in the preview" in Settings → Whispers to see new guild messages there too.
 
 <p align="center">
   <img src=".github/assets/widget-preview.png" alt="Floating button with an unread badge and a message preview">
@@ -207,7 +207,9 @@ Download the latest ZIP from [GitHub Releases](https://github.com/F0rty-Tw0/Whis
 
 ## Configuration
 
-Open or close the messenger with **CTRL-O** (change it in the game's Key Bindings menu).
+Press **Ctrl+O** to toggle the messenger or **Ctrl+G** to toggle guild chat. Change either shortcut in the game's **Key Bindings → Whisper Messenger** menu.
+
+For an audible alert, enable **Settings → Notifications → Play sound on guild message** and choose a **Guild message sound**. This is off by default.
 
 Open settings with the gear icon in the messenger window, or type:
 

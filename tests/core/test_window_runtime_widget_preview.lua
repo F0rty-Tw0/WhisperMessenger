@@ -70,4 +70,9 @@ return function()
 
   accountState.settings = { showWidgetMessagePreview = false }
   assert(preview.buildLatestIncomingPreview(contacts) == nil, "setting should suppress widget preview")
+
+  -- test_the_preview_carries_the_line_id
+  accountState.settings = nil
+  accountState.conversations["wow::jaina"].lastIncomingLineID = 77
+  assert(preview.buildLatestIncomingPreview(contacts).lineID == 77, "a repeated text is told apart by its line ID")
 end

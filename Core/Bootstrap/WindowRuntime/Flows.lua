@@ -6,12 +6,14 @@ end
 local ToggleFlow = ns.BootstrapWindowRuntimeToggleFlow or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.ToggleFlow")
 local IconToggle = ns.BootstrapWindowRuntimeIconToggle or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.IconToggle")
 local PreviewOpen = ns.BootstrapWindowRuntimePreviewOpen or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.PreviewOpen")
+local GuildChatToggle = ns.BootstrapWindowRuntimeGuildChatToggle or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GuildChatToggle")
 local GroupChatOpen = ns.BootstrapWindowRuntimeGroupChatOpen or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.GroupChatOpen")
 local PreviewReplyRuntime = ns.BootstrapWindowRuntimePreviewReplyRuntime
   or require("WhisperMessenger.Core.Bootstrap.WindowRuntime.PreviewReplyRuntime")
 
 -- Builds what the icon surfaces and the key bindings start: the window toggle,
--- the icon click, the preview open and the reply under a preview.
+-- the icon click, the guild chat key, the preview open and the reply under a
+-- preview.
 local Flows = {}
 
 -- options: runtime, accountState, windowCallbacks, buildContacts,
@@ -20,7 +22,8 @@ local Flows = {}
 -- setWindowVisible, getWindow, findLatestUnreadKey, selectConversation,
 -- refreshWindow.
 -- Returns toggle and openTargetKey (see ToggleFlow) and surfaceHandlers, the
--- table Surfaces.setHandlers takes.
+-- table Surfaces.setHandlers takes. The guild chat key works through
+-- runtime.guildChat.
 function Flows.Create(options)
   local runtime = options.runtime
   local windowCallbacks = options.windowCallbacks
@@ -43,13 +46,18 @@ function Flows.Create(options)
     runtime = runtime,
     selectConversation = selectConversation,
   })
-  local onIconToggle = IconToggle.Wrap(runtime, toggle, buildContacts, toggleFlow.openTargetKey, openGroupChat)
-  local onOpenPreview = PreviewOpen.Create({
+  runtime.guildChat = GuildChatToggle.Create({
+    runtime = runtime,
+    accountState = options.accountState,
+    selectConversation = selectConversation,
+  })
+  local onOpenPreview, openFromIcon = PreviewOpen.Create({
     runtime = runtime,
     buildContacts = buildContacts,
     buildLatestIncomingPreview = options.buildLatestIncomingPreview,
     selectConversation = selectConversation,
   })
+  local onIconToggle = IconToggle.Wrap(runtime, toggle, buildContacts, toggleFlow.openTargetKey, openGroupChat, openFromIcon)
   local previewReply = PreviewReplyRuntime.Create({
     runtime = runtime,
     accountState = options.accountState,

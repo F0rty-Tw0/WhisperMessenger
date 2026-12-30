@@ -18,14 +18,6 @@ local DetachedPreviewRuntime = ns.BootstrapWindowRuntimeDetachedPreviewRuntime
 -- one a caller gets; the built ones stay, hidden, when the mode leaves them.
 local Surfaces = {}
 
-local function showsWidget(mode)
-  return mode == "widget" or mode == "both"
-end
-
-local function showsMinimap(mode)
-  return mode == "minimap" or mode == "both"
-end
-
 local function repaint(surface)
   if surface and surface.refreshTheme then
     surface.refreshTheme()
@@ -123,11 +115,11 @@ function Surfaces.Create(options)
   end
 
   local function getWidgetIcon()
-    return showsWidget(resolveIconMode()) and icon or nil
+    return IconMode.ShowsWidget(resolveIconMode()) and icon or nil
   end
 
   local function getMinimapIcon()
-    return showsMinimap(resolveIconMode()) and minimapIcon or nil
+    return IconMode.ShowsMinimap(resolveIconMode()) and minimapIcon or nil
   end
 
   local function getLdbObject()

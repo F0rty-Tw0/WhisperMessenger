@@ -28,11 +28,14 @@ function AnimatedFactory.makeAnimationGroup()
     end
   end
   function ag:CreateAnimation(kind)
-    local anim = { kind = kind, duration = 0, endDelay = 0, order = 1 }
+    local anim = { kind = kind, duration = 0, startDelay = 0, endDelay = 0, order = 1 }
     function anim:SetFromAlpha(_) end
     function anim:SetToAlpha(_) end
     function anim:SetDuration(value)
       self.duration = value
+    end
+    function anim:SetStartDelay(value)
+      self.startDelay = value
     end
     function anim:SetEndDelay(value)
       self.endDelay = value
@@ -60,6 +63,27 @@ function AnimatedFactory.newAnimatedFactory()
         return ag
       end
     end
+    return f
+  end
+  return { CreateFrame = CreateFrame, groups = groups }
+end
+
+-- Like newAnimatedFactory, for animation groups made on a frame's textures.
+function AnimatedFactory.newAnimatedTextureFactory()
+  local raw = FakeUI.NewFactory()
+  local groups = {}
+  local function CreateFrame(...)
+    local f = raw.CreateFrame(...)
+    local createTexture = f.CreateTexture
+    rawset(f, "CreateTexture", function(self, ...)
+      local texture = createTexture(self, ...)
+      function texture:CreateAnimationGroup()
+        local ag = AnimatedFactory.makeAnimationGroup()
+        groups[#groups + 1] = ag
+        return ag
+      end
+      return texture
+    end)
     return f
   end
   return { CreateFrame = CreateFrame, groups = groups }

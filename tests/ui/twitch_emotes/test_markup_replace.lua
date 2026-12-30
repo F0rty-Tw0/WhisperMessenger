@@ -38,6 +38,10 @@ return function()
     assert(capped == "|T" .. P.widestpeepoHappy .. ":5:36|t", "maxWidth cap")
   end
 
+  do -- test_caller_can_ask_for_a_taller_emote
+    assert(Markup.Replace("Kappa", { emoteHeight = 24 }) == "|T" .. P.Kappa .. ":24:24|t", "emoteHeight")
+  end
+
   do -- test_colour_run_text_is_replaced_but_not_the_code
     assert(Markup.Replace("|cffff0000Kappa|r") == "|cffff0000" .. KAPPA .. "|r", "colour run")
   end

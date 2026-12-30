@@ -63,15 +63,15 @@ function IconRuntime.Create(options)
   local buildLatestIncomingPreview = options.buildLatestIncomingPreview or function()
     return nil
   end
-  local acknowledgeLatestWidgetPreview = options.acknowledgeLatestWidgetPreview or function() end
+  local acknowledgeLatestWidgetPreview = options.acknowledgeLatestWidgetPreview or function(_contacts, _sentAt) end
   local refreshWindow = options.refreshWindow or function() end
   local onToggle = options.onToggle or function() end
 
   local positionSlots = options.positionSlots
     or PositionSlots.Create({ accountState = accountState, characterState = characterState, tableUtils = tableUtils })
 
-  local function dismissWidgetPreview()
-    acknowledgeLatestWidgetPreview(buildContacts())
+  local function dismissWidgetPreview(sentAt)
+    acknowledgeLatestWidgetPreview(buildContacts(), sentAt)
     return refreshWindow()
   end
 

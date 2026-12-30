@@ -62,6 +62,12 @@ return function()
     assert(FindUI.text(last, "Detached") ~= nil, "test_position_selector_offers_detached_last: last button reads Detached")
   end
 
+  -- test_rows_offer_no_separate_guild_button
+  do
+    local frame = build({})
+    assert(FindUI.text(frame, "Guild widget") == nil, "test_rows_offer_no_separate_guild_button")
+  end
+
   -- test_auto_dismiss_row_sits_under_badge_pulse
 
   do

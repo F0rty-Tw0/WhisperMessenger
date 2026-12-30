@@ -7,6 +7,7 @@ local REFRESHING_KEYS = {
   "whoLookups",
   "showRelationshipMarks",
   "showWidgetMessagePreview",
+  "widgetPreviewGuild",
   "widgetPreviewReply",
   "fontFamily",
   "fontSize",

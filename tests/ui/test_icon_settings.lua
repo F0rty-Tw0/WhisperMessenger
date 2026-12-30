@@ -135,6 +135,22 @@ return function()
     assert(result.frame._wmBottomMarker ~= nil, "test_icons_owns_all_icon_and_widget_controls: panel should retain bottom marker")
   end
 
+  -- test_page_has_no_guild_widget_section
+
+  do
+    local result = IconSettings.Create(factory, parent, {}, { onChange = function() end })
+    assert(FindUI.text(result.frame, "Guild widget") == nil, "test_page_has_no_guild_widget_section")
+  end
+
+  -- test_preview_rows_keep_their_released_labels
+
+  do
+    local result = IconSettings.Create(factory, parent, {}, { onChange = function() end })
+    for _, label in ipairs({ "Auto-dismiss widget preview", "Widget preview position" }) do
+      assert(FindUI.text(result.frame, label), "test_preview_rows_keep_their_released_labels: missing " .. label)
+    end
+  end
+
   -- test_icon_and_widget_controls_fire_existing_keys
 
   do

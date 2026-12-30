@@ -35,6 +35,15 @@ local function build(overrides)
     setWindowVisible = function(visible)
       log[#log + 1] = "visible:" .. tostring(visible)
     end,
+    guildChat = {
+      openGuildCard = function(key)
+        if key ~= "guild::knights" then
+          return false
+        end
+        log[#log + 1] = "guild:" .. key
+        return true
+      end,
+    },
   }
   local contacts = {}
   local open = PreviewOpen.Create({
@@ -105,7 +114,22 @@ return function()
     assert(table.concat(log, ",") == expected, "no settings close, got " .. table.concat(log, ","))
   end
 
+  local function test_a_guild_chat_opens_only_through_the_guild_open()
+    local open, log = build({ preview = PREVIEW })
+    assert(open("guild::knights") == true, "reports success")
+    assert(table.concat(log, ",") == "guild:guild::knights", "got " .. table.concat(log, ","))
+  end
+
+  local function test_a_guild_chat_is_refused_like_a_whisper()
+    for _, refusal in ipairs({ "competitive", "lockdown" }) do
+      local open, log = build({ preview = PREVIEW, [refusal] = true })
+      assert(open("guild::knights") == false and #log == 0, refusal .. ": got " .. table.concat(log, ","))
+    end
+  end
+
   test_opens_the_window_on_the_previewed_whisper()
+  test_a_guild_chat_opens_only_through_the_guild_open()
+  test_a_guild_chat_is_refused_like_a_whisper()
   test_open_leaves_settings_alone()
   test_competitive_content_refuses_to_open()
   test_mythic_lockdown_refuses_to_open()

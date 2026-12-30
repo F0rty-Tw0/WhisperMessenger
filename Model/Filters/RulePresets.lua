@@ -10,8 +10,8 @@ end
 -- lowercase. "|H<type>:" link codes match as "h<type>:" because rule text
 -- never contains "|", WoW's escape character. GIL's non-Latin and politics
 -- filters need whole-word or script matching and are left out. Presets only
--- filter channels (scope "channel"): guild, party and raid lines are people
--- the player plays with, not spam.
+-- filter channels, say and yell (scope "channel"): guild, party and raid lines
+-- are people the player plays with, not spam.
 local RulePresets = {}
 
 local ipairs = ipairs
@@ -19,6 +19,22 @@ local ipairs = ipairs
 local SCOPE = "channel"
 
 local ANY_LINK = "hitem:/hspell:/hachievement:/hmount:/hbattlepet:/hjournal:/hquest:"
+
+-- Someone asking for a service, who may be the player's next customer.
+local NOT_A_CUSTOMER = '-"lf"/"wtb"/"looking for"'
+-- "guild" in English, Polish, German, Italian and Spanish. "gilde" quoted:
+-- "gilded" is in item names.
+local GUILD_NAMED = 'guild/gildia/"gilde"/gilda/hermandad/</hclubfinder:'
+-- Only guilds "recruit", so these words count without a guild's name.
+local GUILD_OR_RECRUITING = GUILD_NAMED .. "/recruiting/reclut/recrut/rekrut"
+-- Recruiting words in English, Spanish, Romanian, French, German and Czech.
+-- "hleda" quoted: "hledam" is a player looking for a guild.
+local GUILD_AD = 'recruit/reclut/recrut/rekrut/progress/seek/raidteam/"raid team"/openings/"active community"/"social"/hledame/"hleda"/nabira'
+-- Ads that say none of those: Spanish, Swedish and English. Not "busca" or
+-- "buscamos" alone: "Mago busca guild" is a player looking for one. "lkomna" is
+-- "välkomna" (welcome) without its "ä", which string.lower can damage.
+local MORE_GUILD_AD = '/"busca gente"/raidea/horario/lkomna/"active raiders"'
+local LOOKING_FOR_GUILD = '-"busco"'
 
 -- Ids are saved; never rename or reuse one. Names are English locale keys.
 RulePresets.LIST = {
@@ -35,22 +51,55 @@ RulePresets.LIST = {
   {
     id = "professionSellers",
     name = "Profession sellers",
-    words = { "lfw/trade/order/tip/%/max/free/craft/mats/pay", "htrade:/hitem:" },
+    words = { "lfw/trade/order/tip/%/max/free/craft/mats/pay", "htrade:/hitem:", NOT_A_CUSTOMER },
+    previousWords = { { "lfw/trade/order/tip/%/max/free/craft/mats/pay", "htrade:/hitem:" } },
   },
   {
     id = "powerLeveling",
     name = "Power-leveling sellers",
     words = { "wts/service/sell/fast/afk", "power/pwr", "level/lvl" },
   },
-  { id = "guildRecruitment", name = "Guild recruitment", words = { "guild/</hclubfinder:", "recruit/progress/seek" } },
-  { id = "communityRecruitment", name = "Community recruitment", words = { "hclubfinder:" } },
   -- previousWords: older default word lists, upgraded at load when unedited.
+  -- "we need" is left out: "guild run, we need a healer" is a group ad.
+  {
+    id = "guildRecruitment",
+    name = "Guild recruitment",
+    words = { GUILD_OR_RECRUITING .. '/"active raiders"', GUILD_AD .. MORE_GUILD_AD, LOOKING_FOR_GUILD },
+    previousWords = {
+      { "guild/</hclubfinder:", "recruit/progress/seek" },
+      { "guild/</hclubfinder:", 'recruit/progress/seek/raidteam/"raid team"/openings/"active community"' },
+      { "guild/</hclubfinder:", GUILD_AD },
+      { GUILD_NAMED, GUILD_AD },
+      { GUILD_OR_RECRUITING, GUILD_AD },
+    },
+  },
+  { id = "communityRecruitment", name = "Community recruitment", words = { "hclubfinder:" } },
+  -- Buyers have their own rule below; the id is from when this one hid them too.
   -- "lfw" quoted: as a bare substring it also caught "halfway" and "Wolfwood".
   {
     id = "wtsWtb",
-    name = "WTS / WTB / LFW",
-    words = { 'wts/wtb/"lfw"' },
-    previousWords = { { "wts/wtb" }, { "wts/wtb/lfw" } },
+    name = "WTS / LFW",
+    words = { 'wts/"lfw"/"looking for work"' },
+    previousWords = { { "wts/wtb" }, { "wts/wtb/lfw" }, { 'wts/wtb/"lfw"' } },
+  },
+  { id = "buyers", name = "WTB", words = { "wtb" } },
+  -- Whole words: "port" is in "support" and "tip" in "multiple". Prices are
+  -- left out: "LF TB port 50s" is a buyer.
+  {
+    id = "portalSellers",
+    name = "Portal sellers",
+    words = { '"port"/"ports"/"portal"/"portals"/"portas"', 'sell/"free"/"tip"/"tips"/"service"/"services"', NOT_A_CUSTOMER },
+    previousWords = {
+      { '"port"/"ports"/"portal"/"portals"/"portas"', 'sell/"free"/"tip"/"tips"/"service"/"services"' },
+    },
+  },
+  {
+    id = "lockpickingOffers",
+    name = "Lockpicking offers",
+    words = { 'lockpick/"pick lock"/lockbox/junkbox', '"tip"/"tips"/"free"/"service"/"services"/offering', NOT_A_CUSTOMER },
+    previousWords = {
+      { 'lockpick/"pick lock"/lockbox/junkbox', '"tip"/"tips"/"free"/"service"/"services"/offering' },
+    },
   },
 }
 

@@ -6,6 +6,8 @@ end
 local Store = ns.ConversationStore or require("WhisperMessenger.Model.ConversationStore")
 local ChannelMessageStore = ns.ChannelMessageStore or require("WhisperMessenger.Model.ChannelMessageStore")
 
+local StoreRetention = ns.ConversationStoreRetention or require("WhisperMessenger.Model.ConversationStore.StoreRetention")
+
 local Logout = {}
 
 -- "Clear on logout" leaves no chat history in the saved variables.
@@ -13,6 +15,9 @@ function Logout.handlePlayerLogout(Bootstrap)
   local runtime = Bootstrap.runtime
   local settings = runtime and runtime.accountState and runtime.accountState.settings
   if not (settings and settings.clearOnLogout) then
+    if runtime and runtime.store and runtime.store.conversations then
+      StoreRetention.PruneUnused(runtime.store)
+    end
     return true
   end
 

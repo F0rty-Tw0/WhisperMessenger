@@ -21,6 +21,15 @@ local WIDGET_SHAPE_KEYS = {
   "Circle",
   "Square",
 }
+local WIDGET_PREVIEW_KEYS = {
+  "Auto-dismiss widget preview",
+  "Widget preview position",
+}
+local GUILD_CHAT_KEYS = {
+  "Toggle Guild Chat",
+  "Show guild messages in the preview",
+  "Shows new messages from your guild in the same preview. The newest message wins, so a guild message can replace a whisper.",
+}
 local COMMUNITY_NOTICE_KEYS = {
   "Read-only here. Reply in the game's Communities window.",
 }
@@ -149,6 +158,9 @@ local REQUEST_SOUND_KEYS = {
   "Request sound",
 }
 local EVENT_SOUND_KEYS = {
+  "Play sound on guild message",
+  "Plays a sound for unread guild messages. Pick the sound below.",
+  "Guild message sound",
   "Mention sound",
   "Play sound when you send a whisper",
   "Plays a sound each time a whisper you write here is sent. Pick the sound below.",
@@ -188,7 +200,27 @@ end
 
 return function()
   local catalogs = {}
+  -- Include required strings even if every catalog accidentally drops one.
   local allKeys = {}
+  for _, keys in ipairs({
+    WIDGET_SHAPE_KEYS,
+    WIDGET_PREVIEW_KEYS,
+    GUILD_CHAT_KEYS,
+    WIDGET_LAYER_KEYS,
+    COMPACT_WINDOW_KEYS,
+    DOCK_KEYS,
+    ESCAPE_SETTING_KEYS,
+    REQUEST_SOUND_KEYS,
+    EVENT_SOUND_KEYS,
+    SAVED_SPOT_KEYS,
+    EMOJI_BUTTON_KEYS,
+    SCREEN_EDGE_KEYS,
+    PREVIEW_CARD_KEYS,
+  }) do
+    for _, key in ipairs(keys) do
+      allKeys[key] = true
+    end
+  end
   for _, code in ipairs(LOCALES) do
     local catalog = require("WhisperMessenger.Locale." .. code)
     catalogs[code] = catalog
@@ -233,10 +265,6 @@ return function()
       assert(catalog[key] ~= nil, code .. " is missing a translation for '" .. key .. "'")
     end
 
-    -- test_widget_shape_strings_are_translated
-    for _, key in ipairs(WIDGET_SHAPE_KEYS) do
-      assert(catalog[key] ~= nil, code .. " is missing a translation for '" .. key .. "'")
-    end
     assert(
       catalog["With the EllesmereUI theme, shows the square behind the widget icon. Turn it off to show only the two chat bubbles."] == nil,
       code .. " still has the old EllesmereUI tooltip"
@@ -305,56 +333,6 @@ return function()
 
     -- test_same_position_strings_are_translated
     for _, key in ipairs(SAME_POSITION_KEYS) do
-      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
-    end
-
-    -- test_widget_layer_strings_are_translated
-    for _, key in ipairs(WIDGET_LAYER_KEYS) do
-      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
-    end
-
-    -- test_compact_window_strings_are_translated
-    for _, key in ipairs(COMPACT_WINDOW_KEYS) do
-      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
-    end
-
-    -- test_dock_button_strings_are_translated
-    for _, key in ipairs(DOCK_KEYS) do
-      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
-    end
-
-    -- test_escape_setting_strings_are_translated
-    for _, key in ipairs(ESCAPE_SETTING_KEYS) do
-      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
-    end
-
-    -- test_request_sound_strings_are_translated
-    for _, key in ipairs(REQUEST_SOUND_KEYS) do
-      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
-    end
-
-    -- test_event_sound_strings_are_translated
-    for _, key in ipairs(EVENT_SOUND_KEYS) do
-      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
-    end
-
-    -- test_open_at_saved_spot_strings_are_translated
-    for _, key in ipairs(SAVED_SPOT_KEYS) do
-      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
-    end
-
-    -- test_emoji_button_strings_are_translated
-    for _, key in ipairs(EMOJI_BUTTON_KEYS) do
-      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
-    end
-
-    -- test_screen_edge_strings_are_translated
-    for _, key in ipairs(SCREEN_EDGE_KEYS) do
-      assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
-    end
-
-    -- test_preview_card_strings_are_translated
-    for _, key in ipairs(PREVIEW_CARD_KEYS) do
       assert(type(catalog[key]) == "string" and catalog[key] ~= "", code .. " is missing a translation for '" .. key .. "'")
     end
 

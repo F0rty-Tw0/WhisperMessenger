@@ -277,6 +277,7 @@ return function()
       guid = "Player-1084-00000099",
     })
 
+    refreshCalls = 0
     LifecycleHandlers.Handle(Bootstrap, "GROUP_JOINED", {}, category, partyGuidB)
 
     local conversationA = store.conversations[partyKeyA]

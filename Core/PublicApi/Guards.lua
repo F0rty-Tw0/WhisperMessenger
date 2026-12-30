@@ -7,6 +7,8 @@ local Guards = {}
 
 -- Same rule as AutoOpenHooks: content restrictions always refuse; combat
 -- refuses only a cold open, so a player mid-conversation is not stranded.
+-- For preview cards and opens the player did not start. The buttons and key
+-- bindings that toggle the messenger work everywhere and never ask this.
 function Guards.IsRefused(runtime)
   if runtime.isCompetitiveContent() or runtime.isMythicLockdown() then
     return true

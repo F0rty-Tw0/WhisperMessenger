@@ -29,6 +29,33 @@ return function()
     assert(#s.calls.open == 1 and s.calls.open[1].meta.conversationKey == "wow::jaina", "Jaina's chat opens")
   end
 
+  local function test_the_button_names_the_chat_on_the_card()
+    local s = Card.Build()
+    Card.ShowJaina(s)
+    assert(s.card.openShownPreview() == true, "the chat opens")
+    assert(s.calls.openedKey == "wow::jaina", "Jaina's chat, got " .. tostring(s.calls.openedKey))
+  end
+
+  local function test_opening_a_held_chat_fetches_the_message_that_waited()
+    local s = Card.Build()
+    Card.ShowJaina(s)
+    Card.Focus(s)
+    Card.TypeText(s, "brb")
+    Card.ShowThrall(s)
+    assert(s.calls.refresh == 0, "the card stays while typing")
+    s.card.openShownPreview()
+    assert(s.calls.refresh == 1, "one refresh after the open, got " .. s.calls.refresh)
+  end
+
+  local function test_opening_a_held_chat_alone_needs_no_refresh()
+    local s = Card.Build()
+    Card.ShowJaina(s)
+    Card.Focus(s)
+    Card.TypeText(s, "brb")
+    s.card.openShownPreview()
+    assert(s.calls.refresh == 0, "nothing waited, got " .. s.calls.refresh)
+  end
+
   local function test_another_addons_card_is_not_opened()
     local s = Card.Build()
     s.card.setExternalPreview(Card.External())
@@ -46,6 +73,9 @@ return function()
 
   test_refused_open_of_a_held_draft_reports_not_opened()
   test_held_draft_opens_the_held_chat_not_the_latest_whisper()
+  test_the_button_names_the_chat_on_the_card()
+  test_opening_a_held_chat_fetches_the_message_that_waited()
+  test_opening_a_held_chat_alone_needs_no_refresh()
   test_another_addons_card_is_not_opened()
   test_card_under_a_hidden_parent_is_not_opened()
 end

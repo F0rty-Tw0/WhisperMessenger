@@ -15,11 +15,14 @@ local AddonGreetings = ns.AddonGreetings or require("WhisperMessenger.Model.Addo
 
 -- Options page for whisper behavior: hiding whispers from the default chat,
 -- auto-open, the Requests inbox, typing status, read receipts, the widget
--- message preview and replying from it, and addon greetings.
+-- message preview, guild messages in it and replying from it, and addon
+-- greetings.
 local WhispersSettings = {}
 
 local TITLE = "Whispers"
 local HINT = "Control how whispers behave."
+-- Rows that do nothing while the widget message preview is off.
+local NEEDS_PREVIEW = { widgetPreviewGuild = true, widgetPreviewReply = true }
 
 local function text(key)
   return Localization.Text(key)
@@ -31,8 +34,17 @@ function WhispersSettings.Create(factory, parent, config, options)
   end
   local requestsInbox = config.requestsInbox == true
   local greetingsSelector
-  -- Set once the reply toggle exists; the preview toggle (and its reset) calls it.
-  local refreshReplyAvailability
+  -- The rows of NEEDS_PREVIEW by key, filled once the toggles exist.
+  local previewRows = {}
+
+  -- They keep their value while the preview is off. The preview toggle and its
+  -- reset call this.
+  local function setPreviewOn(previewOn)
+    for _, availability in pairs(previewRows) do
+      availability.set(previewOn, not previewOn and text('Turn on "Show widget message preview" to use this.') or nil)
+    end
+  end
+
   -- "Send to Requests" follows the Requests toggle live.
   local function onChange(key, value)
     saveSetting(key, value)
@@ -41,8 +53,8 @@ function WhispersSettings.Create(factory, parent, config, options)
       if greetingsSelector then
         greetingsSelector.setOptionsList(AddonGreetingsSelector.Options(requestsInbox))
       end
-    elseif key == "showWidgetMessagePreview" and refreshReplyAvailability then
-      refreshReplyAvailability(value ~= false)
+    elseif key == "showWidgetMessagePreview" then
+      setPreviewOn(value ~= false)
     end
   end
 
@@ -57,17 +69,12 @@ function WhispersSettings.Create(factory, parent, config, options)
   local panel = SettingsControls.NewPanelRegistry()
   SettingsControls.BindToggleSpecs(panel, toggles, toggleSpecs, ToggleSpecs.DEFAULTS)
 
-  -- The reply toggle is moot while the preview is off; it keeps its value meanwhile.
-  local replyAvailability
   for i, spec in ipairs(toggleSpecs) do
-    if spec.key == "widgetPreviewReply" then
-      replyAvailability = UIHelpers.attachDisabledState(factory, toggles[i].row)
+    if NEEDS_PREVIEW[spec.key] then
+      previewRows[spec.key] = UIHelpers.attachDisabledState(factory, toggles[i].row)
     end
   end
-  refreshReplyAvailability = function(previewOn)
-    replyAvailability.set(previewOn, not previewOn and text('Turn on "Show widget message preview" to use this.') or nil)
-  end
-  refreshReplyAvailability(config.showWidgetMessagePreview ~= false)
+  setPreviewOn(config.showWidgetMessagePreview ~= false)
 
   greetingsSelector = panel:bind(
     AddonGreetingsSelector.Create(factory, frame, {
@@ -118,7 +125,7 @@ function WhispersSettings.Create(factory, parent, config, options)
     refreshLayout = refreshLayout,
     refreshTheme = refreshTheme,
     setLanguage = setLanguage,
-    widgetPreviewReplyAvailability = replyAvailability,
+    widgetPreviewReplyAvailability = previewRows.widgetPreviewReply,
   }
 end
 

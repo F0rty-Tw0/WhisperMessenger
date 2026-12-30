@@ -66,8 +66,10 @@ function PreviewReplyCard.Build(opts)
     onDismissPreview = function()
       calls.dismissed = calls.dismissed + 1
     end,
-    onOpenPreview = function()
+    onOpenPreview = function(key)
       calls.opened = calls.opened + 1
+      calls.openedKey = key
+      return true
     end,
   })
   return state

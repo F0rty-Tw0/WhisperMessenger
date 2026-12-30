@@ -79,7 +79,10 @@ function RulesSection.Create(factory, frame, anchor, options)
   local filters = options.filters
   local width = Theme.LAYOUT.SETTINGS_CONTROL_WIDTH
   local toggleColors = SettingsControls.ToggleColors(Theme)
+  -- A ready-made rule keeps a row of its own, so its "New" label stays with it;
+  -- the player's rules share the others.
   local section = { rows = {} }
+  local presetRows, ownRows = {}, {}
 
   local function changed()
     section.redraw()
@@ -99,7 +102,7 @@ function RulesSection.Create(factory, frame, anchor, options)
   local list = factory.CreateFrame("Frame", nil, frame)
   list:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", 0, -GAP)
 
-  local function createRow()
+  local function createRow(presetId)
     local row = factory.CreateFrame("Frame", nil, list)
     local layout = { width = width, height = Theme.FilterRowHeight() }
     row.toggle = UIHelpers.createToggleRow(factory, row, "", false, toggleColors, layout, function(value)
@@ -108,7 +111,7 @@ function RulesSection.Create(factory, frame, anchor, options)
     end)
     row.toggle.row:SetPoint("LEFT", row, "LEFT", 0, 0)
     row.toggle.row:Show()
-    options.panel:bind(row.toggle, { type = "toggle" })
+    options.panel:bind(row.toggle, { type = "toggle", newFeature = presetId })
     row.removeButton = RemoveButton.Create(factory, row, function()
       KeywordRules.Remove(filters, row.index)
       changed()
@@ -138,7 +141,29 @@ function RulesSection.Create(factory, frame, anchor, options)
       PickerStyles.HideTooltip()
       RuleDialogs.Edit(factory, filters, filters.rules[row.index], changed)
     end)
+    section.rows[#section.rows + 1] = row
     return row
+  end
+
+  local function firstFreeOwnRow(drawn)
+    for _, row in ipairs(ownRows) do
+      if not drawn[row] then
+        return row
+      end
+    end
+    ownRows[#ownRows + 1] = createRow()
+    return ownRows[#ownRows]
+  end
+
+  -- drawn: rows already taken in this redraw. A damaged save can hold one
+  -- ready-made rule twice; the second gets a shared row.
+  local function rowFor(rule, drawn)
+    local presetId = rule.presetId
+    if presetId == nil or drawn[presetRows[presetId]] then
+      return firstFreeOwnRow(drawn)
+    end
+    presetRows[presetId] = presetRows[presetId] or createRow(presetId)
+    return presetRows[presetId]
   end
 
   local function toggleWidth()
@@ -148,12 +173,10 @@ function RulesSection.Create(factory, frame, anchor, options)
   function section.redraw()
     local rules = filters.rules
     local rowHeight = Theme.FilterRowHeight()
+    local drawn = {}
     for index, rule in ipairs(rules) do
-      local row = section.rows[index]
-      if row == nil then
-        row = createRow()
-        section.rows[index] = row
-      end
+      local row = rowFor(rule, drawn)
+      drawn[row] = true
       row.index = index
       row:SetPoint("TOPLEFT", list, "TOPLEFT", 0, -(index - 1) * rowHeight)
       row:SetSize(width, rowHeight)
@@ -163,8 +186,10 @@ function RulesSection.Create(factory, frame, anchor, options)
       row.countText:SetText(BlockedCount.Text(rule.blocked))
       row:Show()
     end
-    for index = #rules + 1, #section.rows do
-      section.rows[index]:Hide()
+    for _, row in ipairs(section.rows) do
+      if not drawn[row] then
+        row:Hide()
+      end
     end
     list:SetSize(width, math.max(#rules * rowHeight, 1))
     if options.onLayoutChanged then

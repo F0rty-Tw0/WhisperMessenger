@@ -20,14 +20,17 @@ local ConditionalFilters = {}
 
 local CHANNEL_EVENT = "CHAT_MSG_CHANNEL"
 local CHANNEL_EVENTS = { CHANNEL_EVENT }
-local SPEECH_EVENTS = { "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_EMOTE" }
+local SPEECH_EVENTS = { "CHAT_MSG_SAY", "CHAT_MSG_YELL" }
+local EMOTE_EVENT = "CHAT_MSG_EMOTE"
+local EMOTE_EVENTS = { EMOTE_EVENT }
 local PASS = "pass"
 
 local ipairs = ipairs
 local next = next
 local pairs = pairs
 
--- Nearby does not count: says and yells always stay in the game's own chat.
+-- Nearby does not count: showing it never hides says and yells from the
+-- game's own chat.
 local function anyGameChannelTicked(enabledChannels)
   for slug, value in pairs(type(enabledChannels) == "table" and enabledChannels or {}) do
     if value == true and slug ~= ChannelKey.NEARBY then
@@ -46,15 +49,17 @@ local function anyEnabledRule(rules)
   return false
 end
 
--- Whether the channel filter and the say/yell/emote filter have anything to
--- hide: channels need a hidden channel chat, an ignored player or an enabled
--- rule; say, yell and emote only ever hide ignored players.
+-- Whether the channel, the say/yell and the emote filter have anything to
+-- hide, in that order: channels need a hidden channel chat, an ignored player
+-- or an enabled rule; say and yell an ignored player or an enabled rule;
+-- emotes only ever hide ignored players.
 function ConditionalFilters.Needs(accountState)
   local settings = accountState and accountState.settings or {}
   local state = accountState and accountState.filters or {}
   local hasIgnored = type(state.ignored) == "table" and next(state.ignored) ~= nil
   local hidesChannels = settings.hideChannelsFromDefaultChat == true and anyGameChannelTicked(settings.enabledChannels)
-  return hasIgnored or hidesChannels or anyEnabledRule(state.rules), hasIgnored
+  local hidesSpeech = hasIgnored or anyEnabledRule(state.rules)
+  return hidesSpeech or hidesChannels, hidesSpeech, hasIgnored
 end
 
 local isSecret = SecretValue.Is
@@ -78,8 +83,9 @@ local function hidesChannel(runtime, zoneChannelID, channelBaseName)
   return not (runtime.isChannelIngestSuspended and runtime.isChannelIngestSuspended())
 end
 
--- kind "channel" applies the ignore list and keyword rules; "speech" only
--- the ignore list. Later chat frames read the first frame's cached decision.
+-- kinds "channel" and "speech" apply the ignore list and keyword rules;
+-- "emote" only the ignore list. Later chat frames read the first frame's
+-- cached decision.
 local function filtered(runtime, kind, eventName, text, playerName, label, lineID, guid)
   local cached = IncomingFilter.DecisionFor(lineID)
   if cached ~= nil then
@@ -108,10 +114,11 @@ function ConditionalFilters.New(runtime)
     if isUnsafe(text, playerName, guid) then
       return false
     end
-    return filtered(runtime, "speech", event, text, playerName, event, lineID, guid)
+    local kind = event == EMOTE_EVENT and "emote" or "speech"
+    return filtered(runtime, kind, event, text, playerName, event, lineID, guid)
   end
 
-  local registered = { channel = false, speech = false }
+  local registered = { channel = false, speech = false, emote = false }
 
   local function setGroup(name, events, fn, want)
     if registered[name] == want then
@@ -130,12 +137,13 @@ function ConditionalFilters.New(runtime)
   -- allowed: false in restricted content, while suspended, or with the
   -- selective-hiding switch off; every conditional filter is removed then.
   function filters.Sync(allowed)
-    local channel, speech = false, false
+    local channel, speech, emote = false, false, false
     if allowed and FilterApi.IsAvailable() then
-      channel, speech = ConditionalFilters.Needs(runtime.accountState)
+      channel, speech, emote = ConditionalFilters.Needs(runtime.accountState)
     end
     setGroup("channel", CHANNEL_EVENTS, filters.Channel, channel)
     setGroup("speech", SPEECH_EVENTS, filters.Speech, speech)
+    setGroup("emote", EMOTE_EVENTS, filters.Speech, emote)
   end
 
   return filters

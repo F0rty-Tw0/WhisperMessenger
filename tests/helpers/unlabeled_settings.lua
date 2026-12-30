@@ -1,9 +1,10 @@
--- Setting keys that carry no "New" label: every key already released, plus keys
--- left out on purpose. scripts/new_features.py adds keys at release time and
--- reads one key per line, sorted, so keep that form.
+-- Setting keys and ready-made filter rule ids that carry no "New" label: every
+-- one already released, plus those left out on purpose. scripts/new_features.py
+-- adds keys at release time and reads one key per line, sorted, so keep that form.
 return {
   "addonGreetings",
   "allowAddonIntegration",
+  "analSpam",
   "autoFocusComposer",
   "autoOpenIncoming",
   "autoOpenOutgoing",
@@ -14,6 +15,7 @@ return {
   "clearOnLogout",
   "closeGameWhisperTab",
   "collapseDuplicates",
+  "communityRecruitment",
   "compactLayout",
   "deselectComposerOnSend",
   "dimWhenMoving",
@@ -26,6 +28,7 @@ return {
   "fontFamily",
   "fontOutline",
   "fontSize",
+  "guildRecruitment",
   "hideBattleTagNumbers",
   "hideChannelsFromDefaultChat",
   "hideFromDefaultChat",
@@ -47,12 +50,15 @@ return {
   "mentionSound",
   "messageMaxAge",
   "muteAllSounds",
+  "mythicSellers",
   "nearby",
   "notificationSound",
   "openAtSavedSpot",
   "playSoundOnRequest",
   "playSoundOnSend",
   "playSoundOnWhisper",
+  "powerLeveling",
+  "professionSellers",
   "quickReplies",
   "requestSound",
   "requestsInbox",
@@ -72,6 +78,7 @@ return {
   "showUnreadBadge",
   "showWidgetMessagePreview",
   "themePreset",
+  "thunderfury",
   "timeFormat",
   "timeSource",
   "unreadCountCommunities",
@@ -90,4 +97,5 @@ return {
   "windowOpacityActive",
   "windowOpacityInactive",
   "windowScale",
+  "wtsWtb",
 }

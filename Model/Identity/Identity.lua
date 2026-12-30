@@ -20,6 +20,13 @@ function Identity.ShortName(name)
   return name
 end
 
+-- Before the guild name arrives, a login collision adds a temporary suffix
+-- to the per-character key. It is not part of the owner's profile ID.
+function Identity.GuildKeyOwner(key)
+  local profile = string.sub(key, 8) -- strip "guild::"
+  return (string.gsub(profile, "::pending%d+$", ""))
+end
+
 -- The player's current guild name. Returns nil when the player is not in a
 -- guild, the API is unavailable (Classic flavors before Wrath), or the call
 -- errors.

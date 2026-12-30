@@ -6,6 +6,7 @@ end
 local Theme = ns.Theme or require("WhisperMessenger.UI.Theme")
 local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
 local SettingsControls = ns.SettingsControls or require("WhisperMessenger.UI.Shared.SettingsControls")
+local NewFeatureLabels = ns.NewFeatureLabels or require("WhisperMessenger.UI.Shared.NewFeatureLabels")
 local Localization = ns.Localization or require("WhisperMessenger.Locale.Localization")
 
 -- "How filters work" section at the top of the Filters page: what the ignore
@@ -16,12 +17,13 @@ local HelpSection = {}
 local TITLE = "How filters work"
 local LINES = {
   "Blocked players: their whispers, group and channel messages are hidden in Whisper Messenger, and their say, yell, emote and channel messages in the game's chat too.",
-  "Keyword rules: hide matching group and channel messages in Whisper Messenger, and matching channel messages in the game's chat. Never whispers or your own messages.",
-  "Ready-made rules only filter channels such as Trade, never group chats.",
+  "Keyword rules: hide matching group, channel, say and yell messages in Whisper Messenger, and matching channel, say and yell messages in the game's chat. Never whispers, emotes or your own messages.",
+  "Ready-made rules only filter say, yell and channels such as Trade, never group chats.",
   "Whisper Messenger never hides anything from the game's chat in Mythic+, boss fights or PvP.",
   "gold + cheap: both words must appear, in any order.",
   "wts/wtb: either word is enough.",
   '"lf": whole word only, so "half" doesn\'t match.',
+  'wts -"lf": hides lines with WTS, unless LF appears too.',
 }
 local GAP = 6
 
@@ -34,6 +36,9 @@ function HelpSection.Create(frame, anchor)
   local width = Theme.LAYOUT.SETTINGS_CONTROL_WIDTH
   local titleSection = SettingsControls.CreateSectionLabel(frame, text(TITLE))
   titleSection.region:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -Theme.LAYOUT.SETTINGS_SLIDER_ROW_SPACING)
+  -- Announces the exceptions line; can go once the release script has removed
+  -- "ruleExceptions" from Core/NewFeatures.lua.
+  NewFeatureLabels.AttachRow(nil, { row = frame, label = titleSection.label }, "ruleExceptions")
 
   local lines = {}
   local previous = titleSection.region

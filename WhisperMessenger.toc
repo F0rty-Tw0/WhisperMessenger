@@ -25,7 +25,6 @@
 Core/FlavorCompat.lua
 Core/Loader.lua
 Core/KeySettle.lua
-Core/Bindings.lua
 Core/Constants.lua
 Core/PatchNotes.lua
 Core/NewFeatures.lua
@@ -57,6 +56,7 @@ Locale/koKR.lua
 Locale/zhCN.lua
 Locale/zhTW.lua
 Locale/Localization.lua
+Core/Bindings.lua
 
 Model/Identity/Factions.lua
 Model/Identity/RaceTags.lua
@@ -170,6 +170,7 @@ Core/Ingest/GroupChatIngest/Message.lua
 Core/Ingest/GroupChatIngest/ConversationKey.lua
 Core/Ingest/GroupChatIngest/InstanceName.lua
 Core/Ingest/GroupChatIngest.lua
+Core/CurrentGroupChat.lua
 Core/Ingest/IncomingFilter.lua
 Core/Ingest/ChannelMessage.lua
 Core/Ingest/ChannelChatIngest.lua
@@ -277,6 +278,7 @@ UI/ChatBubble/BubbleCensor.lua
 UI/ChatBubble/BubbleFrame.lua
 UI/ChatBubble/DateSeparator.lua
 UI/ChatBubble/FramePool.lua
+UI/ChatBubble/TypingBubble.lua
 UI/ChatBubble/RowReuse.lua
 UI/ChatBubble/DeliveryMenu.lua
 UI/ChatBubble/DeliveryStatus.lua
@@ -335,6 +337,7 @@ UI/ConversationPane/HeaderView.lua
 UI/ConversationPane/HeaderMenu.lua
 UI/ConversationPane/TranscriptSetup.lua
 UI/ConversationPane/ChannelContextMerger.lua
+UI/ConversationPane/TypingRow.lua
 UI/ConversationPane/BottomBanner.lua
 UI/ConversationPane/RequestBanner.lua
 UI/ConversationPane/ReplyBanner.lua
@@ -385,6 +388,7 @@ UI/ToggleIcon/PreviewDismissButton.lua
 UI/ToggleIcon/PreviewReplyRow.lua
 UI/ToggleIcon/PreviewReplyHold.lua
 UI/ToggleIcon/PreviewCard.lua
+UI/ToggleIcon/PreviewContent.lua
 UI/ToggleIcon/IncomingPreview.lua
 UI/ToggleIcon/PulseGlow.lua
 UI/ToggleIcon/ScreenEdgeGlow.lua
@@ -603,6 +607,7 @@ Core/Bootstrap/LifecycleHandlers/ZoneNotify.lua
 Core/Bootstrap/WindowCoordinator/ChatCover.lua
 Core/Bootstrap/WindowCoordinator/IconSurfaces.lua
 Core/Bootstrap/WindowCoordinator/RequestFollow.lua
+Core/Bootstrap/WindowRuntime/GuildPreview.lua
 Core/Bootstrap/WindowCoordinator/IncomingRefresh.lua
 Core/Bootstrap/WindowCoordinator.lua
 Core/Bootstrap/LifecycleHandlers/Common.lua
@@ -658,6 +663,7 @@ Core/Bootstrap/WindowRuntime/DetachedPreviewRuntime.lua
 Core/Bootstrap/WindowRuntime/LiveThemeSync.lua
 Core/Bootstrap/WindowRuntime/GrowSource.lua
 Core/Bootstrap/WindowRuntime/IconMode.lua
+Core/Bootstrap/WindowRuntime/GuildChatToggle.lua
 Core/Bootstrap/WindowRuntime/Surfaces.lua
 Core/Bootstrap/WindowRuntime/ScreenEdgeSetting.lua
 Core/Bootstrap/WindowRuntime/WindowBuilder.lua

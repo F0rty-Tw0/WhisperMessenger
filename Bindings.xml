@@ -2,4 +2,7 @@
   <Binding name="WHISPERMESSENGER_TOGGLE" category="Whisper Messenger" default="CTRL-O">
     WhisperMessenger_Toggle()
   </Binding>
+  <Binding name="WHISPERMESSENGER_TOGGLE_GUILD" category="Whisper Messenger" default="CTRL-G">
+    WhisperMessenger_ToggleGuild()
+  </Binding>
 </Bindings>

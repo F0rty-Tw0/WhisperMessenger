@@ -4,17 +4,12 @@ if type(ns) ~= "table" then
 end
 
 local Theme = ns.Theme or require("WhisperMessenger.UI.Theme")
-local UIHelpers = ns.UIHelpers or require("WhisperMessenger.UI.Helpers")
-local ReactionAssets = ns.ChatBubbleReactionAssets or require("WhisperMessenger.UI.ChatBubble.ReactionAssets")
 local PreviewMetrics = ns.ToggleIconPreviewMetrics or require("WhisperMessenger.UI.ToggleIcon.PreviewMetrics")
 local PreviewAutoDismiss = ns.ToggleIconPreviewAutoDismiss or require("WhisperMessenger.UI.ToggleIcon.PreviewAutoDismiss")
 local PreviewLinks = ns.ToggleIconPreviewLinks or require("WhisperMessenger.UI.ToggleIcon.PreviewLinks")
 local PreviewReplyHold = ns.ToggleIconPreviewReplyHold or require("WhisperMessenger.UI.ToggleIcon.PreviewReplyHold")
 local PreviewCard = ns.ToggleIconPreviewCard or require("WhisperMessenger.UI.ToggleIcon.PreviewCard")
-local GlyphCoverage = ns.ThemeGlyphCoverage or require("WhisperMessenger.UI.Theme.GlyphCoverage")
-local Hyperlinks = ns.UIHyperlinks or require("WhisperMessenger.UI.Hyperlinks")
-local applyClassColor = UIHelpers.applyClassColor
-local setTextColor = UIHelpers.setTextColor
+local PreviewContent = ns.ToggleIconPreviewContent or require("WhisperMessenger.UI.ToggleIcon.PreviewContent")
 
 local IncomingPreview = {}
 
@@ -23,9 +18,10 @@ function IncomingPreview.Create(factory, frame, options)
 
   local theme = options.theme or Theme
   local card = PreviewCard.Create(factory, frame, theme, options.getPreviewPosition)
-  local previewFrame, previewBackground = card.frame, card.background
+  local content = PreviewContent.Create(card, theme)
+  local previewFrame = card.frame
   local positioner = card.positioner
-  local previewClassIconFrame, previewClassIcon = card.classIconFrame, card.classIcon
+  local previewClassIconFrame = card.classIconFrame
   local previewSenderLabel, previewMessageLabel = card.senderLabel, card.messageLabel
   local dismiss = card.dismiss
   local detailRow = card.detailRow
@@ -35,6 +31,10 @@ function IncomingPreview.Create(factory, frame, options)
   local lastPreviewSenderName = nil
   local lastPreviewMessageText = nil
   local lastPreviewClassTag = nil
+  local lastLineID = nil
+  -- The chat of the message on the card; nil: none given.
+  local shownKey = nil
+  local shownSentAt = nil
   -- A preview another addon put here; its callbacks come pre-wrapped.
   local externalEntry = nil
   local suppressed = false
@@ -50,25 +50,25 @@ function IncomingPreview.Create(factory, frame, options)
     local hadExternal = externalEntry ~= nil
     autoDismiss.cancel()
     lastPreviewSenderName, lastPreviewMessageText, lastPreviewClassTag = nil, nil, nil
+    shownKey, shownSentAt = nil, nil
     externalEntry = nil
-    previewSenderLabel:SetText("")
-    previewMessageLabel:SetText("")
-    detailRow.render(nil)
-    previewClassIcon:SetTexture(nil)
-    previewClassIconFrame:Hide()
+    content.clear()
     previewFrame:Hide()
     notifyExternalChanged(hadExternal)
   end
 
+  -- The owner gets the time of the closed message: a newer one may wait for
+  -- its redraw.
   local function triggerDismiss()
+    local sentAt = shownSentAt
     clearIncomingPreview()
     if options.onDismissPreview then
-      options.onDismissPreview()
+      options.onDismissPreview(sentAt)
     end
   end
 
   -- The x and right-click: an external preview only tells its owner, so
-  -- WM's own latest whisper is never acknowledged by it.
+  -- WM's own latest message is never acknowledged by it.
   local function dismissCurrent()
     if hold.onDismiss() then
       return
@@ -99,22 +99,28 @@ function IncomingPreview.Create(factory, frame, options)
     hideCard = clearIncomingPreview,
   })
 
-  -- Opens the whisper on the card; true when the chat opened. The owner
-  -- acknowledges the whisper, and the refresh then clears the preview.
+  -- Opens the chat on the card, also when a newer message arrived since; true
+  -- when it opened. The owner acknowledges the message, and the refresh then
+  -- clears the preview.
   local function openOwnPreview()
     local handled, opened = hold.onOpen()
     if handled then
       return opened
     end
-    return options.onOpenPreview ~= nil and options.onOpenPreview() == true
+    return options.onOpenPreview ~= nil and options.onOpenPreview(shownKey) == true
   end
 
-  -- The button click: only a whisper card on screen opens, not another addon's.
+  -- The button click: only WM's own card on screen opens, not another addon's.
   local function openShownPreview()
     if externalEntry ~= nil or lastPreviewSenderName == nil or not previewFrame:IsVisible() then
       return false
     end
     return openOwnPreview()
+  end
+
+  -- The chat of WM's own card on screen; nil without one.
+  local function shownPreviewKey()
+    return previewFrame:IsVisible() and shownKey or nil
   end
 
   if dismiss.button.SetScript then
@@ -146,25 +152,8 @@ function IncomingPreview.Create(factory, frame, options)
     end)
   end
 
-  local function paintSenderLabel(classTag)
-    applyClassColor(previewSenderLabel, classTag, theme.COLORS.text_primary)
-  end
-
-  local function renderContent(senderName, messageText, classTag, detail)
-    previewSenderLabel:SetText(GlyphCoverage.Apply(previewSenderLabel, type(senderName) == "string" and senderName or ""))
-    paintSenderLabel(classTag)
-    local messageBody = Hyperlinks.EncodePlayerLinks(ReactionAssets.FormatTextForDisplay(messageText))
-    previewMessageLabel:SetText(GlyphCoverage.Apply(previewMessageLabel, messageBody))
-    detailRow.render(detail)
-
-    local classIconPath = theme.ClassIcon(classTag)
-    if classIconPath then
-      previewClassIcon:SetTexture(classIconPath)
-    else
-      previewClassIcon:SetTexture(theme.TEXTURES.bnet_icon)
-    end
-    previewClassIconFrame:Show()
-
+  local function renderContent(...)
+    content.render(...)
     positioner.apply(positioner.resolve())
   end
 
@@ -176,7 +165,8 @@ function IncomingPreview.Create(factory, frame, options)
     classIconAnchor = PreviewMetrics.AnchorClassIcon(previewClassIconFrame, previewFrame, replyHeight, classIconAnchor)
   end
 
-  -- meta (optional) = { conversationKey, sentAt, channel } for the reply row.
+  -- Optional meta (the preview table) names the chat a click opens and a reply
+  -- goes to, its channel, and the line, so repeated text counts as new.
   local function setIncomingPreview(senderName, messageText, classTag, meta)
     local hadExternal = externalEntry ~= nil
     local hasMessage = type(messageText) == "string" and messageText ~= ""
@@ -184,7 +174,7 @@ function IncomingPreview.Create(factory, frame, options)
       return
     end
     -- Docked: the card would cover the title bar, and closing the window
-    -- acknowledges the whispers, so the card never needs to show.
+    -- acknowledges the messages, so the card never needs to show.
     if not hasMessage or suppressed then
       clearIncomingPreview()
       return
@@ -193,10 +183,15 @@ function IncomingPreview.Create(factory, frame, options)
 
     local isSameContent = senderName == lastPreviewSenderName and messageText == lastPreviewMessageText and classTag == lastPreviewClassTag
 
-    renderContent(senderName, messageText, classTag)
+    renderContent(senderName, messageText, classTag, meta and meta.channel)
     previewFrame:Show()
 
-    if not isSameContent then
+    -- Also for the same message: a login chat's key changes under its card.
+    shownKey = meta and meta.conversationKey
+    shownSentAt = meta and meta.sentAt
+    local lineID = meta and meta.lineID
+    if not isSameContent or lineID ~= lastLineID then
+      lastLineID = lineID
       lastPreviewSenderName = senderName
       lastPreviewMessageText = messageText
       lastPreviewClassTag = classTag
@@ -224,8 +219,9 @@ function IncomingPreview.Create(factory, frame, options)
     hold.onCleared()
     autoDismiss.cancel()
     lastPreviewSenderName, lastPreviewMessageText, lastPreviewClassTag = nil, nil, nil
+    shownKey, shownSentAt = nil, nil
     externalEntry = entry
-    renderContent(entry.sender, entry.text, entry.classTag, entry.detail)
+    renderContent(entry.sender, entry.text, entry.classTag, nil, entry.detail)
     fitWidth()
     if suppressed then
       return
@@ -255,12 +251,7 @@ function IncomingPreview.Create(factory, frame, options)
 
   local function applyTheme(activeTheme)
     theme = activeTheme or theme
-    if previewBackground and previewBackground.setColor then
-      previewBackground.setColor(theme.COLORS.bg_secondary or theme.COLORS.bg_primary)
-    end
-    paintSenderLabel(externalEntry and externalEntry.classTag or lastPreviewClassTag)
-    setTextColor(previewMessageLabel, theme.COLORS.text_secondary)
-    setTextColor(detailRow.label, theme.COLORS.text_secondary)
+    content.applyTheme(theme)
     dismiss.applyTheme(theme)
     hold.applyTheme(theme)
   end
@@ -272,12 +263,13 @@ function IncomingPreview.Create(factory, frame, options)
     detailLabel = detailRow.label,
     dismissButton = dismiss.button,
     dismissLabel = dismiss.label,
-    classIcon = previewClassIcon,
+    classIcon = card.classIcon,
     classIconFrame = previewClassIconFrame,
     setIncomingPreview = setIncomingPreview,
     setExternalPreview = setExternalPreview,
     isExternalShown = isExternalShown,
     openShownPreview = openShownPreview,
+    shownPreviewKey = shownPreviewKey,
     setSuppressed = setSuppressed,
     applyPreviewPosition = positioner.apply,
     applyTheme = applyTheme,

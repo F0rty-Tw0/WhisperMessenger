@@ -6,7 +6,28 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 
 ## [Unreleased]
 
+- Choose a sound for unread guild messages in Settings → Notifications. Guild sounds are off by default.
+- In Settings → Whispers, turn on “Show guild messages in the preview” to see new guild messages in the widget's preview, next to your whispers. The newest message shows, and a click opens that chat. It is off by default.
+- Press Ctrl+G to open or close Guild. You can change the shortcut under Key Bindings → Whisper Messenger.
+- Keyword filters, including the ready-made ones, now also hide matching says and yells, in Nearby and in the game's chat.
+- The ready-made filter "WTS / WTB / LFW" is now "WTS / LFW": it still hides sellers, but people who want to buy show again. To hide them too, turn on the new "WTB" filter.
+- The ready-made filters for profession sellers, portal sellers and lockpicking offers no longer hide people who are looking for one of those services.
+- Your own filter rules can now have exceptions: put a minus in front of a word, and lines with that word stay visible.
+- Three new ready-made filters: "Portal sellers", "Lockpicking offers" and "WTB" (people who want to buy). All are off by default; turn them on in Settings → Filters.
+- Fixed: the ready-made "Guild recruitment" filter now also hides guild ads that never say "recruit", such as "<Guild> needs you for our raid team" or "openings for all roles", ads that recruit without naming a guild, and ads in Spanish, French, German, Italian, Polish, Romanian, Czech and Swedish. If you changed that filter's words yourself, your words stay.
+- Fixed: joining a party, raid or instance group now opens its chat in the Groups tab right away, so you can write the first message. Before, the chat only appeared once a first message had been sent. If nobody writes, it goes away when you leave.
+- Fixed: Guild chat stays editable during login. Messages, unread counts and drafts follow your guild when its name becomes available.
+- Fixed: text you typed in guild chat for your old guild no longer goes to your new guild when you press Enter right after changing guilds. It stays in the message box.
+- Fixed: The whisper preview now goes away once you have read or answered that whisper in the game's own chat.
+- Fixed: clicking a message preview now always opens the chat it shows, even if another message arrives at that moment.
+- Fixed: when someone sends you the same message twice in a row, the message preview now stays up for its full time after the second one.
 - The game now loads the addon much faster the first time you log in after installing or updating it.
+- Twitch Emotes: emotes in chat bubbles are now about twice as big, so they are easier to see. The chat list, tooltips and message previews keep the small size.
+- Fixed: a whisper from a Pandaren, Dracthyr or Earthen no longer marks that player as your own faction when the messenger does not know theirs.
+- Fixed: item links from Battle.net friends no longer stay white in the chat list and on the widget's message preview after a login or reload. They get their quality color as soon as the game has loaded the item.
+- Fixed: after you turned group chats off on one character, another character last used on the Groups tab opened on that hidden tab, and a whisper you opened there went blank and stayed unread when the next message came in.
+- When the person you're whispering is typing, a "…" bubble with their name and picture now appears at the end of the chat, like on a phone, instead of "typing…" at the top. It matches the look you use, and their message takes its place when it arrives. The top of the chat keeps showing whether they're online.
+- Fixed: the sign that someone is typing no longer stays on after they stop.
 
 ## [2.2.5] - 2026-12-24
 

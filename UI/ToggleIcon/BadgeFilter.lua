@@ -122,15 +122,24 @@ function BadgeFilter.SumIconGroups(contacts)
   return sumIcon(contacts, true)
 end
 
--- The first group chat in list order that waits on the icons, or nil.
-function BadgeFilter.FirstIconGroupKey(contacts)
+-- First counted chat in list order, or nil.
+local function firstIconContact(contacts, wantGroups)
   for _, contact in ipairs(contacts or {}) do
-    if isGroupChannel(contact.channel) and BadgeFilter.IconUnread(contact) > 0 then
-      return contact.conversationKey
+    if isGroupChannel(contact.channel) == wantGroups and BadgeFilter.IconUnread(contact) > 0 then
+      return contact
     end
   end
 
   return nil
+end
+
+function BadgeFilter.FirstIconGroupKey(contacts)
+  local group = firstIconContact(contacts, true)
+  return group and group.conversationKey
+end
+
+function BadgeFilter.FirstIconWhisper(contacts)
+  return firstIconContact(contacts, false)
 end
 
 ns.ToggleIconBadgeFilter = BadgeFilter

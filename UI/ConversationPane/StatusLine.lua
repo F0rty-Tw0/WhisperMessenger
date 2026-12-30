@@ -90,7 +90,7 @@ local function classChunk(selectedContact)
   return table.concat(parts, " "), raceShown
 end
 
--- Returns line1 (name-realm + class + faction), line2 (availability/typing + zone),
+-- Returns line1 (name-realm + class + faction), line2 (availability + zone),
 -- and the status dot color key. Both lines are "" when there is no contact.
 function StatusLine.Build(selectedContact, status)
   if not selectedContact then
@@ -135,14 +135,16 @@ function StatusLine.Build(selectedContact, status)
     table.insert(line2, UIHelpers.colorEscape(Theme.COLORS.danger_text) .. Localization.Text("Blocked") .. "|r")
   end
 
-  -- A live typing indicator replaces the availability label while it lasts.
+  -- Typing shows as a bubble in the transcript, not here. If availability
+  -- fell back to Offline (or is nil) while live typing packets arrive, show
+  -- Online instead of contradicting the pulsing bubble below.
   local statusKey = status and status.status or nil
+  if selectedContact.isTyping and (statusKey == nil or statusKey == "Offline") then
+    statusKey = "CanWhisper"
+  end
   local zone, isWhoZone = zoneText(selectedContact, statusKey)
   local avail = statusKey and StatusLine.AVAILABILITY_DISPLAY[statusKey] or nil
-  if selectedContact.isTyping then
-    table.insert(line2, Localization.Text("typing…"))
-    dotColor = "online"
-  elseif avail then
+  if avail then
     -- The zone replaces a default Offline, its Last seen and its grey dot.
     if not (isWhoZone and statusKey == "Offline") then
       dotColor = avail.color

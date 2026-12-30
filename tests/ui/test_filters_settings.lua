@@ -229,8 +229,9 @@ return function()
     FindUI.click(FindUI.byLabel(result.frame, "Reset to Defaults"))
     assert(asked ~= nil, "asks before resetting")
     assert(#filters.rules == #RulePresets.LIST, "own rule gone, presets back")
-    assert(visibleText(result.frame, "mine") == nil, "list redrawn without the own rule")
-    assert(visibleText(result.frame, "WTS / WTB / LFW") ~= nil, "presets listed")
+    local ownRow = FindUI.text(result.frame, "mine").parent:GetParent()
+    assert(not ownRow:IsShown(), "list redrawn without the own rule")
+    assert(visibleText(result.frame, "WTS / LFW") ~= nil, "presets listed")
   end
 
   -- test_reset_rules_cancelled_keeps_rules
