@@ -4,7 +4,7 @@ if type(ns) ~= "table" then
 end
 
 local Constants = {
-  VERSION = "v2.2.5",
+  VERSION = "v2.2.6",
 
   LIVE_EVENT_NAMES = {
     "CHAT_MSG_WHISPER",
