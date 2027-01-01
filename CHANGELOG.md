@@ -6,6 +6,7 @@ All releases: **2.2.x (current)** · [2.1.x](archive/changelog/2.1.md) · [2.0.x
 
 ## [Unreleased]
 
+- The messenger window, the widget and the settings window now remember their spot, the window's size and whether its contact list is collapsed for each Edit Mode layout, so switching layouts or specs brings each one back to its own. A new or renamed layout opens where you last placed them. "Same position on every character" still uses one spot for every layout.
 - Choose a sound for unread guild messages in Settings → Notifications. Guild sounds are off by default.
 - In Settings → Whispers, turn on “Show guild messages in the preview” to see new guild messages in the widget's preview, next to your whispers. The newest message shows, and a click opens that chat. It is off by default.
 - Press Ctrl+G to open or close Guild. You can change the shortcut under Key Bindings → Whisper Messenger.
